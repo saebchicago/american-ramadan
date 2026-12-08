@@ -16,6 +16,7 @@ import { hashDeviceToken } from "../lib/belonging";
 import { generateQrSvg } from "../lib/qr";
 import { renderShareImagePng } from "../lib/share-image";
 import { deriveTrustStatus, haversineMiles, slugify } from "../lib/trust";
+import { hasHelpNote, sortCardResults } from "../lib/card-list";
 import { cardCreateRateLimiter, interactionRateLimiter } from "../lib/rate-limit";
 import { getEnabledCountryConfig, resolveCardRamadanStartBasis } from "../config/countries";
 
@@ -96,7 +97,7 @@ router.get("/cards", async (req, res) => {
     if (sampleOnly && !card.isDemo) return false;
     if (card.adminTrustStatus === "previous_ramadan" && trustStatus !== "previous_ramadan") return false;
     if (trustStatus && deriveTrustStatus(card) !== trustStatus) return false;
-    if (helpNeeded && !card.helpNeeded?.trim()) return false;
+    if (helpNeeded && !hasHelpNote(card.helpNeeded)) return false;
     if (type && type !== "all" && card.gatheringType !== type) return false;
     if (newcomers && !(card.whoIsWelcome ?? []).some((w) => w === "newcomers" || w === "converts")) return false;
     if (allFaiths && !(card.whoIsWelcome ?? []).some((w) => w === "everyone" || w === "all_faiths")) return false;
@@ -142,21 +143,13 @@ router.get("/cards", async (req, res) => {
         );
       }
       return true;
-    })
-    .sort((a, b) => {
-      if (helpNeeded) {
-        return new Date(a.card.startsAt).getTime() - new Date(b.card.startsAt).getTime();
-      }
-      if (a.distanceMiles !== null && b.distanceMiles !== null) {
-        return a.distanceMiles - b.distanceMiles;
-      }
-      return new Date(a.card.startsAt).getTime() - new Date(b.card.startsAt).getTime();
     });
+  const sorted = sortCardResults(withDistances, helpNeeded);
 
-  const countsMap = await getCardCountsMap(withDistances.map((e) => e.card.id));
+  const countsMap = await getCardCountsMap(sorted.map((e) => e.card.id));
 
   const serialized = await Promise.all(
-    withDistances.map((entry) =>
+    sorted.map((entry) =>
       serializeCard(entry.card, {
         distanceMiles: entry.distanceMiles,
         includeIftar: true,

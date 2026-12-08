@@ -13,6 +13,7 @@ import { roundCellKey } from "../lib/wikipedia";
 import { dateInTimeZone } from "../lib/local-date";
 import { hashDeviceToken, isDeviceTokenHash } from "../lib/belonging";
 import { getShareImageVenueText } from "../lib/share-image";
+import { hasHelpNote, sortCardResults } from "../lib/card-list";
 import { COUNTRIES, defaultCardRamadanStartBasis, getEnabledCountryConfig, resolveCardRamadanStartBasis } from "../config/countries";
 
 test("card local date keeps a 7 PM Los Angeles event on its local day", () => {
@@ -186,6 +187,25 @@ test("admin source and history labels remain distinct from host confirmation", (
       endsAt: new Date("2025-03-11T01:00:00Z"),
     })),
     "previous_ramadan",
+  );
+});
+
+test("help filters match nonblank host notes and sort by soonest", () => {
+  assert.equal(hasHelpNote("Need two volunteers to set tables."), true);
+  assert.equal(hasHelpNote("  "), false);
+  assert.equal(hasHelpNote(null), false);
+
+  const results = [
+    { card: { startsAt: "2027-02-22T23:00:00Z" }, distanceMiles: 1 },
+    { card: { startsAt: "2027-02-20T23:00:00Z" }, distanceMiles: 20 },
+  ];
+  assert.deepEqual(
+    sortCardResults(results, true).map((entry) => entry.card.startsAt),
+    ["2027-02-20T23:00:00Z", "2027-02-22T23:00:00Z"],
+  );
+  assert.deepEqual(
+    sortCardResults(results, false).map((entry) => entry.card.startsAt),
+    ["2027-02-22T23:00:00Z", "2027-02-20T23:00:00Z"],
   );
 });
 
