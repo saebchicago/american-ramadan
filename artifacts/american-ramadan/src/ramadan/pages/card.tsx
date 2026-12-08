@@ -476,7 +476,7 @@ export default function CardPage() {
               <div className="mt-4 space-y-2 text-sm" data-testid="text-card-ready-next">
                 <p>What happens next: guests tap your link to see this card.</p>
                 <p>You can change the details any time.</p>
-                <p>Save this link to edit your card later.</p>
+                <p><Link href={R(`/host/cards/${card.id}/edit`)} className="link-u">Save this link to edit your card later.</Link></p>
                 <p className="text-[hsl(var(--muted-foreground))]">Thank you for opening your table.</p>
               </div>
             ) : (
