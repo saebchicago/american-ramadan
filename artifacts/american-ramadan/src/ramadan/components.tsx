@@ -182,7 +182,7 @@ export function SampleBand({ className = "" }: { className?: string }) {
 }
 export function TrustLegend({ className = "" }: { className?: string }) {
   return (
-    <p className={`flex gap-2 text-sm text-[hsl(var(--muted-foreground))] border-l-2 border-[hsl(var(--saffron))] pl-3 ${className}`} data-testid="text-trust-legend">
+    <p className={`flex gap-2 text-sm text-[hsl(var(--muted-foreground))] border-l-2 border-[hsl(var(--neutral-accent))] pl-3 ${className}`} data-testid="text-trust-legend">
       <Info size={16} className="shrink-0 mt-0.5" aria-hidden />
       <span>{t.trust.legend}</span>
     </p>
@@ -342,8 +342,8 @@ export function WelcomeCardView({ card, compact = false }: { card: WelcomeCard; 
           </div>
         </div>
         {card.iftarTime && (
-          <div className="mt-5 rounded bg-[hsl(var(--saffron-wash))] px-4 py-3" data-testid="text-iftar">
-            <p className="kicker text-[hsl(30_60%_25%)]">{t.ramadan.iftarTitle}</p>
+          <div className="mt-5 rounded bg-[hsl(var(--neutral-accent-wash))] px-4 py-3" data-testid="text-iftar">
+            <p className="kicker">{t.ramadan.iftarTitle}</p>
             <p className="font-display text-2xl">{card.iftarTime.maghribTime}</p>
             <p className="text-sm">{t.ramadan.iftarLabel}</p>
           </div>

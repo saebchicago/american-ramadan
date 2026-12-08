@@ -75,8 +75,8 @@ function CardRow({ c }: { c: WelcomeCard }) {
   return (
     <li className="paper-card p-5" data-testid={`row-card-${c.id}`}>
       {c.trustStatus === "needs_reconfirmation" && (
-        <div role="alert" className="flex gap-3 items-start bg-[hsl(var(--saffron-wash))] rounded p-3 mb-4 text-sm">
-          <AlertTriangle size={18} className="shrink-0 text-[hsl(30_70%_30%)]" aria-hidden />
+        <div role="alert" className="flex gap-3 items-start bg-[hsl(var(--neutral-accent-wash))] rounded p-3 mb-4 text-sm">
+          <AlertTriangle size={18} className="shrink-0 text-[hsl(var(--muted-foreground))]" aria-hidden />
           <div className="flex-1">{t.dash.reconfirm}</div>
           <button className="btn btn-ink btn-sm" disabled={conf.isPending} onClick={() => conf.mutate({ id: c.id }, inv)} data-testid={`button-reconfirm-${c.id}`}>{t.dash.confirm}</button>
         </div>
@@ -205,7 +205,7 @@ function GuideAdmin({ guides }: { guides: FirstTimeGuide[] }) {
           const on = g.status === "approved";
           return (
             <li key={g.slug} className="py-3 flex items-center justify-between gap-4" data-testid={`row-guide-${g.slug}`}>
-              <div><p className="font-semibold">{g.title}</p><p className="text-xs text-[hsl(var(--muted-foreground))]">{on ? t.trust.labels.host_confirmed.replace("Host-confirmed", "Approved") : t.guides.pending}</p></div>
+              <div><p className="font-semibold">{g.title}</p><p className="text-xs text-[hsl(var(--muted-foreground))]">{on ? "Published" : t.guides.pending}</p></div>
               <label className="flex items-center gap-2 text-sm cursor-pointer">
                 <span>{on ? t.dash.approve + "d" : t.dash.approve}</span>
                 <input type="checkbox" role="switch" aria-checked={on} className="h-5 w-5 accent-[hsl(var(--verdigris))]" checked={on} disabled={upd.isPending} data-testid={`switch-guide-${g.slug}`}

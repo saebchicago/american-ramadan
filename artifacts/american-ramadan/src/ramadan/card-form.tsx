@@ -197,7 +197,7 @@ export function CardForm({ value, onChange }: { value: CardFormState; onChange: 
                 <option key={lang.locale} value={lang.locale}>{lang.label}</option>
               ))}
             </select>
-            <p className="field-hint">Shows approved fixed labels under English. Host-written notes stay as you wrote them.</p>
+            <p className="field-hint">Shows reviewed labels under English. Host-written notes stay as you wrote them.</p>
           </div>
         )}
       </Group>

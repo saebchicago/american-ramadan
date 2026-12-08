@@ -78,67 +78,67 @@
   --elevate-1: rgba(0, 0, 0, 0.03);
   --elevate-2: rgba(0, 0, 0, 0.08);
 
-  --background: 42 46% 93%;
+  --background: 210 10% 97%;
 
-  --foreground: 222 38% 14%;
+  --foreground: 205 21% 16%;
 
-  --border: 36 24% 76%;
+  --border: 210 12% 58%;
 
-  --card: 44 62% 97%;
+  --card: 0 0% 100%;
 
-  --card-foreground: 222 38% 14%;
+  --card-foreground: 205 21% 16%;
 
-  --card-border: 36 24% 78%;
+  --card-border: 210 12% 58%;
 
-  --sidebar: 42 40% 90%;
+  --sidebar: 210 12% 94%;
 
-  --sidebar-foreground: 222 38% 14%;
+  --sidebar-foreground: 205 21% 16%;
 
-  --sidebar-border: 36 24% 76%;
+  --sidebar-border: 210 12% 58%;
 
   --sidebar-primary: 8 64% 37%;
 
-  --sidebar-primary-foreground: 44 62% 97%;
+  --sidebar-primary-foreground: 0 0% 100%;
 
-  --sidebar-accent: 40 38% 86%;
+  --sidebar-accent: 200 24% 90%;
 
-  --sidebar-accent-foreground: 222 38% 14%;
+  --sidebar-accent-foreground: 205 21% 16%;
 
   --sidebar-ring: 8 64% 37%;
 
-  --popover: 44 62% 97%;
+  --popover: 0 0% 100%;
 
-  --popover-foreground: 222 38% 14%;
+  --popover-foreground: 205 21% 16%;
 
-  --popover-border: 36 24% 76%;
+  --popover-border: 210 12% 58%;
 
   --primary: 8 64% 37%;
 
-  --primary-foreground: 44 62% 97%;
+  --primary-foreground: 0 0% 100%;
 
   --secondary: 222 38% 16%;
 
-  --secondary-foreground: 44 62% 96%;
+  --secondary-foreground: 0 0% 100%;
 
-  --muted: 40 34% 87%;
+  --muted: 210 14% 94%;
 
-  --muted-foreground: 25 14% 32%;
+  --muted-foreground: 205 14% 34%;
 
-  --accent: 39 72% 84%;
+  --accent: 200 26% 91%;
 
-  --accent-foreground: 25 40% 18%;
+  --accent-foreground: 205 21% 16%;
 
   --destructive: 356 62% 38%;
 
-  --destructive-foreground: 44 62% 97%;
+  --destructive-foreground: 0 0% 100%;
 
-  --input: 34 20% 62%;
+  --input: 210 12% 54%;
   --ring: 8 64% 37%;
   --chart-1: 8 64% 37%;
   --chart-2: 222 38% 24%;
-  --chart-3: 39 62% 45%;
+  --chart-3: 200 26% 42%;
   --chart-4: 168 34% 28%;
-  --chart-5: 25 14% 45%;
+  --chart-5: 205 14% 45%;
 
   --app-font-sans: 'Instrument Sans', system-ui, sans-serif;
   --app-font-serif: 'Fraunces', serif;
@@ -227,68 +227,68 @@
   --elevate-1: rgba(255, 255, 255, 0.04);
   --elevate-2: rgba(255, 255, 255, 0.09);
 
-  --background: 222 30% 10%;
+  --background: 210 22% 10%;
 
-  --foreground: 42 40% 92%;
+  --foreground: 210 15% 92%;
 
-  --border: 222 18% 26%;
+  --border: 210 14% 34%;
 
-  --card: 222 28% 13%;
+  --card: 210 22% 13%;
 
-  --card-foreground: 42 40% 92%;
+  --card-foreground: 210 15% 92%;
 
-  --card-border: 222 18% 26%;
+  --card-border: 210 14% 34%;
 
-  --sidebar: 42 40% 90%;
+  --sidebar: 210 22% 12%;
 
-  --sidebar-foreground: 222 38% 14%;
+  --sidebar-foreground: 210 15% 92%;
 
-  --sidebar-border: 36 24% 76%;
+  --sidebar-border: 210 14% 34%;
 
-  --sidebar-primary: 8 64% 37%;
+  --sidebar-primary: 8 64% 52%;
 
-  --sidebar-primary-foreground: 44 62% 97%;
+  --sidebar-primary-foreground: 210 22% 10%;
 
-  --sidebar-accent: 40 38% 86%;
+  --sidebar-accent: 210 20% 22%;
 
-  --sidebar-accent-foreground: 222 38% 14%;
+  --sidebar-accent-foreground: 210 15% 92%;
 
-  --sidebar-ring: 8 64% 37%;
+  --sidebar-ring: 8 64% 65%;
 
-  --popover: 222 28% 13%;
+  --popover: 210 22% 13%;
 
-  --popover-foreground: 42 40% 92%;
+  --popover-foreground: 210 15% 92%;
 
-  --popover-border: 222 18% 26%;
+  --popover-border: 210 14% 34%;
 
-  --primary: 10 66% 60%;
+  --primary: 8 64% 60%;
 
-  --primary-foreground: 222 30% 10%;
+  --primary-foreground: 210 22% 10%;
 
-  --secondary: 222 38% 16%;
+  --secondary: 210 24% 18%;
 
-  --secondary-foreground: 44 62% 96%;
+  --secondary-foreground: 210 15% 92%;
 
-  --muted: 222 20% 20%;
+  --muted: 210 18% 20%;
 
-  --muted-foreground: 40 18% 72%;
+  --muted-foreground: 210 12% 76%;
 
-  --accent: 39 72% 84%;
+  --accent: 200 22% 23%;
 
-  --accent-foreground: 25 40% 18%;
+  --accent-foreground: 210 15% 92%;
 
   --destructive: 356 62% 38%;
 
-  --destructive-foreground: 44 62% 97%;
+  --destructive-foreground: 0 0% 100%;
 
   /* Used as the border around inputs. Dark mode: Should be a border that is light enough to have high contrast when rendered on a --card background. More contrast than standard --border */
-  --input: 222 18% 40%;
-  --ring: 8 64% 37%;
+  --input: 210 14% 48%;
+  --ring: 8 64% 65%;
   --chart-1: 8 64% 37%;
   --chart-2: 222 38% 24%;
-  --chart-3: 39 62% 45%;
+  --chart-3: 200 26% 62%;
   --chart-4: 168 34% 28%;
-  --chart-5: 25 14% 45%;
+  --chart-5: 210 12% 68%;
 
   --shadow-2xs: 0px 2px 0px 0px hsl(202.8169 89.1213% 53.1373% / 0);
   --shadow-xs: 0px 2px 0px 0px hsl(202.8169 89.1213% 53.1373% / 0);
@@ -434,15 +434,15 @@
 
 /* ---------- American Ramadan design tokens ---------- */
 :root {
-  --ink: 222 38% 14%;
+  --ink: 205 21% 16%;
   --madder: 8 64% 37%;
-  --saffron: 39 62% 45%;
-  --saffron-wash: 39 72% 88%;
+  --neutral-accent: 200 26% 42%;
+  --neutral-accent-wash: 200 30% 94%;
   --verdigris: 168 34% 26%;
-  --verdigris-wash: 160 30% 88%;
-  --paper: 42 46% 93%;
-  --ivory: 44 62% 97%;
-  --rule: 36 24% 76%;
+  --verdigris-wash: 165 22% 93%;
+  --paper: 210 10% 97%;
+  --ivory: 0 0% 100%;
+  --rule: 210 12% 58%;
 }
 html { scroll-behavior: smooth; }
 body {
@@ -453,10 +453,6 @@ body {
   font-feature-settings: "ss01";
 }
 p:not(.kicker):not(.sample-band) { max-width: 65ch; }
-body::before {
-  content: ""; position: fixed; inset: 0; pointer-events: none; z-index: 60; opacity: .35; mix-blend-mode: multiply;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .35 0 0 0 0 .28 0 0 0 0 .2 0 0 0 .09 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
-}
 .font-display { font-family: var(--app-font-sans); letter-spacing: -0.015em; }
 h1, h2, [data-card-title], [data-testid="text-card-title"] {
   font-family: var(--app-font-serif);
@@ -478,7 +474,7 @@ h1, h2, [data-card-title], [data-testid="text-card-title"] {
 .btn-ink { background: hsl(var(--ink)); color: hsl(var(--ivory)); }
 .btn-ink:hover:not(:disabled) { background: hsl(222 38% 22%); transform: translateY(-1px); }
 .btn-outline { background: hsl(var(--ivory)); color: hsl(var(--ink)); border-color: hsl(var(--ink) / .35); }
-.btn-outline:hover:not(:disabled) { border-color: hsl(var(--ink)); background: hsl(var(--saffron-wash) / .5); }
+.btn-outline:hover:not(:disabled) { border-color: hsl(var(--ink)); background: hsl(var(--neutral-accent-wash) / .5); }
 .btn-ghost { background: transparent; color: hsl(var(--ink)); }
 .btn-ghost:hover:not(:disabled) { background: hsl(var(--muted)); }
 .btn-sm { min-height: 2.25rem; padding: .4rem .8rem; font-size: .85rem; }

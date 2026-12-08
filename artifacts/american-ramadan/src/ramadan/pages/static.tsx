@@ -170,8 +170,8 @@ export function MethodsPage() {
       url: "https://prd-tnm.s3.amazonaws.com/index.html?prefix=StagedProducts/GeographicNames/",
     },
     {
-      name: "Aladhan API",
-      license: "Public API · Cached per rounded cell",
+      name: "Aladhan",
+      license: "Calculated times · Cached per local date",
       detail: "Calculated sunset (Maghrib) times using ISNA method 2, cached server-side and always labeled as calculated.",
       url: "https://aladhan.com/prayer-times-api",
     },

@@ -24,7 +24,7 @@ export const en = {
     loading: "Loading",
     retry: "Try again",
     errorTitle: "Something did not load.",
-    errorBody: "This may be a temporary connection problem. Your saved items on this device are safe.",
+    errorBody: "This may be a temporary connection problem. Your saved items stay on this device.",
     back: "Back",
     copy: "Copy",
     copied: "Copied",
@@ -51,7 +51,7 @@ export const en = {
   },
   trust: {
     legend:
-      "Host-confirmed means the host stated these details on the date shown. It is not a safety guarantee or background check.",
+      "Host-confirmed means the host stated these details on the date shown. It does not assess venue conditions or host background.",
     labels: {
       listed_osm_unconfirmed: "Listed, not confirmed",
       sample: "Sample",
@@ -196,7 +196,7 @@ export const en = {
     reportReasons: {
       inaccurate: "Incorrect date, address, or details",
       spam: "Spam or not a real gathering",
-      safety: "Safety or privacy concern",
+      safety: "Privacy or access concern",
     } as Record<string, string>,
     reportNote: "Additional details (optional)",
     reportSubmit: "Submit report",
@@ -344,8 +344,8 @@ export const en = {
   guides: {
     kicker: "First-time guides",
     title: "Before you walk in",
-    lede: "Short, editor-approved guides for visiting a mosque or community gathering for the first time.",
-    empty: "No guides have been approved yet.",
+    lede: "Short, reviewed guides for visiting a mosque or community gathering for the first time.",
+    empty: "No guides are available yet.",
     read: "Read guide",
     updated: "Updated",
     pending: "Awaiting editor review",
@@ -395,9 +395,9 @@ export const en = {
     saveNights: "Save nights",
     nightOptions: { scheduled: "As planned", changed: "Changed", cancelled: "Cancelled", full: "Full" } as Record<string, string>,
     noSeries: "No series yet.",
-    guidesAdmin: "Guide approval",
-    guidesAdminBody: "Only approved guides appear publicly.",
-    approve: "Approve",
+    guidesAdmin: "Guide review",
+    guidesAdminBody: "Only reviewed guides appear publicly.",
+    approve: "Publish guide",
     unapprove: "Return to review",
     intake: "Intake assist",
     intakeBody: "Paste an existing flyer or announcement. Proposed fields are suggestions only; review every one.",

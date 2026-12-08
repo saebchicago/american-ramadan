@@ -8,7 +8,7 @@ import { Shell, Page, PageHead, EmptyState, SampleBadge } from "../components";
 const STATE_STYLE: Record<string, string> = {
   saved: "text-[hsl(var(--ink))]",
   link_opened: "text-[hsl(var(--muted-foreground))] border-dashed",
-  request_submitted: "text-[hsl(30_70%_28%)] bg-[hsl(var(--saffron-wash))]",
+  request_submitted: "text-[hsl(var(--muted-foreground))] bg-[hsl(var(--neutral-accent-wash))]",
   confirmed: "text-[hsl(var(--verdigris))] bg-[hsl(var(--verdigris-wash))]",
   waitlisted: "text-[hsl(var(--ink))] bg-[hsl(var(--muted))]",
   cancelled: "text-[hsl(var(--destructive))]",

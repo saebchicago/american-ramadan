@@ -372,7 +372,7 @@ export default function CardPage() {
       if (navigator.clipboard?.writeText) {
         await navigator.clipboard.writeText(whatsappText);
       } else {
-        throw new Error("Clipboard API unavailable");
+        throw new Error("Clipboard unavailable");
       }
     } catch {
       const input = document.createElement("textarea");
