@@ -8,6 +8,19 @@ const projectDir = path.dirname(fileURLToPath(import.meta.url));
 const publicDir = path.join(projectDir, "dist", "public");
 const indexPath = path.join(publicDir, "index.html");
 const port = Number(process.env.PORT || 20868);
+const legacyPaths = new Set([
+  "/find",
+  "/create",
+  "/host",
+  "/plan",
+  "/guides",
+  "/history",
+  "/methods",
+  "/privacy",
+  "/limitations",
+  "/data-sources",
+  "/developers",
+]);
 
 const contentTypes = {
   ".css": "text/css; charset=utf-8",
@@ -77,6 +90,15 @@ const server = http.createServer(async (req, res) => {
 
   if (requestUrl.pathname.startsWith("/api/")) {
     sendText(res, 404, "Not found");
+    return;
+  }
+
+  if (legacyPaths.has(requestUrl.pathname)) {
+    res.writeHead(301, {
+      Location: `/ramadan${requestUrl.pathname}${requestUrl.search}`,
+      "Cache-Control": "no-store",
+    });
+    res.end();
     return;
   }
 
