@@ -1,6 +1,6 @@
 kind = "web"
 previewPath = "/"
-title = "American Ramadan"
+title = "Ramadan Map"
 description = "A mobile-first web app where mosques, student groups, and community hosts create one-minute Welcome Cards for Ramadan and community gatherings, complete with share images, printable flyers, QR door signs, calendar exports, and a public directory."
 version = "1.0.0"
 id = "artifacts/american-ramadan"

@@ -1,5 +1,5 @@
 const DEFAULT_DESCRIPTION =
-  "One-minute Welcome Cards help first-timers know if they can come, what happens when they arrive, and who can help.";
+  "One-minute Welcome Cards for iftars and Ramadan gatherings. Live in the United States, built to open in more countries.";
 const DEFAULT_IMAGE_PATH = "/og/default.jpg?v=1";
 const MAX_SHARE_IMAGE_BYTES = 600 * 1024;
 
@@ -110,7 +110,7 @@ function metaTags({ title, description, canonical, image, imageAlt }) {
     `<meta property="og:description" content="${safeDescription}">`,
     `<meta property="og:url" content="${safeCanonical}">`,
     `<meta property="og:type" content="website">`,
-    `<meta property="og:site_name" content="American Ramadan">`,
+    `<meta property="og:site_name" content="Ramadan Map">`,
     `<meta property="og:image" content="${safeImage}">`,
     `<meta property="og:image:width" content="1200">`,
     `<meta property="og:image:height" content="630">`,
@@ -150,11 +150,11 @@ export async function renderRequestHtml({
 
   if (!cardMatch) {
     const tags = metaTags({
-      title: "American Ramadan",
+      title: "Ramadan Map",
       description: DEFAULT_DESCRIPTION,
       canonical,
       image: defaultImage,
-      imageAlt: "American Ramadan Welcome Card",
+      imageAlt: "Ramadan Map Welcome Card",
     });
     return replaceHeadMetadata(html, tags);
   }
@@ -177,7 +177,7 @@ export async function renderRequestHtml({
       description: DEFAULT_DESCRIPTION,
       canonical,
       image: defaultImage,
-      imageAlt: "American Ramadan Welcome Card",
+      imageAlt: "Ramadan Map Welcome Card",
     });
     return replaceHeadMetadata(html, tags);
   }

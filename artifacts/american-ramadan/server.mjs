@@ -98,5 +98,5 @@ const server = http.createServer(async (req, res) => {
 });
 
 server.listen(port, "0.0.0.0", () => {
-  console.log(`American Ramadan web server listening on ${port}`);
+  console.log(`Ramadan Map web server listening on ${port}`);
 });
