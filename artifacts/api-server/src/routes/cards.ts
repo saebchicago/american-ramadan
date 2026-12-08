@@ -132,8 +132,9 @@ router.get("/cards", async (req, res) => {
       return { card, distanceMiles };
     })
     .filter((entry) => {
-      if (searchCenter && entry.distanceMiles !== null && !Number.isNaN(radius) && radius > 0) {
-        return entry.distanceMiles <= radius;
+      if (searchCenter && !Number.isNaN(radius) && radius > 0) {
+        // A card with no known location is not "nearby": leave it out of location searches.
+        return entry.distanceMiles !== null && entry.distanceMiles <= radius;
       }
       if (city && !searchCenter) {
         const q = city.toLowerCase();

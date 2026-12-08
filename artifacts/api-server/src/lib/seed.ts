@@ -156,12 +156,28 @@ export async function runSeed(): Promise<void> {
       .returning();
   }
 
+  // Reuse coordinates already stored for a record; geocode only the ones missing a
+  // location, in parallel, so a slow geocoder costs one timeout at most on startup.
+  const existing = await db
+    .select({ slug: cardsTable.slug, lat: cardsTable.lat, lon: cardsTable.lon })
+    .from(cardsTable)
+    .where(inArray(cardsTable.slug, PUBLIC_RECORDS.map((r) => r.slug)));
+  const stored = new Map(existing.map((row) => [row.slug, row]));
+  const points = await Promise.all(
+    PUBLIC_RECORDS.map(async (record) => {
+      const prior = stored.get(record.slug);
+      if (prior?.lat != null && prior?.lon != null) return { lat: prior.lat, lon: prior.lon };
+      const point =
+        (await geocodeAddressWithCensus(record.publicAddress).catch(() => null)) ??
+        (record.postalCode ? lookupZipCentroid(record.postalCode) : null) ??
+        (record.city ? lookupCityCentroid(record.city) : null);
+      return point ? { lat: point.lat, lon: point.lon } : null;
+    }),
+  );
+
   let seededRecords = 0;
-  for (const record of PUBLIC_RECORDS) {
-    const point =
-      (await geocodeAddressWithCensus(record.publicAddress)) ??
-      (record.postalCode ? lookupZipCentroid(record.postalCode) : null) ??
-      (record.city ? lookupCityCentroid(record.city) : null);
+  for (const [index, record] of PUBLIC_RECORDS.entries()) {
+    const point = points[index];
     const { startTime, endTime, dateLocal, trust, ...fields } = record;
     const values = {
       ...fields,
@@ -171,14 +187,14 @@ export async function runSeed(): Promise<void> {
       countryCode: "US",
       locale: "en-US",
       venueType: "public_venue",
-      lat: point?.lat ?? null,
-      lon: point?.lon ?? null,
       adminTrustStatus: trust ?? "previous_ramadan",
       status: "published",
       isDemo: false,
       requestsEnabled: false,
       confirmedAt: null,
       hostId: recordsHost.id,
+      // Never overwrite a stored location with null when geocoding fails.
+      ...(point ? { lat: point.lat, lon: point.lon } : {}),
     };
     await db
       .insert(cardsTable)
