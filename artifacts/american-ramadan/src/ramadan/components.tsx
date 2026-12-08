@@ -137,6 +137,9 @@ export function Footer() {
   return (
     <footer className="no-print mt-12 border-t border-[hsl(var(--rule))]">
       <div className="mx-auto max-w-6xl px-4 sm:px-6 py-5">
+        <p className="mb-3 text-sm text-[hsl(var(--muted-foreground))]">
+          Need help now? Emergency <a className="link-u" href="tel:911">911</a>. Crisis call or text <a className="link-u" href="tel:988">988</a>. Food, housing, or bills <a className="link-u" href="tel:211">211</a>.
+        </p>
         <ul className="flex flex-wrap gap-x-5 gap-y-2 text-sm leading-6 text-[hsl(var(--muted-foreground))]">
           {links.map((x) => (
             <li key={`${x.l}-${x.href}`}><Link href={x.href} className="underline-offset-4 hover:underline" data-testid={`link-footer-${x.l.toLowerCase().replace(/\s/g, "-")}`}>{x.l}</Link></li>
@@ -267,20 +270,6 @@ export function RamadanPreviewControl({
         </p>
       )}
     </div>
-  );
-}
-
-export function HelpNow({ showTitle = true }: { showTitle?: boolean } = {}) {
-  return (
-    <aside className={showTitle ? "paper-card p-4 sm:p-5 border-l-4 border-[hsl(var(--madder))]" : ""} aria-label="Help now" data-testid="help-now">
-      {showTitle && <h2 className="font-semibold">Help now</h2>}
-      <p className={`text-sm ${showTitle ? "mt-1" : ""}`}>
-        Emergency: call 911. Crisis support: call or text 988, or chat at{" "}
-        <a className="link-u" href="https://988lifeline.org" target="_blank" rel="noopener noreferrer">988lifeline.org</a>.
-        {" "}Help with food, housing, or bills: dial 2-1-1 or visit{" "}
-        <a className="link-u" href="https://211.org" target="_blank" rel="noopener noreferrer">211.org</a>.
-      </p>
-    </aside>
   );
 }
 

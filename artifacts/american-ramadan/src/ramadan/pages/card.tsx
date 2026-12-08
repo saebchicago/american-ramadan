@@ -8,7 +8,7 @@ import {
 } from "@workspace/api-client-react";
 import { t } from "@/i18n";
 import { R, useJsonLd, usePlan, newIdempotencyKey, apiErrorMessage, cardLocalDate } from "../lib";
-import { Shell, Page, WelcomeCardView, ErrorState, CardSkeleton, EmptyState, CopyField, HelpNow, LargerTextToggle } from "../components";
+import { Shell, Page, WelcomeCardView, ErrorState, CardSkeleton, EmptyState, CopyField, LargerTextToggle } from "../components";
 import { NearYouInHistory } from "./history";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from "@/components/ui/dialog";
 import { useToast } from "@/hooks/use-toast";
@@ -528,11 +528,6 @@ export default function CardPage() {
                 <Causes card={card} enabled={causesOpen} />
               </div>
             </details>
-            {card.country === "US" && (
-              <DetailSection title="Help now" note="911 · 988 · 2-1-1" testId="section-card-help">
-                <HelpNow showTitle={false} />
-              </DetailSection>
-            )}
           </div>
         </div>
         <BelongingCheck card={card} />

@@ -7,7 +7,7 @@ import {
 } from "@workspace/api-client-react";
 import { t } from "@/i18n";
 import { R, RAMADAN_DEMO_FROM, RAMADAN_DEMO_TO, fmtShortDate, fmtTime, formatClockTime, typeLabel } from "../lib";
-import { Shell, Page, PageHead, TrustBadge, SampleBadge, TrustLegend, ErrorState, EmptyState, CardSkeleton, Bone, HelpNow, RamadanPreviewControl, CapacityBand } from "../components";
+import { Shell, Page, PageHead, TrustBadge, SampleBadge, TrustLegend, ErrorState, EmptyState, CardSkeleton, Bone, RamadanPreviewControl, CapacityBand } from "../components";
 import { NearYouInHistory } from "./history";
 
 type Loc = { zip?: string; city?: string; near?: string } | null;
@@ -130,7 +130,6 @@ export default function FindPage() {
     <Shell>
       <Page>
         <PageHead kicker={t.find.kicker} title={t.find.title} lede={t.find.lede} />
-        <div className="mt-5"><HelpNow /></div>
         <RamadanPreviewControl checked={ramadanPreview} onChange={setRamadanPreview} />
         <form onSubmit={submit} className="mt-5 flex flex-col sm:flex-row gap-2" role="search">
           <div className="flex-1">
