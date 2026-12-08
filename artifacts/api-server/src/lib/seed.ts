@@ -50,10 +50,46 @@ export async function runSeed(): Promise<void> {
       hostId: demoHost.id,
       email: DEMO_HOST_EMAIL,
       passwordHash,
-      role: "admin", // Allows judges to test both Host Dashboard and Admin Guide Approval Toggle
+      role: "host",
       isDemo: true,
     });
+  } else if (existingUser.role !== "host") {
+    await db
+      .update(hostUsersTable)
+      .set({ role: "host", hostId: demoHost.id, isDemo: true })
+      .where(eq(hostUsersTable.id, existingUser.id));
   }
+
+  // Provision admin user from ADMIN_EMAIL and ADMIN_PASSWORD env secrets if set (never displayed anywhere)
+  const adminEmail = process.env.ADMIN_EMAIL?.trim().toLowerCase();
+  const adminPassword = process.env.ADMIN_PASSWORD?.trim();
+  if (adminEmail && adminPassword) {
+    const [existingAdmin] = await db
+      .select()
+      .from(hostUsersTable)
+      .where(eq(hostUsersTable.email, adminEmail))
+      .limit(1);
+
+    const passwordHash = await hashPassword(adminPassword);
+    if (!existingAdmin) {
+      await db.insert(hostUsersTable).values({
+        hostId: demoHost.id,
+        email: adminEmail,
+        passwordHash,
+        role: "admin",
+        isDemo: false,
+      });
+    } else {
+      await db
+        .update(hostUsersTable)
+        .set({ role: "admin", passwordHash })
+        .where(eq(hostUsersTable.id, existingAdmin.id));
+    }
+    logger.info("Admin account synced from environment secrets");
+  }
+
+  // On every server start, reset the demo host's cards to the seed so edits by visitors do not persist
+  await db.delete(cardsTable).where(eq(cardsTable.hostId, demoHost.id));
 
   // 2. Seed three fictional sample cards across gathering types (is_demo=true)
   const now = new Date();
