@@ -176,7 +176,7 @@ export default function FindPage() {
             <div><label className="field-label" htmlFor="lang">{t.find.language} <span className="text-sm font-normal text-[hsl(var(--muted-foreground))]">(Optional)</span></label>
               <select id="lang" className="field" value={f.language} onChange={(e) => setF({ ...f, language: e.target.value })} data-testid="select-language"><option value="">{t.find.anyLanguage}</option>{LANGS.map((l) => <option key={l} value={l}>{l}</option>)}</select></div>
             <div><label className="field-label" htmlFor="trust-status">{t.find.trustStatus} <span className="text-sm font-normal text-[hsl(var(--muted-foreground))]">(Optional)</span></label>
-              <select id="trust-status" className="field" value={f.trust_status} onChange={(e) => setF({ ...f, trust_status: e.target.value })} data-testid="select-trust-status">
+              <select id="trust-status" className="field" value={f.trust_status} onChange={(e) => setF({ ...f, trust_status: e.target.value as typeof f.trust_status })} data-testid="select-trust-status">
                 <option value="">{t.find.anyStatus}</option>
                 <option value="public_source">{t.find.publicSource}</option>
                 <option value="previous_ramadan">{t.find.previousRamadan}</option>
