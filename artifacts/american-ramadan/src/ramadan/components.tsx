@@ -1,7 +1,7 @@
 import { useState, type ReactNode, type FormEvent } from "react";
 import { Link, useLocation } from "wouter";
 import { useQueryClient } from "@tanstack/react-query";
-import { AlertCircle, Check, Copy, Info, MapPin, Clock, CircleDashed, ShieldCheck } from "lucide-react";
+import { AlertCircle, Check, Copy, Info, MapPin, Clock } from "lucide-react";
 import {
   useLoginHost,
   useRegisterHost,
@@ -124,20 +124,48 @@ export function PageHead({ kicker, title, lede }: { kicker: string; title: strin
 
 /* ---------- Trust ---------- */
 const TRUST_STYLE: Record<TrustStatus, string> = {
-  host_confirmed: "text-[hsl(var(--verdigris))] bg-[hsl(var(--verdigris-wash))]",
-  needs_reconfirmation: "text-[hsl(30_70%_28%)] bg-[hsl(var(--saffron-wash))]",
+  host_confirmed: "text-[hsl(var(--muted-foreground))] bg-transparent border-[hsl(var(--rule))]",
+  needs_reconfirmation: "text-[hsl(var(--muted-foreground))] bg-transparent border-[hsl(var(--rule))]",
   sample: "text-[hsl(var(--ink))] bg-[hsl(var(--muted))]",
   draft: "text-[hsl(var(--muted-foreground))] bg-transparent border-dashed",
   listed_osm_unconfirmed: "text-[hsl(var(--muted-foreground))] bg-transparent border-dashed",
-  cancelled_expired: "text-[hsl(var(--destructive))] bg-transparent",
+  cancelled_expired: "text-[hsl(var(--muted-foreground))] bg-transparent border-[hsl(var(--rule))]",
 };
 export function TrustBadge({ status, confirmedAt }: { status: TrustStatus; confirmedAt?: string | null }) {
   return (
     <span className={`chip ${TRUST_STYLE[status]}`} data-testid={`status-trust-${status}`} title={t.trust.descriptions[status]}>
-      {status === "host_confirmed" ? <ShieldCheck size={13} aria-hidden /> : <CircleDashed size={13} aria-hidden />}
       {t.trust.labels[status]}
-      {status === "host_confirmed" && confirmedAt && <span className="font-normal opacity-80">{new Date(confirmedAt).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" })}</span>}
+      {status === "host_confirmed" && confirmedAt && <span className="font-normal">{new Date(confirmedAt).toLocaleDateString("en-US", { month: "short", day: "numeric" })}</span>}
     </span>
+  );
+}
+export function cardStatusLabel(card: Pick<WelcomeCard, "trustStatus" | "confirmedAt" | "timezone" | "isDemo">): string {
+  if (card.isDemo || card.trustStatus === "sample") return "Sample";
+  if (card.trustStatus !== "host_confirmed" || !card.confirmedAt) return "Not confirmed by host";
+  const confirmedAt = new Date(card.confirmedAt);
+  if (Number.isNaN(confirmedAt.getTime())) return "Not confirmed by host";
+  try {
+    const date = new Intl.DateTimeFormat("en-US", {
+      month: "short",
+      day: "numeric",
+      timeZone: card.timezone || "UTC",
+    }).format(confirmedAt);
+    return `Host-confirmed on ${date}`;
+  } catch {
+    return "Not confirmed by host";
+  }
+}
+export function CardStatusText({
+  card,
+  className = "",
+}: {
+  card: Pick<WelcomeCard, "trustStatus" | "confirmedAt" | "timezone" | "isDemo">;
+  className?: string;
+}) {
+  return (
+    <p className={`text-sm text-[hsl(var(--muted-foreground))] ${className}`} data-testid="text-card-status">
+      {cardStatusLabel(card)}
+    </p>
   );
 }
 export function SampleBadge() {
@@ -146,6 +174,9 @@ export function SampleBadge() {
       {t.common.sample}
     </span>
   );
+}
+export function SampleBand({ className = "" }: { className?: string }) {
+  return <div className={`sample-band ${className}`} data-testid="band-sample-card">Sample card</div>;
 }
 export function TrustLegend({ className = "" }: { className?: string }) {
   return (
@@ -244,8 +275,8 @@ function AccessRow({ label, label2, dir, value, testId }: { label: string; label
         {label}
         {label2 && <span dir={dir} className="block text-xs font-normal text-[hsl(var(--muted-foreground))]">{label2}</span>}
       </span>
-      <span className={`chip ${ok ? "text-[hsl(var(--verdigris))] bg-[hsl(var(--verdigris-wash))]" : "text-[hsl(var(--muted-foreground))] border-dashed"}`} data-testid={`status-${testId}`}>
-        {ok ? <Check size={13} aria-hidden /> : <CircleDashed size={13} aria-hidden />}{ok ? t.common.confirmed : t.common.notYetConfirmed}
+      <span className="text-sm text-[hsl(var(--muted-foreground))]" data-testid={`status-${testId}`}>
+        {ok ? t.common.confirmed : t.common.notYetConfirmed}
       </span>
     </li>
   );
@@ -279,18 +310,14 @@ export function WelcomeCardView({ card, compact = false }: { card: WelcomeCard; 
   const bi = useApprovedBilingualPack((card as WelcomeCard & { secondaryLanguage?: string | null }).secondaryLanguage);
   return (
     <article className="paper-card relative overflow-hidden" data-testid={`card-welcome-${card.slug}`}>
+      {card.isDemo && <SampleBand />}
+      {!card.isDemo && <CardStatusText card={card} className="px-5 pt-4 sm:px-8" />}
       <div className="h-2 bg-[hsl(var(--madder))]" aria-hidden />
       <Star size={180} className="absolute -right-14 -top-10 text-[hsl(var(--saffron))] opacity-[0.12]" />
       <div className="p-5 sm:p-8 relative">
         <div className="flex flex-wrap items-center gap-2">
-          {card.isDemo && <SampleBadge />}
-          <TrustBadge status={card.trustStatus} confirmedAt={card.confirmedAt} />
-          {bi?.trustLabels[card.trustStatus] && (
-            <span dir={bi.dir} className="text-xs text-[hsl(var(--muted-foreground))]">{bi.trustLabels[card.trustStatus]}</span>
-          )}
           <span className="kicker ml-auto">{typeLabel(card.gatheringType)}</span>
         </div>
-        {card.isDemo && <p className="mt-3 text-sm font-medium">{t.card.sampleNotice}</p>}
         <h2 className="font-display mt-4 text-3xl sm:text-[2.6rem] font-semibold leading-[1.05] text-balance" data-testid="text-card-title">{isBlank(card.title) ? t.common.notYetConfirmed : card.title}</h2>
         <p className="mt-2 text-[hsl(var(--muted-foreground))]">{t.card.hostedBy} <span className="font-semibold text-[hsl(var(--ink))]" data-testid="text-card-host">{orNYC(card.hostOrganization)}</span></p>
 
@@ -356,7 +383,6 @@ export function WelcomeCardView({ card, compact = false }: { card: WelcomeCard; 
             <Row label={t.card.parking} label2={bi?.parking} dir={bi?.dir} value={card.parkingTransitNote} testId="parking" />
           </Section>
         )}
-        <TrustLegend className="mt-6" />
       </div>
     </article>
   );

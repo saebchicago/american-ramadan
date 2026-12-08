@@ -5,7 +5,7 @@ import { useGetCard, getGetCardQueryKey, type WelcomeCard } from "@workspace/api
 import { t } from "@/i18n";
 import { useApprovedBilingualPack } from "@/i18n/bilingual";
 import { R, orNYC, fmtDate, fmtTime, typeLabel, childrenLabel } from "../lib";
-import { Star, SampleBadge, TrustBadge, ErrorState, CardSkeleton, welcomeList, costText, regText } from "../components";
+import { Star, CardStatusText, SampleBand, ErrorState, CardSkeleton, welcomeList, costText, regText } from "../components";
 
 function useCardOrState() {
   const { slug } = useParams<{ slug: string }>();
@@ -48,13 +48,10 @@ function FlyerSheet({ c }: { c: WelcomeCard }) {
   const bi = useApprovedBilingualPack((c as WelcomeCard & { secondaryLanguage?: string | null }).secondaryLanguage);
   return (
     <article className="print-sheet bg-[hsl(var(--ivory))] mx-auto w-full max-w-[8.5in] min-h-[10.2in] shadow-xl p-[0.55in] flex flex-col relative overflow-hidden" data-testid="sheet-flyer">
-      <div className="absolute top-0 inset-x-0 h-3 bg-[hsl(var(--madder))]" />
+      {c.isDemo && <SampleBand className="-mx-[0.55in] -mt-[0.55in] px-[0.55in]" />}
       <div className="flex items-center justify-between mt-2">
         <p className="kicker">{typeLabel(c.gatheringType)}</p>
-        <div className="flex flex-col items-end gap-1">
-          <div className="flex gap-2">{c.isDemo && <SampleBadge />}<TrustBadge status={c.trustStatus} confirmedAt={c.confirmedAt} /></div>
-          {bi?.trustLabels[c.trustStatus] && <span dir={bi.dir} className="text-[8.5pt] text-[hsl(var(--muted-foreground))]">{bi.trustLabels[c.trustStatus]}</span>}
-        </div>
+        {!c.isDemo && <CardStatusText card={c} className="text-right" />}
       </div>
       <p className="font-display italic text-2xl mt-6 text-[hsl(var(--madder))]">{t.flyer.everyoneWelcome}</p>
       <h1 className="font-display text-[34pt] leading-[1.02] font-semibold mt-2">{c.title}</h1>
@@ -114,9 +111,10 @@ function DoorSignSheet({ c }: { c: WelcomeCard }) {
   const bi = useApprovedBilingualPack((c as WelcomeCard & { secondaryLanguage?: string | null }).secondaryLanguage);
   return (
     <article className="print-sheet bg-[hsl(var(--ivory))] mx-auto w-full max-w-[8.5in] min-h-[10.2in] shadow-xl p-[0.6in] flex flex-col items-center text-center relative overflow-hidden" data-testid="sheet-door-sign">
+      {c.isDemo && <SampleBand className="absolute inset-x-0 top-0 text-left" />}
       <Star size={560} className="absolute -bottom-48 -left-48 text-[hsl(var(--saffron))] opacity-[0.12]" />
       <Star size={48} className="text-[hsl(var(--madder))] relative" />
-      {c.isDemo && <div className="mt-3 relative"><SampleBadge /></div>}
+      {!c.isDemo && <CardStatusText card={c} className="relative mt-3" />}
       <h1 className="font-display text-[38pt] sm:text-[42pt] leading-[1.04] font-semibold mt-6 max-w-[6.5in] relative text-balance">{t.doorSign.heading}</h1>
       {bi && <p dir={bi.dir} className="mt-3 text-2xl font-semibold max-w-[6in] relative text-[hsl(var(--madder))]">{bi.doorSignHeading}</p>}
       <p className="mt-3 text-lg max-w-[5.5in] relative text-[hsl(var(--muted-foreground))]">{t.doorSign.sub}</p>
