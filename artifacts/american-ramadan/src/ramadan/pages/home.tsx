@@ -21,19 +21,19 @@ export default function HomePage() {
             </p>
             <div className="mt-5 flex flex-col items-start gap-3 reveal reveal-3">
               <Link
-                href={R("/create")}
-                className="btn btn-primary min-h-14 w-full sm:w-auto px-6 text-base"
-                data-testid="link-cta-create"
-              >
-                {t.home.ctaCreate}
-                <ArrowRight size={18} aria-hidden />
-              </Link>
-              <Link
                 href={R("/find")}
-                className="link-u text-sm font-medium"
+                className="btn btn-primary min-h-14 w-full sm:w-auto px-6 text-base"
                 data-testid="link-cta-find"
               >
                 {t.home.ctaFind}
+                <ArrowRight size={18} aria-hidden />
+              </Link>
+              <Link
+                href={R("/create")}
+                className="link-u text-sm font-medium"
+                data-testid="link-cta-create"
+              >
+                {t.home.ctaHost}
               </Link>
             </div>
             <p className="mt-5 flex items-center gap-2 text-xs text-[hsl(var(--muted-foreground))]" data-testid="text-ramadan-2027">

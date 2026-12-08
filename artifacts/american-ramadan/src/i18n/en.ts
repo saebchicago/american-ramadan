@@ -83,11 +83,11 @@ export const en = {
     iftarTitle: "Iftar (sunset)",
   },
   home: {
-    headline: "Every gathering should feel open to the first-timer.",
-    lede:
-      "In one minute, tell first-timers whether they can come, what happens when they arrive, and who will help them.",
+    headline: "Find an open iftar near you.",
+    lede: "Every Welcome Card tells first-timers whether they can come, what happens when they arrive, and who will help them.",
     ctaCreate: "Make a Welcome Card",
-    ctaFind: "Find a gathering",
+    ctaFind: "Find an open iftar",
+    ctaHost: "Hosting a gathering? Make a Welcome Card in one minute",
     questionsKicker: "Three questions every card answers",
     q1: "Can I come?",
     q1b: "Who is welcome, what it costs, whether to register, which languages are spoken.",
