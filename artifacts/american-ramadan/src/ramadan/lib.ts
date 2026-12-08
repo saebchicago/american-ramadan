@@ -164,7 +164,7 @@ export function usePlan() {
 }
 
 /* ---------- Card maker draft ---------- */
-export const DRAFT_KEY = "american-ramadan.card-draft.v1";
+export const AR_CARD_DRAFT_KEY = "ar_card_draft";
 
 export function newIdempotencyKey() {
   return typeof crypto !== "undefined" && "randomUUID" in crypto ? crypto.randomUUID() : `k${Date.now()}${Math.random().toString(36).slice(2)}`;
