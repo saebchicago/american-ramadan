@@ -13,6 +13,7 @@ import { serializeCard } from "../lib/card-serializer";
 import { geocodeAddressWithCensus, lookupCityCentroid, lookupZipCentroid } from "../lib/geocode";
 import { generateHostIcs } from "../lib/ics";
 import { getCachedIftarTime } from "../lib/iftar";
+import { fetchLaunchGoodCauses } from "../lib/launchgood";
 import { OSM_ATTRIBUTION, OSM_TRUST_LABEL } from "../lib/osm";
 import { haversineMiles } from "../lib/trust";
 import { WELCOME_CARD_JSON_SCHEMA } from "../lib/welcome-card-schema";
@@ -199,62 +200,23 @@ router.get("/geocode", async (req, res) => {
 });
 
 router.get("/causes", async (req, res) => {
-  const apiKey = process.env.LAUNCHGOOD_API_KEY;
-  if (!apiKey) {
-    res.json({
-      configured: false,
-      causes: [],
-      attribution: "LaunchGood (optional integration, not configured)",
-    });
-    return;
-  }
+  const lat = req.query.lat !== undefined ? Number(req.query.lat) : undefined;
+  const lon = req.query.lon !== undefined ? Number(req.query.lon) : undefined;
+  const distanceKm = req.query.distanceKm !== undefined ? Number(req.query.distanceKm) : 100;
 
-  const city = typeof req.query.city === "string" ? req.query.city : "";
-  try {
-    const url = `https://api.launchgood.com/v1/campaigns?limit=3${
-      city ? `&q=${encodeURIComponent(city)}` : ""
-    }`;
-    const response = await fetch(url, {
-      headers: {
-        Authorization: `Bearer ${apiKey}`,
-        Accept: "application/json",
-      },
-      signal: AbortSignal.timeout(4000),
-    });
-    if (!response.ok) {
-      res.json({
-        configured: true,
-        causes: [],
-        attribution: "Ramadan causes via LaunchGood",
-      });
-      return;
-    }
-    const payload = (await response.json()) as {
-      data?: Array<{ id?: string; title?: string; summary?: string; url?: string; location?: string }>;
-    };
-    const causes = (payload.data || [])
-      .filter((c) => c.id && c.title && c.url)
-      .slice(0, 3)
-      .map((c) => ({
-        id: String(c.id),
-        title: String(c.title),
-        summary: c.summary ? String(c.summary) : null,
-        url: String(c.url),
-        location: c.location ? String(c.location) : null,
-      }));
-    res.json({
-      configured: true,
-      causes,
-      attribution: "Ramadan causes via LaunchGood",
-    });
-  } catch (err) {
-    req.log.warn({ err }, "LaunchGood causes fetch failed");
-    res.json({
-      configured: true,
-      causes: [],
-      attribution: "Ramadan causes via LaunchGood",
-    });
-  }
+  const { configured, causes } = await fetchLaunchGoodCauses({
+    lat: lat !== undefined && !Number.isNaN(lat) ? lat : undefined,
+    lon: lon !== undefined && !Number.isNaN(lon) ? lon : undefined,
+    distanceKm: !Number.isNaN(distanceKm) ? distanceKm : 100,
+  });
+
+  res.json({
+    configured,
+    causes,
+    attribution: configured
+      ? "Ramadan causes via LaunchGood"
+      : "LaunchGood (optional integration, not configured)",
+  });
 });
 
 router.get("/guides", async (req, res) => {
