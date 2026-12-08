@@ -309,7 +309,7 @@ export function JudgesPage() {
             <h2 className="font-display text-2xl font-semibold">Real records, not samples</h2>
             <dl className="mt-3 space-y-3 text-sm">
               <div>
-                <dt className="font-semibold">Ramadan 2026 programs ({records.length || 7})</dt>
+                <dt className="font-semibold">Ramadan 2026 programs ({records.length})</dt>
                 <dd className="text-[hsl(var(--muted-foreground))] mt-1">
                   {t.judges.samplesBody} Fields the organizer did not state show Not yet confirmed.
                 </dd>

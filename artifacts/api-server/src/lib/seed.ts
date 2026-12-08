@@ -10,7 +10,7 @@ import {
 import { hashPassword } from "./auth";
 import { logger } from "./logger";
 import { geocodeAddressWithCensus, lookupCityCentroid, lookupZipCentroid } from "./geocode";
-import { PREVIOUS_RAMADAN_2026, PUBLIC_RECORDS_HOST_SLUG, RETIRED_SAMPLE_SLUGS } from "./public-records";
+import { PUBLIC_RECORDS, PUBLIC_RECORDS_HOST_SLUG, RETIRED_SAMPLE_SLUGS } from "./public-records";
 
 export const DEMO_HOST_EMAIL = "judge@ramadanmap-demo.example";
 export const DEMO_HOST_PASSWORD = "BuildGood2027!";
@@ -129,7 +129,7 @@ export async function runSeed(): Promise<void> {
   // On every server start, reset the demo host's cards to the seed so edits by visitors do not persist
   await db.delete(cardsTable).where(eq(cardsTable.hostId, demoHost.id));
 
-  // 2. Retire the old fictional sample cards and seed real Ramadan 2026 programs from
+  // 2. Retire the old fictional sample cards and seed real programs from
   //    organizers' public announcements. Each card is labeled Previous Ramadan, links to its
   //    source, and fills only fields the source states. Everything else stays blank so the
   //    card shows "Not yet confirmed". Location comes from the US Census geocoder, falling
@@ -156,13 +156,29 @@ export async function runSeed(): Promise<void> {
       .returning();
   }
 
+  // Reuse coordinates already stored for a record; geocode only the ones missing a
+  // location, in parallel, so a slow geocoder costs one timeout at most on startup.
+  const existing = await db
+    .select({ slug: cardsTable.slug, lat: cardsTable.lat, lon: cardsTable.lon })
+    .from(cardsTable)
+    .where(inArray(cardsTable.slug, PUBLIC_RECORDS.map((r) => r.slug)));
+  const stored = new Map(existing.map((row) => [row.slug, row]));
+  const points = await Promise.all(
+    PUBLIC_RECORDS.map(async (record) => {
+      const prior = stored.get(record.slug);
+      if (prior?.lat != null && prior?.lon != null) return { lat: prior.lat, lon: prior.lon };
+      const point =
+        (await geocodeAddressWithCensus(record.publicAddress).catch(() => null)) ??
+        (record.postalCode ? lookupZipCentroid(record.postalCode) : null) ??
+        (record.city ? lookupCityCentroid(record.city) : null);
+      return point ? { lat: point.lat, lon: point.lon } : null;
+    }),
+  );
+
   let seededRecords = 0;
-  for (const record of PREVIOUS_RAMADAN_2026) {
-    const point =
-      (await geocodeAddressWithCensus(record.publicAddress)) ??
-      (record.postalCode ? lookupZipCentroid(record.postalCode) : null) ??
-      (record.city ? lookupCityCentroid(record.city) : null);
-    const { startTime, endTime, dateLocal, ...fields } = record;
+  for (const [index, record] of PUBLIC_RECORDS.entries()) {
+    const point = points[index];
+    const { startTime, endTime, dateLocal, trust, ...fields } = record;
     const values = {
       ...fields,
       startsAt: zonedLocalTimeToUtc(dateLocal, startTime, record.timezone, 0),
@@ -171,14 +187,14 @@ export async function runSeed(): Promise<void> {
       countryCode: "US",
       locale: "en-US",
       venueType: "public_venue",
-      lat: point?.lat ?? null,
-      lon: point?.lon ?? null,
-      adminTrustStatus: "previous_ramadan",
+      adminTrustStatus: trust ?? "previous_ramadan",
       status: "published",
       isDemo: false,
       requestsEnabled: false,
       confirmedAt: null,
       hostId: recordsHost.id,
+      // Never overwrite a stored location with null when geocoding fails.
+      ...(point ? { lat: point.lat, lon: point.lon } : {}),
     };
     await db
       .insert(cardsTable)

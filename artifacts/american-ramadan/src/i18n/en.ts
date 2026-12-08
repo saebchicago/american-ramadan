@@ -502,7 +502,7 @@ export const en = {
     email: "judge@ramadanmap-demo.example",
     password: "BuildGood2027!",
     samplesTitle: "Sample cards",
-    samplesBody: "Seven real Ramadan 2026 programs, each linked to its organizer's announcement and labeled Previous Ramadan.",
+    samplesBody: "Real programs from organizers' public announcements. Ramadan 2026 programs are labeled Previous Ramadan; Ramadan 2027 announcements are labeled Public source.",
     samplesEmpty: "Sample cards have not been seeded yet.",
     walkTitle: "Guest Card Maker walkthrough",
     walk: [
