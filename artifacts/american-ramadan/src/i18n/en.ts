@@ -567,6 +567,9 @@ export const en = {
     ],
     openMaker: "Open the card maker",
     openDash: "Open host dashboard",
+    builtTitle: "Who built this",
+    builtBody: "Built by Saeb A. Ahsan, working with AI tools: Replit Agent, Claude Code and Codex. Research was AI-assisted, and every record and map pin links the source it came from.",
+    otherTools: "Other civic tools by Saeb:",
   },
 };
 
