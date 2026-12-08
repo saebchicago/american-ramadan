@@ -1,4 +1,4 @@
-import { useState, type ReactNode, type FormEvent } from "react";
+import { useEffect, useState, type ReactNode, type FormEvent } from "react";
 import { Link, useLocation } from "wouter";
 import { useQueryClient } from "@tanstack/react-query";
 import { AlertCircle, Check, Copy, Info, MapPin, Clock } from "lucide-react";
@@ -14,6 +14,44 @@ import {
 import { t } from "@/i18n";
 import { useApprovedBilingualPack } from "@/i18n/bilingual";
 import { R, orNYC, isBlank, typeLabel, fmtDate, fmtShortDate, fmtTime, childrenLabel, apiErrorMessage } from "./lib";
+
+const TEXT_SIZE_KEY = "ar_text_size";
+
+function readLargeTextPreference() {
+  try {
+    return localStorage.getItem(TEXT_SIZE_KEY) === "large";
+  } catch {
+    return false;
+  }
+}
+
+export function LargerTextToggle() {
+  const [large, setLarge] = useState(readLargeTextPreference);
+
+  useEffect(() => {
+    document.documentElement.classList.toggle("text-large", large);
+    try {
+      if (large) localStorage.setItem(TEXT_SIZE_KEY, "large");
+      else localStorage.removeItem(TEXT_SIZE_KEY);
+    } catch {
+      /* Keep the on-page control usable when storage is unavailable. */
+    }
+  }, [large]);
+
+  useEffect(() => () => document.documentElement.classList.remove("text-large"), []);
+
+  return (
+    <button
+      type="button"
+      className="btn btn-outline"
+      aria-pressed={large}
+      onClick={() => setLarge((current) => !current)}
+      data-testid="button-larger-text"
+    >
+      Larger text
+    </button>
+  );
+}
 
 /* ---------- Single geometric seal on a Welcome Card ---------- */
 export function CardSeal({ className = "" }: { className?: string }) {

@@ -8,7 +8,7 @@ import {
 } from "@workspace/api-client-react";
 import { t } from "@/i18n";
 import { R, useJsonLd, usePlan, newIdempotencyKey, apiErrorMessage, cardLocalDate } from "../lib";
-import { Shell, Page, WelcomeCardView, ErrorState, CardSkeleton, EmptyState, CopyField, HelpNow } from "../components";
+import { Shell, Page, WelcomeCardView, ErrorState, CardSkeleton, EmptyState, CopyField, HelpNow, LargerTextToggle } from "../components";
 import { NearYouInHistory } from "./history";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from "@/components/ui/dialog";
 import { useToast } from "@/hooks/use-toast";
@@ -417,6 +417,9 @@ export default function CardPage() {
     <Shell>
       <Page>
         <div className="max-w-4xl min-w-0 mx-auto">
+          <div className="flex justify-end mb-3">
+            <LargerTextToggle />
+          </div>
           {justPublished && <h1 className="font-display text-3xl sm:text-4xl font-semibold mb-5" data-testid="heading-card-ready">Your Welcome Card is ready</h1>}
           <div className={justPublished ? "ready-card-in" : "reveal"}>
             <WelcomeCardView card={full} compact />

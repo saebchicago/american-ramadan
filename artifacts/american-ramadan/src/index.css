@@ -449,6 +449,7 @@ html {
   scroll-behavior: smooth;
   scroll-padding-top: var(--sticky-bar-height);
 }
+html.text-large { font-size: 125%; }
 @media (max-width: 639px) {
   :root { --sticky-bar-height: 5.5rem; }
 }
@@ -545,6 +546,7 @@ input[type="checkbox"]:not(.sr-only), input[type="radio"]:not(.sr-only) {
   .btn:hover, .btn:active { transform: none !important; }
 }
 @media print {
+  html.text-large { font-size: 100%; }
   body::before, .no-print { display: none !important; }
   body { background: white; }
   @page { size: letter; margin: 0.4in; }
