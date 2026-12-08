@@ -38,6 +38,16 @@ export const en = {
     loadError: "The map could not load. Every gathering is also listed on Find.",
     note: "Pins show public venues only. Prefer a list?",
     listLink: "Open Find",
+    regionsLabel: "Jump to",
+    regions: {
+      "north-america": "North America",
+      "uk-europe": "UK and Europe",
+      "middle-east-north-africa": "Middle East and North Africa",
+      "south-southeast-asia": "South and Southeast Asia",
+      africa: "Africa",
+      "australia-nz": "Australia and New Zealand",
+      world: "Whole world",
+    },
   },
   common: {
     notYetConfirmed: "Not yet confirmed",

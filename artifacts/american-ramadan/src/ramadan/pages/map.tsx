@@ -39,6 +39,23 @@ function loadLeaflet(): Promise<LeafletApi> {
 }
 
 const COLORS = { upcoming: "#9b2f1f", past: "#3a4a55", history: "#2d5b52" } as const;
+
+// Region views: south-west and north-east corners. Shareable as /map?region=<key>.
+const REGIONS = {
+  "north-america": [[14, -130], [60, -52]],
+  "uk-europe": [[35, -11], [61, 30]],
+  "middle-east-north-africa": [[12, -18], [42, 62]],
+  "south-southeast-asia": [[-11, 60], [36, 141]],
+  africa: [[-35, -18], [15, 52]],
+  "australia-nz": [[-47, 112], [-10, 179]],
+  world: [[-50, -160], [65, 165]],
+} as const;
+type RegionKey = keyof typeof REGIONS;
+
+function regionFromUrl(): RegionKey | null {
+  const key = new URLSearchParams(window.location.search).get("region");
+  return key && key in REGIONS ? (key as RegionKey) : null;
+}
 type LayerKey = keyof typeof COLORS;
 
 function escapeHtml(value: string): string {
@@ -106,6 +123,15 @@ export default function MapPage() {
   const mapRef = useRef<LeafletApi>(null);
   const layersRef = useRef<Partial<Record<LayerKey, LeafletApi>>>({});
   const fittedRef = useRef(false);
+  const [region, setRegion] = useState<RegionKey | null>(() => regionFromUrl());
+
+  const goToRegion = (key: RegionKey) => {
+    setRegion(key);
+    const url = new URL(window.location.href);
+    url.searchParams.set("region", key);
+    window.history.replaceState(null, "", url.toString());
+    if (window.L && mapRef.current) mapRef.current.fitBounds(REGIONS[key], { padding: [16, 16] });
+  };
 
   useEffect(() => {
     let cancelled = false;
@@ -163,6 +189,10 @@ export default function MapPage() {
     });
     layersRef.current = groups;
     // Frame the pins once, preferring upcoming gatherings so the first view shows what you can attend.
+    if (!fittedRef.current && region) {
+      map.fitBounds(REGIONS[region], { padding: [16, 16] });
+      fittedRef.current = true;
+    }
     if (!fittedRef.current) {
       const points: [number, number][] = (upcoming.length ? upcoming : past).map((c) => [c.lat as number, c.lon as number]);
       if (points.length) {
@@ -199,6 +229,21 @@ export default function MapPage() {
               </label>
             ))}
         </fieldset>
+        <nav className="mt-3 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm" aria-label={t.map.regionsLabel}>
+          <span className="text-[hsl(var(--muted-foreground))]">{t.map.regionsLabel}:</span>
+          {(Object.keys(REGIONS) as RegionKey[]).map((key) => (
+            <button
+              key={key}
+              type="button"
+              className={`link-u ${region === key ? "font-semibold" : ""}`}
+              aria-pressed={region === key}
+              onClick={() => goToRegion(key)}
+              data-testid={`button-map-region-${key}`}
+            >
+              {t.map.regions[key]}
+            </button>
+          ))}
+        </nav>
         <div
           ref={mapEl}
           className="relative z-0 isolate mt-4 h-[62vh] min-h-[360px] w-full rounded border border-[hsl(var(--rule))] bg-[hsl(var(--paper))]"
