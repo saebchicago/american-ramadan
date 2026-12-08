@@ -319,22 +319,22 @@ export function WelcomeCardView({ card, compact = false }: { card: WelcomeCard; 
               {bi && <p dir={bi.dir} className="text-xs text-[hsl(var(--muted-foreground))]">{bi.where}</p>}
               <p className="font-semibold" data-testid="text-card-venue">{orNYC(card.venueName)}</p>
               {card.venueType === "private_home" ? <p>Private home{card.city ? ` · ${card.city}${card.region ? `, ${card.region}` : ""}` : ""}</p> : <p className={isBlank(card.publicAddress) ? "italic text-[hsl(var(--muted-foreground))]" : ""}>{orNYC(card.publicAddress)}</p>}
-              {(card.city || card.region) && <p>{[card.city, card.region, card.postalCode].filter(Boolean).join(", ")}</p>}
+              {card.venueType !== "private_home" && (card.city || card.region) && <p>{[card.city, card.region, card.postalCode].filter(Boolean).join(", ")}</p>}
               {!card.isDemo && card.venueType === "public_venue" && !isBlank(card.publicAddress) && (
-                <a
-                  href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(card.publicAddress)}`}
-                  target="_blank"
-                  rel="noopener"
-                  className="link-u text-xs mt-1 inline-block"
-                  data-testid="link-directions"
-                >
-                  Directions in Google Maps
-                </a>
-              )}
-              {!card.isDemo && card.venueType === "public_venue" && !isBlank(card.publicAddress) && (
-                <a href={`https://maps.apple.com/?q=${encodeURIComponent(card.publicAddress)}`} target="_blank" rel="noopener" className="link-u text-xs mt-1 ml-3 inline-block" data-testid="link-apple-maps">
-                  Apple Maps
-                </a>
+                <div className="flex flex-wrap gap-2 mt-2">
+                  <a
+                    href={`https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(card.publicAddress)}`}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="btn btn-outline btn-sm"
+                    data-testid="link-directions"
+                  >
+                    Directions in Google Maps
+                  </a>
+                  <a href={`https://maps.apple.com/?daddr=${encodeURIComponent(card.publicAddress)}`} target="_blank" rel="noopener noreferrer" className="btn btn-outline btn-sm" data-testid="link-apple-maps">
+                    Apple Maps
+                  </a>
+                </div>
               )}
             </div>
           </div>
