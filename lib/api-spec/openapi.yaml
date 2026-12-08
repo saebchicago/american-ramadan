@@ -3,20 +3,26 @@ info:
   # Do not change the title, if the title changes, the import paths will be broken
   title: Api
   version: 0.1.0
-  description: API specification
+  description: American Ramadan API specification
 servers:
   - url: /api
     description: Base API path
 tags:
   - name: health
-    description: Health operations
+  - name: cards
+  - name: invites
+  - name: requests
+  - name: directory
+  - name: host
+  - name: auth
+  - name: content
+
 paths:
   /healthz:
     get:
       operationId: healthCheck
       tags: [health]
       summary: Health check
-      description: Returns server health status
       responses:
         "200":
           description: Healthy
@@ -24,13 +30,1308 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/HealthStatus"
+
+  /cards:
+    get:
+      operationId: listCards
+      tags: [cards]
+      summary: Search and filter public Welcome Cards
+      parameters:
+        - name: near
+          in: query
+          description: Latitude,longitude pair (e.g. 42.3314,-83.0458)
+          schema: { type: string }
+        - name: radius
+          in: query
+          description: Radius in miles
+          schema: { type: number }
+        - name: zip
+          in: query
+          schema: { type: string }
+        - name: city
+          in: query
+          schema: { type: string }
+        - name: from
+          in: query
+          schema: { type: string }
+        - name: to
+          in: query
+          schema: { type: string }
+        - name: type
+          in: query
+          schema: { type: string }
+        - name: newcomers
+          in: query
+          schema: { type: boolean }
+        - name: all_faiths
+          in: query
+          schema: { type: boolean }
+        - name: free
+          in: query
+          schema: { type: boolean }
+        - name: no_registration
+          in: query
+          schema: { type: boolean }
+        - name: step_free
+          in: query
+          schema: { type: boolean }
+        - name: language
+          in: query
+          schema: { type: string }
+        - name: include_sample
+          in: query
+          schema: { type: boolean }
+      responses:
+        "200":
+          description: List of matching cards
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CardListResponse"
+    post:
+      operationId: createCard
+      tags: [cards]
+      summary: Create a new Welcome Card (draft or published)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CardInput"
+      responses:
+        "201":
+          description: Created card
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/WelcomeCard"
+        "400":
+          description: Validation error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /cards/{idOrSlug}:
+    get:
+      operationId: getCard
+      tags: [cards]
+      summary: Get a Welcome Card by ID or slug
+      parameters:
+        - name: idOrSlug
+          in: path
+          required: true
+          schema: { type: string }
+      responses:
+        "200":
+          description: Welcome Card details
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/WelcomeCard"
+        "404":
+          description: Not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /cards/{id}/events:
+    post:
+      operationId: recordCardEvent
+      tags: [cards]
+      summary: Record an anonymous aggregate card event count
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CardEventInput"
+      responses:
+        "200":
+          description: Updated aggregate counts
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CardCounts"
+
+  /cards/{id}/invites:
+    post:
+      operationId: createInvite
+      tags: [invites]
+      summary: Create a Bring Someone personal invite link
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/InviteInput"
+      responses:
+        "201":
+          description: Created invite
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Invite"
+
+  /invites/{token}:
+    get:
+      operationId: getInvite
+      tags: [invites]
+      summary: Resolve a Bring Someone invite token
+      parameters:
+        - name: token
+          in: path
+          required: true
+          schema: { type: string }
+      responses:
+        "200":
+          description: Invite with card and matched guide
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/InviteDetail"
+        "404":
+          description: Not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "410":
+          description: Invite expired after the event
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /cards/{id}/requests:
+    post:
+      operationId: createPlaceRequest
+      tags: [requests]
+      summary: Submit an idempotent Request a place submission
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/PlaceRequestInput"
+      responses:
+        "201":
+          description: Request submitted
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PlaceRequestReceipt"
+        "400":
+          description: Invalid or disabled
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /requests/{receiptToken}/status:
+    get:
+      operationId: getPlaceRequestStatus
+      tags: [requests]
+      summary: Check guest request status by receipt token
+      parameters:
+        - name: receiptToken
+          in: path
+          required: true
+          schema: { type: string }
+      responses:
+        "200":
+          description: Request status
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PlaceRequestReceipt"
+        "404":
+          description: Not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /hosts/{hostSlug}/cards:
+    get:
+      operationId: getHostPublicCards
+      tags: [directory]
+      summary: Get upcoming public cards for a host (used by embed widget)
+      parameters:
+        - name: hostSlug
+          in: path
+          required: true
+          schema: { type: string }
+      responses:
+        "200":
+          description: Host and upcoming cards
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/HostPublicCardsResponse"
+
+  /osm-places:
+    get:
+      operationId: listOsmPlaces
+      tags: [directory]
+      summary: Find OpenStreetMap Muslim places of worship without a Welcome Card
+      parameters:
+        - name: near
+          in: query
+          schema: { type: string }
+        - name: radius
+          in: query
+          schema: { type: number }
+        - name: zip
+          in: query
+          schema: { type: string }
+        - name: city
+          in: query
+          schema: { type: string }
+        - name: state
+          in: query
+          schema: { type: string }
+      responses:
+        "200":
+          description: Matching OSM places
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/OsmPlaceListResponse"
+
+  /iftar-time:
+    get:
+      operationId: getIftarTime
+      tags: [directory]
+      summary: Get cached Aladhan calculated iftar (Maghrib) time
+      parameters:
+        - name: lat
+          in: query
+          required: true
+          schema: { type: number }
+        - name: lon
+          in: query
+          required: true
+          schema: { type: number }
+        - name: date
+          in: query
+          schema: { type: string }
+        - name: method
+          in: query
+          schema: { type: integer }
+      responses:
+        "200":
+          description: Calculated sunset/iftar time
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/IftarTime"
+
+  /geocode:
+    get:
+      operationId: geocodeLocation
+      tags: [directory]
+      summary: Resolve a US ZIP code or address to coordinates
+      parameters:
+        - name: zip
+          in: query
+          schema: { type: string }
+        - name: address
+          in: query
+          schema: { type: string }
+      responses:
+        "200":
+          description: Geocoded coordinates
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/GeocodeResult"
+
+  /causes:
+    get:
+      operationId: listNearbyCauses
+      tags: [directory]
+      summary: Optional LaunchGood nearby causes (empty when unconfigured)
+      parameters:
+        - name: lat
+          in: query
+          schema: { type: number }
+        - name: lon
+          in: query
+          schema: { type: number }
+        - name: city
+          in: query
+          schema: { type: string }
+      responses:
+        "200":
+          description: Nearby causes
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CausesResponse"
+
+  /guides:
+    get:
+      operationId: listGuides
+      tags: [content]
+      summary: List first-time guides (approved only for public; all for admin)
+      responses:
+        "200":
+          description: Guides list
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/FirstTimeGuide"
+
+  /guides/{slug}:
+    get:
+      operationId: getGuide
+      tags: [content]
+      summary: Get a first-time guide by slug
+      parameters:
+        - name: slug
+          in: path
+          required: true
+          schema: { type: string }
+      responses:
+        "200":
+          description: Guide content
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/FirstTimeGuide"
+        "404":
+          description: Not found or pending review
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /ramadan-in-america:
+    get:
+      operationId: listRamadanInAmerica
+      tags: [content]
+      summary: List editor-entered sourced Ramadan in America entries
+      responses:
+        "200":
+          description: Sourced entries (ships empty)
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/RamadanInAmericaEntry"
+
+  /auth/register:
+    post:
+      operationId: registerHost
+      tags: [auth]
+      summary: Register a host account with email and password
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/RegisterInput"
+      responses:
+        "201":
+          description: Authenticated host user
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AuthUser"
+        "400":
+          description: Validation or conflict error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /auth/login:
+    post:
+      operationId: loginHost
+      tags: [auth]
+      summary: Sign in with email and password
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/LoginInput"
+      responses:
+        "200":
+          description: Authenticated host user
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AuthUser"
+        "401":
+          description: Invalid credentials
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /auth/magic-link:
+    post:
+      operationId: requestMagicLink
+      tags: [auth]
+      summary: Request a magic sign-in link via mailer interface
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/MagicLinkInput"
+      responses:
+        "200":
+          description: Magic link requested
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/MagicLinkResponse"
+
+  /auth/logout:
+    post:
+      operationId: logoutHost
+      tags: [auth]
+      summary: Sign out the current host session
+      responses:
+        "200":
+          description: Signed out
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/OkResponse"
+
+  /auth/me:
+    get:
+      operationId: getCurrentUser
+      tags: [auth]
+      summary: Get currently signed-in host user
+      responses:
+        "200":
+          description: Current user or null
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AuthMeResponse"
+
+  /host/cards:
+    get:
+      operationId: listHostCards
+      tags: [host]
+      summary: List cards, series, and aggregate counts owned by the signed-in host
+      responses:
+        "200":
+          description: Host dashboard payload
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/HostDashboardResponse"
+
+  /host/cards/{id}:
+    patch:
+      operationId: updateHostCard
+      tags: [host]
+      summary: Edit an owned Welcome Card
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CardUpdate"
+      responses:
+        "200":
+          description: Updated card
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/WelcomeCard"
+
+  /host/cards/{id}/duplicate:
+    post:
+      operationId: duplicateHostCard
+      tags: [host]
+      summary: Duplicate an owned Welcome Card into a new draft
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string }
+      responses:
+        "201":
+          description: Duplicated card
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/WelcomeCard"
+
+  /host/cards/{id}/confirm:
+    post:
+      operationId: confirmHostCard
+      tags: [host]
+      summary: Confirm or reconfirm an owned Welcome Card
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string }
+      responses:
+        "200":
+          description: Confirmed card
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/WelcomeCard"
+
+  /host/cards/{id}/cancel:
+    post:
+      operationId: cancelHostCard
+      tags: [host]
+      summary: Cancel an owned Welcome Card
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string }
+      responses:
+        "200":
+          description: Cancelled card
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/WelcomeCard"
+
+  /host/series:
+    post:
+      operationId: createCardSeries
+      tags: [host]
+      summary: Create a recurring series
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/SeriesInput"
+      responses:
+        "201":
+          description: Created series
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CardSeries"
+
+  /host/series/{id}/nights:
+    patch:
+      operationId: updateSeriesNights
+      tags: [host]
+      summary: Mark specific nights in a recurring series
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/SeriesNightsUpdate"
+      responses:
+        "200":
+          description: Updated series
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CardSeries"
+
+  /host/cards/{id}/requests:
+    get:
+      operationId: listHostCardRequests
+      tags: [host]
+      summary: List place requests for an owned card
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string }
+      responses:
+        "200":
+          description: Requests list
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/HostPlaceRequest"
+
+  /host/requests/{id}:
+    patch:
+      operationId: updateHostRequestStatus
+      tags: [host]
+      summary: Update status of a guest place request
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/RequestStatusUpdate"
+      responses:
+        "200":
+          description: Updated request
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/HostPlaceRequest"
+
+  /admin/guides/{slug}:
+    patch:
+      operationId: updateGuideStatus
+      tags: [host]
+      summary: Toggle a first-time guide between editor_review_pending and approved
+      parameters:
+        - name: slug
+          in: path
+          required: true
+          schema: { type: string }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/GuideStatusUpdate"
+      responses:
+        "200":
+          description: Updated guide
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/FirstTimeGuide"
+
+  /host/intake-assist:
+    post:
+      operationId: runIntakeAssist
+      tags: [host]
+      summary: Feature-flagged flyer text extractor proposing card fields and highlighting unknowns
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/IntakeAssistInput"
+      responses:
+        "200":
+          description: Proposed fields and unknown field list
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/IntakeAssistResult"
+
 components:
   schemas:
     HealthStatus:
       type: object
+      required: [status]
+      properties:
+        status: { type: string }
+
+    ErrorResponse:
+      type: object
+      required: [error]
+      properties:
+        error: { type: string }
+
+    OkResponse:
+      type: object
+      required: [ok]
+      properties:
+        ok: { type: boolean }
+
+    TrustStatus:
+      type: string
+      enum:
+        - listed_osm_unconfirmed
+        - sample
+        - draft
+        - host_confirmed
+        - needs_reconfirmation
+        - cancelled_expired
+
+    AccessibilityValue:
+      type: string
+      enum: [confirmed, not_yet_confirmed]
+
+    CardCounts:
+      type: object
+      required: [views, shares, calendarAdds, invitesCreated]
+      properties:
+        views: { type: integer }
+        shares: { type: integer }
+        calendarAdds: { type: integer }
+        invitesCreated: { type: integer }
+
+    IftarTime:
+      type: object
+      required: [maghribTime, dateLocal, method, methodLabel, disclaimer]
+      properties:
+        maghribTime: { type: string }
+        dateLocal: { type: string }
+        method: { type: integer }
+        methodLabel: { type: string }
+        timezone: { type: ["string", "null"] }
+        disclaimer: { type: string }
+
+    WelcomeCard:
+      type: object
+      required:
+        - id
+        - slug
+        - gatheringType
+        - title
+        - hostOrganization
+        - startsAt
+        - timezone
+        - recurrenceOption
+        - venueName
+        - publicAddress
+        - country
+        - locale
+        - whoIsWelcome
+        - registrationType
+        - requestsEnabled
+        - costType
+        - accessibilityStepFree
+        - accessibilityRestroom
+        - accessibilitySeating
+        - languages
+        - status
+        - isDemo
+        - trustStatus
+        - createdAt
+        - updatedAt
+      properties:
+        id: { type: string }
+        slug: { type: string }
+        hostId: { type: ["string", "null"] }
+        hostSlug: { type: ["string", "null"] }
+        seriesId: { type: ["string", "null"] }
+        gatheringType: { type: string }
+        title: { type: string }
+        hostOrganization: { type: string }
+        startsAt: { type: string }
+        endsAt: { type: ["string", "null"] }
+        timezone: { type: string }
+        recurrenceOption: { type: string }
+        venueName: { type: string }
+        publicAddress: { type: string }
+        city: { type: ["string", "null"] }
+        region: { type: ["string", "null"] }
+        postalCode: { type: ["string", "null"] }
+        country: { type: string }
+        locale: { type: string }
+        lat: { type: ["number", "null"] }
+        lon: { type: ["number", "null"] }
+        whoIsWelcome:
+          type: array
+          items: { type: string }
+        registrationType: { type: string }
+        registrationUrl: { type: ["string", "null"] }
+        requestsEnabled: { type: boolean }
+        costType: { type: string }
+        costNote: { type: ["string", "null"] }
+        arrivalNote: { type: ["string", "null"] }
+        entranceNote: { type: ["string", "null"] }
+        comingAloneNote: { type: ["string", "null"] }
+        welcomeContactRole: { type: ["string", "null"] }
+        dressNote: { type: ["string", "null"] }
+        childrenPolicy: { type: ["string", "null"] }
+        accessibilityStepFree:
+          $ref: "#/components/schemas/AccessibilityValue"
+        accessibilityRestroom:
+          $ref: "#/components/schemas/AccessibilityValue"
+        accessibilitySeating:
+          $ref: "#/components/schemas/AccessibilityValue"
+        foodDietaryNote: { type: ["string", "null"] }
+        languages:
+          type: array
+          items: { type: string }
+        parkingTransitNote: { type: ["string", "null"] }
+        publicContactChannel: { type: ["string", "null"] }
+        status: { type: string }
+        isDemo: { type: boolean }
+        confirmedAt: { type: ["string", "null"] }
+        keyFieldsUpdatedAt: { type: ["string", "null"] }
+        trustStatus:
+          $ref: "#/components/schemas/TrustStatus"
+        distanceMiles: { type: ["number", "null"] }
+        iftarTime:
+          oneOf:
+            - $ref: "#/components/schemas/IftarTime"
+            - type: "null"
+        counts:
+          $ref: "#/components/schemas/CardCounts"
+        createdAt: { type: string }
+        updatedAt: { type: string }
+
+    CardInput:
+      type: object
+      required:
+        - gatheringType
+        - title
+        - hostOrganization
+        - startsAt
+        - timezone
+        - venueName
+        - publicAddress
+      properties:
+        gatheringType: { type: string }
+        title: { type: string, minLength: 2 }
+        hostOrganization: { type: string, minLength: 2 }
+        startsAt: { type: string }
+        endsAt: { type: ["string", "null"] }
+        timezone: { type: string }
+        recurrenceOption: { type: string }
+        venueName: { type: string, minLength: 2 }
+        publicAddress: { type: string, minLength: 4 }
+        city: { type: ["string", "null"] }
+        region: { type: ["string", "null"] }
+        postalCode: { type: ["string", "null"] }
+        country: { type: string }
+        locale: { type: string }
+        lat: { type: ["number", "null"] }
+        lon: { type: ["number", "null"] }
+        whoIsWelcome:
+          type: array
+          items: { type: string }
+        registrationType: { type: string }
+        registrationUrl: { type: ["string", "null"] }
+        requestsEnabled: { type: boolean }
+        costType: { type: string }
+        costNote: { type: ["string", "null"] }
+        arrivalNote: { type: ["string", "null"] }
+        entranceNote: { type: ["string", "null"] }
+        comingAloneNote: { type: ["string", "null"] }
+        welcomeContactRole: { type: ["string", "null"] }
+        dressNote: { type: ["string", "null"] }
+        childrenPolicy: { type: ["string", "null"] }
+        accessibilityStepFree:
+          $ref: "#/components/schemas/AccessibilityValue"
+        accessibilityRestroom:
+          $ref: "#/components/schemas/AccessibilityValue"
+        accessibilitySeating:
+          $ref: "#/components/schemas/AccessibilityValue"
+        foodDietaryNote: { type: ["string", "null"] }
+        languages:
+          type: array
+          items: { type: string }
+        parkingTransitNote: { type: ["string", "null"] }
+        publicContactChannel: { type: ["string", "null"] }
+        publish: { type: boolean }
+
+    CardUpdate:
+      type: object
+      properties:
+        gatheringType: { type: string }
+        title: { type: string }
+        hostOrganization: { type: string }
+        startsAt: { type: string }
+        endsAt: { type: ["string", "null"] }
+        timezone: { type: string }
+        recurrenceOption: { type: string }
+        venueName: { type: string }
+        publicAddress: { type: string }
+        city: { type: ["string", "null"] }
+        region: { type: ["string", "null"] }
+        postalCode: { type: ["string", "null"] }
+        country: { type: string }
+        locale: { type: string }
+        whoIsWelcome:
+          type: array
+          items: { type: string }
+        registrationType: { type: string }
+        registrationUrl: { type: ["string", "null"] }
+        requestsEnabled: { type: boolean }
+        costType: { type: string }
+        costNote: { type: ["string", "null"] }
+        arrivalNote: { type: ["string", "null"] }
+        entranceNote: { type: ["string", "null"] }
+        comingAloneNote: { type: ["string", "null"] }
+        welcomeContactRole: { type: ["string", "null"] }
+        dressNote: { type: ["string", "null"] }
+        childrenPolicy: { type: ["string", "null"] }
+        accessibilityStepFree:
+          $ref: "#/components/schemas/AccessibilityValue"
+        accessibilityRestroom:
+          $ref: "#/components/schemas/AccessibilityValue"
+        accessibilitySeating:
+          $ref: "#/components/schemas/AccessibilityValue"
+        foodDietaryNote: { type: ["string", "null"] }
+        languages:
+          type: array
+          items: { type: string }
+        parkingTransitNote: { type: ["string", "null"] }
+        publicContactChannel: { type: ["string", "null"] }
+        status: { type: string }
+
+    CardListResponse:
+      type: object
+      required: [cards, total]
+      properties:
+        cards:
+          type: array
+          items:
+            $ref: "#/components/schemas/WelcomeCard"
+        total: { type: integer }
+        searchCenter:
+          oneOf:
+            - $ref: "#/components/schemas/GeocodeResult"
+            - type: "null"
+
+    CardEventInput:
+      type: object
+      required: [eventType]
+      properties:
+        eventType:
+          type: string
+          enum: [view, share, calendar_add, invite_created]
+
+    InviteInput:
+      type: object
+      required: [senderFirstName]
+      properties:
+        senderFirstName: { type: string, minLength: 1, maxLength: 60 }
+        note: { type: ["string", "null"], maxLength: 280 }
+        guideSlug: { type: ["string", "null"] }
+
+    Invite:
+      type: object
+      required: [token, cardId, senderFirstName, guideSlug, expiresAt, sharePath]
+      properties:
+        token: { type: string }
+        cardId: { type: string }
+        senderFirstName: { type: string }
+        note: { type: ["string", "null"] }
+        guideSlug: { type: string }
+        expiresAt: { type: string }
+        sharePath: { type: string }
+
+    InviteDetail:
+      type: object
+      required: [invite, card]
+      properties:
+        invite:
+          $ref: "#/components/schemas/Invite"
+        card:
+          $ref: "#/components/schemas/WelcomeCard"
+        guide:
+          oneOf:
+            - $ref: "#/components/schemas/FirstTimeGuide"
+            - type: "null"
+
+    PlaceRequestInput:
+      type: object
+      required: [idempotencyKey, guestName, contactValue, purposeAcknowledged]
+      properties:
+        idempotencyKey: { type: string, minLength: 8 }
+        guestName: { type: string, minLength: 1, maxLength: 80 }
+        contactValue: { type: string, minLength: 3, maxLength: 120 }
+        partySize: { type: integer, minimum: 1, maximum: 10 }
+        note: { type: ["string", "null"], maxLength: 280 }
+        purposeAcknowledged: { type: boolean }
+
+    PlaceRequestReceipt:
+      type: object
+      required: [id, cardId, receiptToken, status, deleteAfter, createdAt]
+      properties:
+        id: { type: string }
+        cardId: { type: string }
+        receiptToken: { type: string }
+        status:
+          type: string
+          enum: [submitted, confirmed, waitlisted, cancelled]
+        deleteAfter: { type: string }
+        createdAt: { type: string }
+
+    HostPlaceRequest:
+      type: object
+      required: [id, cardId, guestName, contactValue, partySize, status, deleteAfter, createdAt]
+      properties:
+        id: { type: string }
+        cardId: { type: string }
+        guestName: { type: string }
+        contactValue: { type: string }
+        partySize: { type: integer }
+        note: { type: ["string", "null"] }
+        status:
+          type: string
+          enum: [submitted, confirmed, waitlisted, cancelled]
+        deleteAfter: { type: string }
+        createdAt: { type: string }
+
+    RequestStatusUpdate:
+      type: object
+      required: [status]
       properties:
         status:
           type: string
-      required:
-        - status
+          enum: [submitted, confirmed, waitlisted, cancelled]
 
+    OsmPlace:
+      type: object
+      required: [osmId, name, lat, lon, trustStatus, trustLabel, lastImportedAt]
+      properties:
+        osmId: { type: string }
+        name: { type: string }
+        lat: { type: number }
+        lon: { type: number }
+        address: { type: ["string", "null"] }
+        city: { type: ["string", "null"] }
+        region: { type: ["string", "null"] }
+        postalCode: { type: ["string", "null"] }
+        country: { type: string }
+        distanceMiles: { type: ["number", "null"] }
+        trustStatus:
+          $ref: "#/components/schemas/TrustStatus"
+        trustLabel: { type: string }
+        lastImportedAt: { type: string }
+
+    OsmPlaceListResponse:
+      type: object
+      required: [places, total, attribution]
+      properties:
+        places:
+          type: array
+          items:
+            $ref: "#/components/schemas/OsmPlace"
+        total: { type: integer }
+        attribution: { type: string }
+
+    GeocodeResult:
+      type: object
+      required: [lat, lon, label, source]
+      properties:
+        lat: { type: number }
+        lon: { type: number }
+        label: { type: string }
+        city: { type: ["string", "null"] }
+        region: { type: ["string", "null"] }
+        postalCode: { type: ["string", "null"] }
+        source: { type: string }
+
+    CauseItem:
+      type: object
+      required: [id, title, url]
+      properties:
+        id: { type: string }
+        title: { type: string }
+        summary: { type: ["string", "null"] }
+        url: { type: string }
+        location: { type: ["string", "null"] }
+
+    CausesResponse:
+      type: object
+      required: [configured, causes, attribution]
+      properties:
+        configured: { type: boolean }
+        causes:
+          type: array
+          items:
+            $ref: "#/components/schemas/CauseItem"
+        attribution: { type: string }
+
+    FirstTimeGuide:
+      type: object
+      required: [slug, title, summary, bodyMarkdown, status, updatedAt]
+      properties:
+        slug: { type: string }
+        title: { type: string }
+        summary: { type: string }
+        bodyMarkdown: { type: string }
+        status:
+          type: string
+          enum: [editor_review_pending, approved]
+        approvedAt: { type: ["string", "null"] }
+        updatedAt: { type: string }
+
+    GuideStatusUpdate:
+      type: object
+      required: [status]
+      properties:
+        status:
+          type: string
+          enum: [editor_review_pending, approved]
+
+    RamadanInAmericaEntry:
+      type: object
+      required: [id, title, summary, sourceUrl, sourceLabel]
+      properties:
+        id: { type: string }
+        title: { type: string }
+        summary: { type: string }
+        sourceUrl: { type: string }
+        sourceLabel: { type: string }
+        publishedAt: { type: ["string", "null"] }
+
+    RegisterInput:
+      type: object
+      required: [email, password, organizationName]
+      properties:
+        email: { type: string, format: email }
+        password: { type: string, minLength: 8 }
+        organizationName: { type: string, minLength: 2 }
+
+    LoginInput:
+      type: object
+      required: [email, password]
+      properties:
+        email: { type: string, format: email }
+        password: { type: string, minLength: 1 }
+
+    MagicLinkInput:
+      type: object
+      required: [email]
+      properties:
+        email: { type: string, format: email }
+
+    MagicLinkResponse:
+      type: object
+      required: [ok, message]
+      properties:
+        ok: { type: boolean }
+        message: { type: string }
+
+    AuthUser:
+      type: object
+      required: [id, email, role, hostId, hostName, hostSlug, isDemo]
+      properties:
+        id: { type: string }
+        email: { type: string }
+        role:
+          type: string
+          enum: [host, admin]
+        hostId: { type: string }
+        hostName: { type: string }
+        hostSlug: { type: string }
+        isDemo: { type: boolean }
+
+    AuthMeResponse:
+      type: object
+      required: [user, intakeAssistEnabled]
+      properties:
+        user:
+          oneOf:
+            - $ref: "#/components/schemas/AuthUser"
+            - type: "null"
+        intakeAssistEnabled: { type: boolean }
+
+    CardSeries:
+      type: object
+      required: [id, hostId, title, recurrencePattern, startDate, endDate, timezone, nightOverrides]
+      properties:
+        id: { type: string }
+        hostId: { type: string }
+        title: { type: string }
+        recurrencePattern: { type: string }
+        startDate: { type: string }
+        endDate: { type: string }
+        timezone: { type: string }
+        nightOverrides:
+          type: object
+          additionalProperties:
+            type: string
+
+    SeriesInput:
+      type: object
+      required: [title, recurrencePattern, startDate, endDate, timezone]
+      properties:
+        title: { type: string, minLength: 2 }
+        recurrencePattern: { type: string }
+        startDate: { type: string }
+        endDate: { type: string }
+        timezone: { type: string }
+
+    SeriesNightsUpdate:
+      type: object
+      required: [nightOverrides]
+      properties:
+        nightOverrides:
+          type: object
+          additionalProperties:
+            type: string
+
+    HostDashboardResponse:
+      type: object
+      required: [host, cards, series, guides, intakeAssistEnabled]
+      properties:
+        host:
+          $ref: "#/components/schemas/AuthUser"
+        cards:
+          type: array
+          items:
+            $ref: "#/components/schemas/WelcomeCard"
+        series:
+          type: array
+          items:
+            $ref: "#/components/schemas/CardSeries"
+        guides:
+          type: array
+          items:
+            $ref: "#/components/schemas/FirstTimeGuide"
+        intakeAssistEnabled: { type: boolean }
+
+    HostPublicCardsResponse:
+      type: object
+      required: [hostName, hostSlug, cards]
+      properties:
+        hostName: { type: string }
+        hostSlug: { type: string }
+        cards:
+          type: array
+          items:
+            $ref: "#/components/schemas/WelcomeCard"
+
+    IntakeAssistInput:
+      type: object
+      required: [rawText]
+      properties:
+        rawText: { type: string, minLength: 10, maxLength: 6000 }
+
+    IntakeAssistResult:
+      type: object
+      required: [proposed, unknowns]
+      properties:
+        proposed:
+          type: object
+          additionalProperties: true
+        unknowns:
+          type: array
+          items: { type: string }

@@ -1,0 +1,62 @@
+import { pgTable, text, integer, timestamp, doublePrecision, date, uniqueIndex, uuid } from "drizzle-orm/pg-core";
+
+export const osmPlacesTable = pgTable("osm_places", {
+  osmId: text("osm_id").primaryKey(),
+  name: text("name").notNull(),
+  lat: doublePrecision("lat").notNull(),
+  lon: doublePrecision("lon").notNull(),
+  address: text("address"),
+  city: text("city"),
+  region: text("region"),
+  postalCode: text("postal_code"),
+  country: text("country").notNull().default("US"),
+  timezone: text("timezone"),
+  lastImportedAt: timestamp("last_imported_at", { withTimezone: true }).notNull().defaultNow(),
+});
+
+export const iftarTimeCacheTable = pgTable(
+  "iftar_time_cache",
+  {
+    id: uuid("id").defaultRandom().primaryKey(),
+    latRounded: text("lat_rounded").notNull(),
+    lonRounded: text("lon_rounded").notNull(),
+    dateLocal: date("date_local", { mode: "string" }).notNull(),
+    method: integer("method").notNull().default(2),
+    maghribTime: text("maghrib_time").notNull(),
+    timezone: text("timezone"),
+    fetchedAt: timestamp("fetched_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (table) => [
+    uniqueIndex("iftar_cache_lookup_idx").on(
+      table.latRounded,
+      table.lonRounded,
+      table.dateLocal,
+      table.method,
+    ),
+  ],
+);
+
+export const firstTimeGuidesTable = pgTable("first_time_guides", {
+  slug: text("slug").primaryKey(),
+  title: text("title").notNull(),
+  summary: text("summary").notNull(),
+  bodyMarkdown: text("body_markdown").notNull(),
+  status: text("status").notNull().default("editor_review_pending"), // editor_review_pending | approved
+  approvedAt: timestamp("approved_at", { withTimezone: true }),
+  updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow().$onUpdate(() => new Date()),
+});
+
+export const ramadanInAmericaTable = pgTable("ramadan_in_america_entries", {
+  id: uuid("id").defaultRandom().primaryKey(),
+  title: text("title").notNull(),
+  summary: text("summary").notNull(),
+  sourceUrl: text("source_url").notNull(),
+  sourceLabel: text("source_label").notNull(),
+  publishedAt: timestamp("published_at", { withTimezone: true }),
+  createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+});
+
+export type OsmPlaceRow = typeof osmPlacesTable.$inferSelect;
+export type IftarTimeCacheRow = typeof iftarTimeCacheTable.$inferSelect;
+export type FirstTimeGuideRow = typeof firstTimeGuidesTable.$inferSelect;
+export type RamadanInAmericaRow = typeof ramadanInAmericaTable.$inferSelect;
