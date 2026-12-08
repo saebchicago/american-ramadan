@@ -81,6 +81,17 @@ export const WelcomeCardVenueType = {
   private_home: 'private_home',
 } as const;
 
+export type WelcomeCardRamadanStartBasis = typeof WelcomeCardRamadanStartBasis[keyof typeof WelcomeCardRamadanStartBasis];
+
+
+export const WelcomeCardRamadanStartBasis = {
+  follow_saudi: 'follow_saudi',
+  local_sighting: 'local_sighting',
+  national_authority: 'national_authority',
+  calculation: 'calculation',
+  host_date: 'host_date',
+} as const;
+
 /**
  * @nullable
  */
@@ -136,11 +147,21 @@ export interface WelcomeCard {
   /** @nullable */
   city?: string | null;
   /** @nullable */
-  region?: string | null;
+  region: string | null;
   /** @nullable */
   postalCode?: string | null;
   country: string;
+  /** @pattern ^[A-Z]{2}$ */
+  countryCode: string;
   locale: string;
+  /** @minimum 1 */
+  prayerMethod: number;
+  ramadanStartBasis: WelcomeCardRamadanStartBasis;
+  /**
+     * @nullable
+     * @pattern ^\d{4}-\d{2}-\d{2}$
+     */
+  ramadanStartDate: string | null;
   /** @nullable */
   lat?: number | null;
   /** @nullable */
@@ -208,6 +229,17 @@ export const CardInputVenueType = {
   private_home: 'private_home',
 } as const;
 
+export type CardInputRamadanStartBasis = typeof CardInputRamadanStartBasis[keyof typeof CardInputRamadanStartBasis];
+
+
+export const CardInputRamadanStartBasis = {
+  follow_saudi: 'follow_saudi',
+  local_sighting: 'local_sighting',
+  national_authority: 'national_authority',
+  calculation: 'calculation',
+  host_date: 'host_date',
+} as const;
+
 /**
  * @nullable
  */
@@ -244,7 +276,17 @@ export interface CardInput {
   /** @nullable */
   postalCode?: string | null;
   country?: string;
+  /** @pattern ^[A-Z]{2}$ */
+  countryCode?: string;
   locale?: string;
+  /** @minimum 1 */
+  prayerMethod?: number;
+  ramadanStartBasis?: CardInputRamadanStartBasis;
+  /**
+     * @nullable
+     * @pattern ^\d{4}-\d{2}-\d{2}$
+     */
+  ramadanStartDate?: string | null;
   /** @nullable */
   lat?: number | null;
   /** @nullable */
@@ -298,6 +340,17 @@ export const CardUpdateVenueType = {
   private_home: 'private_home',
 } as const;
 
+export type CardUpdateRamadanStartBasis = typeof CardUpdateRamadanStartBasis[keyof typeof CardUpdateRamadanStartBasis];
+
+
+export const CardUpdateRamadanStartBasis = {
+  follow_saudi: 'follow_saudi',
+  local_sighting: 'local_sighting',
+  national_authority: 'national_authority',
+  calculation: 'calculation',
+  host_date: 'host_date',
+} as const;
+
 /**
  * @nullable
  */
@@ -331,7 +384,17 @@ export interface CardUpdate {
   /** @nullable */
   postalCode?: string | null;
   country?: string;
+  /** @pattern ^[A-Z]{2}$ */
+  countryCode?: string;
   locale?: string;
+  /** @minimum 1 */
+  prayerMethod?: number;
+  ramadanStartBasis?: CardUpdateRamadanStartBasis;
+  /**
+     * @nullable
+     * @pattern ^\d{4}-\d{2}-\d{2}$
+     */
+  ramadanStartDate?: string | null;
   whoIsWelcome?: string[];
   registrationType?: string;
   /** @nullable */

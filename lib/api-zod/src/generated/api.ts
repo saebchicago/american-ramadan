@@ -36,6 +36,10 @@ export const ListCardsQueryParams = zod.object({
   "include_sample": zod.coerce.boolean().optional()
 })
 
+export const listCardsResponseCardsItemCountryCodeRegExp = new RegExp('^[A-Z]{2}$');
+export const listCardsResponseCardsItemPrayerMethodMin = 1;
+
+export const listCardsResponseCardsItemRamadanStartDateRegExp = new RegExp('^\\d{4}-\\d{2}-\\d{2}$');
 export const listCardsResponseCardsItemBelongingSummaryResponseCountMin = 5;
 
 export const listCardsResponseCardsItemBelongingSummaryWelcomeAverageMin = 1;
@@ -64,10 +68,14 @@ export const ListCardsResponse = zod.object({
   "venueName": zod.string(),
   "publicAddress": zod.string(),
   "city": zod.string().nullish(),
-  "region": zod.string().nullish(),
+  "region": zod.string().nullable(),
   "postalCode": zod.string().nullish(),
   "country": zod.string(),
+  "countryCode": zod.string().regex(listCardsResponseCardsItemCountryCodeRegExp),
   "locale": zod.string(),
+  "prayerMethod": zod.int().min(listCardsResponseCardsItemPrayerMethodMin),
+  "ramadanStartBasis": zod.enum(['follow_saudi', 'local_sighting', 'national_authority', 'calculation', 'host_date']),
+  "ramadanStartDate": zod.string().regex(listCardsResponseCardsItemRamadanStartDateRegExp).nullable(),
   "lat": zod.number().nullish(),
   "lon": zod.number().nullish(),
   "whoIsWelcome": zod.array(zod.string()),
@@ -143,6 +151,10 @@ export const createCardBodyHostOrganizationMin = 2;
 
 export const createCardBodyVenueNameMin = 2;
 
+export const createCardBodyCountryCodeRegExp = new RegExp('^[A-Z]{2}$');
+export const createCardBodyPrayerMethodMin = 1;
+
+export const createCardBodyRamadanStartDateRegExp = new RegExp('^\\d{4}-\\d{2}-\\d{2}$');
 
 
 export const CreateCardBody = zod.object({
@@ -160,7 +172,11 @@ export const CreateCardBody = zod.object({
   "region": zod.string().nullish(),
   "postalCode": zod.string().nullish(),
   "country": zod.string().optional(),
+  "countryCode": zod.string().regex(createCardBodyCountryCodeRegExp).optional(),
   "locale": zod.string().optional(),
+  "prayerMethod": zod.int().min(createCardBodyPrayerMethodMin).optional(),
+  "ramadanStartBasis": zod.enum(['follow_saudi', 'local_sighting', 'national_authority', 'calculation', 'host_date']).optional(),
+  "ramadanStartDate": zod.string().regex(createCardBodyRamadanStartDateRegExp).nullish(),
   "lat": zod.number().nullish(),
   "lon": zod.number().nullish(),
   "whoIsWelcome": zod.array(zod.string()).optional(),
@@ -189,6 +205,10 @@ export const CreateCardBody = zod.object({
   "publish": zod.boolean().optional()
 })
 
+export const createCardResponseCountryCodeRegExp = new RegExp('^[A-Z]{2}$');
+export const createCardResponsePrayerMethodMin = 1;
+
+export const createCardResponseRamadanStartDateRegExp = new RegExp('^\\d{4}-\\d{2}-\\d{2}$');
 export const createCardResponseBelongingSummaryResponseCountMin = 5;
 
 export const createCardResponseBelongingSummaryWelcomeAverageMin = 1;
@@ -216,10 +236,14 @@ export const CreateCardResponse = zod.object({
   "venueName": zod.string(),
   "publicAddress": zod.string(),
   "city": zod.string().nullish(),
-  "region": zod.string().nullish(),
+  "region": zod.string().nullable(),
   "postalCode": zod.string().nullish(),
   "country": zod.string(),
+  "countryCode": zod.string().regex(createCardResponseCountryCodeRegExp),
   "locale": zod.string(),
+  "prayerMethod": zod.int().min(createCardResponsePrayerMethodMin),
+  "ramadanStartBasis": zod.enum(['follow_saudi', 'local_sighting', 'national_authority', 'calculation', 'host_date']),
+  "ramadanStartDate": zod.string().regex(createCardResponseRamadanStartDateRegExp).nullable(),
   "lat": zod.number().nullish(),
   "lon": zod.number().nullish(),
   "whoIsWelcome": zod.array(zod.string()),
@@ -282,6 +306,10 @@ export const GetCardParams = zod.object({
   "idOrSlug": zod.coerce.string()
 })
 
+export const getCardResponseCountryCodeRegExp = new RegExp('^[A-Z]{2}$');
+export const getCardResponsePrayerMethodMin = 1;
+
+export const getCardResponseRamadanStartDateRegExp = new RegExp('^\\d{4}-\\d{2}-\\d{2}$');
 export const getCardResponseBelongingSummaryResponseCountMin = 5;
 
 export const getCardResponseBelongingSummaryWelcomeAverageMin = 1;
@@ -309,10 +337,14 @@ export const GetCardResponse = zod.object({
   "venueName": zod.string(),
   "publicAddress": zod.string(),
   "city": zod.string().nullish(),
-  "region": zod.string().nullish(),
+  "region": zod.string().nullable(),
   "postalCode": zod.string().nullish(),
   "country": zod.string(),
+  "countryCode": zod.string().regex(getCardResponseCountryCodeRegExp),
   "locale": zod.string(),
+  "prayerMethod": zod.int().min(getCardResponsePrayerMethodMin),
+  "ramadanStartBasis": zod.enum(['follow_saudi', 'local_sighting', 'national_authority', 'calculation', 'host_date']),
+  "ramadanStartDate": zod.string().regex(getCardResponseRamadanStartDateRegExp).nullable(),
   "lat": zod.number().nullish(),
   "lon": zod.number().nullish(),
   "whoIsWelcome": zod.array(zod.string()),
@@ -452,6 +484,10 @@ export const GetInviteParams = zod.object({
   "token": zod.coerce.string()
 })
 
+export const getInviteResponseCardCountryCodeRegExp = new RegExp('^[A-Z]{2}$');
+export const getInviteResponseCardPrayerMethodMin = 1;
+
+export const getInviteResponseCardRamadanStartDateRegExp = new RegExp('^\\d{4}-\\d{2}-\\d{2}$');
 export const getInviteResponseCardBelongingSummaryResponseCountMin = 5;
 
 export const getInviteResponseCardBelongingSummaryWelcomeAverageMin = 1;
@@ -489,10 +525,14 @@ export const GetInviteResponse = zod.object({
   "venueName": zod.string(),
   "publicAddress": zod.string(),
   "city": zod.string().nullish(),
-  "region": zod.string().nullish(),
+  "region": zod.string().nullable(),
   "postalCode": zod.string().nullish(),
   "country": zod.string(),
+  "countryCode": zod.string().regex(getInviteResponseCardCountryCodeRegExp),
   "locale": zod.string(),
+  "prayerMethod": zod.int().min(getInviteResponseCardPrayerMethodMin),
+  "ramadanStartBasis": zod.enum(['follow_saudi', 'local_sighting', 'national_authority', 'calculation', 'host_date']),
+  "ramadanStartDate": zod.string().regex(getInviteResponseCardRamadanStartDateRegExp).nullable(),
   "lat": zod.number().nullish(),
   "lon": zod.number().nullish(),
   "whoIsWelcome": zod.array(zod.string()),
@@ -623,6 +663,10 @@ export const GetHostPublicCardsParams = zod.object({
   "hostSlug": zod.coerce.string()
 })
 
+export const getHostPublicCardsResponseCardsItemCountryCodeRegExp = new RegExp('^[A-Z]{2}$');
+export const getHostPublicCardsResponseCardsItemPrayerMethodMin = 1;
+
+export const getHostPublicCardsResponseCardsItemRamadanStartDateRegExp = new RegExp('^\\d{4}-\\d{2}-\\d{2}$');
 export const getHostPublicCardsResponseCardsItemBelongingSummaryResponseCountMin = 5;
 
 export const getHostPublicCardsResponseCardsItemBelongingSummaryWelcomeAverageMin = 1;
@@ -653,10 +697,14 @@ export const GetHostPublicCardsResponse = zod.object({
   "venueName": zod.string(),
   "publicAddress": zod.string(),
   "city": zod.string().nullish(),
-  "region": zod.string().nullish(),
+  "region": zod.string().nullable(),
   "postalCode": zod.string().nullish(),
   "country": zod.string(),
+  "countryCode": zod.string().regex(getHostPublicCardsResponseCardsItemCountryCodeRegExp),
   "locale": zod.string(),
+  "prayerMethod": zod.int().min(getHostPublicCardsResponseCardsItemPrayerMethodMin),
+  "ramadanStartBasis": zod.enum(['follow_saudi', 'local_sighting', 'national_authority', 'calculation', 'host_date']),
+  "ramadanStartDate": zod.string().regex(getHostPublicCardsResponseCardsItemRamadanStartDateRegExp).nullable(),
   "lat": zod.number().nullish(),
   "lon": zod.number().nullish(),
   "whoIsWelcome": zod.array(zod.string()),
@@ -944,6 +992,10 @@ export const GetCurrentUserResponse = zod.object({
 /**
  * @summary List cards, series, and aggregate counts owned by the signed-in host
  */
+export const listHostCardsResponseCardsItemCountryCodeRegExp = new RegExp('^[A-Z]{2}$');
+export const listHostCardsResponseCardsItemPrayerMethodMin = 1;
+
+export const listHostCardsResponseCardsItemRamadanStartDateRegExp = new RegExp('^\\d{4}-\\d{2}-\\d{2}$');
 export const listHostCardsResponseCardsItemBelongingSummaryResponseCountMin = 5;
 
 export const listHostCardsResponseCardsItemBelongingSummaryWelcomeAverageMin = 1;
@@ -981,10 +1033,14 @@ export const ListHostCardsResponse = zod.object({
   "venueName": zod.string(),
   "publicAddress": zod.string(),
   "city": zod.string().nullish(),
-  "region": zod.string().nullish(),
+  "region": zod.string().nullable(),
   "postalCode": zod.string().nullish(),
   "country": zod.string(),
+  "countryCode": zod.string().regex(listHostCardsResponseCardsItemCountryCodeRegExp),
   "locale": zod.string(),
+  "prayerMethod": zod.int().min(listHostCardsResponseCardsItemPrayerMethodMin),
+  "ramadanStartBasis": zod.enum(['follow_saudi', 'local_sighting', 'national_authority', 'calculation', 'host_date']),
+  "ramadanStartDate": zod.string().regex(listHostCardsResponseCardsItemRamadanStartDateRegExp).nullable(),
   "lat": zod.number().nullish(),
   "lon": zod.number().nullish(),
   "whoIsWelcome": zod.array(zod.string()),
@@ -1068,6 +1124,12 @@ export const UpdateHostCardParams = zod.object({
   "id": zod.coerce.string()
 })
 
+export const updateHostCardBodyCountryCodeRegExp = new RegExp('^[A-Z]{2}$');
+export const updateHostCardBodyPrayerMethodMin = 1;
+
+export const updateHostCardBodyRamadanStartDateRegExp = new RegExp('^\\d{4}-\\d{2}-\\d{2}$');
+
+
 export const UpdateHostCardBody = zod.object({
   "gatheringType": zod.string().optional(),
   "title": zod.string().optional(),
@@ -1083,7 +1145,11 @@ export const UpdateHostCardBody = zod.object({
   "region": zod.string().nullish(),
   "postalCode": zod.string().nullish(),
   "country": zod.string().optional(),
+  "countryCode": zod.string().regex(updateHostCardBodyCountryCodeRegExp).optional(),
   "locale": zod.string().optional(),
+  "prayerMethod": zod.int().min(updateHostCardBodyPrayerMethodMin).optional(),
+  "ramadanStartBasis": zod.enum(['follow_saudi', 'local_sighting', 'national_authority', 'calculation', 'host_date']).optional(),
+  "ramadanStartDate": zod.string().regex(updateHostCardBodyRamadanStartDateRegExp).nullish(),
   "whoIsWelcome": zod.array(zod.string()).optional(),
   "registrationType": zod.string().optional(),
   "registrationUrl": zod.string().nullish(),
@@ -1110,6 +1176,10 @@ export const UpdateHostCardBody = zod.object({
   "status": zod.string().optional()
 })
 
+export const updateHostCardResponseCountryCodeRegExp = new RegExp('^[A-Z]{2}$');
+export const updateHostCardResponsePrayerMethodMin = 1;
+
+export const updateHostCardResponseRamadanStartDateRegExp = new RegExp('^\\d{4}-\\d{2}-\\d{2}$');
 export const updateHostCardResponseBelongingSummaryResponseCountMin = 5;
 
 export const updateHostCardResponseBelongingSummaryWelcomeAverageMin = 1;
@@ -1137,10 +1207,14 @@ export const UpdateHostCardResponse = zod.object({
   "venueName": zod.string(),
   "publicAddress": zod.string(),
   "city": zod.string().nullish(),
-  "region": zod.string().nullish(),
+  "region": zod.string().nullable(),
   "postalCode": zod.string().nullish(),
   "country": zod.string(),
+  "countryCode": zod.string().regex(updateHostCardResponseCountryCodeRegExp),
   "locale": zod.string(),
+  "prayerMethod": zod.int().min(updateHostCardResponsePrayerMethodMin),
+  "ramadanStartBasis": zod.enum(['follow_saudi', 'local_sighting', 'national_authority', 'calculation', 'host_date']),
+  "ramadanStartDate": zod.string().regex(updateHostCardResponseRamadanStartDateRegExp).nullable(),
   "lat": zod.number().nullish(),
   "lon": zod.number().nullish(),
   "whoIsWelcome": zod.array(zod.string()),
@@ -1203,6 +1277,10 @@ export const DuplicateHostCardParams = zod.object({
   "id": zod.coerce.string()
 })
 
+export const duplicateHostCardResponseCountryCodeRegExp = new RegExp('^[A-Z]{2}$');
+export const duplicateHostCardResponsePrayerMethodMin = 1;
+
+export const duplicateHostCardResponseRamadanStartDateRegExp = new RegExp('^\\d{4}-\\d{2}-\\d{2}$');
 export const duplicateHostCardResponseBelongingSummaryResponseCountMin = 5;
 
 export const duplicateHostCardResponseBelongingSummaryWelcomeAverageMin = 1;
@@ -1230,10 +1308,14 @@ export const DuplicateHostCardResponse = zod.object({
   "venueName": zod.string(),
   "publicAddress": zod.string(),
   "city": zod.string().nullish(),
-  "region": zod.string().nullish(),
+  "region": zod.string().nullable(),
   "postalCode": zod.string().nullish(),
   "country": zod.string(),
+  "countryCode": zod.string().regex(duplicateHostCardResponseCountryCodeRegExp),
   "locale": zod.string(),
+  "prayerMethod": zod.int().min(duplicateHostCardResponsePrayerMethodMin),
+  "ramadanStartBasis": zod.enum(['follow_saudi', 'local_sighting', 'national_authority', 'calculation', 'host_date']),
+  "ramadanStartDate": zod.string().regex(duplicateHostCardResponseRamadanStartDateRegExp).nullable(),
   "lat": zod.number().nullish(),
   "lon": zod.number().nullish(),
   "whoIsWelcome": zod.array(zod.string()),
@@ -1296,6 +1378,10 @@ export const ConfirmHostCardParams = zod.object({
   "id": zod.coerce.string()
 })
 
+export const confirmHostCardResponseCountryCodeRegExp = new RegExp('^[A-Z]{2}$');
+export const confirmHostCardResponsePrayerMethodMin = 1;
+
+export const confirmHostCardResponseRamadanStartDateRegExp = new RegExp('^\\d{4}-\\d{2}-\\d{2}$');
 export const confirmHostCardResponseBelongingSummaryResponseCountMin = 5;
 
 export const confirmHostCardResponseBelongingSummaryWelcomeAverageMin = 1;
@@ -1323,10 +1409,14 @@ export const ConfirmHostCardResponse = zod.object({
   "venueName": zod.string(),
   "publicAddress": zod.string(),
   "city": zod.string().nullish(),
-  "region": zod.string().nullish(),
+  "region": zod.string().nullable(),
   "postalCode": zod.string().nullish(),
   "country": zod.string(),
+  "countryCode": zod.string().regex(confirmHostCardResponseCountryCodeRegExp),
   "locale": zod.string(),
+  "prayerMethod": zod.int().min(confirmHostCardResponsePrayerMethodMin),
+  "ramadanStartBasis": zod.enum(['follow_saudi', 'local_sighting', 'national_authority', 'calculation', 'host_date']),
+  "ramadanStartDate": zod.string().regex(confirmHostCardResponseRamadanStartDateRegExp).nullable(),
   "lat": zod.number().nullish(),
   "lon": zod.number().nullish(),
   "whoIsWelcome": zod.array(zod.string()),
@@ -1389,6 +1479,10 @@ export const CancelHostCardParams = zod.object({
   "id": zod.coerce.string()
 })
 
+export const cancelHostCardResponseCountryCodeRegExp = new RegExp('^[A-Z]{2}$');
+export const cancelHostCardResponsePrayerMethodMin = 1;
+
+export const cancelHostCardResponseRamadanStartDateRegExp = new RegExp('^\\d{4}-\\d{2}-\\d{2}$');
 export const cancelHostCardResponseBelongingSummaryResponseCountMin = 5;
 
 export const cancelHostCardResponseBelongingSummaryWelcomeAverageMin = 1;
@@ -1416,10 +1510,14 @@ export const CancelHostCardResponse = zod.object({
   "venueName": zod.string(),
   "publicAddress": zod.string(),
   "city": zod.string().nullish(),
-  "region": zod.string().nullish(),
+  "region": zod.string().nullable(),
   "postalCode": zod.string().nullish(),
   "country": zod.string(),
+  "countryCode": zod.string().regex(cancelHostCardResponseCountryCodeRegExp),
   "locale": zod.string(),
+  "prayerMethod": zod.int().min(cancelHostCardResponsePrayerMethodMin),
+  "ramadanStartBasis": zod.enum(['follow_saudi', 'local_sighting', 'national_authority', 'calculation', 'host_date']),
+  "ramadanStartDate": zod.string().regex(cancelHostCardResponseRamadanStartDateRegExp).nullable(),
   "lat": zod.number().nullish(),
   "lon": zod.number().nullish(),
   "whoIsWelcome": zod.array(zod.string()),

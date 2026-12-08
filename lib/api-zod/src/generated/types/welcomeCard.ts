@@ -11,6 +11,7 @@ import type { IftarTime } from './iftarTime';
 import type { TrustStatus } from './trustStatus';
 import type { WelcomeCardBelongingSummary } from './welcomeCardBelongingSummary';
 import type { WelcomeCardFoodSource } from './welcomeCardFoodSource';
+import type { WelcomeCardRamadanStartBasis } from './welcomeCardRamadanStartBasis';
 import type { WelcomeCardVenueType } from './welcomeCardVenueType';
 
 export interface WelcomeCard {
@@ -36,11 +37,21 @@ export interface WelcomeCard {
   /** @nullable */
   city?: string | null;
   /** @nullable */
-  region?: string | null;
+  region: string | null;
   /** @nullable */
   postalCode?: string | null;
   country: string;
+  /** @pattern ^[A-Z]{2}$ */
+  countryCode: string;
   locale: string;
+  /** @minimum 1 */
+  prayerMethod: number;
+  ramadanStartBasis: WelcomeCardRamadanStartBasis;
+  /**
+     * @nullable
+     * @pattern ^\d{4}-\d{2}-\d{2}$
+     */
+  ramadanStartDate: string | null;
   /** @nullable */
   lat?: number | null;
   /** @nullable */

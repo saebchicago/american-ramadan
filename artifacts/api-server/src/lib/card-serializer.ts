@@ -62,7 +62,7 @@ export async function serializeCard(
   let iftarTime = null;
   if (opts?.includeIftar && card.lat !== null && card.lon !== null) {
     const localDate = dateInTimeZone(new Date(card.startsAt), card.timezone);
-    iftarTime = await getCachedIftarTime(card.lat, card.lon, localDate, 2);
+    iftarTime = await getCachedIftarTime(card.lat, card.lon, localDate, card.prayerMethod);
   }
 
   return {
@@ -85,7 +85,11 @@ export async function serializeCard(
     region: card.region,
     postalCode: card.venueType === "private_home" && !opts?.includePrivateDetails ? null : card.postalCode,
     country: card.country,
+    countryCode: card.countryCode,
     locale: card.locale,
+    prayerMethod: card.prayerMethod,
+    ramadanStartBasis: card.ramadanStartBasis,
+    ramadanStartDate: card.ramadanStartDate,
     secondaryLanguage: card.secondaryLanguage ?? null,
     lat: card.venueType === "private_home" && !opts?.includePrivateDetails ? null : card.lat,
     lon: card.venueType === "private_home" && !opts?.includePrivateDetails ? null : card.lon,

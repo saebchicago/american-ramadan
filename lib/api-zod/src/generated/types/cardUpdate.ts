@@ -7,6 +7,7 @@
  */
 import type { AccessibilityValue } from './accessibilityValue';
 import type { CardUpdateFoodSource } from './cardUpdateFoodSource';
+import type { CardUpdateRamadanStartBasis } from './cardUpdateRamadanStartBasis';
 import type { CardUpdateVenueType } from './cardUpdateVenueType';
 
 export interface CardUpdate {
@@ -28,7 +29,17 @@ export interface CardUpdate {
   /** @nullable */
   postalCode?: string | null;
   country?: string;
+  /** @pattern ^[A-Z]{2}$ */
+  countryCode?: string;
   locale?: string;
+  /** @minimum 1 */
+  prayerMethod?: number;
+  ramadanStartBasis?: CardUpdateRamadanStartBasis;
+  /**
+     * @nullable
+     * @pattern ^\d{4}-\d{2}-\d{2}$
+     */
+  ramadanStartDate?: string | null;
   whoIsWelcome?: string[];
   registrationType?: string;
   /** @nullable */

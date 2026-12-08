@@ -13,6 +13,7 @@ import { roundCellKey } from "../lib/wikipedia";
 import { dateInTimeZone } from "../lib/local-date";
 import { hashDeviceToken, isDeviceTokenHash } from "../lib/belonging";
 import { getShareImageVenueText } from "../lib/share-image";
+import { COUNTRIES, defaultCardRamadanStartBasis, getEnabledCountryConfig, resolveCardRamadanStartBasis } from "../config/countries";
 
 test("card local date keeps a 7 PM Los Angeles event on its local day", () => {
   assert.equal(dateInTimeZone(new Date("2027-02-13T03:00:00.000Z"), "America/Los_Angeles"), "2027-02-12");
@@ -23,6 +24,21 @@ test("belonging device identifiers are stored as hashes, not raw tokens", () => 
   assert.equal(tokenHash.length, 64);
   assert.ok(isDeviceTokenHash(tokenHash));
   assert.ok(!isDeviceTokenHash("local-device-token"));
+});
+
+test("country defaults are ready for the US while Canada remains disabled", () => {
+  const us = getEnabledCountryConfig("US");
+  assert.ok(us);
+  assert.equal(us.locale, "en-US");
+  assert.equal(us.prayerMethod, 2);
+  assert.equal(us.prayerMethodLabel, "ISNA");
+  assert.equal(us.ramadanStartBasis, "national_or_host");
+  assert.equal(defaultCardRamadanStartBasis(us), "national_authority");
+  assert.equal(resolveCardRamadanStartBasis(us), "national_authority");
+  assert.equal(resolveCardRamadanStartBasis(us, "2027-02-12"), "host_date");
+  assert.equal(getEnabledCountryConfig("CA"), null);
+  assert.equal(COUNTRIES.CA.enabled, false);
+  assert.equal(COUNTRIES.US.addressVisibility.privateHome.linkPreview, "city_region_only");
 });
 
 function makeCard(overrides: Partial<Card> = {}): Card {
@@ -48,7 +64,11 @@ function makeCard(overrides: Partial<Card> = {}): Card {
     region: "IL",
     postalCode: "60602",
     country: "US",
+    countryCode: "US",
     locale: "en-US",
+    prayerMethod: 2,
+    ramadanStartBasis: "national_authority",
+    ramadanStartDate: null,
     secondaryLanguage: null,
     lat: 41.8832,
     lon: -87.6324,
@@ -190,7 +210,7 @@ test("welcome-card.schema.json validates required fields and gathering types", (
     properties: Record<string, { enum?: string[] }>;
   };
 
-  const sampleCard = makeCard({ gatheringType: "workplace_open_iftar" });
+  const sampleCard = makeCard({ gatheringType: "workplace_open_iftar", ramadanStartDate: "2027-02-12" });
   const serialized: Record<string, unknown> = {
     ...sampleCard,
     startsAt: sampleCard.startsAt.toISOString(),
@@ -209,6 +229,8 @@ test("welcome-card.schema.json validates required fields and gathering types", (
   assert.ok(allowedTypes.includes("workplace_open_iftar"));
   assert.ok(allowedTypes.includes("school_campus_open_iftar"));
   assert.ok(allowedTypes.includes("civic_interfaith_open_iftar"));
+  const startBases = schema.properties.ramadanStartBasis.enum ?? [];
+  assert.deepEqual(startBases, ["follow_saudi", "local_sighting", "national_authority", "calculation", "host_date"]);
 });
 
 test("rate limiters enforce HTTP 429 when request limit is exceeded", async () => {
