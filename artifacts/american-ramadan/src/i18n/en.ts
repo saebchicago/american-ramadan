@@ -1,11 +1,11 @@
-// All UI strings for American Ramadan.
+// All UI strings for Ramadan Map.
 // To add a locale, copy this file (e.g. ar.ts, es.ts), keep the same shape,
 // and set `dir: "rtl"` for Arabic. Components read strings via `t` from "@/i18n".
 export const en = {
   meta: { locale: "en", dir: "ltr" as "ltr" | "rtl" },
   brand: {
-    name: "American Ramadan",
-    tagline: "Welcome Cards for first-timers",
+    name: "Ramadan Map",
+    tagline: "Welcome Cards for iftars and Ramadan gatherings",
     kicker: "A civic hospitality bulletin",
   },
   nav: {
@@ -40,7 +40,7 @@ export const en = {
     goHome: "Return home",
   },
   footer: {
-    partOf: "Part of American Ramadan, a project connected to",
+    partOf: "Ramadan Map is a project connected to",
     site: "usmuslim.org",
     privacy: "Privacy",
     limitations: "Limitations",
@@ -431,12 +431,12 @@ export const en = {
     guideTitle: "Before you go",
     expired: "This invite link is no longer available.",
   },
-  embed: { upcoming: "Upcoming gatherings", empty: "No upcoming Welcome Cards.", poweredBy: "Welcome Cards by American Ramadan" },
+  embed: { upcoming: "Upcoming gatherings", empty: "No upcoming Welcome Cards.", poweredBy: "Welcome Cards by Ramadan Map" },
   doorSign: { heading: "First time here? Scan to see what to expect", sub: "Who is welcome, which door, what happens inside, and who can help." },
   flyer: { everyoneWelcome: "You are welcome here", scan: "Scan for the full Welcome Card" },
   judges: {
     kicker: "Judge access",
-    title: "Everything you need to evaluate American Ramadan",
+    title: "Everything you need to evaluate Ramadan Map",
     credsTitle: "Fictional host account",
     credsBody: "Seeded for evaluation. This account has the admin role, so guide approval is available in the dashboard.",
     email: "host@cedarbridge-demo.example",
