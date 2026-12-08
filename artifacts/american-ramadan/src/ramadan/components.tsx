@@ -132,6 +132,8 @@ const TRUST_STYLE: Record<TrustStatus, string> = {
   draft: "text-[hsl(var(--muted-foreground))] bg-transparent border-dashed",
   listed_osm_unconfirmed: "text-[hsl(var(--muted-foreground))] bg-transparent border-dashed",
   cancelled_expired: "text-[hsl(var(--muted-foreground))] bg-transparent border-[hsl(var(--rule))]",
+  public_source: "text-[hsl(var(--muted-foreground))] bg-transparent border-[hsl(var(--rule))]",
+  previous_ramadan: "text-[hsl(var(--muted-foreground))] bg-transparent border-[hsl(var(--rule))]",
 };
 export function TrustBadge({ status, confirmedAt }: { status: TrustStatus; confirmedAt?: string | null }) {
   return (
@@ -143,6 +145,8 @@ export function TrustBadge({ status, confirmedAt }: { status: TrustStatus; confi
 }
 export function cardStatusLabel(card: Pick<WelcomeCard, "trustStatus" | "confirmedAt" | "timezone" | "isDemo">): string {
   if (card.isDemo || card.trustStatus === "sample") return "Sample";
+  if (card.trustStatus === "public_source") return "Not yet confirmed by host";
+  if (card.trustStatus === "previous_ramadan") return "Not a current invitation.";
   if (card.trustStatus !== "host_confirmed" || !card.confirmedAt) return "Not confirmed by host";
   const confirmedAt = new Date(card.confirmedAt);
   if (Number.isNaN(confirmedAt.getTime())) return "Not confirmed by host";
@@ -339,7 +343,17 @@ export function WelcomeCardView({ card, compact = false }: { card: WelcomeCard; 
   return (
     <article className="paper-card min-w-0 relative overflow-hidden" data-testid={`card-welcome-${card.slug}`}>
       {card.isDemo && <SampleBand />}
-      {!card.isDemo && <CardStatusText card={card} className="px-5 pt-4 sm:px-8" />}
+      {!card.isDemo && (
+        <div className="flex flex-wrap items-center gap-2 px-5 pt-4 sm:px-8">
+          <TrustBadge status={card.trustStatus} confirmedAt={card.confirmedAt} />
+          <CardStatusText card={card} />
+          {card.trustStatus === "public_source" && card.publicSourceUrl && (
+            <a className="text-sm underline underline-offset-4" href={card.publicSourceUrl} target="_blank" rel="noopener noreferrer">
+              Organizer's public announcement
+            </a>
+          )}
+        </div>
+      )}
       <div className="welcome-card-content min-w-0 p-5 sm:p-8 relative">
         <div className="card-notice-band" data-testid="card-notice-band">
           <span>{[card.city, card.region].filter(Boolean).join(", ") || "United States"}</span>

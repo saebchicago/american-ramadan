@@ -6,7 +6,9 @@ export type TrustStatus =
   | "draft"
   | "host_confirmed"
   | "needs_reconfirmation"
-  | "cancelled_expired";
+  | "cancelled_expired"
+  | "public_source"
+  | "previous_ramadan";
 
 export const TRUST_LEGEND =
   "Host-confirmed means the host stated these details on that date. It is not a safety guarantee, background check, religious endorsement, or accessibility inspection.";
@@ -67,6 +69,12 @@ export function deriveTrustStatus(card: Card, now = new Date()): TrustStatus {
   }
   if (card.status === "cancelled") {
     return "cancelled_expired";
+  }
+  if (card.adminTrustStatus === "previous_ramadan") {
+    return "previous_ramadan";
+  }
+  if (card.adminTrustStatus === "public_source" && card.publicSourceUrl?.trim()) {
+    return "public_source";
   }
 
   const endBoundary = card.endsAt

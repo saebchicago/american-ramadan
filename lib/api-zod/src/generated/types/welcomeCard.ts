@@ -102,6 +102,8 @@ export interface WelcomeCard {
   keyFieldsUpdatedAt?: string | null;
   trustStatus: TrustStatus;
   /** @nullable */
+  publicSourceUrl: string | null;
+  /** @nullable */
   distanceMiles?: number | null;
   iftarTime?: IftarTime | null;
   counts?: CardCounts;

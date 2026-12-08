@@ -65,6 +65,7 @@ export async function serializeCard(
     iftarTime = await getCachedIftarTime(card.lat, card.lon, localDate, card.prayerMethod);
   }
 
+  const trustStatus = deriveTrustStatus(card);
   return {
     id: card.id,
     slug: card.slug,
@@ -116,11 +117,12 @@ export async function serializeCard(
     languages: card.languages ?? [],
     parkingTransitNote: card.parkingTransitNote,
     publicContactChannel: card.publicContactChannel,
+    publicSourceUrl: trustStatus === "public_source" ? card.publicSourceUrl : null,
     status: card.status,
     isDemo: card.isDemo,
     confirmedAt: card.confirmedAt ? new Date(card.confirmedAt).toISOString() : null,
     keyFieldsUpdatedAt: card.keyFieldsUpdatedAt ? new Date(card.keyFieldsUpdatedAt).toISOString() : null,
-    trustStatus: deriveTrustStatus(card),
+    trustStatus,
     distanceMiles: opts?.distanceMiles ?? null,
     iftarTime,
     counts: opts?.counts ?? { views: 0, shares: 0, calendarAdds: 0, invitesCreated: 0 },

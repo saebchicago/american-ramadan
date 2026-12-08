@@ -27,6 +27,8 @@ export const TrustStatus = {
   host_confirmed: 'host_confirmed',
   needs_reconfirmation: 'needs_reconfirmation',
   cancelled_expired: 'cancelled_expired',
+  public_source: 'public_source',
+  previous_ramadan: 'previous_ramadan',
 } as const;
 
 export type AccessibilityValue = typeof AccessibilityValue[keyof typeof AccessibilityValue];
@@ -212,6 +214,8 @@ export interface WelcomeCard {
   keyFieldsUpdatedAt?: string | null;
   trustStatus: TrustStatus;
   /** @nullable */
+  publicSourceUrl: string | null;
+  /** @nullable */
   distanceMiles?: number | null;
   iftarTime?: IftarTime | null;
   counts?: CardCounts;
@@ -365,6 +369,17 @@ export const CardUpdateFoodSource = {
   not_stated: 'not_stated',
 } as const;
 
+/**
+ * @nullable
+ */
+export type CardUpdateAdminTrustStatus = typeof CardUpdateAdminTrustStatus[keyof typeof CardUpdateAdminTrustStatus] | null;
+
+
+export const CardUpdateAdminTrustStatus = {
+  public_source: 'public_source',
+  previous_ramadan: 'previous_ramadan',
+} as const;
+
 export interface CardUpdate {
   gatheringType?: string;
   title?: string;
@@ -433,6 +448,10 @@ export interface CardUpdate {
   parkingTransitNote?: string | null;
   /** @nullable */
   publicContactChannel?: string | null;
+  /** @nullable */
+  adminTrustStatus?: CardUpdateAdminTrustStatus;
+  /** @nullable */
+  publicSourceUrl?: string | null;
   status?: string;
 }
 
@@ -789,7 +808,17 @@ export type ListCardsParams = {
   include_sample?: boolean;
   /** Return sample cards only for the judge demo preview */
   sample_only?: boolean;
+  /** Limit results to public-source or previous-Ramadan cards */
+  trust_status?: ListCardsTrustStatus;
 };
+
+export type ListCardsTrustStatus = typeof ListCardsTrustStatus[keyof typeof ListCardsTrustStatus];
+
+
+export const ListCardsTrustStatus = {
+  public_source: 'public_source',
+  previous_ramadan: 'previous_ramadan',
+} as const;
 
 export type ListOsmPlacesParams = {
   near?: string;

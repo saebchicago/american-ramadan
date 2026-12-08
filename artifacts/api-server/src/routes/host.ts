@@ -123,6 +123,33 @@ router.patch("/host/cards/:id", async (req, res) => {
   }
 
   const data = parsed.data;
+  const adminTrustFieldsRequested = data.adminTrustStatus !== undefined || data.publicSourceUrl !== undefined;
+  if (adminTrustFieldsRequested && user.role !== "admin") {
+    res.status(403).json({ error: "Only an administrator can set public-source or historical labels." });
+    return;
+  }
+  const nextAdminTrustStatus = data.adminTrustStatus !== undefined ? data.adminTrustStatus : existing.adminTrustStatus;
+  const nextSourceUrl = data.publicSourceUrl !== undefined ? data.publicSourceUrl?.trim() || null : existing.publicSourceUrl;
+  const sourceUrlIsPublicHttp = (value: string | null) => {
+    if (!value) return false;
+    try {
+      const protocol = new URL(value).protocol;
+      return protocol === "https:" || protocol === "http:";
+    } catch {
+      return false;
+    }
+  };
+  if (nextAdminTrustStatus === "public_source" && !sourceUrlIsPublicHttp(nextSourceUrl)) {
+    res.status(400).json({ error: "Add a public announcement link before selecting Public source." });
+    return;
+  }
+  const historyCheckStartsAt = data.startsAt ? new Date(data.startsAt) : new Date(existing.startsAt);
+  const nextEndsAt = data.endsAt !== undefined ? (data.endsAt ? new Date(data.endsAt) : null) : existing.endsAt;
+  const eventEndsAt = nextEndsAt ?? new Date(historyCheckStartsAt.getTime() + 4 * 60 * 60 * 1000);
+  if (nextAdminTrustStatus === "previous_ramadan" && eventEndsAt.getTime() >= Date.now()) {
+    res.status(400).json({ error: "Previous Ramadan is only for past programs." });
+    return;
+  }
   const legacyCountryCode = data.country?.trim().toUpperCase();
   const requestedCountryCode = (data.countryCode ?? legacyCountryCode ?? existing.countryCode).trim().toUpperCase();
   if (data.countryCode !== undefined && legacyCountryCode !== undefined && legacyCountryCode !== requestedCountryCode) {
@@ -219,6 +246,11 @@ router.patch("/host/cards/:id", async (req, res) => {
   if (data.languages !== undefined) updatePayload.languages = data.languages;
   if (data.parkingTransitNote !== undefined) updatePayload.parkingTransitNote = data.parkingTransitNote;
   if (data.publicContactChannel !== undefined) updatePayload.publicContactChannel = data.publicContactChannel;
+  if (data.adminTrustStatus !== undefined) updatePayload.adminTrustStatus = data.adminTrustStatus;
+  if (data.publicSourceUrl !== undefined) updatePayload.publicSourceUrl = data.publicSourceUrl?.trim() || null;
+  if (data.adminTrustStatus === null || data.adminTrustStatus === "previous_ramadan") {
+    updatePayload.publicSourceUrl = null;
+  }
   if (data.status !== undefined) updatePayload.status = data.status;
 
   if (keyFieldChanged) {

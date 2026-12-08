@@ -26,12 +26,19 @@ function ResultCard({ c }: { c: WelcomeCard }) {
         <p className="kicker mt-3">{typeLabel(c.gatheringType)}</p>
         <h3 data-card-title className="font-display text-2xl font-semibold mt-1 group-hover:text-[hsl(var(--madder))] transition-colors">{c.title}</h3>
         <p className="text-sm text-[hsl(var(--muted-foreground))]">{c.hostOrganization}</p>
+        {c.trustStatus === "public_source" && <p className="mt-1 text-sm text-[hsl(var(--muted-foreground))]">Not yet confirmed by host</p>}
+        {c.trustStatus === "previous_ramadan" && <p className="mt-1 text-sm text-[hsl(var(--muted-foreground))]">Not a current invitation.</p>}
         <div className="mt-3 grid sm:grid-cols-2 gap-1 text-sm">
           <p><span className="font-semibold">{fmtShortDate(c.startsAt, c.timezone)}</span> {fmtTime(c.startsAt, c.timezone)}</p>
           <p className="flex gap-1"><MapPin size={14} className="mt-0.5 shrink-0" aria-hidden />{c.venueName}{c.city ? `, ${c.city}` : ""}</p>
         </div>
         {c.iftarTime && <p className="mt-3 text-sm bg-[hsl(var(--neutral-accent-wash))] rounded px-3 py-2"><span className="font-semibold">{t.ramadan.iftarTitle} {c.iftarTime.maghribTime}.</span> {t.ramadan.iftarLabel}</p>}
       </Link>
+      {c.trustStatus === "public_source" && c.publicSourceUrl && (
+        <a className="mt-2 inline-block text-sm underline underline-offset-4" href={c.publicSourceUrl} target="_blank" rel="noopener noreferrer">
+          Organizer's public announcement
+        </a>
+      )}
     </li>
   );
 }
@@ -76,7 +83,7 @@ export default function FindPage() {
   const [historyOpen, setHistoryOpen] = useState(false);
   const [placesOpen, setPlacesOpen] = useState(false);
   const [ramadanPreview, setRamadanPreview] = useState(false);
-  const [f, setF] = useState({ from: "", to: "", type: "", newcomers: false, all_faiths: false, free: false, no_registration: false, step_free: false, language: "" });
+  const [f, setF] = useState<{ from: string; to: string; type: string; newcomers: boolean; all_faiths: boolean; free: boolean; no_registration: boolean; step_free: boolean; language: string; trust_status: "" | "public_source" | "previous_ramadan" }>({ from: "", to: "", type: "", newcomers: false, all_faiths: false, free: false, no_registration: false, step_free: false, language: "", trust_status: "" });
   const [showFilters, setShowFilters] = useState(false);
 
   const params = useMemo<ListCardsParams>(() => {
@@ -91,6 +98,7 @@ export default function FindPage() {
     }
     if (f.type) p.type = f.type;
     if (f.language) p.language = f.language;
+    if (f.trust_status) p.trust_status = f.trust_status;
     (["newcomers", "all_faiths", "free", "no_registration", "step_free"] as const).forEach((k) => { if (f[k]) p[k] = true; });
     return p;
   }, [loc, f, ramadanPreview]);
@@ -157,7 +165,7 @@ export default function FindPage() {
           <button className="btn btn-ghost btn-sm" aria-expanded={showFilters} aria-controls="filters" onClick={() => setShowFilters((s) => !s)} data-testid="button-toggle-filters">
             <SlidersHorizontal size={15} aria-hidden />{t.find.filters}{activeCount ? ` (${activeCount})` : ""}
           </button>
-          {activeCount > 0 && <button className="btn btn-ghost btn-sm" onClick={() => setF({ from: "", to: "", type: "", newcomers: false, all_faiths: false, free: false, no_registration: false, step_free: false, language: "" })} data-testid="button-clear-filters">{t.find.clear}</button>}
+          {activeCount > 0 && <button className="btn btn-ghost btn-sm" onClick={() => setF({ from: "", to: "", type: "", newcomers: false, all_faiths: false, free: false, no_registration: false, step_free: false, language: "", trust_status: "" })} data-testid="button-clear-filters">{t.find.clear}</button>}
         </div>
         {showFilters && (
           <div id="filters" className="paper-card p-5 mt-2 grid gap-4 sm:grid-cols-2 lg:grid-cols-4 reveal">
@@ -167,6 +175,13 @@ export default function FindPage() {
               <select id="type" className="field" value={f.type} onChange={(e) => setF({ ...f, type: e.target.value })} data-testid="select-type"><option value="">{t.find.anyType}</option>{Object.entries(t.types).map(([k, l]) => <option key={k} value={k}>{l}</option>)}</select></div>
             <div><label className="field-label" htmlFor="lang">{t.find.language} <span className="text-sm font-normal text-[hsl(var(--muted-foreground))]">(Optional)</span></label>
               <select id="lang" className="field" value={f.language} onChange={(e) => setF({ ...f, language: e.target.value })} data-testid="select-language"><option value="">{t.find.anyLanguage}</option>{LANGS.map((l) => <option key={l} value={l}>{l}</option>)}</select></div>
+            <div><label className="field-label" htmlFor="trust-status">{t.find.trustStatus} <span className="text-sm font-normal text-[hsl(var(--muted-foreground))]">(Optional)</span></label>
+              <select id="trust-status" className="field" value={f.trust_status} onChange={(e) => setF({ ...f, trust_status: e.target.value })} data-testid="select-trust-status">
+                <option value="">{t.find.anyStatus}</option>
+                <option value="public_source">{t.find.publicSource}</option>
+                <option value="previous_ramadan">{t.find.previousRamadan}</option>
+              </select>
+            </div>
             <fieldset className="sm:col-span-2 lg:col-span-4 flex flex-wrap gap-2">
               <legend className="sr-only">{t.find.filters}</legend>
               {toggles.map(([k, l]) => (

@@ -5,7 +5,7 @@ import { ExternalLink, Plus, Copy, Pencil, ShieldCheck, Ban, Inbox, AlertTriangl
 import {
   useGetCurrentUser, getGetCurrentUserQueryKey, useLogoutHost, useListHostCards, getListHostCardsQueryKey, useDuplicateHostCard, useConfirmHostCard,
   useCancelHostCard, useListHostCardRequests, getListHostCardRequestsQueryKey, useUpdateHostRequestStatus, useCreateCardSeries, useUpdateSeriesNights,
-  useUpdateGuideStatus, useRunIntakeAssist, getListGuidesQueryKey, type WelcomeCard, type CardSeries, type FirstTimeGuide, type RequestStatusUpdateStatus,
+  useUpdateGuideStatus, useRunIntakeAssist, getListGuidesQueryKey, useUpdateHostCard, getListCardsQueryKey, type WelcomeCard, type CardSeries, type FirstTimeGuide, type RequestStatusUpdateStatus,
 } from "@workspace/api-client-react";
 import { t } from "@/i18n";
 import { R, DRAFT_KEY, fmtShortDate, fmtTime, typeLabel } from "../lib";
@@ -63,7 +63,87 @@ function Requests({ cardId }: { cardId: string }) {
   );
 }
 
-function CardRow({ c }: { c: WelcomeCard }) {
+function AdminTrustControls({ c }: { c: WelcomeCard }) {
+  const qc = useQueryClient();
+  const { toast } = useToast();
+  const [label, setLabel] = useState<"" | "public_source" | "previous_ramadan">(
+    c.trustStatus === "public_source" || c.trustStatus === "previous_ramadan" ? c.trustStatus : "",
+  );
+  const [sourceUrl, setSourceUrl] = useState(c.publicSourceUrl ?? "");
+  const update = useUpdateHostCard();
+  const eventEndMs = c.endsAt
+    ? new Date(c.endsAt).getTime()
+    : new Date(c.startsAt).getTime() + 4 * 60 * 60 * 1000;
+  const isPast = eventEndMs < Date.now();
+  const validSource = /^https?:\/\/\S+$/i.test(sourceUrl.trim());
+  const canSave = !update.isPending &&
+    (label !== "public_source" || validSource) &&
+    (label !== "previous_ramadan" || isPast);
+  return (
+    <form
+      className="mt-4 rounded border border-[hsl(var(--rule))] p-3"
+      data-testid={`form-admin-trust-${c.id}`}
+      onSubmit={(event) => {
+        event.preventDefault();
+        update.mutate(
+          {
+            id: c.id,
+            data: {
+              adminTrustStatus: label || null,
+              publicSourceUrl: label === "public_source" ? sourceUrl.trim() : null,
+            },
+          },
+          {
+            onSuccess: () => {
+              qc.invalidateQueries({ queryKey: getListHostCardsQueryKey() });
+              qc.invalidateQueries({ queryKey: getListCardsQueryKey() });
+              toast({ title: t.maker.saved });
+            },
+            onError: () => toast({ title: t.common.errorTitle, variant: "destructive" }),
+          },
+        );
+      }}
+    >
+      <label className="field-label" htmlFor={`admin-trust-${c.id}`}>Public card label</label>
+      <select
+        id={`admin-trust-${c.id}`}
+        className="field"
+        value={label}
+        onChange={(event) => setLabel(event.target.value as typeof label)}
+        data-testid={`select-admin-trust-${c.id}`}
+      >
+        <option value="">No special label</option>
+        <option value="public_source">Public source</option>
+        <option value="previous_ramadan">Previous Ramadan</option>
+      </select>
+      {label === "public_source" && (
+        <div className="mt-3">
+          <label className="field-label" htmlFor={`source-url-${c.id}`}>Organizer announcement URL</label>
+          <input
+            id={`source-url-${c.id}`}
+            className="field"
+            type="url"
+            inputMode="url"
+            autoComplete="url"
+            required
+            value={sourceUrl}
+            onChange={(event) => setSourceUrl(event.target.value)}
+            data-testid={`input-source-url-${c.id}`}
+          />
+          {!validSource && <p className="mt-1 text-sm text-[hsl(var(--destructive))]">Enter the public announcement URL.</p>}
+        </div>
+      )}
+      {label === "previous_ramadan" && !isPast && (
+        <p className="mt-2 text-sm text-[hsl(var(--destructive))]">Previous Ramadan is only for past programs.</p>
+      )}
+      <button className="btn btn-outline btn-sm mt-3" type="submit" disabled={!canSave} data-testid={`button-save-admin-trust-${c.id}`}>
+        Save label
+      </button>
+    </form>
+  );
+}
+
+function CardRow({ c, admin = false }: { c: WelcomeCard; admin?: boolean }) {
   const qc = useQueryClient();
   const { toast } = useToast();
   const [showReq, setShowReq] = useState(false);
@@ -114,6 +194,7 @@ function CardRow({ c }: { c: WelcomeCard }) {
           </AlertDialog>
         )}
       </div>
+      {admin && <AdminTrustControls key={`${c.id}-${c.trustStatus}`} c={c} />}
       {showReq && <Requests cardId={c.id} />}
     </li>
   );
@@ -290,7 +371,7 @@ export function DashboardPage() {
           <p className="text-sm text-[hsl(var(--muted-foreground))] mb-4">{t.dash.counts}</p>
           {dash.isLoading ? <div className="space-y-3"><CardSkeleton /><CardSkeleton /></div> : dash.isError ? <ErrorState onRetry={() => dash.refetch()} /> : !d?.cards.length ? (
             <EmptyState title={t.dash.empty}><Link href={R("/create")} className="btn btn-primary">{t.home.ctaCreate}</Link></EmptyState>
-          ) : <ul className="grid lg:grid-cols-2 gap-4">{d.cards.map((c) => <CardRow key={c.id} c={c} />)}</ul>}
+          ) : <ul className="grid lg:grid-cols-2 gap-4">{d.cards.map((c) => <CardRow key={c.id} c={c} admin={user.role === "admin"} />)}</ul>}
         </section>
         {d && <SeriesSection series={d.series} />}
         {d && user.role === "admin" && <GuideAdmin guides={d.guides} />}

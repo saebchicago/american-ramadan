@@ -92,6 +92,8 @@ function makeCard(overrides: Partial<Card> = {}): Card {
     foodSource: null,
     foodVendorName: null,
     foodCertifier: null,
+    adminTrustStatus: null,
+    publicSourceUrl: null,
     languages: ["English"],
     parkingTransitNote: "Street parking nearby.",
     publicContactChannel: "info@example.org",
@@ -167,6 +169,25 @@ test("deriveTrustStatus handles all trust states accurately", () => {
   );
 });
 
+test("admin source and history labels remain distinct from host confirmation", () => {
+  assert.equal(
+    deriveTrustStatus(makeCard({
+      adminTrustStatus: "public_source",
+      publicSourceUrl: "https://organizer.example/iftar",
+      confirmedAt: null,
+    })),
+    "public_source",
+  );
+  assert.equal(
+    deriveTrustStatus(makeCard({
+      adminTrustStatus: "previous_ramadan",
+      startsAt: new Date("2025-03-10T22:00:00Z"),
+      endsAt: new Date("2025-03-11T01:00:00Z"),
+    })),
+    "previous_ramadan",
+  );
+});
+
 test("generateCardIcs emits valid event fields and a Friday recurrence rule", () => {
   const card = makeCard({
     slug: "ics-unit-test",
@@ -220,7 +241,7 @@ test("welcome-card.schema.json validates required fields and gathering types", (
 
   for (const field of schema.required) {
     assert.ok(
-      serialized[field] !== undefined && serialized[field] !== null,
+      serialized[field] !== undefined && (field === "publicSourceUrl" || serialized[field] !== null),
       `Missing required schema field: ${field}`,
     );
   }

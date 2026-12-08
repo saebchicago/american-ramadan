@@ -51,7 +51,7 @@ export const en = {
   },
   trust: {
     legend:
-      "Host-confirmed means the host stated these details on the date shown. It does not assess venue conditions or host background.",
+      "Host-confirmed means the host stated these details on the date shown. Public source cards link to organizer announcements and are not yet confirmed by the host. Previous Ramadan cards are history, not current invitations.",
     labels: {
       listed_osm_unconfirmed: "Listed, not confirmed",
       sample: "Sample",
@@ -59,6 +59,8 @@ export const en = {
       host_confirmed: "Host-confirmed",
       needs_reconfirmation: "Needs reconfirmation",
       cancelled_expired: "Cancelled or past",
+      public_source: "Public source",
+      previous_ramadan: "Previous Ramadan",
     },
     descriptions: {
       listed_osm_unconfirmed: "A place listed in OpenStreetMap. No one from this community has confirmed details.",
@@ -67,6 +69,8 @@ export const en = {
       host_confirmed: "The host stated these details on the date shown.",
       needs_reconfirmation: "Key details changed or time has passed since the host last confirmed. Check with the host.",
       cancelled_expired: "The host cancelled this gathering, or its date has passed.",
+      public_source: "An organizer's public announcement. Not yet confirmed by the host.",
+      previous_ramadan: "A past Ramadan program. Not a current invitation.",
     },
     confirmedOn: "Confirmed",
     osmLabel: "Listed from OpenStreetMap, not confirmed by this community",
@@ -301,6 +305,10 @@ export const en = {
     locating: "Locating",
     locationDenied: "Location was not shared. You can search by ZIP or city instead.",
     filters: "Filters",
+    trustStatus: "Card status",
+    anyStatus: "Any status",
+    publicSource: "Public source",
+    previousRamadan: "Previous Ramadan",
     previewToggle: "Preview a Ramadan evening (demo)",
     previewBand: "Demo preview. Sample cards only. Ramadan 2027 dates are projected.",
     from: "From date",

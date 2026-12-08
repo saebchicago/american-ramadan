@@ -6,6 +6,7 @@
  * OpenAPI spec version: 0.1.0
  */
 import type { AccessibilityValue } from './accessibilityValue';
+import type { CardUpdateAdminTrustStatus } from './cardUpdateAdminTrustStatus';
 import type { CardUpdateFoodSource } from './cardUpdateFoodSource';
 import type { CardUpdateRamadanStartBasis } from './cardUpdateRamadanStartBasis';
 import type { CardUpdateVenueType } from './cardUpdateVenueType';
@@ -78,5 +79,9 @@ export interface CardUpdate {
   parkingTransitNote?: string | null;
   /** @nullable */
   publicContactChannel?: string | null;
+  /** @nullable */
+  adminTrustStatus?: CardUpdateAdminTrustStatus;
+  /** @nullable */
+  publicSourceUrl?: string | null;
   status?: string;
 }

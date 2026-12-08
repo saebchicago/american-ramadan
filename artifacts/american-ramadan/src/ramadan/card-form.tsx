@@ -99,7 +99,7 @@ export function previewCard(f: CardFormState): WelcomeCard {
     prayerMethod: 2, ramadanStartBasis: "national_authority", ramadanStartDate: null, recurrenceOption: f.recurrenceOption,
     startsAt: f.startsAt ? i.startsAt : "", whoIsWelcome: i.whoIsWelcome ?? [], registrationType: f.registrationType, requestsEnabled: f.requestsEnabled,
     costType: f.costType, languages: i.languages ?? [], accessibilityStepFree: f.accessibilityStepFree, accessibilityRestroom: f.accessibilityRestroom,
-    accessibilitySeating: f.accessibilitySeating, status: "draft", isDemo: false, trustStatus: "draft", createdAt: now, updatedAt: now,
+    accessibilitySeating: f.accessibilitySeating, status: "draft", isDemo: false, trustStatus: "draft", publicSourceUrl: null, createdAt: now, updatedAt: now,
   };
 }
 

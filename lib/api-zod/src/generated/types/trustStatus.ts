@@ -16,4 +16,6 @@ export const TrustStatus = {
   host_confirmed: 'host_confirmed',
   needs_reconfirmation: 'needs_reconfirmation',
   cancelled_expired: 'cancelled_expired',
+  public_source: 'public_source',
+  previous_ramadan: 'previous_ramadan',
 } as const;

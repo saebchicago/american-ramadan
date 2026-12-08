@@ -40,6 +40,7 @@ router.get("/cards", async (req, res) => {
   const from = typeof req.query.from === "string" ? req.query.from : undefined;
   const to = typeof req.query.to === "string" ? req.query.to : undefined;
   const type = typeof req.query.type === "string" ? req.query.type : undefined;
+  const trustStatus = typeof req.query.trust_status === "string" ? req.query.trust_status : undefined;
   const newcomers = req.query.newcomers === "true";
   const allFaiths = req.query.all_faiths === "true";
   const free = req.query.free === "true";
@@ -92,6 +93,8 @@ router.get("/cards", async (req, res) => {
     if (reportedCardIds.has(card.id)) return false;
     if (!includeSample && card.isDemo) return false;
     if (sampleOnly && !card.isDemo) return false;
+    if (card.adminTrustStatus === "previous_ramadan" && trustStatus !== "previous_ramadan") return false;
+    if (trustStatus && deriveTrustStatus(card) !== trustStatus) return false;
     if (type && type !== "all" && card.gatheringType !== type) return false;
     if (newcomers && !(card.whoIsWelcome ?? []).some((w) => w === "newcomers" || w === "converts")) return false;
     if (allFaiths && !(card.whoIsWelcome ?? []).some((w) => w === "everyone" || w === "all_faiths")) return false;

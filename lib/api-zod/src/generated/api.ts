@@ -34,7 +34,8 @@ export const ListCardsQueryParams = zod.object({
   "step_free": zod.coerce.boolean().optional(),
   "language": zod.coerce.string().optional(),
   "include_sample": zod.coerce.boolean().optional(),
-  "sample_only": zod.coerce.boolean().optional().describe('Return sample cards only for the judge demo preview')
+  "sample_only": zod.coerce.boolean().optional().describe('Return sample cards only for the judge demo preview'),
+  "trust_status": zod.enum(['public_source', 'previous_ramadan']).optional().describe('Limit results to public-source or previous-Ramadan cards')
 })
 
 export const listCardsResponseCardsItemCountryCodeRegExp = new RegExp('^[A-Z]{2}$');
@@ -106,7 +107,8 @@ export const ListCardsResponse = zod.object({
   "isDemo": zod.boolean(),
   "confirmedAt": zod.string().nullish(),
   "keyFieldsUpdatedAt": zod.string().nullish(),
-  "trustStatus": zod.enum(['listed_osm_unconfirmed', 'sample', 'draft', 'host_confirmed', 'needs_reconfirmation', 'cancelled_expired']),
+  "trustStatus": zod.enum(['listed_osm_unconfirmed', 'sample', 'draft', 'host_confirmed', 'needs_reconfirmation', 'cancelled_expired', 'public_source', 'previous_ramadan']),
+  "publicSourceUrl": zod.url().nullable(),
   "distanceMiles": zod.number().nullish(),
   "iftarTime": zod.union([zod.object({
   "maghribTime": zod.string(),
@@ -274,7 +276,8 @@ export const CreateCardResponse = zod.object({
   "isDemo": zod.boolean(),
   "confirmedAt": zod.string().nullish(),
   "keyFieldsUpdatedAt": zod.string().nullish(),
-  "trustStatus": zod.enum(['listed_osm_unconfirmed', 'sample', 'draft', 'host_confirmed', 'needs_reconfirmation', 'cancelled_expired']),
+  "trustStatus": zod.enum(['listed_osm_unconfirmed', 'sample', 'draft', 'host_confirmed', 'needs_reconfirmation', 'cancelled_expired', 'public_source', 'previous_ramadan']),
+  "publicSourceUrl": zod.url().nullable(),
   "distanceMiles": zod.number().nullish(),
   "iftarTime": zod.union([zod.object({
   "maghribTime": zod.string(),
@@ -375,7 +378,8 @@ export const GetCardResponse = zod.object({
   "isDemo": zod.boolean(),
   "confirmedAt": zod.string().nullish(),
   "keyFieldsUpdatedAt": zod.string().nullish(),
-  "trustStatus": zod.enum(['listed_osm_unconfirmed', 'sample', 'draft', 'host_confirmed', 'needs_reconfirmation', 'cancelled_expired']),
+  "trustStatus": zod.enum(['listed_osm_unconfirmed', 'sample', 'draft', 'host_confirmed', 'needs_reconfirmation', 'cancelled_expired', 'public_source', 'previous_ramadan']),
+  "publicSourceUrl": zod.url().nullable(),
   "distanceMiles": zod.number().nullish(),
   "iftarTime": zod.union([zod.object({
   "maghribTime": zod.string(),
@@ -563,7 +567,8 @@ export const GetInviteResponse = zod.object({
   "isDemo": zod.boolean(),
   "confirmedAt": zod.string().nullish(),
   "keyFieldsUpdatedAt": zod.string().nullish(),
-  "trustStatus": zod.enum(['listed_osm_unconfirmed', 'sample', 'draft', 'host_confirmed', 'needs_reconfirmation', 'cancelled_expired']),
+  "trustStatus": zod.enum(['listed_osm_unconfirmed', 'sample', 'draft', 'host_confirmed', 'needs_reconfirmation', 'cancelled_expired', 'public_source', 'previous_ramadan']),
+  "publicSourceUrl": zod.url().nullable(),
   "distanceMiles": zod.number().nullish(),
   "iftarTime": zod.union([zod.object({
   "maghribTime": zod.string(),
@@ -735,7 +740,8 @@ export const GetHostPublicCardsResponse = zod.object({
   "isDemo": zod.boolean(),
   "confirmedAt": zod.string().nullish(),
   "keyFieldsUpdatedAt": zod.string().nullish(),
-  "trustStatus": zod.enum(['listed_osm_unconfirmed', 'sample', 'draft', 'host_confirmed', 'needs_reconfirmation', 'cancelled_expired']),
+  "trustStatus": zod.enum(['listed_osm_unconfirmed', 'sample', 'draft', 'host_confirmed', 'needs_reconfirmation', 'cancelled_expired', 'public_source', 'previous_ramadan']),
+  "publicSourceUrl": zod.url().nullable(),
   "distanceMiles": zod.number().nullish(),
   "iftarTime": zod.union([zod.object({
   "maghribTime": zod.string(),
@@ -785,7 +791,7 @@ export const ListOsmPlacesResponse = zod.object({
   "postalCode": zod.string().nullish(),
   "country": zod.string().optional(),
   "distanceMiles": zod.number().nullish(),
-  "trustStatus": zod.enum(['listed_osm_unconfirmed', 'sample', 'draft', 'host_confirmed', 'needs_reconfirmation', 'cancelled_expired']),
+  "trustStatus": zod.enum(['listed_osm_unconfirmed', 'sample', 'draft', 'host_confirmed', 'needs_reconfirmation', 'cancelled_expired', 'public_source', 'previous_ramadan']),
   "trustLabel": zod.string(),
   "lastImportedAt": zod.string()
 })),
@@ -1071,7 +1077,8 @@ export const ListHostCardsResponse = zod.object({
   "isDemo": zod.boolean(),
   "confirmedAt": zod.string().nullish(),
   "keyFieldsUpdatedAt": zod.string().nullish(),
-  "trustStatus": zod.enum(['listed_osm_unconfirmed', 'sample', 'draft', 'host_confirmed', 'needs_reconfirmation', 'cancelled_expired']),
+  "trustStatus": zod.enum(['listed_osm_unconfirmed', 'sample', 'draft', 'host_confirmed', 'needs_reconfirmation', 'cancelled_expired', 'public_source', 'previous_ramadan']),
+  "publicSourceUrl": zod.url().nullable(),
   "distanceMiles": zod.number().nullish(),
   "iftarTime": zod.union([zod.object({
   "maghribTime": zod.string(),
@@ -1174,6 +1181,8 @@ export const UpdateHostCardBody = zod.object({
   "languages": zod.array(zod.string()).optional(),
   "parkingTransitNote": zod.string().nullish(),
   "publicContactChannel": zod.string().nullish(),
+  "adminTrustStatus": zod.union([zod.literal('public_source'),zod.literal('previous_ramadan'),zod.literal(null)]).nullish(),
+  "publicSourceUrl": zod.url().nullish(),
   "status": zod.string().optional()
 })
 
@@ -1245,7 +1254,8 @@ export const UpdateHostCardResponse = zod.object({
   "isDemo": zod.boolean(),
   "confirmedAt": zod.string().nullish(),
   "keyFieldsUpdatedAt": zod.string().nullish(),
-  "trustStatus": zod.enum(['listed_osm_unconfirmed', 'sample', 'draft', 'host_confirmed', 'needs_reconfirmation', 'cancelled_expired']),
+  "trustStatus": zod.enum(['listed_osm_unconfirmed', 'sample', 'draft', 'host_confirmed', 'needs_reconfirmation', 'cancelled_expired', 'public_source', 'previous_ramadan']),
+  "publicSourceUrl": zod.url().nullable(),
   "distanceMiles": zod.number().nullish(),
   "iftarTime": zod.union([zod.object({
   "maghribTime": zod.string(),
@@ -1346,7 +1356,8 @@ export const DuplicateHostCardResponse = zod.object({
   "isDemo": zod.boolean(),
   "confirmedAt": zod.string().nullish(),
   "keyFieldsUpdatedAt": zod.string().nullish(),
-  "trustStatus": zod.enum(['listed_osm_unconfirmed', 'sample', 'draft', 'host_confirmed', 'needs_reconfirmation', 'cancelled_expired']),
+  "trustStatus": zod.enum(['listed_osm_unconfirmed', 'sample', 'draft', 'host_confirmed', 'needs_reconfirmation', 'cancelled_expired', 'public_source', 'previous_ramadan']),
+  "publicSourceUrl": zod.url().nullable(),
   "distanceMiles": zod.number().nullish(),
   "iftarTime": zod.union([zod.object({
   "maghribTime": zod.string(),
@@ -1447,7 +1458,8 @@ export const ConfirmHostCardResponse = zod.object({
   "isDemo": zod.boolean(),
   "confirmedAt": zod.string().nullish(),
   "keyFieldsUpdatedAt": zod.string().nullish(),
-  "trustStatus": zod.enum(['listed_osm_unconfirmed', 'sample', 'draft', 'host_confirmed', 'needs_reconfirmation', 'cancelled_expired']),
+  "trustStatus": zod.enum(['listed_osm_unconfirmed', 'sample', 'draft', 'host_confirmed', 'needs_reconfirmation', 'cancelled_expired', 'public_source', 'previous_ramadan']),
+  "publicSourceUrl": zod.url().nullable(),
   "distanceMiles": zod.number().nullish(),
   "iftarTime": zod.union([zod.object({
   "maghribTime": zod.string(),
@@ -1548,7 +1560,8 @@ export const CancelHostCardResponse = zod.object({
   "isDemo": zod.boolean(),
   "confirmedAt": zod.string().nullish(),
   "keyFieldsUpdatedAt": zod.string().nullish(),
-  "trustStatus": zod.enum(['listed_osm_unconfirmed', 'sample', 'draft', 'host_confirmed', 'needs_reconfirmation', 'cancelled_expired']),
+  "trustStatus": zod.enum(['listed_osm_unconfirmed', 'sample', 'draft', 'host_confirmed', 'needs_reconfirmation', 'cancelled_expired', 'public_source', 'previous_ramadan']),
+  "publicSourceUrl": zod.url().nullable(),
   "distanceMiles": zod.number().nullish(),
   "iftarTime": zod.union([zod.object({
   "maghribTime": zod.string(),

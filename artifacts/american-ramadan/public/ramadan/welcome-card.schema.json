@@ -25,7 +25,8 @@
     "accessibilityStepFree",
     "accessibilityRestroom",
     "accessibilitySeating",
-    "trustStatus"
+    "trustStatus",
+    "publicSourceUrl"
   ],
   "properties": {
     "id": { "type": "string", "format": "uuid" },
@@ -127,8 +128,11 @@
         "draft",
         "host_confirmed",
         "needs_reconfirmation",
-        "cancelled_expired"
+        "cancelled_expired",
+        "public_source",
+        "previous_ramadan"
       ]
-    }
+    },
+    "publicSourceUrl": { "type": ["string", "null"], "format": "uri" }
   }
 }

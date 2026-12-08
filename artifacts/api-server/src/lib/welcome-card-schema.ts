@@ -27,6 +27,7 @@ export const WELCOME_CARD_JSON_SCHEMA = {
     "accessibilityRestroom",
     "accessibilitySeating",
     "trustStatus",
+    "publicSourceUrl",
   ],
   properties: {
     id: { type: "string", format: "uuid" },
@@ -120,7 +121,10 @@ export const WELCOME_CARD_JSON_SCHEMA = {
         "host_confirmed",
         "needs_reconfirmation",
         "cancelled_expired",
+        "public_source",
+        "previous_ramadan",
       ],
     },
+    publicSourceUrl: { type: ["string", "null"], format: "uri" },
   },
 } as const;

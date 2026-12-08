@@ -85,6 +85,10 @@ paths:
           in: query
           description: Return sample cards only for the judge demo preview
           schema: { type: boolean }
+        - name: trust_status
+          in: query
+          description: Limit results to public-source or previous-Ramadan cards
+          schema: { type: string, enum: [public_source, previous_ramadan] }
       responses:
         "200":
           description: List of matching cards
@@ -828,6 +832,8 @@ components:
         - host_confirmed
         - needs_reconfirmation
         - cancelled_expired
+        - public_source
+        - previous_ramadan
 
     AccessibilityValue:
       type: string
@@ -899,6 +905,7 @@ components:
         - status
         - isDemo
         - trustStatus
+        - publicSourceUrl
         - createdAt
         - updatedAt
       properties:
@@ -966,6 +973,7 @@ components:
         keyFieldsUpdatedAt: { type: ["string", "null"] }
         trustStatus:
           $ref: "#/components/schemas/TrustStatus"
+        publicSourceUrl: { type: ["string", "null"], format: uri }
         distanceMiles: { type: ["number", "null"] }
         iftarTime:
           oneOf:
@@ -1103,6 +1111,8 @@ components:
           items: { type: string }
         parkingTransitNote: { type: ["string", "null"] }
         publicContactChannel: { type: ["string", "null"] }
+        adminTrustStatus: { type: ["string", "null"], enum: [public_source, previous_ramadan, null] }
+        publicSourceUrl: { type: ["string", "null"], format: uri }
         status: { type: string }
 
     CardListResponse:

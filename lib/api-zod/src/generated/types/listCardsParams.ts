@@ -5,6 +5,7 @@
  * American Ramadan API specification
  * OpenAPI spec version: 0.1.0
  */
+import type { ListCardsTrustStatus } from './listCardsTrustStatus';
 
 export type ListCardsParams = {
   /** Latitude,longitude pair (e.g. 42.3314,-83.0458) */
@@ -25,4 +26,6 @@ export type ListCardsParams = {
   include_sample?: boolean;
   /** Return sample cards only for the judge demo preview */
   sample_only?: boolean;
+  /** Limit results to public-source or previous-Ramadan cards */
+  trust_status?: ListCardsTrustStatus;
 };

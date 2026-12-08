@@ -64,6 +64,8 @@ export const cardsTable = pgTable("cards", {
   languages: text("languages").array().notNull().default([]),
   parkingTransitNote: text("parking_transit_note"),
   publicContactChannel: text("public_contact_channel"),
+  adminTrustStatus: text("admin_trust_status"),
+  publicSourceUrl: text("public_source_url"),
   status: text("status").notNull().default("draft"), // draft | published | cancelled
   isDemo: boolean("is_demo").notNull().default(false),
   confirmedAt: timestamp("confirmed_at", { withTimezone: true }),
