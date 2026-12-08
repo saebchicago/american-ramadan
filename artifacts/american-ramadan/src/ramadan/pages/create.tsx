@@ -140,7 +140,12 @@ export default function CreatePage() {
           </div>
           <aside className="lg:sticky lg:top-24" aria-label={t.maker.preview}>
             <p className="kicker mb-3">{t.maker.preview}</p>
-            <div className="lg:max-h-[calc(100dvh-8rem)] lg:overflow-auto rounded">
+            <div
+              className="lg:max-h-[calc(100dvh-8rem)] lg:overflow-auto rounded"
+              role="region"
+              aria-label={t.maker.preview}
+              tabIndex={0}
+            >
               <WelcomeCardView card={previewCard(form)} />
             </div>
           </aside>
