@@ -54,7 +54,7 @@ type RegionKey = keyof typeof REGIONS;
 
 function regionFromUrl(): RegionKey | null {
   const key = new URLSearchParams(window.location.search).get("region");
-  return key && key in REGIONS ? (key as RegionKey) : null;
+  return key && Object.prototype.hasOwnProperty.call(REGIONS, key) ? (key as RegionKey) : null;
 }
 type LayerKey = keyof typeof COLORS;
 
