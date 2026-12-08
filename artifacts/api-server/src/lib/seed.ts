@@ -1,4 +1,4 @@
-import { eq, inArray } from "drizzle-orm";
+import { and, eq, inArray, notInArray } from "drizzle-orm";
 import {
   db,
   hostsTable,
@@ -159,6 +159,16 @@ export async function runSeed(): Promise<void> {
       })
       .returning();
   }
+
+  // A record dropped from the file is also removed from databases seeded earlier.
+  await db
+    .delete(cardsTable)
+    .where(
+      and(
+        eq(cardsTable.hostId, recordsHost.id),
+        notInArray(cardsTable.slug, PUBLIC_RECORDS.map((r) => r.slug)),
+      ),
+    );
 
   // Coordinates in the record file are authoritative, so a corrected or removed point
   // also updates databases seeded earlier. Outside the US a record without coordinates
