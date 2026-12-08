@@ -38,8 +38,6 @@ export function LargerTextToggle() {
     }
   }, [large]);
 
-  useEffect(() => () => document.documentElement.classList.remove("text-large"), []);
-
   return (
     <button
       type="button"
@@ -82,6 +80,9 @@ const NAV = [
 
 export function Shell({ children }: { children: ReactNode }) {
   const [loc] = useLocation();
+  useEffect(() => {
+    document.documentElement.classList.toggle("text-large", readLargeTextPreference());
+  }, [loc]);
   return (
     <div className="min-h-[100dvh] flex flex-col" dir={t.meta.dir} lang={t.meta.locale}>
       <a href="#main" className="sr-only focus:not-sr-only focus:absolute focus:top-2 focus:left-2 z-50 btn btn-ink btn-sm">{t.nav.skip}</a>

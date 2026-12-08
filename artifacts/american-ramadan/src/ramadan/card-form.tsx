@@ -114,10 +114,10 @@ const TZS = ["America/New_York", "America/Chicago", "America/Denver", "America/P
 
 function Group({ title, n: num, children }: { title: string; n: string; children: ReactNode }) {
   return (
-    <fieldset className="paper-card p-5 sm:p-6">
+    <fieldset className="paper-card min-w-0 p-5 sm:p-6">
       <legend className="sr-only">{title}</legend>
       <p aria-hidden className="flex items-baseline gap-3 font-display text-xl font-semibold mb-4"><span className="font-mono text-xs text-[hsl(var(--madder))] tracking-widest">{num}</span>{title}</p>
-      <div className="grid gap-4 sm:grid-cols-2">{children}</div>
+      <div className="grid min-w-0 gap-4 sm:grid-cols-2">{children}</div>
     </fieldset>
   );
 }
