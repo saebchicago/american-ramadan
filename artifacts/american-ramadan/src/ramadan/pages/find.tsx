@@ -6,8 +6,8 @@ import {
   type ListCardsParams, type WelcomeCard,
 } from "@workspace/api-client-react";
 import { t } from "@/i18n";
-import { R, RAMADAN_DEMO_FROM, RAMADAN_DEMO_TO, fmtShortDate, fmtTime, formatClockTime, typeLabel } from "../lib";
-import { Shell, Page, PageHead, TrustBadge, SampleBadge, TrustLegend, ErrorState, EmptyState, CardSkeleton, Bone, RamadanPreviewControl, CapacityBand } from "../components";
+import { R, fmtShortDate, fmtTime, formatClockTime, typeLabel } from "../lib";
+import { Shell, Page, PageHead, TrustBadge, SampleBadge, ErrorState, EmptyState, CardSkeleton, Bone, CapacityBand } from "../components";
 import { NearYouInHistory } from "./history";
 
 type Loc = { zip?: string; city?: string; near?: string } | null;
@@ -32,7 +32,7 @@ function ResultCard({ c }: { c: WelcomeCard }) {
           <p><span className="font-semibold">{fmtShortDate(c.startsAt, c.timezone)}</span> {fmtTime(c.startsAt, c.timezone)}</p>
           <p className="flex gap-1"><MapPin size={14} className="mt-0.5 shrink-0" aria-hidden />{c.venueName}{c.city ? `, ${c.city}` : ""}</p>
         </div>
-        {c.iftarTime && <p className="mt-3 text-sm bg-[hsl(var(--neutral-accent-wash))] rounded px-3 py-2"><span className="font-semibold">{t.ramadan.iftarTitle} {formatClockTime(c.iftarTime.maghribTime)}.</span> {t.ramadan.iftarLabel}</p>}
+        {c.iftarTime && <p className="mt-3 text-sm bg-[hsl(var(--neutral-accent-wash))] rounded px-3 py-2"><span className="font-semibold">{t.ramadan.iftarTitle} {formatClockTime(c.iftarTime.maghribTime)}</span></p>}
       </Link>
       {c.trustStatus === "public_source" && c.publicSourceUrl && (
         <a className="mt-2 inline-block text-sm underline underline-offset-4" href={c.publicSourceUrl} target="_blank" rel="noopener noreferrer">
@@ -82,27 +82,20 @@ export default function FindPage() {
   const [geoState, setGeoState] = useState<"idle" | "locating" | "denied">("idle");
   const [historyOpen, setHistoryOpen] = useState(false);
   const [placesOpen, setPlacesOpen] = useState(false);
-  const [ramadanPreview, setRamadanPreview] = useState(false);
   const [f, setF] = useState<{ from: string; to: string; type: string; newcomers: boolean; all_faiths: boolean; free: boolean; no_registration: boolean; step_free: boolean; language: string; trust_status: "" | "public_source" | "previous_ramadan"; help_needed: boolean }>({ from: "", to: "", type: "", newcomers: false, all_faiths: false, free: false, no_registration: false, step_free: false, language: "", trust_status: "", help_needed: false });
   const [showFilters, setShowFilters] = useState(false);
 
   const params = useMemo<ListCardsParams>(() => {
     const p: ListCardsParams = { include_sample: true, ...(loc ?? {}) };
-    if (ramadanPreview) {
-      p.sample_only = true;
-      p.from = RAMADAN_DEMO_FROM;
-      p.to = RAMADAN_DEMO_TO;
-    } else {
-      if (f.from) p.from = f.from;
-      if (f.to) p.to = f.to;
-    }
+    if (f.from) p.from = f.from;
+    if (f.to) p.to = f.to;
     if (f.type) p.type = f.type;
     if (f.language) p.language = f.language;
     if (f.trust_status) p.trust_status = f.trust_status;
     if (f.help_needed) p.help_needed = true;
     (["newcomers", "all_faiths", "free", "no_registration", "step_free"] as const).forEach((k) => { if (f[k]) p[k] = true; });
     return p;
-  }, [loc, f, ramadanPreview]);
+  }, [loc, f]);
   const q = useListCards(params, { query: { queryKey: getListCardsQueryKey(params) } });
   const geoParams = { zip: loc?.zip };
   const geo = useGeocodeLocation(geoParams, { query: { enabled: !!loc?.zip, queryKey: getGeocodeLocationQueryKey(geoParams) } });
@@ -130,7 +123,6 @@ export default function FindPage() {
     <Shell>
       <Page>
         <PageHead kicker={t.find.kicker} title={t.find.title} lede={t.find.lede} />
-        <RamadanPreviewControl checked={ramadanPreview} onChange={setRamadanPreview} />
         <form onSubmit={submit} className="mt-5 flex flex-col sm:flex-row gap-2" role="search">
           <div className="flex-1">
             <label htmlFor="q" className="field-label">{t.find.searchLabel} <span className="text-sm font-normal text-[hsl(var(--muted-foreground))]">(Optional)</span></label>
@@ -169,8 +161,8 @@ export default function FindPage() {
         </div>
         {showFilters && (
           <div id="filters" className="paper-card p-5 mt-2 grid gap-4 sm:grid-cols-2 lg:grid-cols-4 reveal">
-            <div><label className="field-label" htmlFor="from">{t.find.from} <span className="text-sm font-normal text-[hsl(var(--muted-foreground))]">(Optional)</span></label><input id="from" type="date" className="field" disabled={ramadanPreview} value={ramadanPreview ? RAMADAN_DEMO_FROM : f.from} onChange={(e) => setF({ ...f, from: e.target.value })} data-testid="input-from" /></div>
-            <div><label className="field-label" htmlFor="to">{t.find.to} <span className="text-sm font-normal text-[hsl(var(--muted-foreground))]">(Optional)</span></label><input id="to" type="date" className="field" disabled={ramadanPreview} value={ramadanPreview ? RAMADAN_DEMO_TO : f.to} onChange={(e) => setF({ ...f, to: e.target.value })} data-testid="input-to" /></div>
+            <div><label className="field-label" htmlFor="from">{t.find.from} <span className="text-sm font-normal text-[hsl(var(--muted-foreground))]">(Optional)</span></label><input id="from" type="date" className="field" value={f.from} onChange={(e) => setF({ ...f, from: e.target.value })} data-testid="input-from" /></div>
+            <div><label className="field-label" htmlFor="to">{t.find.to} <span className="text-sm font-normal text-[hsl(var(--muted-foreground))]">(Optional)</span></label><input id="to" type="date" className="field" value={f.to} onChange={(e) => setF({ ...f, to: e.target.value })} data-testid="input-to" /></div>
             <div><label className="field-label" htmlFor="type">{t.find.type} <span className="text-sm font-normal text-[hsl(var(--muted-foreground))]">(Optional)</span></label>
               <select id="type" className="field" value={f.type} onChange={(e) => setF({ ...f, type: e.target.value })} data-testid="select-type"><option value="">{t.find.anyType}</option>{Object.entries(t.types).map(([k, l]) => <option key={k} value={k}>{l}</option>)}</select></div>
             <div><label className="field-label" htmlFor="lang">{t.find.language} <span className="text-sm font-normal text-[hsl(var(--muted-foreground))]">(Optional)</span></label>
@@ -216,7 +208,7 @@ export default function FindPage() {
             </>
           )}
         </div>
-        <TrustLegend className="mt-6" />
+        <p className="mt-6 text-sm"><Link href={R("/methods")} className="link-u text-[hsl(var(--muted-foreground))]" data-testid="link-trust-labels">What the labels mean</Link></p>
         <div className="mt-8 space-y-2">
           <details
             className="paper-card group"

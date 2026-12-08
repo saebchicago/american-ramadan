@@ -136,7 +136,7 @@ export function MethodsPage() {
     {
       name: "US Census 2026 ZCTA Gazetteer",
       license: "Public domain (U.S. Government) · Vintage: 2026",
-      detail: "33,791 US ZIP Code Tabulation Area centroids loaded into Postgres for ZIP-to-coordinate lookup without third-party geocoders.",
+      detail: "33,791 US ZIP Code Tabulation Area centers, used to turn a ZIP code into a location without a third-party service.",
       url: "https://www2.census.gov/geo/docs/maps-data/data/gazetteer/2026_Gazetteer/",
     },
     {
@@ -148,7 +148,7 @@ export function MethodsPage() {
     {
       name: "OpenStreetMap (via Geofabrik US state extracts)",
       license: "ODbL-1.0 · Vintage: 2026-12-08",
-      detail: "Community institutions, libraries, parks, schools, town halls, museums, historic sites, and places of worship kept strictly in osm_places, never merged with other datasets or ranked by religion.",
+      detail: "Community institutions, libraries, parks, schools, town halls, museums, historic sites, and places of worship, stored separately and never merged with other datasets or ranked by religion.",
       url: "https://www.openstreetmap.org/copyright",
     },
     {
@@ -159,7 +159,7 @@ export function MethodsPage() {
     },
     {
       name: "Wikipedia (en.wikipedia.org)",
-      license: "CC BY-SA 4.0 · Live (cached 14 days per rounded 2-decimal cell)",
+      license: "CC BY-SA 4.0 · Live (cached for 14 days)",
       detail: "Nearby encyclopedia articles and verbatim introductory excerpts labeled Excerpt. Never rewritten by an LLM.",
       url: "https://en.wikipedia.org/wiki/Wikipedia:Text_of_the_Creative_Commons_Attribution-ShareAlike_4.0_International_License",
     },

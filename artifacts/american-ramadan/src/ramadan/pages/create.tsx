@@ -5,7 +5,7 @@ import { Trash2 } from "lucide-react";
 import { useCreateCard, useGetCurrentUser, getListHostCardsQueryKey } from "@workspace/api-client-react";
 import { t } from "@/i18n";
 import { R, AR_CARD_DRAFT_KEY, apiErrorMessage } from "../lib";
-import { Shell, Page, PageHead, WelcomeCardView, AuthPanel, LargerTextToggle } from "../components";
+import { Shell, Page, PageHead, WelcomeCardView, AuthPanel } from "../components";
 import { CardForm, emptyForm, previewCard, toInput, isPublishable, type CardFormState } from "../card-form";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from "@/components/ui/dialog";
 
@@ -203,9 +203,6 @@ export default function CreatePage() {
   return (
     <Shell>
       <Page>
-        <div className="flex justify-end mb-3">
-          <LargerTextToggle />
-        </div>
         <PageHead kicker={t.maker.kicker} title={t.maker.title} lede={t.maker.lede} />
         <div className="grid min-w-0 lg:grid-cols-[1fr_1fr] gap-8 items-start">
           <div className="min-w-0">

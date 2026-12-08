@@ -13,7 +13,7 @@ import {
 } from "@workspace/api-client-react";
 import { t } from "@/i18n";
 import { useApprovedBilingualPack } from "@/i18n/bilingual";
-import { R, orNYC, isBlank, typeLabel, fmtDate, fmtShortDate, fmtTime, formatClockTime, childrenLabel, apiErrorMessage } from "./lib";
+import { R, orNYC, isBlank, fmtDate, fmtTime, formatClockTime, childrenLabel, apiErrorMessage } from "./lib";
 
 const TEXT_SIZE_KEY = "ar_text_size";
 
@@ -41,7 +41,7 @@ export function LargerTextToggle() {
   return (
     <button
       type="button"
-      className="btn btn-outline"
+      className="underline-offset-4 hover:underline"
       aria-pressed={large}
       onClick={() => setLarge((current) => !current)}
       data-testid="button-larger-text"
@@ -127,24 +127,19 @@ export function Footer() {
     { href: R("/history"), l: "History" },
     { href: R("/guides"), l: "Guides" },
     { href: R("/methods"), l: "Methods" },
-    { href: R("/developers"), l: t.footer.developers },
-    { href: "/judges", l: t.footer.judges },
     { href: R("/privacy"), l: t.footer.privacy },
-    { href: R("/limitations"), l: t.footer.limitations },
-    { href: R("/data-sources"), l: t.footer.dataSources },
-    { href: R("/methods#credits"), l: "Credits" },
+    { href: "/judges", l: t.footer.judges },
+    { href: R("/developers"), l: t.footer.developers },
     { href: R("/plan"), l: t.nav.plan },
   ];
   return (
     <footer className="no-print mt-12 border-t border-[hsl(var(--rule))]">
       <div className="mx-auto max-w-6xl px-4 sm:px-6 py-5">
-        <p className="mb-3 text-sm text-[hsl(var(--muted-foreground))]">
-          Need help now? Emergency <span className="whitespace-nowrap"><a className="link-u" href="tel:911">911</a>.</span> Crisis call or text <span className="whitespace-nowrap"><a className="link-u" href="tel:988">988</a>.</span> Food, housing, or bills <span className="whitespace-nowrap"><a className="link-u" href="tel:211">211</a>.</span>
-        </p>
         <ul className="flex flex-wrap gap-x-5 gap-y-2 text-sm leading-6 text-[hsl(var(--muted-foreground))]">
           {links.map((x) => (
             <li key={`${x.l}-${x.href}`}><Link href={x.href} className="underline-offset-4 hover:underline" data-testid={`link-footer-${x.l.toLowerCase().replace(/\s/g, "-")}`}>{x.l}</Link></li>
           ))}
+          <li><LargerTextToggle /></li>
         </ul>
       </div>
     </footer>
@@ -402,11 +397,6 @@ export function WelcomeCardView({ card, compact = false, preview = false }: { ca
         </div>
       )}
       <div className="welcome-card-content min-w-0 p-5 sm:p-8 relative">
-        <div className="card-notice-band" data-testid="card-notice-band">
-          <span>{[card.city, card.region].filter(Boolean).join(", ") || "United States"}</span>
-          <span>{fmtShortDate(card.startsAt, tz)}</span>
-          <span>{typeLabel(card.gatheringType)}</span>
-        </div>
         <CapacityBand status={card.capacityStatus} className="mt-4" />
         <CardSeal className="mt-6 text-[hsl(var(--verdigris))]" />
         <h2 className={`font-display mt-4 text-3xl sm:text-[2.6rem] max-[320px]:text-2xl font-semibold leading-[1.05] text-balance ${preview && isBlank(card.title) ? "text-[hsl(var(--muted-foreground))] font-normal" : ""}`} data-testid="text-card-title">

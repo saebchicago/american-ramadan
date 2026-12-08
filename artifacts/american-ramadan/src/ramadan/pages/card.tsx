@@ -8,7 +8,7 @@ import {
 } from "@workspace/api-client-react";
 import { t } from "@/i18n";
 import { R, useJsonLd, usePlan, newIdempotencyKey, apiErrorMessage, cardLocalDate } from "../lib";
-import { Shell, Page, WelcomeCardView, ErrorState, CardSkeleton, EmptyState, CopyField, LargerTextToggle } from "../components";
+import { Shell, Page, WelcomeCardView, ErrorState, CardSkeleton, EmptyState, CopyField } from "../components";
 import { NearYouInHistory } from "./history";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from "@/components/ui/dialog";
 import { useToast } from "@/hooks/use-toast";
@@ -418,9 +418,6 @@ export default function CardPage() {
     <Shell>
       <Page>
         <div className="max-w-4xl min-w-0 mx-auto">
-          <div className="flex justify-end mb-3">
-            <LargerTextToggle />
-          </div>
           {justPublished && <h1 className="font-display text-3xl sm:text-4xl font-semibold mb-5" data-testid="heading-card-ready">Your Welcome Card is ready</h1>}
           <div className={justPublished ? "ready-card-in" : "reveal"}>
             <WelcomeCardView card={full} compact />
@@ -513,10 +510,6 @@ export default function CardPage() {
           </div>
         </div>
         <BelongingCheck card={card} />
-        <footer className="mt-10 border-t border-[hsl(var(--rule))] pt-5 text-sm text-center text-[hsl(var(--muted-foreground))]">
-          Want a conversation after iftar?{" "}
-          <a className="link-u" href="https://livingroomconversations.org" target="_blank" rel="noopener noreferrer">Free guides from Living Room Conversations</a>.
-        </footer>
       </Page>
       {card.requestsEnabled && <RequestDialog card={card} open={reqOpen} onOpenChange={setReqOpen} />}
       <ReportDialog card={card} open={reportOpen} onOpenChange={setReportOpen} />

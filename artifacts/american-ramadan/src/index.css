@@ -505,18 +505,6 @@ input[type="checkbox"]:not(.sr-only), input[type="radio"]:not(.sr-only) {
 .link-u { display: inline-block; min-height: 24px; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 3px; vertical-align: middle; }
 .link-u.inline-flex { display: inline-flex; align-items: center; }
 .link-u:hover { text-decoration-thickness: 2px; color: hsl(var(--madder)); }
-.card-notice-band {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: space-between;
-  gap: .5rem 1rem;
-  padding: .75rem 1rem;
-  border-radius: var(--radius);
-  background: hsl(var(--ink));
-  color: hsl(var(--ivory));
-  font-size: .875rem;
-  font-weight: 600;
-}
 @media (max-width: 320px) {
   main > *, .grid > *, .flex > * { min-width: 0; }
   fieldset { min-width: 0; }
@@ -526,8 +514,6 @@ input[type="checkbox"]:not(.sr-only), input[type="radio"]:not(.sr-only) {
   .page-container h1, .home-headline { font-size: 1.75rem !important; line-height: 1.05 !important; }
   .welcome-card-content { padding: .75rem !important; }
   [data-testid="text-card-title"] { font-size: 1.5rem !important; }
-  .card-notice-band { gap: .35rem .5rem; padding: .4rem; font-size: .75rem; }
-  .card-notice-band > * { min-width: 0; overflow-wrap: anywhere; }
   .btn { min-width: 0; white-space: normal; }
   .btn-sm { padding-left: .5rem; padding-right: .5rem; }
 }
