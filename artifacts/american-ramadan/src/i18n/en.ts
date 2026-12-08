@@ -189,6 +189,18 @@ export const en = {
       converts: "New Muslims",
     } as Record<string, string>,
     sampleNotice: "Sample card. This is a fictional demonstration, not a real gathering.",
+    reportCard: "Report this card",
+    reportTitle: "Report this card",
+    reportBody: "Reporting hides this card from search results until an administrator reviews it.",
+    reportReason: "Reason",
+    reportReasons: {
+      inaccurate: "Incorrect date, address, or details",
+      spam: "Spam or not a real gathering",
+      safety: "Safety or privacy concern",
+    } as Record<string, string>,
+    reportNote: "Additional details (optional)",
+    reportSubmit: "Submit report",
+    reportDone: "Thank you. This card is hidden from search until an administrator reviews it.",
   },
   types: {
     community_iftar: "Community iftar",

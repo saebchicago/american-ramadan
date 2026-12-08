@@ -18,10 +18,11 @@ import {
 } from "../lib/auth";
 import { slugify } from "../lib/trust";
 import { isIntakeAssistEnabled } from "../lib/intake-assist";
+import { authRateLimiter } from "../lib/rate-limit";
 
 const router: IRouter = Router();
 
-router.post("/auth/register", async (req, res) => {
+router.post("/auth/register", authRateLimiter, async (req, res) => {
   const parsed = RegisterHostBody.safeParse(req.body);
   if (!parsed.success) {
     res.status(400).json({ error: "Please enter a valid email, organization name, and password (8+ characters)." });
@@ -81,7 +82,7 @@ router.post("/auth/register", async (req, res) => {
   });
 });
 
-router.post("/auth/login", async (req, res) => {
+router.post("/auth/login", authRateLimiter, async (req, res) => {
   const parsed = LoginHostBody.safeParse(req.body);
   if (!parsed.success) {
     res.status(400).json({ error: "Email and password are required." });
@@ -129,7 +130,10 @@ router.post("/auth/login", async (req, res) => {
   });
 });
 
-router.post("/auth/magic-link", async (req, res) => {
+const MAGIC_LINK_GENERIC_MESSAGE =
+  "If an account exists for that email address, a sign-in link has been prepared. If email delivery is not configured yet, please sign in with your email and password.";
+
+router.post("/auth/magic-link", authRateLimiter, async (req, res) => {
   const parsed = RequestMagicLinkBody.safeParse(req.body);
   if (!parsed.success) {
     res.status(400).json({ error: "Please provide a valid email address." });
@@ -146,15 +150,13 @@ router.post("/auth/magic-link", async (req, res) => {
   if (user) {
     const rawToken = await createMagicLinkToken(user.id);
     const verifyUrl = `${req.protocol}://${req.get("host")}/api/auth/magic-link/verify?token=${rawToken}`;
-    const result = await mailer.sendMagicLink(email, verifyUrl);
-    res.json({ ok: true, message: result.note });
-    return;
+    await mailer.sendMagicLink(email, verifyUrl);
   }
 
+  // Always return the identical response whether or not the email exists
   res.json({
     ok: true,
-    message:
-      "Magic-link email delivery is ready behind the mailer interface. Please sign in with email and password for now.",
+    message: MAGIC_LINK_GENERIC_MESSAGE,
   });
 });
 

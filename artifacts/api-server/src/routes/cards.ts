@@ -1,6 +1,6 @@
 import { Router, type IRouter } from "express";
-import { eq, or, sql } from "drizzle-orm";
-import { db, cardsTable, cardEventsTable } from "@workspace/db";
+import { eq, isNull, or, sql } from "drizzle-orm";
+import { db, cardsTable, cardEventsTable, cardReportsTable } from "@workspace/db";
 import {
   CreateCardBody,
   RecordCardEventBody,
@@ -12,6 +12,7 @@ import { generateCardIcs } from "../lib/ics";
 import { generateQrSvg } from "../lib/qr";
 import { renderShareImagePng } from "../lib/share-image";
 import { deriveTrustStatus, haversineMiles, slugify } from "../lib/trust";
+import { cardCreateRateLimiter, interactionRateLimiter } from "../lib/rate-limit";
 
 const router: IRouter = Router();
 
@@ -74,9 +75,15 @@ router.get("/cards", async (req, res) => {
   }
 
   const allCards = await db.select().from(cardsTable);
+  const activeReports = await db
+    .select({ cardId: cardReportsTable.cardId })
+    .from(cardReportsTable)
+    .where(isNull(cardReportsTable.clearedAt));
+  const reportedCardIds = new Set(activeReports.map((r) => r.cardId));
 
   const filtered = allCards.filter((card) => {
     if (card.status === "draft") return false;
+    if (reportedCardIds.has(card.id)) return false;
     if (!includeSample && card.isDemo) return false;
     if (type && type !== "all" && card.gatheringType !== type) return false;
     if (newcomers && !(card.whoIsWelcome ?? []).some((w) => w === "newcomers" || w === "converts")) return false;
@@ -150,7 +157,7 @@ router.get("/cards", async (req, res) => {
   });
 });
 
-router.post("/cards", async (req, res) => {
+router.post("/cards", cardCreateRateLimiter, async (req, res) => {
   const parsed = CreateCardBody.safeParse(req.body);
   if (!parsed.success) {
     res.status(400).json({ error: "Please check the required Welcome Card fields." });
@@ -338,6 +345,34 @@ router.post("/cards/:id/events", async (req, res) => {
   const trust = deriveTrustStatus(card);
   req.log.debug({ cardId: card.id, eventType: parsed.data.eventType, trust }, "Recorded aggregate card event");
   res.json(countsMap.get(card.id) || { views: 0, shares: 0, calendarAdds: 0, invitesCreated: 0 });
+});
+
+router.post("/cards/:id/report", interactionRateLimiter, async (req, res) => {
+  const card = await findCardByIdOrSlug(req.params.id);
+  if (!card) {
+    res.status(404).json({ error: "Welcome Card not found." });
+    return;
+  }
+
+  const reason =
+    typeof req.body?.reason === "string" && req.body.reason.trim()
+      ? req.body.reason.trim().slice(0, 100)
+      : "inaccurate_or_unsafe";
+  const note =
+    typeof req.body?.note === "string" && req.body.note.trim()
+      ? req.body.note.trim().slice(0, 500)
+      : null;
+
+  await db.insert(cardReportsTable).values({
+    cardId: card.id,
+    reason,
+    note,
+  });
+
+  res.status(201).json({
+    ok: true,
+    message: "Thank you. This card has been hidden from search until an administrator reviews it.",
+  });
 });
 
 export default router;

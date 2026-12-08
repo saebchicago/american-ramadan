@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { Link, useParams } from "wouter";
-import { CalendarPlus, Download, ExternalLink, Printer, QrCode, Bookmark, BookmarkCheck, Send, UserPlus } from "lucide-react";
+import { CalendarPlus, Download, ExternalLink, Flag, Printer, QrCode, Bookmark, BookmarkCheck, Send, UserPlus } from "lucide-react";
 import {
   useGetCard, getGetCardQueryKey, useRecordCardEvent, useCreateInvite, useCreatePlaceRequest, useListGuides, getListGuidesQueryKey,
   useGetIftarTime, getGetIftarTimeQueryKey, useListNearbyCauses, getListNearbyCausesQueryKey, type WelcomeCard,
@@ -99,6 +99,70 @@ function Causes({ card }: { card: WelcomeCard }) {
   );
 }
 
+function ReportDialog({ card, open, onOpenChange }: { card: WelcomeCard; open: boolean; onOpenChange: (o: boolean) => void }) {
+  const [reason, setReason] = useState("inaccurate");
+  const [note, setNote] = useState("");
+  const [status, setStatus] = useState<"idle" | "submitting" | "done" | "error">("idle");
+  const [errorMsg, setErrorMsg] = useState("");
+
+  const submit = async (e: FormEvent) => {
+    e.preventDefault();
+    setStatus("submitting");
+    setErrorMsg("");
+    try {
+      const res = await fetch(`/api/cards/${card.id}/report`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ reason, note: note.trim() || undefined }),
+      });
+      if (!res.ok) {
+        const body = (await res.json().catch(() => ({}))) as { error?: string };
+        throw new Error(body.error || t.common.errorTitle);
+      }
+      setStatus("done");
+    } catch (err) {
+      setStatus("error");
+      setErrorMsg(err instanceof Error ? err.message : t.common.errorTitle);
+    }
+  };
+
+  return (
+    <Dialog open={open} onOpenChange={onOpenChange}>
+      <DialogContent className="bg-[hsl(var(--ivory))] max-w-md">
+        <DialogHeader>
+          <DialogTitle className="font-display text-2xl">{t.card.reportTitle}</DialogTitle>
+          <DialogDescription>{t.card.reportBody}</DialogDescription>
+        </DialogHeader>
+        {status === "done" ? (
+          <div role="status" className="space-y-4">
+            <p className="text-sm text-[hsl(var(--verdigris))] font-medium">{t.card.reportDone}</p>
+            <button type="button" className="btn btn-outline w-full" onClick={() => onOpenChange(false)}>{t.common.close}</button>
+          </div>
+        ) : (
+          <form onSubmit={submit} className="space-y-4">
+            <div>
+              <label className="field-label" htmlFor="rp-reason">{t.card.reportReason}</label>
+              <select id="rp-reason" className="field" value={reason} onChange={(e) => setReason(e.target.value)} data-testid="select-report-reason">
+                {Object.entries(t.card.reportReasons).map(([k, label]) => (
+                  <option key={k} value={k}>{label}</option>
+                ))}
+              </select>
+            </div>
+            <div>
+              <label className="field-label" htmlFor="rp-note">{t.card.reportNote}</label>
+              <textarea id="rp-note" className="field" rows={3} maxLength={500} value={note} onChange={(e) => setNote(e.target.value)} data-testid="input-report-note" />
+            </div>
+            {status === "error" && <p role="alert" className="text-sm text-[hsl(var(--destructive))]">{errorMsg}</p>}
+            <button className="btn btn-ink w-full" disabled={status === "submitting"} data-testid="button-submit-report">
+              {status === "submitting" ? t.common.loading : t.card.reportSubmit}
+            </button>
+          </form>
+        )}
+      </DialogContent>
+    </Dialog>
+  );
+}
+
 export default function CardPage() {
   const { slug } = useParams<{ slug: string }>();
   const q = useGetCard(slug, { query: { enabled: !!slug, queryKey: getGetCardQueryKey(slug) } });
@@ -113,6 +177,7 @@ export default function CardPage() {
   }, [card]);
   const plan = usePlan();
   const [reqOpen, setReqOpen] = useState(false);
+  const [reportOpen, setReportOpen] = useState(false);
   const needIftar = !!card && !card.iftarTime && card.lat != null && card.lon != null;
   const iftarParams = { lat: card?.lat ?? 0, lon: card?.lon ?? 0, date: card?.startsAt?.slice(0, 10) };
   const iftar = useGetIftarTime(iftarParams, { query: { enabled: needIftar, queryKey: getGetIftarTimeQueryKey(iftarParams) } });
@@ -169,10 +234,23 @@ export default function CardPage() {
             </section>
 
             <BringSomeone card={card} onCreated={() => record("invite_created")} />
+
+            <div className="pt-2 text-center">
+              <button
+                type="button"
+                onClick={() => setReportOpen(true)}
+                className="inline-flex items-center gap-1.5 text-xs text-[hsl(var(--muted-foreground))] hover:text-[hsl(var(--foreground))] underline underline-offset-4"
+                data-testid="button-report-card"
+              >
+                <Flag size={13} aria-hidden />
+                {t.card.reportCard}
+              </button>
+            </div>
           </div>
         </div>
       </Page>
       {card.requestsEnabled && <RequestDialog card={card} open={reqOpen} onOpenChange={setReqOpen} />}
+      <ReportDialog card={card} open={reportOpen} onOpenChange={setReportOpen} />
     </Shell>
   );
 }

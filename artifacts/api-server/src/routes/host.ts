@@ -1,8 +1,9 @@
 import { Router, type IRouter } from "express";
-import { and, desc, eq } from "drizzle-orm";
+import { and, desc, eq, isNull } from "drizzle-orm";
 import {
   db,
   cardsTable,
+  cardReportsTable,
   cardSeriesTable,
   firstTimeGuidesTable,
   requestsTable,
@@ -498,6 +499,52 @@ router.post("/host/intake-assist", async (req, res) => {
   }
 
   res.json(parseFlyerText(parsed.data.rawText));
+});
+
+router.get("/admin/reports", async (req, res) => {
+  const user = await getSessionUser(req);
+  if (!user || user.role !== "admin") {
+    res.status(403).json({ error: "Admin permission required." });
+    return;
+  }
+
+  const rows = await db
+    .select({
+      report: cardReportsTable,
+      cardTitle: cardsTable.title,
+      cardSlug: cardsTable.slug,
+    })
+    .from(cardReportsTable)
+    .innerJoin(cardsTable, eq(cardReportsTable.cardId, cardsTable.id))
+    .where(isNull(cardReportsTable.clearedAt))
+    .orderBy(desc(cardReportsTable.createdAt));
+
+  res.json(
+    rows.map((r) => ({
+      id: r.report.id,
+      cardId: r.report.cardId,
+      cardTitle: r.cardTitle,
+      cardSlug: r.cardSlug,
+      reason: r.report.reason,
+      note: r.report.note,
+      createdAt: new Date(r.report.createdAt).toISOString(),
+    })),
+  );
+});
+
+router.post("/admin/cards/:id/clear-reports", async (req, res) => {
+  const user = await getSessionUser(req);
+  if (!user || user.role !== "admin") {
+    res.status(403).json({ error: "Admin permission required." });
+    return;
+  }
+
+  await db
+    .update(cardReportsTable)
+    .set({ clearedAt: new Date() })
+    .where(and(eq(cardReportsTable.cardId, req.params.id), isNull(cardReportsTable.clearedAt)));
+
+  res.json({ ok: true });
 });
 
 export default router;

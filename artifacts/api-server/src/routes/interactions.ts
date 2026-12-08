@@ -11,10 +11,11 @@ import {
 import { CreateInviteBody, CreatePlaceRequestBody } from "@workspace/api-zod";
 import { generateToken } from "../lib/auth";
 import { serializeCard } from "../lib/card-serializer";
+import { interactionRateLimiter } from "../lib/rate-limit";
 
 const router: IRouter = Router();
 
-router.post("/cards/:id/invites", async (req, res) => {
+router.post("/cards/:id/invites", interactionRateLimiter, async (req, res) => {
   const parsed = CreateInviteBody.safeParse(req.body);
   if (!parsed.success) {
     res.status(400).json({ error: "Please enter your first name." });
@@ -151,7 +152,7 @@ router.get("/invites/:token", async (req, res) => {
   });
 });
 
-router.post("/cards/:id/requests", async (req, res) => {
+router.post("/cards/:id/requests", interactionRateLimiter, async (req, res) => {
   const parsed = CreatePlaceRequestBody.safeParse(req.body);
   if (!parsed.success) {
     res.status(400).json({ error: "Please fill in your name, contact info, and acknowledge the data deletion notice." });

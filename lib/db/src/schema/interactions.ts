@@ -47,6 +47,16 @@ export const cardEventsTable = pgTable(
   ],
 );
 
+export const cardReportsTable = pgTable("card_reports", {
+  id: uuid("id").defaultRandom().primaryKey(),
+  cardId: uuid("card_id").notNull().references(() => cardsTable.id, { onDelete: "cascade" }),
+  reason: text("reason").notNull().default("inaccurate_or_unsafe"),
+  note: text("note"),
+  clearedAt: timestamp("cleared_at", { withTimezone: true }),
+  createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+});
+
 export type Invite = typeof invitesTable.$inferSelect;
 export type PlaceRequest = typeof requestsTable.$inferSelect;
 export type CardEvent = typeof cardEventsTable.$inferSelect;
+export type CardReport = typeof cardReportsTable.$inferSelect;

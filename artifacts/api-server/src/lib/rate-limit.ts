@@ -1,0 +1,33 @@
+import rateLimit, { type RateLimitRequestHandler } from "express-rate-limit";
+
+export function createIpRateLimiter(options: {
+  windowMs: number;
+  limit: number;
+  message: string;
+}): RateLimitRequestHandler {
+  return rateLimit({
+    windowMs: options.windowMs,
+    limit: options.limit,
+    standardHeaders: "draft-7",
+    legacyHeaders: false,
+    message: { error: options.message },
+  });
+}
+
+export const authRateLimiter = createIpRateLimiter({
+  windowMs: 15 * 60 * 1000,
+  limit: 20,
+  message: "Too many sign-in attempts from this address. Please wait a few minutes and try again.",
+});
+
+export const cardCreateRateLimiter = createIpRateLimiter({
+  windowMs: 15 * 60 * 1000,
+  limit: 20,
+  message: "Too many cards created from this address. Please wait a few minutes and try again.",
+});
+
+export const interactionRateLimiter = createIpRateLimiter({
+  windowMs: 15 * 60 * 1000,
+  limit: 30,
+  message: "Too many requests from this address. Please wait a few minutes and try again.",
+});
