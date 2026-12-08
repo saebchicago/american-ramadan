@@ -68,7 +68,7 @@ function FlyerSheet({ c }: { c: WelcomeCard }) {
           <p className="kicker">{t.card.where}</p>
           {bi && <p lang={bi.locale} dir={bi.dir} className="text-[9pt] text-[hsl(var(--muted-foreground))]">{bi.where}</p>}
           <p className="font-semibold">{c.venueName}</p>
-          <p>{c.publicAddress}</p>
+          <p>{c.venueType === "private_home" ? [c.city, c.region].filter(Boolean).join(", ") : c.publicAddress}</p>
         </div>
       </div>
       {c.iftarTime && <p className="mt-4 text-sm"><span className="font-semibold">{t.ramadan.iftarTitle}: {c.iftarTime.maghribTime}.</span> {t.ramadan.iftarLabel}</p>}
@@ -110,19 +110,19 @@ export function FlyerPage() {
 function DoorSignSheet({ c }: { c: WelcomeCard }) {
   const bi = useApprovedBilingualPack((c as WelcomeCard & { secondaryLanguage?: string | null }).secondaryLanguage);
   return (
-    <article className="print-sheet bg-[hsl(var(--ivory))] mx-auto w-full max-w-[8.5in] min-h-[10.2in] shadow-xl p-[0.6in] flex flex-col items-center text-center relative overflow-hidden" data-testid="sheet-door-sign">
+    <article className="print-sheet door-sign-sheet bg-[hsl(var(--ivory))] mx-auto w-full max-w-[8.5in] min-h-[10.2in] shadow-xl p-[0.6in] flex flex-col items-center text-center relative overflow-hidden" data-testid="sheet-door-sign">
       {c.isDemo && <SampleBand className="absolute inset-x-0 top-0 text-left" />}
-      {!c.isDemo && <CardStatusText card={c} className="relative mt-3" />}
-      <h1 className="font-display text-[38pt] sm:text-[42pt] leading-[1.04] font-semibold mt-6 max-w-[6.5in] relative text-balance">{t.doorSign.heading}</h1>
+      {!c.isDemo && <CardStatusText card={c} className="door-sign-status relative mt-3" />}
+      <h1 className="door-sign-welcome font-display text-[38pt] sm:text-[42pt] leading-[1.04] font-semibold mt-6 max-w-[6.5in] relative text-balance">{t.doorSign.heading}</h1>
       {bi && <p lang={bi.locale} dir={bi.dir} className="mt-3 text-2xl font-semibold max-w-[6in] relative text-[hsl(var(--madder))]">{bi.doorSignHeading}</p>}
-      <p className="mt-3 text-lg max-w-[5.5in] relative text-[hsl(var(--muted-foreground))]">{t.doorSign.sub}</p>
-      {bi && <p lang={bi.locale} dir={bi.dir} className="mt-1 text-base max-w-[5.5in] relative text-[hsl(var(--muted-foreground))]">{bi.doorSignSub}</p>}
-      <div className="mt-8 p-4 bg-white border-4 border-[hsl(var(--ink))] relative">
-        <img src={`/api/cards/${c.slug}/qr`} alt="QR code to open this card" className="w-[3.4in] h-[3.4in] max-w-full" data-testid="img-qr" />
+      <p className="door-sign-detail mt-3 text-lg max-w-[5.5in] relative text-[hsl(var(--muted-foreground))]">{t.doorSign.sub}</p>
+      {bi && <p lang={bi.locale} dir={bi.dir} className="door-sign-detail mt-1 text-base max-w-[5.5in] relative text-[hsl(var(--muted-foreground))]">{bi.doorSignSub}</p>}
+      <div className="door-sign-qr-frame mt-8 p-4 bg-white border-4 border-black relative">
+        <img src={`/api/cards/${c.slug}/qr`} alt="QR code to open this card" className="door-sign-qr w-[3.4in] h-[3.4in] max-w-full" data-testid="img-qr" />
       </div>
-      <p data-card-title className="font-display text-2xl mt-6 relative">{c.title}</p>
-      <p className="relative">{c.hostOrganization}</p>
-      <p className="mt-auto pt-6 text-[9pt] text-[hsl(var(--muted-foreground))] relative font-mono">{window.location.origin}{R(`/c/${c.slug}`)}</p>
+      <p data-card-title className="door-sign-event-title font-display text-2xl mt-6 relative">{c.title}</p>
+      <p className="door-sign-detail relative">{c.hostOrganization}</p>
+      <p className="door-sign-url mt-2 font-mono relative">{window.location.host}{R(`/c/${c.slug}`)}</p>
     </article>
   );
 }
