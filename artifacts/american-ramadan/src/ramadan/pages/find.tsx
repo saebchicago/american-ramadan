@@ -7,7 +7,7 @@ import {
 } from "@workspace/api-client-react";
 import { t } from "@/i18n";
 import { R, fmtShortDate, fmtTime, formatClockTime, typeLabel } from "../lib";
-import { Shell, Page, PageHead, TrustBadge, SampleBadge, TrustLegend, ErrorState, EmptyState, CardSkeleton, Bone, CapacityBand } from "../components";
+import { Shell, Page, PageHead, TrustBadge, SampleBadge, ErrorState, EmptyState, CardSkeleton, Bone, CapacityBand } from "../components";
 import { NearYouInHistory } from "./history";
 
 type Loc = { zip?: string; city?: string; near?: string } | null;
@@ -208,7 +208,7 @@ export default function FindPage() {
             </>
           )}
         </div>
-        <TrustLegend className="mt-6" />
+        <p className="mt-6 text-sm"><Link href={R("/methods")} className="link-u text-[hsl(var(--muted-foreground))]" data-testid="link-trust-labels">What the labels mean</Link></p>
         <div className="mt-8 space-y-2">
           <details
             className="paper-card group"
