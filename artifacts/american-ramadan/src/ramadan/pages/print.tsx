@@ -5,7 +5,7 @@ import { useGetCard, getGetCardQueryKey, type WelcomeCard } from "@workspace/api
 import { t } from "@/i18n";
 import { useApprovedBilingualPack } from "@/i18n/bilingual";
 import { R, orNYC, fmtDate, fmtTime, typeLabel, childrenLabel } from "../lib";
-import { Star, CardStatusText, SampleBand, ErrorState, CardSkeleton, welcomeList, costText, regText } from "../components";
+import { CardStatusText, SampleBand, ErrorState, CardSkeleton, welcomeList, costText, regText } from "../components";
 
 function useCardOrState() {
   const { slug } = useParams<{ slug: string }>();
@@ -112,8 +112,6 @@ function DoorSignSheet({ c }: { c: WelcomeCard }) {
   return (
     <article className="print-sheet bg-[hsl(var(--ivory))] mx-auto w-full max-w-[8.5in] min-h-[10.2in] shadow-xl p-[0.6in] flex flex-col items-center text-center relative overflow-hidden" data-testid="sheet-door-sign">
       {c.isDemo && <SampleBand className="absolute inset-x-0 top-0 text-left" />}
-      <Star size={560} className="absolute -bottom-48 -left-48 text-[hsl(var(--saffron))] opacity-[0.12]" />
-      <Star size={48} className="text-[hsl(var(--madder))] relative" />
       {!c.isDemo && <CardStatusText card={c} className="relative mt-3" />}
       <h1 className="font-display text-[38pt] sm:text-[42pt] leading-[1.04] font-semibold mt-6 max-w-[6.5in] relative text-balance">{t.doorSign.heading}</h1>
       {bi && <p dir={bi.dir} className="mt-3 text-2xl font-semibold max-w-[6in] relative text-[hsl(var(--madder))]">{bi.doorSignHeading}</p>}

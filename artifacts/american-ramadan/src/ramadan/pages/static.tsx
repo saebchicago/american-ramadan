@@ -4,7 +4,7 @@ import { ExternalLink } from "lucide-react";
 import { useHealthCheck, useListCards, getListCardsQueryKey } from "@workspace/api-client-react";
 import { t } from "@/i18n";
 import { R } from "../lib";
-import { Shell, Page, PageHead, TrustLegend, TrustBadge, SampleBadge, CopyField, Bone, Star } from "../components";
+import { Shell, Page, PageHead, TrustLegend, TrustBadge, SampleBadge, CopyField, Bone } from "../components";
 
 const Prose = ({ children }: { children: ReactNode }) => <div className="max-w-3xl space-y-5 text-lg leading-relaxed [&_h2]:font-display [&_h2]:text-2xl [&_h2]:font-semibold [&_h2]:pt-4 [&_a]:underline [&_a]:underline-offset-4">{children}</div>;
 const Ext = ({ href, children }: { href: string; children: ReactNode }) => <a href={href} target="_blank" rel="noopener">{children}</a>;
@@ -292,7 +292,6 @@ export function JudgesPage() {
 
         <div className="space-y-6">
           <section className="paper-card p-6 relative overflow-hidden">
-            <Star size={120} className="absolute -right-8 -top-8 text-[hsl(var(--saffron))] opacity-20" />
             <h2 className="font-display text-2xl font-semibold">Demo host login</h2>
             <p className="text-sm text-[hsl(var(--muted-foreground))] mt-1">
               Scoped to role "host" for the fictional demo host only. Demo cards reset to seed on every server start.

@@ -13,23 +13,26 @@ import {
 } from "@workspace/api-client-react";
 import { t } from "@/i18n";
 import { useApprovedBilingualPack } from "@/i18n/bilingual";
-import { R, orNYC, isBlank, typeLabel, fmtDate, fmtTime, childrenLabel, apiErrorMessage } from "./lib";
+import { R, orNYC, isBlank, typeLabel, fmtDate, fmtShortDate, fmtTime, childrenLabel, apiErrorMessage } from "./lib";
 
-/* ---------- Geometric accent: eight-point star ---------- */
-export function Star({ className = "", size = 24, spin = false }: { className?: string; size?: number; spin?: boolean }) {
+/* ---------- Single geometric seal on a Welcome Card ---------- */
+export function CardSeal({ className = "" }: { className?: string }) {
+  const points = Array.from({ length: 16 }, (_, index) => {
+    const angle = -Math.PI / 2 + (index * Math.PI) / 8;
+    const radius = index % 2 === 0 ? 24 : 11;
+    return `${32 + Math.cos(angle) * radius},${32 + Math.sin(angle) * radius}`;
+  }).join(" ");
   return (
-    <svg width={size} height={size} viewBox="0 0 100 100" aria-hidden="true" className={className}>
-      <g className={spin ? "star-spin" : ""} style={{ transformBox: "fill-box" }}>
-        <rect x="22" y="22" width="56" height="56" fill="none" stroke="currentColor" strokeWidth="5" />
-        <rect x="22" y="22" width="56" height="56" fill="none" stroke="currentColor" strokeWidth="5" transform="rotate(45 50 50)" />
-        <circle cx="50" cy="50" r="9" fill="currentColor" />
-      </g>
+    <svg width="44" height="44" viewBox="0 0 64 64" aria-hidden="true" className={className}>
+      <circle cx="32" cy="32" r="27" fill="none" stroke="currentColor" strokeWidth="1.5" />
+      <polygon points={points} fill="none" stroke="currentColor" strokeWidth="1.5" />
+      <circle cx="32" cy="32" r="4" fill="currentColor" />
     </svg>
   );
 }
 
 export function Kicker({ children, className = "" }: { children: ReactNode; className?: string }) {
-  return <p className={`kicker flex items-center gap-2 ${className}`}><Star size={12} className="text-[hsl(var(--madder))]" />{children}</p>;
+  return <p className={`kicker ${className}`}>{children}</p>;
 }
 
 /* ---------- Shell ---------- */
@@ -48,7 +51,6 @@ export function Shell({ children }: { children: ReactNode }) {
         <div className="mx-auto max-w-6xl px-4 sm:px-6">
           <div className="flex items-center justify-between gap-4 py-3">
             <Link href={R()} className="flex items-center gap-2.5 group" data-testid="link-home">
-              <Star size={26} className="text-[hsl(var(--madder))] transition-transform duration-500 group-hover:rotate-45" />
               <span className="font-display text-xl sm:text-2xl font-semibold leading-none">{t.brand.name}</span>
             </Link>
             <nav aria-label={t.nav.menu} className="hidden sm:block">
@@ -216,14 +218,10 @@ export function ErrorState({ onRetry, title = t.common.errorTitle, body = t.comm
 }
 export function EmptyState({ title, body, children }: { title: string; body?: string; children?: ReactNode }) {
   return (
-    <div className="paper-card p-8 text-center relative overflow-hidden">
-      <div className="absolute inset-0 lattice opacity-50" aria-hidden />
-      <div className="relative">
-        <Star size={40} className="mx-auto text-[hsl(var(--saffron))]" />
+    <div className="paper-card p-8 text-center">
         <p className="font-display text-2xl mt-3">{title}</p>
         {body && <p className="text-[hsl(var(--muted-foreground))] mt-2 max-w-md mx-auto">{body}</p>}
         {children && <div className="mt-5 flex flex-wrap gap-3 justify-center">{children}</div>}
-      </div>
     </div>
   );
 }
@@ -312,12 +310,13 @@ export function WelcomeCardView({ card, compact = false }: { card: WelcomeCard; 
     <article className="paper-card relative overflow-hidden" data-testid={`card-welcome-${card.slug}`}>
       {card.isDemo && <SampleBand />}
       {!card.isDemo && <CardStatusText card={card} className="px-5 pt-4 sm:px-8" />}
-      <div className="h-2 bg-[hsl(var(--madder))]" aria-hidden />
-      <Star size={180} className="absolute -right-14 -top-10 text-[hsl(var(--saffron))] opacity-[0.12]" />
       <div className="p-5 sm:p-8 relative">
-        <div className="flex flex-wrap items-center gap-2">
-          <span className="kicker ml-auto">{typeLabel(card.gatheringType)}</span>
+        <div className="card-notice-band" data-testid="card-notice-band">
+          <span>{[card.city, card.region].filter(Boolean).join(", ") || "United States"}</span>
+          <span>{fmtShortDate(card.startsAt, tz)}</span>
+          <span>{typeLabel(card.gatheringType)}</span>
         </div>
+        <CardSeal className="mt-6 text-[hsl(var(--verdigris))]" />
         <h2 className="font-display mt-4 text-3xl sm:text-[2.6rem] font-semibold leading-[1.05] text-balance" data-testid="text-card-title">{isBlank(card.title) ? t.common.notYetConfirmed : card.title}</h2>
         <p className="mt-2 text-[hsl(var(--muted-foreground))]">{t.card.hostedBy} <span className="font-semibold text-[hsl(var(--ink))]" data-testid="text-card-host">{orNYC(card.hostOrganization)}</span></p>
 

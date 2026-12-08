@@ -12,6 +12,7 @@ import { getWikimediaUserAgent, wikimediaFetch } from "../lib/wikimedia";
 import { roundCellKey } from "../lib/wikipedia";
 import { dateInTimeZone } from "../lib/local-date";
 import { hashDeviceToken, isDeviceTokenHash } from "../lib/belonging";
+import { getShareImageVenueText } from "../lib/share-image";
 
 test("card local date keeps a 7 PM Los Angeles event on its local day", () => {
   assert.equal(dateInTimeZone(new Date("2027-02-13T03:00:00.000Z"), "America/Los_Angeles"), "2027-02-12");
@@ -170,6 +171,13 @@ test("private-home calendar entries omit street addresses", () => {
   const ics = generateCardIcs(makeCard({ venueType: "private_home" }), "https://usmuslim.org");
   assert.ok(ics.includes("LOCATION:Main Hall"));
   assert.ok(!ics.includes("100 Civic Plaza"));
+});
+
+test("private-home share images use the city and region instead of a street address", () => {
+  const venueText = getShareImageVenueText(makeCard({ venueType: "private_home" }));
+  assert.equal(venueText, "Main Hall - Chicago, IL");
+  assert.ok(!venueText.includes("100 Civic Plaza"));
+  assert.ok(getShareImageVenueText(makeCard()).includes("100 Civic Plaza"));
 });
 
 test("welcome-card.schema.json validates required fields and gathering types", () => {
