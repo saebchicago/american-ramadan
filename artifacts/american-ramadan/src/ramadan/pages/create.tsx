@@ -1,20 +1,77 @@
 import { useEffect, useRef, useState } from "react";
 import { useLocation } from "wouter";
 import { useQueryClient } from "@tanstack/react-query";
-import { Check, Trash2 } from "lucide-react";
+import { Trash2 } from "lucide-react";
 import { useCreateCard, useGetCurrentUser, getListHostCardsQueryKey } from "@workspace/api-client-react";
 import { t } from "@/i18n";
-import { R, DRAFT_KEY, apiErrorMessage } from "../lib";
-import { Shell, Page, PageHead, WelcomeCardView, AuthPanel } from "../components";
+import { R, AR_CARD_DRAFT_KEY, apiErrorMessage } from "../lib";
+import { Shell, Page, PageHead, WelcomeCardView, AuthPanel, LargerTextToggle } from "../components";
 import { CardForm, emptyForm, previewCard, toInput, isPublishable, type CardFormState } from "../card-form";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from "@/components/ui/dialog";
 
-function loadDraft(): CardFormState {
+const LEGACY_DRAFT_KEY = "american-ramadan.card-draft.v1";
+const DRAFT_MAX_AGE_MS = 14 * 24 * 60 * 60 * 1000;
+type LocalCardDraft = { saved_at: string; fields: Partial<CardFormState> };
+
+function removeLocalDraft(key = AR_CARD_DRAFT_KEY) {
   try {
-    const raw = localStorage.getItem(DRAFT_KEY);
-    if (raw) return { ...emptyForm(), ...(JSON.parse(raw) as Partial<CardFormState>) };
-  } catch { /* ignore */ }
-  return emptyForm();
+    localStorage.removeItem(key);
+  } catch {
+    /* Continue if browser storage is unavailable. */
+  }
+}
+
+function containsPrivateText(value: string) {
+  const emailOrPhone = /\b[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}\b|(?:\+?1[\s.-]?)?(?:\(\d{3}\)|\d{3})[\s.-]\d{3}[\s.-]\d{4}\b|\b\d{10}\b/i;
+  const streetAddress = /\b\d{1,6}\s+[\p{L}\d.'-]+(?:\s+[\p{L}\d.'-]+){0,5}\s+(?:street|st|avenue|ave|road|rd|boulevard|blvd|lane|ln|drive|dr|court|ct|place|pl|way)\b/iu;
+  return emailOrPhone.test(value) || streetAddress.test(value);
+}
+
+function safeDraftFields(input: Partial<CardFormState>): Partial<CardFormState> {
+  const allowed = new Set(Object.keys(emptyForm()));
+  const fields = Object.fromEntries(Object.entries(input).filter(([key]) => allowed.has(key))) as Partial<CardFormState>;
+  delete fields.publicAddress;
+  delete fields.publicContactChannel;
+  delete fields.postalCode;
+  delete fields.registrationUrl;
+  if (fields.venueType === "private_home") delete fields.venueName;
+  for (const [key, value] of Object.entries(fields)) {
+    if (typeof value === "string" && containsPrivateText(value)) {
+      delete (fields as Record<string, unknown>)[key];
+    }
+  }
+  return fields;
+}
+
+function loadLocalDraft(): LocalCardDraft | null {
+  removeLocalDraft(LEGACY_DRAFT_KEY);
+  try {
+    const raw = localStorage.getItem(AR_CARD_DRAFT_KEY);
+    if (!raw) return null;
+    const parsed = JSON.parse(raw) as Partial<LocalCardDraft>;
+    const savedAt = parsed.saved_at ? Date.parse(parsed.saved_at) : Number.NaN;
+    if (!Number.isFinite(savedAt) || Date.now() - savedAt > DRAFT_MAX_AGE_MS || savedAt > Date.now() + 60_000) {
+      removeLocalDraft();
+      return null;
+    }
+    const sourceFields = parsed.fields && typeof parsed.fields === "object" && !Array.isArray(parsed.fields)
+      ? parsed.fields
+      : {};
+    const draft = { saved_at: parsed.saved_at!, fields: safeDraftFields(sourceFields) };
+    const cleaned = JSON.stringify(draft);
+    if (cleaned !== raw) {
+      try { localStorage.setItem(AR_CARD_DRAFT_KEY, cleaned); } catch { /* Keep the safe values in memory. */ }
+    }
+    return draft;
+  } catch {
+    removeLocalDraft();
+    return null;
+  }
+}
+
+function loadIntakePrefill(): Partial<CardFormState> | null {
+  const state = window.history.state as { arPrefill?: Partial<CardFormState> } | null;
+  return state?.arPrefill ?? null;
 }
 
 const NEUTRAL_TEMPLATES: { id: string; label: string; patch: Partial<CardFormState> }[] = [
@@ -54,8 +111,14 @@ const NEUTRAL_TEMPLATES: { id: string; label: string; patch: Partial<CardFormSta
 ];
 
 export default function CreatePage() {
-  const [form, setForm] = useState<CardFormState>(loadDraft);
-  const [savedAt, setSavedAt] = useState<Date | null>(null);
+  const [resumeDraft, setResumeDraft] = useState<LocalCardDraft | null>(loadLocalDraft);
+  const [form, setForm] = useState<CardFormState>(() => ({
+    ...emptyForm(),
+    ...(resumeDraft ? {} : loadIntakePrefill() ?? {}),
+  }));
+  const [savedAt, setSavedAt] = useState<Date | null>(() => resumeDraft ? new Date(resumeDraft.saved_at) : null);
+  const [draftReady, setDraftReady] = useState(() => !resumeDraft);
+  const [hasEdited, setHasEdited] = useState(false);
   const [authOpen, setAuthOpen] = useState(false);
   const [pendingPublish, setPendingPublish] = useState<boolean | null>(null);
   const timer = useRef<number | undefined>(undefined);
@@ -66,38 +129,101 @@ export default function CreatePage() {
   const signedIn = !!me.data?.user;
 
   useEffect(() => {
+    const state = window.history.state as Record<string, unknown> | null;
+    if (!state || !("arPrefill" in state)) return;
+    const { arPrefill: _prefill, ...rest } = state;
+    window.history.replaceState(Object.keys(rest).length ? rest : null, "", window.location.href);
+  }, []);
+
+  useEffect(() => {
+    if (!draftReady || !hasEdited) return;
     window.clearTimeout(timer.current);
     timer.current = window.setTimeout(() => {
-      localStorage.setItem(DRAFT_KEY, JSON.stringify(form));
-      setSavedAt(new Date());
-    }, 400);
+      const saved_at = new Date().toISOString();
+      const draft = { saved_at, fields: safeDraftFields(form) };
+      try {
+        localStorage.setItem(AR_CARD_DRAFT_KEY, JSON.stringify(draft));
+        setSavedAt(new Date(saved_at));
+      } catch {
+        /* Keep editing available when browser storage is unavailable. */
+      }
+    }, 500);
     return () => window.clearTimeout(timer.current);
-  }, [form]);
+  }, [form, draftReady, hasEdited]);
+
+  const updateForm = (next: CardFormState) => {
+    setForm(next);
+    setHasEdited(true);
+  };
+
+  const startFresh = () => {
+    window.clearTimeout(timer.current);
+    removeLocalDraft();
+    setResumeDraft(null);
+    setSavedAt(null);
+    setDraftReady(true);
+    setHasEdited(false);
+    setForm(emptyForm());
+  };
+
+  const continueDraft = () => {
+    if (!resumeDraft) return;
+    setForm({ ...emptyForm(), ...safeDraftFields(resumeDraft.fields) });
+    setResumeDraft(null);
+    setDraftReady(true);
+    setHasEdited(false);
+  };
+
+  const clearDraftAfterPublish = () => {
+    window.clearTimeout(timer.current);
+    removeLocalDraft();
+    setResumeDraft(null);
+    setSavedAt(null);
+    setHasEdited(false);
+  };
 
   const submit = (publish: boolean) => {
     if (!signedIn) { setPendingPublish(publish); setAuthOpen(true); return; }
     create.mutate({ data: { ...toInput(form), publish } }, {
       onSuccess: (card) => {
-        localStorage.removeItem(DRAFT_KEY);
+        if (publish) clearDraftAfterPublish();
         qc.invalidateQueries({ queryKey: getListHostCardsQueryKey() });
-        navigate(publish ? R(`/c/${card.slug}`) : R("/host/dashboard"));
+        navigate(
+          publish ? R(`/c/${card.slug}`) : R("/host/dashboard"),
+          publish ? { state: { arJustPublished: true } } : undefined,
+        );
       },
     });
   };
   const canPublish = !!isPublishable(form);
+  const resumeDate = resumeDraft
+    ? new Intl.DateTimeFormat("en-US", { month: "short", day: "numeric" }).format(new Date(resumeDraft.saved_at))
+    : "";
 
   return (
     <Shell>
       <Page>
+        <div className="flex justify-end mb-3">
+          <LargerTextToggle />
+        </div>
         <PageHead kicker={t.maker.kicker} title={t.maker.title} lede={t.maker.lede} />
         <div className="grid min-w-0 lg:grid-cols-[1fr_1fr] gap-8 items-start">
           <div className="min-w-0">
             <div className="flex flex-wrap items-center justify-between mb-4 text-sm">
               <p role="status" className="flex items-center gap-1.5 text-[hsl(var(--verdigris))]" data-testid="status-draft">
-                {savedAt && <><Check size={15} aria-hidden />{t.maker.draftSaved}</>}
+                {(savedAt || resumeDraft) && t.maker.draftSaved}
               </p>
-              <button className="btn btn-ghost btn-sm" onClick={() => { localStorage.removeItem(DRAFT_KEY); setForm(emptyForm()); }} data-testid="button-clear-draft"><Trash2 size={14} aria-hidden />{t.maker.clearDraft}</button>
+              <button className="btn btn-ghost btn-sm" onClick={startFresh} data-testid="button-clear-draft"><Trash2 size={14} aria-hidden />{t.maker.clearDraft}</button>
             </div>
+            {resumeDraft && (
+              <section className="paper-card p-4 mb-5" aria-label="Saved card draft" data-testid="banner-resume-draft">
+                <p className="font-medium">Continue your card from {resumeDate}?</p>
+                <div className="mt-3 flex flex-wrap gap-2">
+                  <button type="button" className="btn btn-primary" onClick={continueDraft} data-testid="button-continue-draft">Continue</button>
+                  <button type="button" className="btn btn-outline" onClick={startFresh} data-testid="button-start-fresh">Start fresh</button>
+                </div>
+              </section>
+            )}
             <div className="paper-card p-4 mb-5" data-testid="section-templates">
               <p className="kicker">Optional neutral templates</p>
               <p className="text-xs text-[hsl(var(--muted-foreground))] mt-1">Pre-fills gathering type and welcome structure only. Never fills in dates, venues, or facts.</p>
@@ -107,7 +233,7 @@ export default function CreatePage() {
                     key={tpl.id}
                     type="button"
                     className={`btn btn-sm ${form.gatheringType === tpl.id ? "btn-primary" : "btn-outline"}`}
-                    onClick={() => setForm((prev) => ({ ...prev, ...tpl.patch }))}
+                    onClick={() => updateForm({ ...form, ...tpl.patch })}
                     data-testid={`button-template-${tpl.id}`}
                   >
                     {tpl.label}
@@ -115,7 +241,7 @@ export default function CreatePage() {
                 ))}
               </div>
             </div>
-            <CardForm value={form} onChange={setForm} />
+            <CardForm value={form} onChange={updateForm} />
             {form.whoIsWelcome.some((value) => value === "everyone" || value === "all_faiths") && (
               <p className="text-sm mt-4 text-[hsl(var(--muted-foreground))]">
                 Hosting an interfaith iftar? Also register it with{" "}
@@ -162,7 +288,13 @@ export default function CreatePage() {
             const p = pendingPublish;
             setTimeout(() => {
               if (p !== null) create.mutate({ data: { ...toInput(form), publish: p } }, {
-                onSuccess: (card) => { localStorage.removeItem(DRAFT_KEY); navigate(p ? R(`/c/${card.slug}`) : R("/host/dashboard")); },
+                onSuccess: (card) => {
+                  if (p) clearDraftAfterPublish();
+                  navigate(
+                    p ? R(`/c/${card.slug}`) : R("/host/dashboard"),
+                    p ? { state: { arJustPublished: true } } : undefined,
+                  );
+                },
               });
             }, 50);
           }} />

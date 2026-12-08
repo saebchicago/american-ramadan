@@ -8,7 +8,7 @@ import {
   useUpdateGuideStatus, useRunIntakeAssist, getListGuidesQueryKey, useUpdateHostCard, getListCardsQueryKey, type WelcomeCard, type CardSeries, type FirstTimeGuide, type RequestStatusUpdateStatus,
 } from "@workspace/api-client-react";
 import { t } from "@/i18n";
-import { R, DRAFT_KEY, fmtShortDate, fmtTime, typeLabel } from "../lib";
+import { R, fmtShortDate, fmtTime, typeLabel } from "../lib";
 import { Shell, Page, PageHead, AuthPanel, TrustBadge, SampleBadge, ErrorState, EmptyState, CardSkeleton, CopyField, Kicker, Bone } from "../components";
 import { emptyForm } from "../card-form";
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle, AlertDialogTrigger } from "@/components/ui/alert-dialog";
@@ -312,8 +312,7 @@ function IntakeAssist() {
       if (!(k in base) || v == null) return;
       merged[k] = Array.isArray(v) && k === "languages" ? v.join(", ") : v;
     });
-    localStorage.setItem(DRAFT_KEY, JSON.stringify(merged));
-    navigate(R("/create"));
+    navigate(R("/create"), { state: { arPrefill: merged } });
   };
   return (
     <section className="mt-14" aria-labelledby="intake">
