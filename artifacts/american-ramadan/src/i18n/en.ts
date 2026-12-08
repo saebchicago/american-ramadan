@@ -438,7 +438,7 @@ export const en = {
     kicker: "Judge access",
     title: "Everything you need to evaluate Ramadan Map",
     credsTitle: "Fictional host account",
-    credsBody: "Seeded for evaluation. This account has the admin role, so guide approval is available in the dashboard.",
+    credsBody: "A fictional host account. Demo cards reset when the server restarts.",
     email: "host@cedarbridge-demo.example",
     password: "BuildGood2027!",
     samplesTitle: "Sample cards",
