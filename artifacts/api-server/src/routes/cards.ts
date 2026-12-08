@@ -348,7 +348,7 @@ router.post("/cards/:id/events", async (req, res) => {
 });
 
 router.post("/cards/:id/report", interactionRateLimiter, async (req, res) => {
-  const card = await findCardByIdOrSlug(req.params.id);
+  const card = await findCardByIdOrSlug(String(req.params.id));
   if (!card) {
     res.status(404).json({ error: "Welcome Card not found." });
     return;

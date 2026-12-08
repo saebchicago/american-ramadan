@@ -25,7 +25,7 @@ router.post("/cards/:id/invites", interactionRateLimiter, async (req, res) => {
   const [card] = await db
     .select()
     .from(cardsTable)
-    .where(eq(cardsTable.id, req.params.id))
+    .where(eq(cardsTable.id, String(req.params.id)))
     .limit(1);
 
   if (!card) {
@@ -167,7 +167,7 @@ router.post("/cards/:id/requests", interactionRateLimiter, async (req, res) => {
   const [card] = await db
     .select()
     .from(cardsTable)
-    .where(eq(cardsTable.id, req.params.id))
+    .where(eq(cardsTable.id, String(req.params.id)))
     .limit(1);
 
   if (!card) {
