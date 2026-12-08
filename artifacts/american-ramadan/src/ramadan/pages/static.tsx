@@ -15,7 +15,7 @@ export function PrivacyPage() {
       <PageHead kicker={t.footer.privacy} title="We collect as little as we can, and say so plainly." />
       <Prose>
         <h2>What we never ask</h2>
-        <p>American Ramadan never asks whether you are Muslim, a convert, fasting, your health, or your immigration status. No form on this site has a field for any of these.</p>
+        <p>Ramadan Map never asks whether you are Muslim, a convert, fasting, your health, or your immigration status. No form on this site has a field for any of these.</p>
         <h2>My plan stays on your device</h2>
         <p>Saved cards, the record that you opened a registration link, and request receipts are kept in your browser's local storage. They are separate records: saved, link opened, request submitted, confirmed, waitlisted, and cancelled are never merged or inferred from one another. Clearing your browser data removes them.</p>
         <h2>Request a place</h2>
@@ -273,7 +273,7 @@ export function JudgesPage() {
     <Shell><Page>
       <PageHead
         kicker="Judge guide"
-        title="Evaluate American Ramadan in 60 seconds."
+        title="Evaluate Ramadan Map in 60 seconds."
         lede="One screen with the walkthrough path, fictional demo host login, and a clear line between sample and real data."
       />
       <RamadanPreviewControl checked={ramadanPreview} onChange={setRamadanPreview} />
