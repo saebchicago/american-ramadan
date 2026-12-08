@@ -16,12 +16,14 @@ run = "pnpm --filter @workspace/american-ramadan run dev"
 
 [services.production]
 build = [ "pnpm", "--filter", "@workspace/american-ramadan", "run", "build" ]
-serve = "static"
-publicDir = "artifacts/american-ramadan/dist/public"
 
-[[services.production.rewrites]]
-from = "/*"
-to = "/index.html"
+[services.production.run]
+args = [ "node", "artifacts/american-ramadan/server.mjs" ]
+
+[services.production.run.env]
+PORT = "20868"
+NODE_ENV = "production"
+RAMADAN_API_ORIGIN = "http://127.0.0.1:8080"
 
 [services.env]
 PORT = "20868"
