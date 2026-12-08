@@ -103,7 +103,9 @@ export function previewCard(f: CardFormState): WelcomeCard {
 }
 
 export function isPublishable(f: CardFormState) {
-  return f.gatheringType && f.title.trim().length >= 2 && f.hostOrganization.trim().length >= 2 && f.startsAt && f.venueName.trim().length >= 2 && (f.venueType === "private_home" || f.publicAddress.trim().length >= 4);
+  const fridayMatches = f.recurrenceOption !== "every_friday_ramadan" ||
+    (f.startsAt && new Intl.DateTimeFormat("en-US", { timeZone: f.timezone, weekday: "short" }).format(new Date(f.startsAt)) === "Fri");
+  return f.gatheringType && f.title.trim().length >= 2 && f.hostOrganization.trim().length >= 2 && f.startsAt && fridayMatches && f.venueName.trim().length >= 2 && (f.venueType === "private_home" || f.publicAddress.trim().length >= 4);
 }
 
 const TZS = ["America/New_York", "America/Chicago", "America/Denver", "America/Phoenix", "America/Los_Angeles", "America/Anchorage", "Pacific/Honolulu", "America/Puerto_Rico"];
@@ -124,14 +126,16 @@ export function CardForm({ value, onChange }: { value: CardFormState; onChange: 
   const fridayStartWarning =
     value.recurrenceOption === "every_friday_ramadan" &&
     !!value.startsAt &&
-    new Date(`${value.startsAt.slice(0, 10)}T12:00:00Z`).getUTCDay() !== 5;
+    new Intl.DateTimeFormat("en-US", { timeZone: value.timezone, weekday: "short" }).format(new Date(value.startsAt)) !== "Fri";
   const moveStartToFriday = () => {
     if (!value.startsAt) return;
-    const date = new Date(`${value.startsAt.slice(0, 10)}T12:00:00Z`);
+    const dateKey = new Intl.DateTimeFormat("en-CA", { timeZone: value.timezone, year: "numeric", month: "2-digit", day: "2-digit" }).format(new Date(value.startsAt));
+    const date = new Date(`${dateKey}T12:00:00Z`);
     const days = (5 - date.getUTCDay() + 7) % 7 || 7;
-    date.setUTCDate(date.getUTCDate() + days);
-    const nextDate = date.toISOString().slice(0, 10);
-    set("startsAt", `${nextDate}${value.startsAt.slice(10)}`);
+    const next = new Date(value.startsAt);
+    next.setDate(next.getDate() + days);
+    const pad = (part: number) => String(part).padStart(2, "0");
+    set("startsAt", `${next.getFullYear()}-${pad(next.getMonth() + 1)}-${pad(next.getDate())}T${pad(next.getHours())}:${pad(next.getMinutes())}`);
   };
   const { data: translations } = useTranslations();
   const approvedLangs = (translations?.languages ?? []).filter((l) => l.status === "approved");
