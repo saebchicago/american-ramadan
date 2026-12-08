@@ -253,25 +253,25 @@ export function CopyField({ value, label, testId }: { value: string; label: stri
 }
 
 /* ---------- Welcome Card view ---------- */
-function Row({ label, label2, dir, value, testId }: { label: string; label2?: string; dir?: "ltr" | "rtl"; value?: string | null; testId: string }) {
+function Row({ label, label2, dir, lang, value, testId }: { label: string; label2?: string; dir?: "ltr" | "rtl"; lang?: string; value?: string | null; testId: string }) {
   const blank = isBlank(value);
   return (
     <div className="grid grid-cols-1 sm:grid-cols-[11rem_1fr] gap-x-4 gap-y-0.5 py-2.5 border-b border-dotted border-[hsl(var(--rule))] last:border-0">
       <dt className="text-sm font-semibold">
         {label}
-        {label2 && <span dir={dir} className="block text-xs font-normal text-[hsl(var(--muted-foreground))]">{label2}</span>}
+        {label2 && <span lang={lang} dir={dir} className="block text-xs font-normal text-[hsl(var(--muted-foreground))]">{label2}</span>}
       </dt>
       <dd className={blank ? "text-[hsl(var(--muted-foreground))] italic" : ""} data-testid={`text-${testId}`}>{orNYC(value)}</dd>
     </div>
   );
 }
-function AccessRow({ label, label2, dir, value, testId }: { label: string; label2?: string; dir?: "ltr" | "rtl"; value: AccessibilityValue; testId: string }) {
+function AccessRow({ label, label2, dir, lang, value, testId }: { label: string; label2?: string; dir?: "ltr" | "rtl"; lang?: string; value: AccessibilityValue; testId: string }) {
   const ok = value === "confirmed";
   return (
     <li className="flex items-center justify-between gap-3 py-2 border-b border-dotted border-[hsl(var(--rule))] last:border-0">
       <span className="font-medium">
         {label}
-        {label2 && <span dir={dir} className="block text-xs font-normal text-[hsl(var(--muted-foreground))]">{label2}</span>}
+        {label2 && <span lang={lang} dir={dir} className="block text-xs font-normal text-[hsl(var(--muted-foreground))]">{label2}</span>}
       </span>
       <span className="text-sm text-[hsl(var(--muted-foreground))]" data-testid={`status-${testId}`}>
         {ok ? t.common.confirmed : t.common.notYetConfirmed}
@@ -279,13 +279,13 @@ function AccessRow({ label, label2, dir, value, testId }: { label: string; label
     </li>
   );
 }
-function Section({ n, title, title2, dir, children }: { n: string; title: string; title2?: string; dir?: "ltr" | "rtl"; children: ReactNode }) {
+function Section({ n, title, title2, dir, lang, children }: { n: string; title: string; title2?: string; dir?: "ltr" | "rtl"; lang?: string; children: ReactNode }) {
   return (
     <section className="pt-6">
       <h3 className="flex flex-wrap items-baseline gap-x-3 gap-y-0.5 font-display text-2xl font-semibold">
         {n && <span className="font-mono text-xs text-[hsl(var(--madder))] tracking-widest">{n}</span>}
         <span>{title}</span>
-        {title2 && <span dir={dir} className="w-full text-sm font-sans font-normal text-[hsl(var(--muted-foreground))]">{title2}</span>}
+        {title2 && <span lang={lang} dir={dir} className="w-full text-sm font-sans font-normal text-[hsl(var(--muted-foreground))]">{title2}</span>}
       </h3>
       <dl className="mt-2">{children}</dl>
     </section>
@@ -325,7 +325,7 @@ export function WelcomeCardView({ card, compact = false }: { card: WelcomeCard; 
             <Clock className="text-[hsl(var(--madder))] shrink-0 mt-1" size={20} aria-hidden />
             <div>
               <p className="kicker">{t.card.when}</p>
-              {bi && <p dir={bi.dir} className="text-xs text-[hsl(var(--muted-foreground))]">{bi.when}</p>}
+              {bi && <p lang={bi.locale} dir={bi.dir} className="text-xs text-[hsl(var(--muted-foreground))]">{bi.when}</p>}
               <p className="font-semibold" data-testid="text-card-date">{fmtDate(card.startsAt, tz)}</p>
               <p>{fmtTime(card.startsAt, tz)}{card.endsAt ? ` to ${fmtTime(card.endsAt, tz)}` : ""}</p>
             </div>
@@ -334,7 +334,7 @@ export function WelcomeCardView({ card, compact = false }: { card: WelcomeCard; 
             <MapPin className="text-[hsl(var(--madder))] shrink-0 mt-1" size={20} aria-hidden />
             <div>
               <p className="kicker">{t.card.where}</p>
-              {bi && <p dir={bi.dir} className="text-xs text-[hsl(var(--muted-foreground))]">{bi.where}</p>}
+              {bi && <p lang={bi.locale} dir={bi.dir} className="text-xs text-[hsl(var(--muted-foreground))]">{bi.where}</p>}
               <p className="font-semibold" data-testid="text-card-venue">{orNYC(card.venueName)}</p>
               {card.venueType === "private_home" ? <p>Private home{card.city ? ` · ${card.city}${card.region ? `, ${card.region}` : ""}` : ""}</p> : <p className={isBlank(card.publicAddress) ? "italic text-[hsl(var(--muted-foreground))]" : ""}>{orNYC(card.publicAddress)}</p>}
               {card.venueType !== "private_home" && (card.city || card.region) && <p>{[card.city, card.region, card.postalCode].filter(Boolean).join(", ")}</p>}
@@ -349,37 +349,37 @@ export function WelcomeCardView({ card, compact = false }: { card: WelcomeCard; 
           </div>
         )}
 
-        <Section n="01" title={t.card.canIcome} title2={bi?.canICome} dir={bi?.dir}>
-          <Row label={t.card.whoIsWelcome} label2={bi?.whoIsWelcome} dir={bi?.dir} value={welcomeList(card)} testId="who" />
-          <Row label={t.card.cost} label2={bi?.cost} dir={bi?.dir} value={costText(card)} testId="cost" />
-          <Row label={t.card.registration} label2={bi?.registration} dir={bi?.dir} value={regText(card)} testId="registration" />
-          <Row label={t.card.languages} label2={bi?.languages} dir={bi?.dir} value={card.languages.join(", ")} testId="languages" />
-          <Row label={t.card.children} label2={bi?.children} dir={bi?.dir} value={childrenLabel(card.childrenPolicy) === t.common.notYetConfirmed ? null : childrenLabel(card.childrenPolicy)} testId="children" />
+        <Section n="01" title={t.card.canIcome} title2={bi?.canICome} dir={bi?.dir} lang={bi?.locale}>
+          <Row label={t.card.whoIsWelcome} label2={bi?.whoIsWelcome} dir={bi?.dir} lang={bi?.locale} value={welcomeList(card)} testId="who" />
+          <Row label={t.card.cost} label2={bi?.cost} dir={bi?.dir} lang={bi?.locale} value={costText(card)} testId="cost" />
+          <Row label={t.card.registration} label2={bi?.registration} dir={bi?.dir} lang={bi?.locale} value={regText(card)} testId="registration" />
+          <Row label={t.card.languages} label2={bi?.languages} dir={bi?.dir} lang={bi?.locale} value={card.languages.join(", ")} testId="languages" />
+          <Row label={t.card.children} label2={bi?.children} dir={bi?.dir} lang={bi?.locale} value={childrenLabel(card.childrenPolicy) === t.common.notYetConfirmed ? null : childrenLabel(card.childrenPolicy)} testId="children" />
         </Section>
-        <Section n="02" title={t.card.whenThere} title2={bi?.whenThere} dir={bi?.dir}>
-          <Row label={t.card.arrival} label2={bi?.arrival} dir={bi?.dir} value={card.arrivalNote} testId="arrival" />
-          <Row label={t.card.entrance} label2={bi?.entrance} dir={bi?.dir} value={card.entranceNote} testId="entrance" />
-          <Row label={t.card.comingAlone} label2={bi?.comingAlone} dir={bi?.dir} value={card.comingAloneNote} testId="alone" />
-          <Row label={t.card.dress} label2={bi?.dress} dir={bi?.dir} value={card.dressNote} testId="dress" />
+        <Section n="02" title={t.card.whenThere} title2={bi?.whenThere} dir={bi?.dir} lang={bi?.locale}>
+          <Row label={t.card.arrival} label2={bi?.arrival} dir={bi?.dir} lang={bi?.locale} value={card.arrivalNote} testId="arrival" />
+          <Row label={t.card.entrance} label2={bi?.entrance} dir={bi?.dir} lang={bi?.locale} value={card.entranceNote} testId="entrance" />
+          <Row label={t.card.comingAlone} label2={bi?.comingAlone} dir={bi?.dir} lang={bi?.locale} value={card.comingAloneNote} testId="alone" />
+          <Row label={t.card.dress} label2={bi?.dress} dir={bi?.dir} lang={bi?.locale} value={card.dressNote} testId="dress" />
         </Section>
-        <Section n="03" title={t.card.whoHelps} title2={bi?.whoHelps} dir={bi?.dir}>
-          <Row label={t.card.welcomeContact} label2={bi?.welcomeContact} dir={bi?.dir} value={card.welcomeContactRole} testId="greeter" />
-          <Row label={t.card.publicContact} label2={bi?.publicContact} dir={bi?.dir} value={card.publicContactChannel} testId="contact" />
+        <Section n="03" title={t.card.whoHelps} title2={bi?.whoHelps} dir={bi?.dir} lang={bi?.locale}>
+          <Row label={t.card.welcomeContact} label2={bi?.welcomeContact} dir={bi?.dir} lang={bi?.locale} value={card.welcomeContactRole} testId="greeter" />
+          <Row label={t.card.publicContact} label2={bi?.publicContact} dir={bi?.dir} lang={bi?.locale} value={card.publicContactChannel} testId="contact" />
         </Section>
         <section className="pt-6">
           <h3 className="font-display text-2xl font-semibold">{t.card.access}</h3>
           <ul className="mt-2">
-            <AccessRow label={t.card.stepFree} label2={bi?.stepFree} dir={bi?.dir} value={card.accessibilityStepFree} testId="stepfree" />
-            <AccessRow label={t.card.restroom} label2={bi?.restroom} dir={bi?.dir} value={card.accessibilityRestroom} testId="restroom" />
-            <AccessRow label={t.card.seating} label2={bi?.seating} dir={bi?.dir} value={card.accessibilitySeating} testId="seating" />
+            <AccessRow label={t.card.stepFree} label2={bi?.stepFree} dir={bi?.dir} lang={bi?.locale} value={card.accessibilityStepFree} testId="stepfree" />
+            <AccessRow label={t.card.restroom} label2={bi?.restroom} dir={bi?.dir} lang={bi?.locale} value={card.accessibilityRestroom} testId="restroom" />
+            <AccessRow label={t.card.seating} label2={bi?.seating} dir={bi?.dir} lang={bi?.locale} value={card.accessibilitySeating} testId="seating" />
           </ul>
         </section>
         <Section n="04" title="Food">
-          <Row label={t.card.food} label2={bi?.food} dir={bi?.dir} value={card.foodDietaryNote} testId="food" />
+          <Row label={t.card.food} label2={bi?.food} dir={bi?.dir} lang={bi?.locale} value={card.foodDietaryNote} testId="food" />
         </Section>
         {!compact && (
           <Section n="" title={t.card.gettingThere}>
-            <Row label={t.card.parking} label2={bi?.parking} dir={bi?.dir} value={card.parkingTransitNote} testId="parking" />
+            <Row label={t.card.parking} label2={bi?.parking} dir={bi?.dir} lang={bi?.locale} value={card.parkingTransitNote} testId="parking" />
           </Section>
         )}
       </div>
