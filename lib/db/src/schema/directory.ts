@@ -1,18 +1,30 @@
-import { pgTable, text, integer, timestamp, doublePrecision, date, uniqueIndex, uuid } from "drizzle-orm/pg-core";
+import { pgTable, text, integer, timestamp, doublePrecision, date, uniqueIndex, index, uuid, jsonb, boolean } from "drizzle-orm/pg-core";
 
-export const osmPlacesTable = pgTable("osm_places", {
-  osmId: text("osm_id").primaryKey(),
-  name: text("name").notNull(),
-  lat: doublePrecision("lat").notNull(),
-  lon: doublePrecision("lon").notNull(),
-  address: text("address"),
-  city: text("city"),
-  region: text("region"),
-  postalCode: text("postal_code"),
-  country: text("country").notNull().default("US"),
-  timezone: text("timezone"),
-  lastImportedAt: timestamp("last_imported_at", { withTimezone: true }).notNull().defaultNow(),
-});
+export const osmPlacesTable = pgTable(
+  "osm_places",
+  {
+    osmId: text("osm_id").primaryKey(),
+    osmType: text("osm_type").notNull().default("node"),
+    name: text("name").notNull(),
+    kind: text("kind").notNull().default("place_of_worship"),
+    lat: doublePrecision("lat").notNull(),
+    lon: doublePrecision("lon").notNull(),
+    tags: jsonb("tags").$type<Record<string, string>>().notNull().default({}),
+    address: text("address"),
+    city: text("city"),
+    region: text("region"),
+    postalCode: text("postal_code"),
+    country: text("country").notNull().default("US"),
+    timezone: text("timezone"),
+    retrievedAt: timestamp("retrieved_at", { withTimezone: true }).notNull().defaultNow(),
+    license: text("license").notNull().default("ODbL-1.0"),
+    lastImportedAt: timestamp("last_imported_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (table) => [
+    index("osm_places_lat_lon_idx").on(table.lat, table.lon),
+    index("osm_places_region_idx").on(table.region),
+  ],
+);
 
 export const iftarTimeCacheTable = pgTable(
   "iftar_time_cache",

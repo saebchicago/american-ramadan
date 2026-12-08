@@ -23,3 +23,8 @@ timeoutMs = 20000
 
 [userenv.shared]
 PUBLIC_APP_URL = "https://Ramadanmap.replit.app"
+CONTACT_EMAIL = "saeb@fulbrightmail.org"
+
+[nix]
+channel = "stable-25_05"
+packages = ["osmium-tool"]
