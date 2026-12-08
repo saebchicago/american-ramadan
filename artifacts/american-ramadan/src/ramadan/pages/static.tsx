@@ -3,8 +3,8 @@ import { Link } from "wouter";
 import { ExternalLink } from "lucide-react";
 import { useHealthCheck, useListCards, getListCardsQueryKey } from "@workspace/api-client-react";
 import { t } from "@/i18n";
-import { R, RAMADAN_DEMO_FROM, RAMADAN_DEMO_TO } from "../lib";
-import { Shell, Page, PageHead, TrustLegend, TrustBadge, SampleBadge, CopyField, Bone, RamadanPreviewControl } from "../components";
+import { R } from "../lib";
+import { Shell, Page, PageHead, TrustLegend, TrustBadge, SampleBadge, CopyField, Bone } from "../components";
 
 const Prose = ({ children }: { children: ReactNode }) => <div className="max-w-3xl space-y-5 text-lg leading-relaxed [&_h2]:font-display [&_h2]:text-2xl [&_h2]:font-semibold [&_h2]:pt-4 [&_a]:underline [&_a]:underline-offset-4">{children}</div>;
 const Ext = ({ href, children }: { href: string; children: ReactNode }) => <a href={href} target="_blank" rel="noopener">{children}</a>;
@@ -250,21 +250,17 @@ export function MethodsPage() {
 }
 
 export function JudgesPage() {
-  const [ramadanPreview, setRamadanPreview] = useState(false);
-  const params = useMemo(() => ({
-    include_sample: true,
-    ...(ramadanPreview ? { sample_only: true, from: RAMADAN_DEMO_FROM, to: RAMADAN_DEMO_TO } : {}),
-  }), [ramadanPreview]);
+  const params = useMemo(() => ({ trust_status: "previous_ramadan" as const }), []);
   const q = useListCards(params, { query: { queryKey: getListCardsQueryKey(params) } });
-  const samples = (q.data?.cards ?? []).filter((c) => c.isDemo).slice(0, 3);
-  const firstSampleSlug = samples[0]?.slug ?? "sample-cedar-bridge-open-neighbor-iftar";
+  const records = q.data?.cards ?? [];
+  const firstSampleSlug = records[0]?.slug ?? "2026-downtown-islamic-center-iftar";
 
   const pathSteps = [
     { label: "1. Make a Welcome Card (60 seconds)", href: R("/create"), detail: "Draft as a guest or pick a neutral workplace, campus, or civic template." },
     { label: "2. View a Welcome Card and its share image", href: R(`/c/${firstSampleSlug}`), detail: "See the three first-timer questions, the share images, and the Bring someone invite." },
     { label: "3. Open Printable Flyer", href: R(`/c/${firstSampleSlug}/flyer`), detail: "One-page letter print sheet with QR code and trust legend." },
     { label: "4. Open QR Door Sign", href: R(`/c/${firstSampleSlug}/door-sign`), detail: "Print-ready entrance sign linking first-timers straight to the card." },
-    { label: "5. Find by ZIP (60602, 77002, or 95113)", href: R("/find?zip=60602"), detail: "Search Welcome Cards, unconfirmed OpenStreetMap places, and nearby historical records." },
+    { label: "5. Find by city (Chicago, Oakland, or Dearborn)", href: R("/find"), detail: "Search Welcome Cards, last Ramadan's real programs, unconfirmed OpenStreetMap places, and nearby historical records." },
     { label: "6. Browse Near You in History", href: R("/history"), detail: "Sourced US mosque and Islamic center records from Wikidata grouped by state." },
     { label: "7. Read Methods & Trust Rules", href: R("/methods"), detail: "Trust labels, data licenses, privacy boundaries, and known limits." },
   ];
@@ -274,9 +270,8 @@ export function JudgesPage() {
       <PageHead
         kicker="Judge guide"
         title="Evaluate Ramadan Map in 60 seconds."
-        lede="One screen with the walkthrough path, fictional demo host login, and a clear line between sample and real data."
+        lede="One screen with the walkthrough path, a demo host login, and the real Ramadan 2026 programs the cards are built from."
       />
-      <RamadanPreviewControl checked={ramadanPreview} onChange={setRamadanPreview} />
       <div className="grid lg:grid-cols-[1.25fr_1fr] gap-6 items-start">
         <section className="paper-card p-6">
           <h2 className="font-display text-2xl font-semibold">60-second review path</h2>
@@ -311,26 +306,26 @@ export function JudgesPage() {
           </section>
 
           <section className="paper-card p-6">
-            <h2 className="font-display text-2xl font-semibold">Sample versus real</h2>
+            <h2 className="font-display text-2xl font-semibold">Real records, not samples</h2>
             <dl className="mt-3 space-y-3 text-sm">
               <div>
-                <dt className="font-semibold flex items-center gap-2"><SampleBadge /> Fictional sample cards (3)</dt>
+                <dt className="font-semibold">Ramadan 2026 programs ({records.length || 7})</dt>
                 <dd className="text-[hsl(var(--muted-foreground))] mt-1">
-                  Three obviously fictional cards in Chicago (IL), Houston (TX), and San Jose (CA). Directions links are hidden on sample cards.
+                  {t.judges.samplesBody} Fields the organizer did not state show Not yet confirmed.
                 </dd>
               </div>
               <div>
-                <dt className="font-semibold">Real public data</dt>
+                <dt className="font-semibold">Other public data</dt>
                 <dd className="text-[hsl(var(--muted-foreground))] mt-1">
-                  OpenStreetMap mosque listings (separate table, labeled unconfirmed), Wikidata US historical records, and live Aladhan calculated sunset times.
+                  OpenStreetMap place listings (kept separate, labeled unconfirmed), Wikidata US historical records, and calculated sunset times from Aladhan.
                 </dd>
               </div>
             </dl>
-            {!q.isLoading && samples.length > 0 && (
+            {!q.isLoading && records.length > 0 && (
               <ul className="mt-4 pt-3 border-t border-[hsl(var(--rule))] space-y-1.5 text-xs">
-                {samples.map((c) => (
+                {records.map((c) => (
                   <li key={c.id}>
-                    <Link href={R(`/c/${c.slug}`)} className="link-u" data-testid={`link-sample-${c.slug}`}>
+                    <Link href={R(`/c/${c.slug}`)} className="link-u" data-testid={`link-record-${c.slug}`}>
                       {c.title} ({c.city}, {c.region})
                     </Link>
                   </li>

@@ -18,13 +18,13 @@
 - They also ask: "How much good does it do: how many people it reaches, and how much it helps each one?"
 - There are no points for code polish.
 - Best Design is one heart per judge. An AI may pre-screen.
-- With location denied and no account, judges must reach a working sample card in two taps.
+- With location denied and no account, judges must reach a working card in two taps.
 
 # 4. Hard rules
 
 - Never invent events, organizations, counts, testimonials, or partnerships.
 - Unknown fields show "Not yet confirmed".
-- Sample data is fictional, uses is_demo=true, and is labeled "Sample".
+- Seeded cards are real Ramadan 2026 programs from organizers' public announcements (artifacts/api-server/src/lib/public-records.ts), labeled Previous Ramadan, each linked to its source. Unknown fields stay blank. Only cards made with the judge demo account use is_demo=true and the "Sample" label.
 - Never use "verified", "certified", "approved", or "safe" in product copy. Do not use checkmark badges.
 - Do not generate narrative, history, or religious rulings.
 - Ramadan 2027 dates are projected, around Feb 8, 2027. Venues can override.

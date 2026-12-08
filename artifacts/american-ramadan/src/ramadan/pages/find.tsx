@@ -12,7 +12,7 @@ import { NearYouInHistory } from "./history";
 
 type Loc = { zip?: string; city?: string; near?: string } | null;
 const LANGS = ["English", "Arabic", "Spanish", "Urdu", "Somali", "Bengali", "French"];
-const SAMPLE_CITIES = ["Chicago, IL", "Houston, TX", "San Jose, CA"] as const;
+const SAMPLE_CITIES = ["Chicago, IL", "Oakland, CA", "Dearborn, MI"] as const;
 
 function ResultCard({ c }: { c: WelcomeCard }) {
   return (
@@ -97,6 +97,8 @@ export default function FindPage() {
     return p;
   }, [loc, f]);
   const q = useListCards(params, { query: { queryKey: getListCardsQueryKey(params) } });
+  const pastParams = useMemo<ListCardsParams>(() => ({ ...(loc ?? {}), trust_status: "previous_ramadan" }), [loc]);
+  const past = useListCards(pastParams, { query: { queryKey: getListCardsQueryKey(pastParams), enabled: f.trust_status !== "previous_ramadan" } });
   const geoParams = { zip: loc?.zip };
   const geo = useGeocodeLocation(geoParams, { query: { enabled: !!loc?.zip, queryKey: getGeocodeLocationQueryKey(geoParams) } });
   const center = q.data?.searchCenter?.label ?? geo.data?.label;
@@ -138,7 +140,7 @@ export default function FindPage() {
         </form>
         {geoState === "denied" && <p role="alert" className="text-sm mt-2 text-[hsl(var(--destructive))]">{t.find.locationDenied}</p>}
         {(!loc || geoState === "denied") && (
-          <div className="mt-3 flex flex-wrap items-center gap-2" role="group" aria-label="Try a sample city">
+          <div className="mt-3 flex flex-wrap items-center gap-2" role="group" aria-label="Try a city">
             {SAMPLE_CITIES.map((city) => (
               <button
                 key={city}
@@ -208,6 +210,13 @@ export default function FindPage() {
             </>
           )}
         </div>
+        {f.trust_status !== "previous_ramadan" && !!past.data?.cards.length && (
+          <section className="mt-10" aria-labelledby="last-ramadan" data-testid="section-last-ramadan">
+            <h2 id="last-ramadan" className="font-display text-2xl font-semibold">{t.find.lastRamadanTitle}</h2>
+            <p className="mt-1 mb-4 text-sm text-[hsl(var(--muted-foreground))]">{t.find.lastRamadanBody}</p>
+            <ul className="grid md:grid-cols-2 gap-4">{past.data.cards.map((c) => <ResultCard key={c.id} c={c} />)}</ul>
+          </section>
+        )}
         <p className="mt-6 text-sm"><Link href={R("/methods")} className="link-u text-[hsl(var(--muted-foreground))]" data-testid="link-trust-labels">What the labels mean</Link></p>
         <div className="mt-8 space-y-2">
           <details
