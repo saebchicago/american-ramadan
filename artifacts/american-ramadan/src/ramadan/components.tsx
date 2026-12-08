@@ -289,6 +289,17 @@ export function WelcomeCardView({ card, compact = false }: { card: WelcomeCard; 
               <p className="font-semibold" data-testid="text-card-venue">{orNYC(card.venueName)}</p>
               <p className={isBlank(card.publicAddress) ? "italic text-[hsl(var(--muted-foreground))]" : ""}>{orNYC(card.publicAddress)}</p>
               {(card.city || card.region) && <p>{[card.city, card.region, card.postalCode].filter(Boolean).join(", ")}</p>}
+              {!card.isDemo && !isBlank(card.publicAddress) && (
+                <a
+                  href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(card.publicAddress)}`}
+                  target="_blank"
+                  rel="noopener"
+                  className="link-u text-xs mt-1 inline-block"
+                  data-testid="link-directions"
+                >
+                  Open directions
+                </a>
+              )}
             </div>
           </div>
         </div>

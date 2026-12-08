@@ -43,6 +43,7 @@ const ZCTA_CENTROIDS: Record<string, { lat: number; lon: number; city: string; r
   "48502": { lat: 43.0125, lon: -83.6875, city: "Flint", region: "MI" },
   // Major US cities
   "60601": { lat: 41.8853, lon: -87.6215, city: "Chicago", region: "IL" },
+  "60602": { lat: 41.8832, lon: -87.6324, city: "Chicago", region: "IL" },
   "60611": { lat: 41.8949, lon: -87.6209, city: "Chicago", region: "IL" },
   "60615": { lat: 41.8018, lon: -87.6025, city: "Chicago", region: "IL" },
   "60455": { lat: 41.7376, lon: -87.8042, city: "Bridgeview", region: "IL" },
@@ -55,6 +56,7 @@ const ZCTA_CENTROIDS: Record<string, { lat: number; lon: number; city: string; r
   "77002": { lat: 29.7568, lon: -95.3657, city: "Houston", region: "TX" },
   "90001": { lat: 33.9731, lon: -118.2479, city: "Los Angeles", region: "CA" },
   "94102": { lat: 37.7796, lon: -122.4193, city: "San Francisco", region: "CA" },
+  "95113": { lat: 37.3382, lon: -121.8863, city: "San Jose", region: "CA" },
   "98101": { lat: 47.6109, lon: -122.3346, city: "Seattle", region: "WA" },
   "02138": { lat: 42.3770, lon: -71.1256, city: "Cambridge", region: "MA" },
   "30303": { lat: 33.7545, lon: -84.3897, city: "Atlanta", region: "GA" },
@@ -77,6 +79,7 @@ const CITY_CENTROIDS: Record<string, { lat: number; lon: number; city: string; r
   chicago: { lat: 41.8781, lon: -87.6298, city: "Chicago", region: "IL" },
   "new york": { lat: 40.7128, lon: -74.0060, city: "New York", region: "NY" },
   houston: { lat: 29.7604, lon: -95.3698, city: "Houston", region: "TX" },
+  "san jose": { lat: 37.3382, lon: -121.8863, city: "San Jose", region: "CA" },
   dallas: { lat: 32.7767, lon: -96.7970, city: "Dallas", region: "TX" },
   "los angeles": { lat: 34.0522, lon: -118.2437, city: "Los Angeles", region: "CA" },
   "san francisco": { lat: 37.7749, lon: -122.4194, city: "San Francisco", region: "CA" },

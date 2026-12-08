@@ -7,10 +7,60 @@ import {
   firstTimeGuidesTable,
 } from "@workspace/db";
 import { hashPassword } from "./auth";
+import { getCachedIftarTime } from "./iftar";
 import { logger } from "./logger";
 
 export const DEMO_HOST_EMAIL = "host@cedarbridge-demo.example";
 export const DEMO_HOST_PASSWORD = "BuildGood2027!";
+
+/**
+ * Compute a UTC Date for a local YYYY-MM-DD + HH:MM in an IANA timezone, minus offsetMinutes.
+ */
+function zonedLocalTimeToUtc(
+  dateLocal: string,
+  hhmm: string,
+  timeZone: string,
+  subtractMinutes: number,
+): Date {
+  const [y, m, d] = dateLocal.split("-").map(Number);
+  const [hh, mm] = hhmm.split(":").map(Number);
+  // Start with UTC guess and adjust by the timezone's offset at that instant
+  const utcGuess = new Date(Date.UTC(y, m - 1, d, hh, mm, 0));
+  const parts = new Intl.DateTimeFormat("en-US", {
+    timeZone,
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+    hour: "2-digit",
+    minute: "2-digit",
+    hour12: false,
+  }).formatToParts(utcGuess);
+  const get = (t: string) => Number(parts.find((p) => p.type === t)?.value ?? 0);
+  const zonedAsUtc = Date.UTC(get("year"), get("month") - 1, get("day"), get("hour") % 24, get("minute"), 0);
+  const offsetMs = zonedAsUtc - utcGuess.getTime();
+  const exactUtcMs = utcGuess.getTime() - offsetMs - subtractMinutes * 60_000;
+  return new Date(exactUtcMs);
+}
+
+async function computeStartFromMaghrib(opts: {
+  lat: number;
+  lon: number;
+  dateLocal: string;
+  timezone: string;
+  minutesBeforeMaghrib: number;
+  fallbackMaghribHHMM: string;
+}): Promise<{ startsAt: Date; endsAt: Date; maghribHHMM: string }> {
+  const iftar = await getCachedIftarTime(opts.lat, opts.lon, opts.dateLocal, 2);
+  const maghribHHMM = iftar?.maghribTime ?? opts.fallbackMaghribHHMM;
+  const startsAt = zonedLocalTimeToUtc(
+    opts.dateLocal,
+    maghribHHMM,
+    opts.timezone,
+    opts.minutesBeforeMaghrib,
+  );
+  const endsAt = new Date(startsAt.getTime() + 150 * 60_000);
+  return { startsAt, endsAt, maghribHHMM };
+}
 
 export async function runSeed(): Promise<void> {
   // 1. Seed one fictional host account (obviously fictional name, is_demo=true)
@@ -30,9 +80,9 @@ export async function runSeed(): Promise<void> {
         websiteUrl: "https://example.org/cedar-bridge-sample",
         publicContactChannel: "welcome@cedarbridge-demo.example",
         country: "US",
-        region: "MI",
+        region: "IL",
         locale: "en-US",
-        timezone: "America/Detroit",
+        timezone: "America/Chicago",
         isDemo: true,
       })
       .returning();
@@ -91,27 +141,55 @@ export async function runSeed(): Promise<void> {
   // On every server start, reset the demo host's cards to the seed so edits by visitors do not persist
   await db.delete(cardsTable).where(eq(cardsTable.hostId, demoHost.id));
 
-  // 2. Seed three fictional sample cards across gathering types (is_demo=true)
+  // 2. Seed three fictional sample cards in three different states (IL, TX, CA)
+  //    with start times aligned to calculated Aladhan Maghrib (method 2) for each location and date.
   const now = new Date();
+  const [ilTime, txTime, caTime] = await Promise.all([
+    computeStartFromMaghrib({
+      lat: 41.8832,
+      lon: -87.6324,
+      dateLocal: "2027-02-12",
+      timezone: "America/Chicago",
+      minutesBeforeMaghrib: 20,
+      fallbackMaghribHHMM: "17:20",
+    }),
+    computeStartFromMaghrib({
+      lat: 29.7604,
+      lon: -95.3698,
+      dateLocal: "2027-02-14",
+      timezone: "America/Chicago",
+      minutesBeforeMaghrib: 30,
+      fallbackMaghribHHMM: "18:10",
+    }),
+    computeStartFromMaghrib({
+      lat: 37.3382,
+      lon: -121.8863,
+      dateLocal: "2027-02-19",
+      timezone: "America/Los_Angeles",
+      minutesBeforeMaghrib: 15,
+      fallbackMaghribHHMM: "17:50",
+    }),
+  ]);
+
   const sampleCards = [
     {
       slug: "sample-cedar-bridge-open-neighbor-iftar",
       gatheringType: "open_iftar",
       title: "Cedar Bridge Open Neighbor Iftar (Sample)",
       hostOrganization: "Cedar Bridge Community Center (Sample)",
-      startsAt: new Date("2027-02-12T22:30:00Z"), // 5:30 PM EST in Dearborn, MI
-      endsAt: new Date("2027-02-13T01:00:00Z"),
-      timezone: "America/Detroit",
+      startsAt: ilTime.startsAt,
+      endsAt: ilTime.endsAt,
+      timezone: "America/Chicago",
       recurrenceOption: "weekly",
       venueName: "Cedar Bridge Hall (Fictional Sample Venue)",
-      publicAddress: "100 Sample Civic Way, Dearborn, MI 48126",
-      city: "Dearborn",
-      region: "MI",
-      postalCode: "48126",
+      publicAddress: "100 Sample Civic Plaza, Chicago, IL 60602",
+      city: "Chicago",
+      region: "IL",
+      postalCode: "60602",
       country: "US",
       locale: "en-US",
-      lat: 42.3338,
-      lon: -83.1763,
+      lat: 41.8832,
+      lon: -87.6324,
       whoIsWelcome: ["everyone", "newcomers", "families"],
       registrationType: "request_a_place",
       registrationUrl: null,
@@ -123,13 +201,13 @@ export async function runSeed(): Promise<void> {
       comingAloneNote: "Many guests come on their own. Ask at the welcome table for a seat at the host table.",
       welcomeContactRole: "First-Timer Welcome Desk Volunteer",
       dressNote: "Casual modest attire is comfortable. Headscarves are not required in the dining hall.",
-      childrenPolicy: "welcome",
+      childrenPolicy: "children_welcome",
       accessibilityStepFree: "confirmed",
       accessibilityRestroom: "confirmed",
       accessibilitySeating: "confirmed",
       foodDietaryNote: "Halal buffet with clearly labeled vegetarian and gluten-free trays.",
       languages: ["English", "Arabic", "Spanish"],
-      parkingTransitNote: "Free surface lot behind the hall; SMART bus stop 1 block north.",
+      parkingTransitNote: "CTA train stop two blocks east; metered street parking nearby.",
       publicContactChannel: "welcome@cedarbridge-demo.example",
       status: "published",
       isDemo: true,
@@ -140,19 +218,19 @@ export async function runSeed(): Promise<void> {
       gatheringType: "new_muslim_iftar",
       title: "Maple Creek Newcomer & Student Iftar (Sample)",
       hostOrganization: "Maple Creek Student Fellowship (Sample)",
-      startsAt: new Date("2027-02-14T22:45:00Z"),
-      endsAt: new Date("2027-02-15T01:15:00Z"),
-      timezone: "America/Detroit",
+      startsAt: txTime.startsAt,
+      endsAt: txTime.endsAt,
+      timezone: "America/Chicago",
       recurrenceOption: "every_friday_ramadan",
       venueName: "Maple Creek Commons Room 204 (Fictional Sample Venue)",
-      publicAddress: "250 Sample Campus Plaza, Ann Arbor, MI 48104",
-      city: "Ann Arbor",
-      region: "MI",
-      postalCode: "48104",
+      publicAddress: "250 Sample Campus Way, Houston, TX 77002",
+      city: "Houston",
+      region: "TX",
+      postalCode: "77002",
       country: "US",
       locale: "en-US",
-      lat: 42.2757,
-      lon: -83.7393,
+      lat: 29.7604,
+      lon: -95.3698,
       whoIsWelcome: ["newcomers", "students", "muslims"],
       registrationType: "none",
       registrationUrl: null,
@@ -170,7 +248,7 @@ export async function runSeed(): Promise<void> {
       accessibilitySeating: "confirmed",
       foodDietaryNote: "Halal warm bowls with vegan option.",
       languages: ["English", "Urdu"],
-      parkingTransitNote: "Campus bus route drops at the plaza; metered street parking nearby.",
+      parkingTransitNote: "METRORail stop one block away; visitor garage on Sample Campus Way.",
       publicContactChannel: "hello@maplecreek-demo.example",
       status: "published",
       isDemo: true,
@@ -181,26 +259,26 @@ export async function runSeed(): Promise<void> {
       gatheringType: "community_dinner_class",
       title: "Oak Hollow Friday Community Dinner (Sample)",
       hostOrganization: "Oak Hollow Neighborhood Mosque (Sample)",
-      startsAt: new Date("2026-12-18T23:00:00Z"), // Usable before Ramadan too
-      endsAt: new Date("2026-12-19T01:00:00Z"),
-      timezone: "America/Detroit",
+      startsAt: caTime.startsAt,
+      endsAt: caTime.endsAt,
+      timezone: "America/Los_Angeles",
       recurrenceOption: "weekly",
       venueName: "Oak Hollow Fellowship Hall (Fictional Sample Venue)",
-      publicAddress: "410 Sample Woodward Ave, Detroit, MI 48201",
-      city: "Detroit",
-      region: "MI",
-      postalCode: "48201",
+      publicAddress: "410 Sample Orchard Ave, San Jose, CA 95113",
+      city: "San Jose",
+      region: "CA",
+      postalCode: "95113",
       country: "US",
       locale: "en-US",
-      lat: 42.3469,
-      lon: -83.0596,
+      lat: 37.3382,
+      lon: -121.8863,
       whoIsWelcome: ["everyone", "families", "newcomers"],
       registrationType: "required_link",
       registrationUrl: "https://example.org/oak-hollow-rsvp-sample",
       requestsEnabled: false,
       costType: "suggested_donation",
       costNote: "$5 suggested donation; no one is turned away.",
-      arrivalNote: "Arrive anytime between 6:00 PM and 6:30 PM; dinner is served at 6:30 PM.",
+      arrivalNote: "Doors open 15 minutes before sunset; dates and water are served at Maghrib followed by dinner.",
       entranceNote: "Use the side ramp entrance on the north side of the building.",
       comingAloneNote: "Tell the greeter at the door it is your first visit and they will walk you in.",
       welcomeContactRole: "Community Greeter Lead",
@@ -211,7 +289,7 @@ export async function runSeed(): Promise<void> {
       accessibilitySeating: "confirmed",
       foodDietaryNote: "Halal family-style dinner; nut-free dessert table.",
       languages: ["English", "Arabic", "Bengali"],
-      parkingTransitNote: "Gated lot across the street; QLINE stop two blocks away.",
+      parkingTransitNote: "Surface lot across the street; VTA light rail station three blocks north.",
       publicContactChannel: "info@oakhollow-demo.example",
       status: "published",
       isDemo: true,
@@ -220,18 +298,10 @@ export async function runSeed(): Promise<void> {
   ];
 
   for (const card of sampleCards) {
-    const [existing] = await db
-      .select({ id: cardsTable.id })
-      .from(cardsTable)
-      .where(eq(cardsTable.slug, card.slug))
-      .limit(1);
-
-    if (!existing) {
-      await db.insert(cardsTable).values({
-        ...card,
-        hostId: demoHost.id,
-      });
-    }
+    await db.insert(cardsTable).values({
+      ...card,
+      hostId: demoHost.id,
+    });
   }
 
   // 3. Seed the two First-Time Guides (marked "editor_review_pending" per spec;
@@ -293,5 +363,8 @@ Offering to help pass water bottles or clear a table is one of the easiest ways 
     }
   }
 
-  logger.info("Seed completed (fictional demo host, 3 sample cards, 2 pending guides)");
+  logger.info(
+    { ilMaghrib: ilTime.maghribHHMM, txMaghrib: txTime.maghribHHMM, caMaghrib: caTime.maghribHHMM },
+    "Seed completed (fictional demo host, 3 national sample cards in IL/TX/CA, 2 pending guides)",
+  );
 }
