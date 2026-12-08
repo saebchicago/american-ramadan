@@ -116,6 +116,12 @@ export default function CreatePage() {
               </div>
             </div>
             <CardForm value={form} onChange={setForm} />
+            {form.whoIsWelcome.some((value) => value === "everyone" || value === "all_faiths") && (
+              <p className="text-sm mt-4 text-[hsl(var(--muted-foreground))]">
+                Hosting an interfaith iftar? Also register it with{" "}
+                <a className="link-u" href="https://uscmo.org/national-interfaith-ramadan-iftar/" target="_blank" rel="noopener noreferrer">USCMO&apos;s national listing</a>.
+              </p>
+            )}
             <div className="sticky bottom-0 mt-6 -mx-4 px-4 py-4 bg-[hsl(var(--paper))]/95 backdrop-blur border-t border-[hsl(var(--rule))] sm:static sm:mx-0 sm:px-0 sm:bg-transparent sm:border-0">
               {!canPublish && <p className="text-sm text-[hsl(var(--muted-foreground))] mb-3">{t.maker.required}</p>}
               {create.isError && <p role="alert" className="text-sm text-[hsl(var(--destructive))] mb-3">{apiErrorMessage(create.error, t.maker.errorPublish)}</p>}

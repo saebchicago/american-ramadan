@@ -287,6 +287,10 @@ export default function CardPage() {
           </div>
         </div>
         {card.country === "US" && <div className="mt-10"><HelpNow /></div>}
+        <footer className="mt-10 border-t border-[hsl(var(--rule))] pt-5 text-sm text-center text-[hsl(var(--muted-foreground))]">
+          Want a conversation after iftar?{" "}
+          <a className="link-u" href="https://livingroomconversations.org" target="_blank" rel="noopener noreferrer">Free guides from Living Room Conversations</a>.
+        </footer>
       </Page>
       {card.requestsEnabled && <RequestDialog card={card} open={reqOpen} onOpenChange={setReqOpen} />}
       <ReportDialog card={card} open={reportOpen} onOpenChange={setReportOpen} />
