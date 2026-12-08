@@ -544,3 +544,11 @@ input[type="checkbox"]:not(.sr-only), input[type="radio"]:not(.sr-only) {
   .door-sign-qr-frame { margin-left: 0 !important; margin-right: 0 !important; }
   .door-sign-qr { width: 4in !important; height: 4in !important; max-width: none !important; }
 }
+
+/* ---------- Map popups ---------- */
+.map-popup { font-family: inherit; font-size: 14px; line-height: 1.4; }
+.map-popup p { margin: 0 0 6px; }
+.map-popup-kicker { font-size: 11px; letter-spacing: .06em; text-transform: uppercase; color: hsl(var(--muted-foreground)); }
+.map-popup-title { font-weight: 600; font-size: 15px; }
+.map-popup a { text-decoration: underline; text-underline-offset: 3px; }
+.map-popup ul { margin: 0; padding-left: 16px; }

@@ -11,6 +11,7 @@ import CardPage from '@/ramadan/pages/card';
 import { FlyerPage, DoorSignPage } from '@/ramadan/pages/print';
 import InvitePage from '@/ramadan/pages/invite';
 import FindPage from '@/ramadan/pages/find';
+import MapPage from '@/ramadan/pages/map';
 import PlanPage from '@/ramadan/pages/plan';
 import { GuidesPage, GuidePage } from '@/ramadan/pages/guides';
 import { HostPage, DashboardPage } from '@/ramadan/pages/host';
@@ -33,6 +34,7 @@ function Router() {
         <Route path="/ramadan/c/:slug" component={CardPage} />
         <Route path="/ramadan/invite/:token" component={InvitePage} />
         <Route path="/ramadan/find" component={FindPage} />
+        <Route path="/ramadan/map" component={MapPage} />
         <Route path="/ramadan/plan" component={PlanPage} />
         <Route path="/ramadan/guides" component={GuidesPage} />
         <Route path="/ramadan/guides/:slug" component={GuidePage} />

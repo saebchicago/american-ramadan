@@ -10,6 +10,7 @@ const indexPath = path.join(publicDir, "index.html");
 const port = Number(process.env.PORT || 20868);
 const legacyPaths = new Set([
   "/find",
+  "/map",
   "/create",
   "/host",
   "/plan",

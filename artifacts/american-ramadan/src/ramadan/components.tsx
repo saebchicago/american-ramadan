@@ -73,6 +73,7 @@ export function Kicker({ children, className = "" }: { children: ReactNode; clas
 
 /* ---------- Shell ---------- */
 const NAV = [
+  { href: R("/map"), label: t.nav.map },
   { href: R("/find"), label: t.nav.find },
   { href: R("/create"), label: t.nav.create },
   { href: R("/host"), label: t.nav.host },
