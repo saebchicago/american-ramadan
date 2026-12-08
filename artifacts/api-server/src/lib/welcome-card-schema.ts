@@ -81,6 +81,7 @@ export const WELCOME_CARD_JSON_SCHEMA = {
       type: ["string", "null"],
       description: "A public role (e.g. Welcome Desk Volunteer), never a personal phone number.",
     },
+    helpNeeded: { type: ["string", "null"] },
     dressNote: { type: ["string", "null"] },
     childrenPolicy: {
       type: ["string", "null"],
