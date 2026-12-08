@@ -374,7 +374,13 @@ function Section({ n, title, title2, dir, lang, children }: { n: string; title: 
 }
 
 export function welcomeList(card: Pick<WelcomeCard, "whoIsWelcome">) {
-  return card.whoIsWelcome.length ? card.whoIsWelcome.map((w) => t.card.who[w] ?? w).join(", ") : null;
+  if (!card.whoIsWelcome.length) return null;
+  return card.whoIsWelcome
+    .map((who, index) => {
+      const label = t.card.who[who] ?? who;
+      return index === 0 ? label : `${label.charAt(0).toLowerCase()}${label.slice(1)}`;
+    })
+    .join(", ");
 }
 export function costText(card: Pick<WelcomeCard, "costType" | "costNote">) {
   const base = t.card.costTypes[card.costType] ?? (card.costType ? card.costType : "");
