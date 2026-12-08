@@ -19,8 +19,7 @@ function ResultCard({ c }: { c: WelcomeCard }) {
     <li>
       <Link href={R(`/c/${c.slug}`)} className="paper-card block p-5 transition-transform hover:-translate-y-0.5 group" data-testid={`card-result-${c.slug}`}>
         <div className="flex flex-wrap items-center gap-2">
-          {c.isDemo && <SampleBadge />}
-          <TrustBadge status={c.trustStatus} confirmedAt={c.confirmedAt} />
+          {c.isDemo ? <SampleBadge /> : <TrustBadge status={c.trustStatus} confirmedAt={c.confirmedAt} />}
           {c.distanceMiles != null && <span className="ml-auto font-mono text-xs" data-testid={`text-distance-${c.slug}`}>{c.distanceMiles.toFixed(1)} {t.common.miles} {t.find.away}</span>}
         </div>
         <p className="kicker mt-3">{typeLabel(c.gatheringType)}</p>
