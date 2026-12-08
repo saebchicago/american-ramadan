@@ -887,6 +887,9 @@ components:
         accessibilitySeating:
           $ref: "#/components/schemas/AccessibilityValue"
         foodDietaryNote: { type: ["string", "null"] }
+        foodSource: { type: ["string", "null"], enum: [host_kitchen, caterer, restaurant, potluck, not_stated, null] }
+        foodVendorName: { type: ["string", "null"] }
+        foodCertifier: { type: ["string", "null"] }
         languages:
           type: array
           items: { type: string }
@@ -958,6 +961,9 @@ components:
         accessibilitySeating:
           $ref: "#/components/schemas/AccessibilityValue"
         foodDietaryNote: { type: ["string", "null"] }
+        foodSource: { type: ["string", "null"], enum: [host_kitchen, caterer, restaurant, potluck, not_stated, null] }
+        foodVendorName: { type: ["string", "null"] }
+        foodCertifier: { type: ["string", "null"] }
         languages:
           type: array
           items: { type: string }
@@ -1005,6 +1011,9 @@ components:
         accessibilitySeating:
           $ref: "#/components/schemas/AccessibilityValue"
         foodDietaryNote: { type: ["string", "null"] }
+        foodSource: { type: ["string", "null"], enum: [host_kitchen, caterer, restaurant, potluck, not_stated, null] }
+        foodVendorName: { type: ["string", "null"] }
+        foodCertifier: { type: ["string", "null"] }
         languages:
           type: array
           items: { type: string }

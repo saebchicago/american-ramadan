@@ -34,6 +34,9 @@ export interface CardFormState {
   accessibilityRestroom: AccessibilityValue;
   accessibilitySeating: AccessibilityValue;
   foodDietaryNote: string;
+  foodSource: string;
+  foodVendorName: string;
+  foodCertifier: string;
   languages: string;
   secondaryLanguage: string;
   parkingTransitNote: string;
@@ -49,7 +52,7 @@ export const emptyForm = (): CardFormState => ({
   venueType: "public_venue", venueName: "", publicAddress: "", city: "", region: "", postalCode: "", whoIsWelcome: ["everyone"], registrationType: "none", registrationUrl: "",
   requestsEnabled: false, costType: "free", costNote: "", arrivalNote: "", entranceNote: "", comingAloneNote: "", welcomeContactRole: "", helpNeeded: "", dressNote: "",
   childrenPolicy: "unknown", accessibilityStepFree: "not_yet_confirmed", accessibilityRestroom: "not_yet_confirmed", accessibilitySeating: "not_yet_confirmed",
-  foodDietaryNote: "", languages: "English", secondaryLanguage: "", parkingTransitNote: "", publicContactChannel: "",
+  foodDietaryNote: "", foodSource: "", foodVendorName: "", foodCertifier: "", languages: "English", secondaryLanguage: "", parkingTransitNote: "", publicContactChannel: "",
 });
 
 function toLocalInput(iso?: string | null) {
@@ -70,7 +73,7 @@ export function fromCard(c: WelcomeCard): CardFormState {
     costType: c.costType, costNote: c.costNote ?? "", arrivalNote: c.arrivalNote ?? "", entranceNote: c.entranceNote ?? "", comingAloneNote: c.comingAloneNote ?? "",
     welcomeContactRole: c.welcomeContactRole ?? "", helpNeeded: c.helpNeeded ?? "", dressNote: c.dressNote ?? "", childrenPolicy: c.childrenPolicy ?? "unknown",
     accessibilityStepFree: c.accessibilityStepFree, accessibilityRestroom: c.accessibilityRestroom, accessibilitySeating: c.accessibilitySeating,
-    foodDietaryNote: c.foodDietaryNote ?? "", languages: c.languages.join(", "), secondaryLanguage: (c as WelcomeCard & { secondaryLanguage?: string | null }).secondaryLanguage ?? "", parkingTransitNote: c.parkingTransitNote ?? "", publicContactChannel: c.publicContactChannel ?? "",
+    foodDietaryNote: c.foodDietaryNote ?? "", foodSource: c.foodSource ?? "", foodVendorName: c.foodVendorName ?? "", foodCertifier: c.foodCertifier ?? "", languages: c.languages.join(", "), secondaryLanguage: (c as WelcomeCard & { secondaryLanguage?: string | null }).secondaryLanguage ?? "", parkingTransitNote: c.parkingTransitNote ?? "", publicContactChannel: c.publicContactChannel ?? "",
   };
 }
 
@@ -83,7 +86,7 @@ export function toInput(f: CardFormState): CardInput & { venueType: NonNullable<
     costType: f.costType, costNote: n(f.costNote), arrivalNote: n(f.arrivalNote), entranceNote: n(f.entranceNote), comingAloneNote: n(f.comingAloneNote),
     welcomeContactRole: n(f.welcomeContactRole), helpNeeded: n(f.helpNeeded), dressNote: n(f.dressNote), childrenPolicy: f.childrenPolicy === "unknown" ? null : f.childrenPolicy,
     accessibilityStepFree: f.accessibilityStepFree, accessibilityRestroom: f.accessibilityRestroom, accessibilitySeating: f.accessibilitySeating,
-    foodDietaryNote: n(f.foodDietaryNote), languages: f.languages.split(",").map((s) => s.trim()).filter(Boolean), secondaryLanguage: n(f.secondaryLanguage), parkingTransitNote: n(f.parkingTransitNote),
+    foodDietaryNote: n(f.foodDietaryNote), foodSource: (f.foodSource || null) as CardInput["foodSource"], foodVendorName: n(f.foodVendorName), foodCertifier: n(f.foodCertifier), languages: f.languages.split(",").map((s) => s.trim()).filter(Boolean), secondaryLanguage: n(f.secondaryLanguage), parkingTransitNote: n(f.parkingTransitNote),
     publicContactChannel: n(f.publicContactChannel), country: "US", locale: "en",
   };
 }
@@ -225,6 +228,9 @@ export function CardForm({ value, onChange }: { value: CardFormState; onChange: 
         {txt("entranceNote", f.entranceNote, { area: true })}
         {txt("dressNote", f.dressNote)}
         {txt("foodDietaryNote", f.foodDietaryNote)}
+        {sel("foodSource", "Food source", { "": "Not stated", host_kitchen: "Host kitchen", caterer: "Caterer", restaurant: "Restaurant", potluck: "Potluck", not_stated: "Not stated" })}
+        {txt("foodVendorName", "Vendor name")}
+        {txt("foodCertifier", "Certifier as stated by host")}
         {txt("comingAloneNote", f.comingAloneNote, { area: true })}
       </Group>
       <Group n="04" title={t.maker.sections.help}>

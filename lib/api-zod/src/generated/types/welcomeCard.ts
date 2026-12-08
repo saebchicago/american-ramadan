@@ -9,6 +9,7 @@ import type { AccessibilityValue } from './accessibilityValue';
 import type { CardCounts } from './cardCounts';
 import type { IftarTime } from './iftarTime';
 import type { TrustStatus } from './trustStatus';
+import type { WelcomeCardFoodSource } from './welcomeCardFoodSource';
 import type { WelcomeCardVenueType } from './welcomeCardVenueType';
 
 export interface WelcomeCard {
@@ -70,6 +71,12 @@ export interface WelcomeCard {
   accessibilitySeating: AccessibilityValue;
   /** @nullable */
   foodDietaryNote?: string | null;
+  /** @nullable */
+  foodSource?: WelcomeCardFoodSource;
+  /** @nullable */
+  foodVendorName?: string | null;
+  /** @nullable */
+  foodCertifier?: string | null;
   languages: string[];
   /** @nullable */
   parkingTransitNote?: string | null;

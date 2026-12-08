@@ -6,6 +6,7 @@
  * OpenAPI spec version: 0.1.0
  */
 import type { AccessibilityValue } from './accessibilityValue';
+import type { CardInputFoodSource } from './cardInputFoodSource';
 import type { CardInputVenueType } from './cardInputVenueType';
 
 export interface CardInput {
@@ -62,6 +63,12 @@ export interface CardInput {
   accessibilitySeating?: AccessibilityValue;
   /** @nullable */
   foodDietaryNote?: string | null;
+  /** @nullable */
+  foodSource?: CardInputFoodSource;
+  /** @nullable */
+  foodVendorName?: string | null;
+  /** @nullable */
+  foodCertifier?: string | null;
   languages?: string[];
   /** @nullable */
   parkingTransitNote?: string | null;

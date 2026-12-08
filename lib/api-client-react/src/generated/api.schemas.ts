@@ -62,6 +62,20 @@ export const WelcomeCardVenueType = {
   private_home: 'private_home',
 } as const;
 
+/**
+ * @nullable
+ */
+export type WelcomeCardFoodSource = typeof WelcomeCardFoodSource[keyof typeof WelcomeCardFoodSource] | null;
+
+
+export const WelcomeCardFoodSource = {
+  host_kitchen: 'host_kitchen',
+  caterer: 'caterer',
+  restaurant: 'restaurant',
+  potluck: 'potluck',
+  not_stated: 'not_stated',
+} as const;
+
 export interface WelcomeCard {
   id: string;
   slug: string;
@@ -121,6 +135,12 @@ export interface WelcomeCard {
   accessibilitySeating: AccessibilityValue;
   /** @nullable */
   foodDietaryNote?: string | null;
+  /** @nullable */
+  foodSource?: WelcomeCardFoodSource;
+  /** @nullable */
+  foodVendorName?: string | null;
+  /** @nullable */
+  foodCertifier?: string | null;
   languages: string[];
   /** @nullable */
   parkingTransitNote?: string | null;
@@ -147,6 +167,20 @@ export type CardInputVenueType = typeof CardInputVenueType[keyof typeof CardInpu
 export const CardInputVenueType = {
   public_venue: 'public_venue',
   private_home: 'private_home',
+} as const;
+
+/**
+ * @nullable
+ */
+export type CardInputFoodSource = typeof CardInputFoodSource[keyof typeof CardInputFoodSource] | null;
+
+
+export const CardInputFoodSource = {
+  host_kitchen: 'host_kitchen',
+  caterer: 'caterer',
+  restaurant: 'restaurant',
+  potluck: 'potluck',
+  not_stated: 'not_stated',
 } as const;
 
 export interface CardInput {
@@ -203,6 +237,12 @@ export interface CardInput {
   accessibilitySeating?: AccessibilityValue;
   /** @nullable */
   foodDietaryNote?: string | null;
+  /** @nullable */
+  foodSource?: CardInputFoodSource;
+  /** @nullable */
+  foodVendorName?: string | null;
+  /** @nullable */
+  foodCertifier?: string | null;
   languages?: string[];
   /** @nullable */
   parkingTransitNote?: string | null;
@@ -217,6 +257,20 @@ export type CardUpdateVenueType = typeof CardUpdateVenueType[keyof typeof CardUp
 export const CardUpdateVenueType = {
   public_venue: 'public_venue',
   private_home: 'private_home',
+} as const;
+
+/**
+ * @nullable
+ */
+export type CardUpdateFoodSource = typeof CardUpdateFoodSource[keyof typeof CardUpdateFoodSource] | null;
+
+
+export const CardUpdateFoodSource = {
+  host_kitchen: 'host_kitchen',
+  caterer: 'caterer',
+  restaurant: 'restaurant',
+  potluck: 'potluck',
+  not_stated: 'not_stated',
 } as const;
 
 export interface CardUpdate {
@@ -266,6 +320,12 @@ export interface CardUpdate {
   accessibilitySeating?: AccessibilityValue;
   /** @nullable */
   foodDietaryNote?: string | null;
+  /** @nullable */
+  foodSource?: CardUpdateFoodSource;
+  /** @nullable */
+  foodVendorName?: string | null;
+  /** @nullable */
+  foodCertifier?: string | null;
   languages?: string[];
   /** @nullable */
   parkingTransitNote?: string | null;

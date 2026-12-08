@@ -359,6 +359,16 @@ export function WelcomeCardView({ card, compact = false }: { card: WelcomeCard; 
           <Row label={t.card.entrance} label2={bi?.entrance} dir={bi?.dir} value={card.entranceNote} testId="entrance" />
           <Row label={t.card.dress} label2={bi?.dress} dir={bi?.dir} value={card.dressNote} testId="dress" />
           <Row label={t.card.food} label2={bi?.food} dir={bi?.dir} value={card.foodDietaryNote} testId="food" />
+          <div className="py-2 border-b border-dotted border-[hsl(var(--rule))]" data-testid="text-halal-sourcing">
+            <p className="text-sm">Food: {card.foodSource && card.foodSource !== "not_stated" ? card.foodSource.replaceAll("_", " ") : "not stated"}.</p>
+            {card.foodVendorName && <p className="text-sm">Vendor: {card.foodVendorName}.</p>}
+            <p className="text-sm">Halal sourcing as stated by host: {card.foodCertifier?.trim() || "not stated"}.</p>
+            <p className="flex flex-wrap gap-x-3 text-xs mt-1">
+              <span>Look up halal listings:</span>
+              <a className="link-u" href="https://zabihah.com" target="_blank" rel="noopener noreferrer">Zabihah.com</a>
+              <a className="link-u" href="https://hmsusa.org" target="_blank" rel="noopener noreferrer">HMS directory (hmsusa.org)</a>
+            </p>
+          </div>
           <Row label={t.card.comingAlone} label2={bi?.comingAlone} dir={bi?.dir} value={card.comingAloneNote} testId="alone" />
         </Section>
         <Section n="03" title={t.card.whoHelps} title2={bi?.whoHelps} dir={bi?.dir}>

@@ -157,6 +157,9 @@ router.patch("/host/cards/:id", async (req, res) => {
   if (data.accessibilityRestroom !== undefined) updatePayload.accessibilityRestroom = data.accessibilityRestroom;
   if (data.accessibilitySeating !== undefined) updatePayload.accessibilitySeating = data.accessibilitySeating;
   if (data.foodDietaryNote !== undefined) updatePayload.foodDietaryNote = data.foodDietaryNote;
+  if (data.foodSource !== undefined) updatePayload.foodSource = data.foodSource;
+  if (data.foodVendorName !== undefined) updatePayload.foodVendorName = data.foodVendorName;
+  if (data.foodCertifier !== undefined) updatePayload.foodCertifier = data.foodCertifier;
   if (data.languages !== undefined) updatePayload.languages = data.languages;
   if (data.parkingTransitNote !== undefined) updatePayload.parkingTransitNote = data.parkingTransitNote;
   if (data.publicContactChannel !== undefined) updatePayload.publicContactChannel = data.publicContactChannel;
