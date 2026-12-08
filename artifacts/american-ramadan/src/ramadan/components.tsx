@@ -164,6 +164,20 @@ export function TrustLegend({ className = "" }: { className?: string }) {
   );
 }
 
+export function HelpNow() {
+  return (
+    <aside className="paper-card p-4 sm:p-5 border-l-4 border-[hsl(var(--madder))]" aria-label="Help now" data-testid="help-now">
+      <h2 className="font-semibold">Help now</h2>
+      <p className="text-sm mt-1">
+        Emergency: call 911. Crisis support: call or text 988, or chat at{" "}
+        <a className="link-u" href="https://988lifeline.org" target="_blank" rel="noopener noreferrer">988lifeline.org</a>.
+        {" "}Help with food, housing, or bills: dial 2-1-1 or visit{" "}
+        <a className="link-u" href="https://211.org" target="_blank" rel="noopener noreferrer">211.org</a>.
+      </p>
+    </aside>
+  );
+}
+
 /* ---------- States ---------- */
 export function ErrorState({ onRetry, title = t.common.errorTitle, body = t.common.errorBody }: { onRetry?: () => void; title?: string; body?: string }) {
   return (
