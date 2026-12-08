@@ -906,6 +906,7 @@ components:
         - isDemo
         - trustStatus
         - publicSourceUrl
+        - capacityStatus
         - createdAt
         - updatedAt
       properties:
@@ -974,6 +975,7 @@ components:
         trustStatus:
           $ref: "#/components/schemas/TrustStatus"
         publicSourceUrl: { type: ["string", "null"], format: uri }
+        capacityStatus: { type: ["string", "null"], enum: [space_available, filling_up, full, null] }
         distanceMiles: { type: ["number", "null"] }
         iftarTime:
           oneOf:
@@ -1055,6 +1057,7 @@ components:
           items: { type: string }
         parkingTransitNote: { type: ["string", "null"] }
         publicContactChannel: { type: ["string", "null"] }
+        capacityStatus: { type: ["string", "null"], enum: [space_available, filling_up, full, null] }
         publish: { type: boolean }
 
     CardUpdate:
@@ -1113,6 +1116,7 @@ components:
         publicContactChannel: { type: ["string", "null"] }
         adminTrustStatus: { type: ["string", "null"], enum: [public_source, previous_ramadan, null] }
         publicSourceUrl: { type: ["string", "null"], format: uri }
+        capacityStatus: { type: ["string", "null"], enum: [space_available, filling_up, full, null] }
         status: { type: string }
 
     CardListResponse:

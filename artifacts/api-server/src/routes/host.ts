@@ -248,6 +248,7 @@ router.patch("/host/cards/:id", async (req, res) => {
   if (data.publicContactChannel !== undefined) updatePayload.publicContactChannel = data.publicContactChannel;
   if (data.adminTrustStatus !== undefined) updatePayload.adminTrustStatus = data.adminTrustStatus;
   if (data.publicSourceUrl !== undefined) updatePayload.publicSourceUrl = data.publicSourceUrl?.trim() || null;
+  if (data.capacityStatus !== undefined) updatePayload.capacityStatus = data.capacityStatus;
   if (data.adminTrustStatus === null || data.adminTrustStatus === "previous_ramadan") {
     updatePayload.publicSourceUrl = null;
   }

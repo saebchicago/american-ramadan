@@ -184,6 +184,15 @@ export function SampleBadge() {
 export function SampleBand({ className = "" }: { className?: string }) {
   return <div className={`sample-band ${className}`} data-testid="band-sample-card">Sample card</div>;
 }
+export function CapacityBand({ status, className = "" }: { status: WelcomeCard["capacityStatus"]; className?: string }) {
+  if (!status) return null;
+  const label = status === "space_available" ? t.card.spaceAvailable : status === "filling_up" ? t.card.fillingUp : t.card.full;
+  return (
+    <p className={`rounded border border-[hsl(var(--rule))] bg-[hsl(var(--neutral-accent-wash))] px-3 py-2 text-sm ${className}`} role="status" data-testid={`band-capacity-${status}`}>
+      {label}
+    </p>
+  );
+}
 export function TrustLegend({ className = "" }: { className?: string }) {
   return (
     <p className={`flex gap-2 text-sm text-[hsl(var(--muted-foreground))] border-l-2 border-[hsl(var(--neutral-accent))] pl-3 ${className}`} data-testid="text-trust-legend">
@@ -360,6 +369,7 @@ export function WelcomeCardView({ card, compact = false }: { card: WelcomeCard; 
           <span>{fmtShortDate(card.startsAt, tz)}</span>
           <span>{typeLabel(card.gatheringType)}</span>
         </div>
+        <CapacityBand status={card.capacityStatus} className="mt-4" />
         <CardSeal className="mt-6 text-[hsl(var(--verdigris))]" />
         <h2 className="font-display mt-4 text-3xl sm:text-[2.6rem] max-[320px]:text-2xl font-semibold leading-[1.05] text-balance" data-testid="text-card-title">{isBlank(card.title) ? t.common.notYetConfirmed : card.title}</h2>
         <p className="mt-2 text-[hsl(var(--muted-foreground))]">{t.card.hostedBy} <span className="font-semibold text-[hsl(var(--ink))]" data-testid="text-card-host">{orNYC(card.hostOrganization)}</span></p>

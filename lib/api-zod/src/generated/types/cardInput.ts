@@ -6,6 +6,7 @@
  * OpenAPI spec version: 0.1.0
  */
 import type { AccessibilityValue } from './accessibilityValue';
+import type { CardInputCapacityStatus } from './cardInputCapacityStatus';
 import type { CardInputFoodSource } from './cardInputFoodSource';
 import type { CardInputRamadanStartBasis } from './cardInputRamadanStartBasis';
 import type { CardInputVenueType } from './cardInputVenueType';
@@ -85,5 +86,7 @@ export interface CardInput {
   parkingTransitNote?: string | null;
   /** @nullable */
   publicContactChannel?: string | null;
+  /** @nullable */
+  capacityStatus?: CardInputCapacityStatus;
   publish?: boolean;
 }

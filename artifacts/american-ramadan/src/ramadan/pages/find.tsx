@@ -7,7 +7,7 @@ import {
 } from "@workspace/api-client-react";
 import { t } from "@/i18n";
 import { R, RAMADAN_DEMO_FROM, RAMADAN_DEMO_TO, fmtShortDate, fmtTime, typeLabel } from "../lib";
-import { Shell, Page, PageHead, TrustBadge, SampleBadge, TrustLegend, ErrorState, EmptyState, CardSkeleton, Bone, HelpNow, RamadanPreviewControl } from "../components";
+import { Shell, Page, PageHead, TrustBadge, SampleBadge, TrustLegend, ErrorState, EmptyState, CardSkeleton, Bone, HelpNow, RamadanPreviewControl, CapacityBand } from "../components";
 import { NearYouInHistory } from "./history";
 
 type Loc = { zip?: string; city?: string; near?: string } | null;
@@ -28,6 +28,7 @@ function ResultCard({ c }: { c: WelcomeCard }) {
         <p className="text-sm text-[hsl(var(--muted-foreground))]">{c.hostOrganization}</p>
         {c.trustStatus === "public_source" && <p className="mt-1 text-sm text-[hsl(var(--muted-foreground))]">Not yet confirmed by host</p>}
         {c.trustStatus === "previous_ramadan" && <p className="mt-1 text-sm text-[hsl(var(--muted-foreground))]">Not a current invitation.</p>}
+        <CapacityBand status={c.capacityStatus} className="mt-3" />
         <div className="mt-3 grid sm:grid-cols-2 gap-1 text-sm">
           <p><span className="font-semibold">{fmtShortDate(c.startsAt, c.timezone)}</span> {fmtTime(c.startsAt, c.timezone)}</p>
           <p className="flex gap-1"><MapPin size={14} className="mt-0.5 shrink-0" aria-hidden />{c.venueName}{c.city ? `, ${c.city}` : ""}</p>

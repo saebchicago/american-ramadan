@@ -7,6 +7,7 @@
  */
 import type { AccessibilityValue } from './accessibilityValue';
 import type { CardUpdateAdminTrustStatus } from './cardUpdateAdminTrustStatus';
+import type { CardUpdateCapacityStatus } from './cardUpdateCapacityStatus';
 import type { CardUpdateFoodSource } from './cardUpdateFoodSource';
 import type { CardUpdateRamadanStartBasis } from './cardUpdateRamadanStartBasis';
 import type { CardUpdateVenueType } from './cardUpdateVenueType';
@@ -83,5 +84,7 @@ export interface CardUpdate {
   adminTrustStatus?: CardUpdateAdminTrustStatus;
   /** @nullable */
   publicSourceUrl?: string | null;
+  /** @nullable */
+  capacityStatus?: CardUpdateCapacityStatus;
   status?: string;
 }

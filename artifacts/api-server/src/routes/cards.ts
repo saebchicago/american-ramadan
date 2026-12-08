@@ -285,6 +285,7 @@ router.post("/cards", cardCreateRateLimiter, async (req, res) => {
       languages: data.languages ?? [],
       parkingTransitNote: data.parkingTransitNote || null,
       publicContactChannel: data.publicContactChannel || null,
+      capacityStatus: data.capacityStatus ?? null,
       status: shouldPublish ? "published" : "draft",
       isDemo: false,
       confirmedAt: shouldPublish ? now : null,

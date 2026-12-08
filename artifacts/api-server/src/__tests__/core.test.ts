@@ -94,6 +94,7 @@ function makeCard(overrides: Partial<Card> = {}): Card {
     foodCertifier: null,
     adminTrustStatus: null,
     publicSourceUrl: null,
+    capacityStatus: null,
     languages: ["English"],
     parkingTransitNote: "Street parking nearby.",
     publicContactChannel: "info@example.org",
@@ -241,7 +242,7 @@ test("welcome-card.schema.json validates required fields and gathering types", (
 
   for (const field of schema.required) {
     assert.ok(
-      serialized[field] !== undefined && (field === "publicSourceUrl" || serialized[field] !== null),
+      serialized[field] !== undefined && (field === "publicSourceUrl" || field === "capacityStatus" || serialized[field] !== null),
       `Missing required schema field: ${field}`,
     );
   }

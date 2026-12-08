@@ -111,6 +111,18 @@ export const WelcomeCardFoodSource = {
 /**
  * @nullable
  */
+export type WelcomeCardCapacityStatus = typeof WelcomeCardCapacityStatus[keyof typeof WelcomeCardCapacityStatus] | null;
+
+
+export const WelcomeCardCapacityStatus = {
+  space_available: 'space_available',
+  filling_up: 'filling_up',
+  full: 'full',
+} as const;
+
+/**
+ * @nullable
+ */
 export type WelcomeCardBelongingSummary = {
   /** @minimum 5 */
   responseCount: number;
@@ -216,6 +228,8 @@ export interface WelcomeCard {
   /** @nullable */
   publicSourceUrl: string | null;
   /** @nullable */
+  capacityStatus: WelcomeCardCapacityStatus;
+  /** @nullable */
   distanceMiles?: number | null;
   iftarTime?: IftarTime | null;
   counts?: CardCounts;
@@ -256,6 +270,18 @@ export const CardInputFoodSource = {
   restaurant: 'restaurant',
   potluck: 'potluck',
   not_stated: 'not_stated',
+} as const;
+
+/**
+ * @nullable
+ */
+export type CardInputCapacityStatus = typeof CardInputCapacityStatus[keyof typeof CardInputCapacityStatus] | null;
+
+
+export const CardInputCapacityStatus = {
+  space_available: 'space_available',
+  filling_up: 'filling_up',
+  full: 'full',
 } as const;
 
 export interface CardInput {
@@ -333,6 +359,8 @@ export interface CardInput {
   parkingTransitNote?: string | null;
   /** @nullable */
   publicContactChannel?: string | null;
+  /** @nullable */
+  capacityStatus?: CardInputCapacityStatus;
   publish?: boolean;
 }
 
@@ -378,6 +406,18 @@ export type CardUpdateAdminTrustStatus = typeof CardUpdateAdminTrustStatus[keyof
 export const CardUpdateAdminTrustStatus = {
   public_source: 'public_source',
   previous_ramadan: 'previous_ramadan',
+} as const;
+
+/**
+ * @nullable
+ */
+export type CardUpdateCapacityStatus = typeof CardUpdateCapacityStatus[keyof typeof CardUpdateCapacityStatus] | null;
+
+
+export const CardUpdateCapacityStatus = {
+  space_available: 'space_available',
+  filling_up: 'filling_up',
+  full: 'full',
 } as const;
 
 export interface CardUpdate {
@@ -452,6 +492,8 @@ export interface CardUpdate {
   adminTrustStatus?: CardUpdateAdminTrustStatus;
   /** @nullable */
   publicSourceUrl?: string | null;
+  /** @nullable */
+  capacityStatus?: CardUpdateCapacityStatus;
   status?: string;
 }
 

@@ -10,6 +10,7 @@ import type { CardCounts } from './cardCounts';
 import type { IftarTime } from './iftarTime';
 import type { TrustStatus } from './trustStatus';
 import type { WelcomeCardBelongingSummary } from './welcomeCardBelongingSummary';
+import type { WelcomeCardCapacityStatus } from './welcomeCardCapacityStatus';
 import type { WelcomeCardFoodSource } from './welcomeCardFoodSource';
 import type { WelcomeCardRamadanStartBasis } from './welcomeCardRamadanStartBasis';
 import type { WelcomeCardVenueType } from './welcomeCardVenueType';
@@ -103,6 +104,8 @@ export interface WelcomeCard {
   trustStatus: TrustStatus;
   /** @nullable */
   publicSourceUrl: string | null;
+  /** @nullable */
+  capacityStatus: WelcomeCardCapacityStatus;
   /** @nullable */
   distanceMiles?: number | null;
   iftarTime?: IftarTime | null;

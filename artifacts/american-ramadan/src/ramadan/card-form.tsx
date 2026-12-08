@@ -41,6 +41,7 @@ export interface CardFormState {
   secondaryLanguage: string;
   parkingTransitNote: string;
   publicContactChannel: string;
+  capacityStatus: "" | "space_available" | "filling_up" | "full";
 }
 
 const localTz = () => {
@@ -52,7 +53,7 @@ export const emptyForm = (): CardFormState => ({
   venueType: "public_venue", venueName: "", publicAddress: "", city: "", region: "", postalCode: "", whoIsWelcome: ["everyone"], registrationType: "none", registrationUrl: "",
   requestsEnabled: false, costType: "free", costNote: "", arrivalNote: "", entranceNote: "", comingAloneNote: "", welcomeContactRole: "", helpNeeded: "", dressNote: "",
   childrenPolicy: "unknown", accessibilityStepFree: "not_yet_confirmed", accessibilityRestroom: "not_yet_confirmed", accessibilitySeating: "not_yet_confirmed",
-  foodDietaryNote: "", foodSource: "", foodVendorName: "", foodCertifier: "", languages: "English", secondaryLanguage: "", parkingTransitNote: "", publicContactChannel: "",
+  foodDietaryNote: "", foodSource: "", foodVendorName: "", foodCertifier: "", languages: "English", secondaryLanguage: "", parkingTransitNote: "", publicContactChannel: "", capacityStatus: "",
 });
 
 function toLocalInput(iso?: string | null) {
@@ -73,7 +74,7 @@ export function fromCard(c: WelcomeCard): CardFormState {
     costType: c.costType, costNote: c.costNote ?? "", arrivalNote: c.arrivalNote ?? "", entranceNote: c.entranceNote ?? "", comingAloneNote: c.comingAloneNote ?? "",
     welcomeContactRole: c.welcomeContactRole ?? "", helpNeeded: c.helpNeeded ?? "", dressNote: c.dressNote ?? "", childrenPolicy: c.childrenPolicy ?? "unknown",
     accessibilityStepFree: c.accessibilityStepFree, accessibilityRestroom: c.accessibilityRestroom, accessibilitySeating: c.accessibilitySeating,
-    foodDietaryNote: c.foodDietaryNote ?? "", foodSource: c.foodSource ?? "", foodVendorName: c.foodVendorName ?? "", foodCertifier: c.foodCertifier ?? "", languages: c.languages.join(", "), secondaryLanguage: (c as WelcomeCard & { secondaryLanguage?: string | null }).secondaryLanguage ?? "", parkingTransitNote: c.parkingTransitNote ?? "", publicContactChannel: c.publicContactChannel ?? "",
+    foodDietaryNote: c.foodDietaryNote ?? "", foodSource: c.foodSource ?? "", foodVendorName: c.foodVendorName ?? "", foodCertifier: c.foodCertifier ?? "", languages: c.languages.join(", "), secondaryLanguage: (c as WelcomeCard & { secondaryLanguage?: string | null }).secondaryLanguage ?? "", parkingTransitNote: c.parkingTransitNote ?? "", publicContactChannel: c.publicContactChannel ?? "", capacityStatus: c.capacityStatus ?? "",
   };
 }
 
@@ -87,7 +88,7 @@ export function toInput(f: CardFormState): CardInput & { venueType: NonNullable<
     welcomeContactRole: n(f.welcomeContactRole), helpNeeded: n(f.helpNeeded), dressNote: n(f.dressNote), childrenPolicy: f.childrenPolicy === "unknown" ? null : f.childrenPolicy,
     accessibilityStepFree: f.accessibilityStepFree, accessibilityRestroom: f.accessibilityRestroom, accessibilitySeating: f.accessibilitySeating,
     foodDietaryNote: n(f.foodDietaryNote), foodSource: (f.foodSource || null) as CardInput["foodSource"], foodVendorName: n(f.foodVendorName), foodCertifier: n(f.foodCertifier), languages: f.languages.split(",").map((s) => s.trim()).filter(Boolean), secondaryLanguage: n(f.secondaryLanguage), parkingTransitNote: n(f.parkingTransitNote),
-    publicContactChannel: n(f.publicContactChannel), country: "US", locale: "en-US",
+    publicContactChannel: n(f.publicContactChannel), capacityStatus: f.capacityStatus || null, country: "US", locale: "en-US",
   };
 }
 
@@ -99,7 +100,7 @@ export function previewCard(f: CardFormState): WelcomeCard {
     prayerMethod: 2, ramadanStartBasis: "national_authority", ramadanStartDate: null, recurrenceOption: f.recurrenceOption,
     startsAt: f.startsAt ? i.startsAt : "", whoIsWelcome: i.whoIsWelcome ?? [], registrationType: f.registrationType, requestsEnabled: f.requestsEnabled,
     costType: f.costType, languages: i.languages ?? [], accessibilityStepFree: f.accessibilityStepFree, accessibilityRestroom: f.accessibilityRestroom,
-    accessibilitySeating: f.accessibilitySeating, status: "draft", isDemo: false, trustStatus: "draft", publicSourceUrl: null, createdAt: now, updatedAt: now,
+    accessibilitySeating: f.accessibilitySeating, status: "draft", isDemo: false, trustStatus: "draft", publicSourceUrl: null, capacityStatus: i.capacityStatus ?? null, createdAt: now, updatedAt: now,
   };
 }
 
@@ -232,6 +233,7 @@ export function CardForm({ value, onChange }: { value: CardFormState; onChange: 
           </div>
         </fieldset>
         {sel("costType", f.costType, t.card.costTypes)}
+        {sel("capacityStatus", t.card.capacity, { "": t.card.notSet, space_available: t.card.spaceAvailable, filling_up: t.card.fillingUp, full: t.card.full }, { optional: true })}
         {txt("costNote", f.costNote, { type: "text", inputMode: "text", autoComplete: "off" })}
         {sel("registrationType", f.registrationType, { none: t.card.regTypes.none, link: t.card.regTypes.link, requests: t.card.regTypes.requests })}
         {txt("registrationUrl", f.registrationUrl, { type: "url", inputMode: "url", autoComplete: "url" })}

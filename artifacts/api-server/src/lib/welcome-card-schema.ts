@@ -28,6 +28,7 @@ export const WELCOME_CARD_JSON_SCHEMA = {
     "accessibilitySeating",
     "trustStatus",
     "publicSourceUrl",
+    "capacityStatus",
   ],
   properties: {
     id: { type: "string", format: "uuid" },
@@ -126,5 +127,9 @@ export const WELCOME_CARD_JSON_SCHEMA = {
       ],
     },
     publicSourceUrl: { type: ["string", "null"], format: "uri" },
+    capacityStatus: {
+      type: ["string", "null"],
+      enum: ["space_available", "filling_up", "full", null],
+    },
   },
 } as const;

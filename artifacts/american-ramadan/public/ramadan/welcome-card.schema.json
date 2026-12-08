@@ -26,7 +26,8 @@
     "accessibilityRestroom",
     "accessibilitySeating",
     "trustStatus",
-    "publicSourceUrl"
+    "publicSourceUrl",
+    "capacityStatus"
   ],
   "properties": {
     "id": { "type": "string", "format": "uuid" },
@@ -133,6 +134,10 @@
         "previous_ramadan"
       ]
     },
-    "publicSourceUrl": { "type": ["string", "null"], "format": "uri" }
+    "publicSourceUrl": { "type": ["string", "null"], "format": "uri" },
+    "capacityStatus": {
+      "type": ["string", "null"],
+      "enum": ["space_available", "filling_up", "full", null]
+    }
   }
 }

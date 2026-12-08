@@ -118,6 +118,7 @@ export async function serializeCard(
     parkingTransitNote: card.parkingTransitNote,
     publicContactChannel: card.publicContactChannel,
     publicSourceUrl: trustStatus === "public_source" ? card.publicSourceUrl : null,
+    capacityStatus: card.capacityStatus ?? null,
     status: card.status,
     isDemo: card.isDemo,
     confirmedAt: card.confirmedAt ? new Date(card.confirmedAt).toISOString() : null,
