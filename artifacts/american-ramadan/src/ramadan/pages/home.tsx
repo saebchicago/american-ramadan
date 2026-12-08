@@ -4,6 +4,14 @@ import { t } from "@/i18n";
 import { R } from "../lib";
 import { Shell, Page, Kicker } from "../components";
 
+// Projected first day of Ramadan 2027 (calculated; local moon sighting may differ by a day).
+const RAMADAN_2027_START = new Date(2027, 1, 8);
+function daysUntilRamadan(): number {
+  const today = new Date();
+  today.setHours(0, 0, 0, 0);
+  return Math.max(0, Math.round((RAMADAN_2027_START.getTime() - today.getTime()) / 86_400_000));
+}
+
 export default function HomePage() {
   return (
     <Shell>
@@ -24,12 +32,15 @@ export default function HomePage() {
             </p>
             <div className="mt-5 flex flex-col items-start gap-3 reveal reveal-4">
               <Link
-                href={R("/find")}
+                href={R("/map")}
                 className="btn btn-primary min-h-14 w-full sm:w-auto px-6 text-base"
                 data-testid="link-cta-find"
               >
                 {t.home.ctaFind}
                 <ArrowRight size={18} aria-hidden />
+              </Link>
+              <Link href={R("/find")} className="link-u text-sm font-medium" data-testid="link-cta-search">
+                {t.home.ctaSearch}
               </Link>
               <Link
                 href={R("/create")}
@@ -41,7 +52,7 @@ export default function HomePage() {
             </div>
             <p className="mt-5 flex items-center gap-2 text-xs text-[hsl(var(--muted-foreground))]" data-testid="text-ramadan-2027">
               <Calendar size={14} className="shrink-0" aria-hidden />
-              <span><span className="font-semibold">{t.ramadan.noticeTitle}.</span> {t.ramadan.notice2027}</span>
+              <span><span className="font-semibold">{t.home.countdown(daysUntilRamadan())}</span> {t.ramadan.notice2027}</span>
             </p>
           </div>
         </Page>

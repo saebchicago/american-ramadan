@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type FormEvent, type ReactNode, type ReactEventHandler } from "react";
-import { Link, useParams } from "wouter";
+import { Link, useLocation, useParams } from "wouter";
 import { CalendarPlus, ChevronDown, Copy, Download, ExternalLink, Flag, Printer, QrCode, Bookmark, BookmarkCheck, Send, UserPlus } from "lucide-react";
 import {
   useGetCard, getGetCardQueryKey, useRecordCardEvent, useCreateInvite, useCreatePlaceRequest, useListGuides, getListGuidesQueryKey,
@@ -13,6 +13,7 @@ import { NearYouInHistory } from "./history";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from "@/components/ui/dialog";
 import { useToast } from "@/hooks/use-toast";
 import { buildWhatsAppMessage } from "../share-message";
+import { emptyForm, fromCard, type CardFormState } from "../card-form";
 
 function RequestDialog({ card, open, onOpenChange }: { card: WelcomeCard; open: boolean; onOpenChange: (o: boolean) => void }) {
   const [name, setName] = useState("");
@@ -423,6 +424,7 @@ export default function CardPage() {
             <WelcomeCardView card={full} compact />
           </div>
 
+          {(card.trustStatus === "public_source" || card.trustStatus === "previous_ramadan") && <ConfirmThisCard card={card} />}
           <section className="paper-card p-4 sm:p-5 mt-5 reveal reveal-1" aria-labelledby="share-actions">
             <h2 id="share-actions" className="font-display text-xl font-semibold">Share this card</h2>
             <div className="mt-3 grid grid-cols-1 sm:grid-cols-3 gap-2">
@@ -514,5 +516,28 @@ export default function CardPage() {
       {card.requestsEnabled && <RequestDialog card={card} open={reqOpen} onOpenChange={setReqOpen} />}
       <ReportDialog card={card} open={reportOpen} onOpenChange={setReportOpen} />
     </Shell>
+  );
+}
+
+// Organizers of a public-record card can turn it into their own Welcome Card in one step.
+function ConfirmThisCard({ card }: { card: WelcomeCard }) {
+  const [, navigate] = useLocation();
+  const past = card.trustStatus === "previous_ramadan";
+  const start = () => {
+    const base = emptyForm();
+    const prefill: Partial<CardFormState> = {
+      ...fromCard(card),
+      costType: card.costType || base.costType,
+      registrationType: card.registrationType || base.registrationType,
+      ...(past ? { startsAt: "", endsAt: "" } : {}),
+    };
+    navigate(R("/create"), { state: { arPrefill: prefill } });
+  };
+  return (
+    <section className="mt-5 rounded border border-dashed border-[hsl(var(--rule))] p-4 sm:p-5" aria-labelledby="confirm-card" data-testid="section-confirm-card">
+      <h2 id="confirm-card" className="font-display text-lg font-semibold">{t.card.confirmTitle}</h2>
+      <p className="mt-1 text-sm text-[hsl(var(--muted-foreground))]">{past ? t.card.confirmBodyPast : t.card.confirmBody}</p>
+      <button type="button" className="btn btn-outline mt-3" onClick={start} data-testid="button-confirm-card">{t.card.confirmCta}</button>
+    </section>
   );
 }
