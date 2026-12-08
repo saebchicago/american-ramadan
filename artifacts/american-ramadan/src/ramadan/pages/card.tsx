@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type FormEvent, type ReactNode } from "react";
+import { useEffect, useRef, useState, type FormEvent, type ReactNode, type ReactEventHandler } from "react";
 import { Link, useParams } from "wouter";
 import { CalendarPlus, ChevronDown, Copy, Download, ExternalLink, Flag, Printer, QrCode, Bookmark, BookmarkCheck, Send, UserPlus } from "lucide-react";
 import {
@@ -120,14 +120,16 @@ function DetailSection({
   children,
   testId,
   note,
+  onToggle,
 }: {
   title: string;
   children: ReactNode;
   testId: string;
   note?: string;
+  onToggle?: ReactEventHandler<HTMLDetailsElement>;
 }) {
   return (
-    <details className="paper-card group" data-testid={testId}>
+    <details className="paper-card group" data-testid={testId} onToggle={onToggle}>
       <summary className="flex min-h-12 cursor-pointer list-none items-center gap-3 px-4 py-3 sm:px-5 [&::-webkit-details-marker]:hidden">
         <span className="font-semibold">{title}</span>
         {note && <span className="text-xs text-[hsl(var(--muted-foreground))]">{note}</span>}
@@ -502,32 +504,12 @@ export default function CardPage() {
             <DetailSection title="Halal sourcing" testId="section-card-halal">
               <HalalSourcing card={card} />
             </DetailSection>
-            <details
-              className="paper-card group"
-              data-testid="section-card-history"
-              onToggle={(event) => setHistoryOpen(event.currentTarget.open)}
-            >
-              <summary className="flex min-h-12 cursor-pointer list-none items-center px-4 py-3 font-semibold [&::-webkit-details-marker]:hidden">
-                Near you in history and place
-                <ChevronDown size={17} className="ml-auto shrink-0 transition-transform group-open:rotate-180" aria-hidden />
-              </summary>
-              <div className="border-t border-[hsl(var(--rule))] px-4 py-4 sm:px-5">
-                <NearYouInHistory lat={card.lat} lon={card.lon} enabled={historyOpen} embedded />
-              </div>
-            </details>
-            <details
-              className="paper-card group"
-              data-testid="section-card-causes"
-              onToggle={(event) => setCausesOpen(event.currentTarget.open)}
-            >
-              <summary className="flex min-h-12 cursor-pointer list-none items-center px-4 py-3 font-semibold [&::-webkit-details-marker]:hidden">
-                Causes near you
-                <ChevronDown size={17} className="ml-auto shrink-0 transition-transform group-open:rotate-180" aria-hidden />
-              </summary>
-              <div className="border-t border-[hsl(var(--rule))] px-4 py-4 sm:px-5">
-                <Causes card={card} enabled={causesOpen} />
-              </div>
-            </details>
+            <DetailSection title="Near you in history and place" testId="section-card-history" onToggle={(event) => setHistoryOpen(event.currentTarget.open)}>
+              <NearYouInHistory lat={card.lat} lon={card.lon} enabled={historyOpen} embedded />
+            </DetailSection>
+            <DetailSection title="Causes near you" testId="section-card-causes" onToggle={(event) => setCausesOpen(event.currentTarget.open)}>
+              <Causes card={card} enabled={causesOpen} />
+            </DetailSection>
           </div>
         </div>
         <BelongingCheck card={card} />
