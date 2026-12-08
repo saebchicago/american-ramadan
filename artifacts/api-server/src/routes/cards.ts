@@ -1,16 +1,18 @@
 import { Router, type IRouter } from "express";
 import { eq, isNull, or, sql } from "drizzle-orm";
-import { db, cardsTable, cardEventsTable, cardReportsTable, translationPacksTable } from "@workspace/db";
+import { db, cardsTable, cardEventsTable, cardReportsTable, translationPacksTable, belongingResponsesTable } from "@workspace/db";
 import { getBilingualPack } from "../lib/bilingual";
 import {
   CreateCardBody,
   RecordCardEventBody,
+  SubmitBelongingResponseBody,
 } from "@workspace/api-zod";
 import { getSessionUser } from "../lib/auth";
 import { getCardCountsMap, serializeCard } from "../lib/card-serializer";
 import { geocodeAddressWithCensus, lookupCityCentroid, lookupZipCentroid } from "../lib/geocode";
 import { generateCardIcs } from "../lib/ics";
 import { dateInTimeZone } from "../lib/local-date";
+import { hashDeviceToken } from "../lib/belonging";
 import { generateQrSvg } from "../lib/qr";
 import { renderShareImagePng } from "../lib/share-image";
 import { deriveTrustStatus, haversineMiles, slugify } from "../lib/trust";
@@ -167,6 +169,17 @@ router.post("/cards", cardCreateRateLimiter, async (req, res) => {
   }
 
   const data = parsed.data;
+  if (data.venueType !== "private_home" && data.publicAddress.trim().length < 4) {
+    res.status(400).json({ error: "Enter a public venue address or mark the venue as a private home." });
+    return;
+  }
+  if (
+    data.recurrenceOption === "every_friday_ramadan" &&
+    new Date(`${dateInTimeZone(new Date(data.startsAt), data.timezone)}T12:00:00Z`).getUTCDay() !== 5
+  ) {
+    res.status(400).json({ error: "Every Friday gatherings must start on a Friday." });
+    return;
+  }
   const user = await getSessionUser(req);
 
   const shouldPublish = Boolean(data.publish) && Boolean(user);
@@ -368,6 +381,39 @@ router.post("/cards/:id/events", async (req, res) => {
   const trust = deriveTrustStatus(card);
   req.log.debug({ cardId: card.id, eventType: parsed.data.eventType, trust }, "Recorded aggregate card event");
   res.json(countsMap.get(card.id) || { views: 0, shares: 0, calendarAdds: 0, invitesCreated: 0 });
+});
+
+router.post("/cards/:id/belonging", interactionRateLimiter, async (req, res) => {
+  const parsed = SubmitBelongingResponseBody.safeParse(req.body);
+  if (!parsed.success) {
+    res.status(400).json({ error: "Please select a response from 1 to 5 for each question." });
+    return;
+  }
+  const card = await findCardByIdOrSlug(String(req.params.id));
+  if (!card || card.isDemo || card.status !== "published") {
+    res.status(404).json({ error: "Welcome Card not found." });
+    return;
+  }
+  const eventEnd = card.endsAt ? new Date(card.endsAt) : new Date(new Date(card.startsAt).getTime() + 3 * 60 * 60 * 1000);
+  if (Date.now() < eventEnd.getTime()) {
+    res.status(403).json({ error: "Feedback opens after the gathering ends." });
+    return;
+  }
+  const [created] = await db
+    .insert(belongingResponsesTable)
+    .values({
+      cardId: card.id,
+      deviceTokenHash: hashDeviceToken(parsed.data.deviceTokenHash),
+      answerWelcome: parsed.data.answerWelcome,
+      answerBelonging: parsed.data.answerBelonging,
+    })
+    .onConflictDoNothing()
+    .returning({ cardId: belongingResponsesTable.cardId });
+  if (!created) {
+    res.status(409).json({ error: "This device has already responded." });
+    return;
+  }
+  res.status(201).json({ accepted: true });
 });
 
 router.post("/cards/:id/report", interactionRateLimiter, async (req, res) => {

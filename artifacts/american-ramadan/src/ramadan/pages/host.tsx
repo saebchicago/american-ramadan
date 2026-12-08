@@ -89,6 +89,12 @@ function CardRow({ c }: { c: WelcomeCard }) {
           {c.counts.views} {t.dash.views} · {c.counts.shares} {t.dash.shares} · {c.counts.calendarAdds} {t.dash.calendarAdds} · {c.counts.invitesCreated} {t.dash.invites}
         </p>
       )}
+      {c.belongingSummary && (
+        <p className="mt-3 text-sm" data-testid={`text-belonging-summary-${c.id}`}>
+          {c.belongingSummary.responseCount} responses. Welcomed and included: {c.belongingSummary.welcomeAverage}/5. Felt like I belonged: {c.belongingSummary.belongingAverage}/5.
+          {" "}<span className="text-xs text-[hsl(var(--muted-foreground))]">adapted items, not a validated score</span>
+        </p>
+      )}
       <div className="flex flex-wrap gap-2 mt-4">
         <Link href={R(`/host/cards/${c.id}/edit`)} className="btn btn-outline btn-sm" data-testid={`link-edit-${c.id}`}><Pencil size={14} aria-hidden />{t.dash.edit}</Link>
         <Link href={R(`/c/${c.slug}`)} className="btn btn-ghost btn-sm" data-testid={`link-view-${c.id}`}><ExternalLink size={14} aria-hidden />{t.dash.view}</Link>

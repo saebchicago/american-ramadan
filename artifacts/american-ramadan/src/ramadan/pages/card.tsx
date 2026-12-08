@@ -4,6 +4,7 @@ import { CalendarPlus, Download, ExternalLink, Flag, Printer, QrCode, Bookmark, 
 import {
   useGetCard, getGetCardQueryKey, useRecordCardEvent, useCreateInvite, useCreatePlaceRequest, useListGuides, getListGuidesQueryKey,
   useGetIftarTime, getGetIftarTimeQueryKey, useListNearbyCauses, getListNearbyCausesQueryKey, type WelcomeCard,
+  useSubmitBelongingResponse,
 } from "@workspace/api-client-react";
 import { t } from "@/i18n";
 import { R, useJsonLd, usePlan, newIdempotencyKey, apiErrorMessage, cardLocalDate } from "../lib";
@@ -166,6 +167,103 @@ function ReportDialog({ card, open, onOpenChange }: { card: WelcomeCard; open: b
   );
 }
 
+const DEVICE_HASH_KEY = "american-ramadan.belonging-device-hash.v1";
+const respondedKey = (cardId: string) => `american-ramadan.belonging-responded.${cardId}.v1`;
+
+async function getDeviceTokenHash(): Promise<string> {
+  const stored = localStorage.getItem(DEVICE_HASH_KEY);
+  if (stored && /^[a-f0-9]{64}$/.test(stored)) return stored;
+  const randomBytes = crypto.getRandomValues(new Uint8Array(32));
+  const digest = await crypto.subtle.digest("SHA-256", randomBytes);
+  const hash = Array.from(new Uint8Array(digest), (byte) => byte.toString(16).padStart(2, "0")).join("");
+  localStorage.setItem(DEVICE_HASH_KEY, hash);
+  return hash;
+}
+
+function BelongingCheck({ card }: { card: WelcomeCard }) {
+  const [now, setNow] = useState(Date.now());
+  const [answers, setAnswers] = useState<[number | null, number | null]>([null, null]);
+  const [responded, setResponded] = useState(() => localStorage.getItem(respondedKey(card.id)) === "yes");
+  const [error, setError] = useState("");
+  const submitResponse = useSubmitBelongingResponse();
+  const endTime = card.endsAt ? new Date(card.endsAt).getTime() : new Date(card.startsAt).getTime() + 3 * 60 * 60 * 1000;
+
+  useEffect(() => {
+    const timer = window.setInterval(() => setNow(Date.now()), 60_000);
+    return () => window.clearInterval(timer);
+  }, []);
+
+  if (card.isDemo || now < endTime) return null;
+  const onSubmit = async (event: FormEvent) => {
+    event.preventDefault();
+    if (answers.some((answer) => answer == null)) return;
+    setError("");
+    try {
+      const deviceTokenHash = await getDeviceTokenHash();
+      await submitResponse.mutateAsync({
+        id: card.id,
+        data: {
+          deviceTokenHash,
+          answerWelcome: answers[0]!,
+          answerBelonging: answers[1]!,
+        },
+      });
+      localStorage.setItem(respondedKey(card.id), "yes");
+      setResponded(true);
+    } catch (caught) {
+      const status = (caught as { status?: number }).status;
+      if (status === 409) {
+        localStorage.setItem(respondedKey(card.id), "yes");
+        setResponded(true);
+      } else {
+        setError("Your response could not be saved. Please try again.");
+      }
+    }
+  };
+
+  return (
+    <section className="paper-card p-5 sm:p-6 mt-8" aria-labelledby="belonging-title" data-testid={`section-belonging-${card.id}`}>
+      <h2 id="belonging-title" className="font-display text-2xl font-semibold">Belonging check</h2>
+      {responded ? <p className="text-sm mt-3" role="status">Thank you for sharing your feedback.</p> : (
+        <form className="mt-4 space-y-5" onSubmit={onSubmit}>
+          {[
+            "People at this gathering welcomed and included me.",
+            "When I was with people at this gathering, I felt like I truly belonged.",
+          ].map((question, questionIndex) => (
+            <fieldset key={question} className="space-y-2">
+              <legend className="font-medium">{question}</legend>
+              <div className="flex flex-wrap gap-3">
+                {[1, 2, 3, 4, 5].map((score) => (
+                  <label key={score} className="inline-flex items-center gap-1.5 text-sm">
+                    <input
+                      type="radio"
+                      name={`belonging-${card.id}-${questionIndex}`}
+                      value={score}
+                      checked={answers[questionIndex] === score}
+                      onChange={() => setAnswers((previous) => {
+                        const next: [number | null, number | null] = [...previous];
+                        next[questionIndex] = score;
+                        return next;
+                      })}
+                      data-testid={`input-belonging-${questionIndex + 1}-${score}`}
+                    />
+                    {score}
+                  </label>
+                ))}
+              </div>
+            </fieldset>
+          ))}
+          <button className="btn btn-primary" disabled={submitResponse.isPending || answers.some((answer) => answer == null)} data-testid="button-submit-belonging">
+            {submitResponse.isPending ? t.common.loading : "Submit feedback"}
+          </button>
+          {error && <p role="alert" className="text-sm text-[hsl(var(--destructive))]">{error}</p>}
+          <p className="text-xs text-[hsl(var(--muted-foreground))]">Adapted from the Belonging Barometer (American Immigration Council and Over Zero, 2024).</p>
+        </form>
+      )}
+    </section>
+  );
+}
+
 export default function CardPage() {
   const { slug } = useParams<{ slug: string }>();
   const q = useGetCard(slug, { query: { enabled: !!slug, queryKey: getGetCardQueryKey(slug) } });
@@ -286,6 +384,7 @@ export default function CardPage() {
             </div>
           </div>
         </div>
+        <BelongingCheck card={card} />
         {card.country === "US" && <div className="mt-10"><HelpNow /></div>}
         <footer className="mt-10 border-t border-[hsl(var(--rule))] pt-5 text-sm text-center text-[hsl(var(--muted-foreground))]">
           Want a conversation after iftar?{" "}

@@ -1,4 +1,5 @@
-import { pgTable, text, integer, timestamp, uuid, date, primaryKey, uniqueIndex } from "drizzle-orm/pg-core";
+import { pgTable, text, integer, timestamp, uuid, date, primaryKey, uniqueIndex, check } from "drizzle-orm/pg-core";
+import { sql } from "drizzle-orm";
 import { cardsTable } from "./cards";
 
 export const invitesTable = pgTable("invites", {
@@ -56,7 +57,24 @@ export const cardReportsTable = pgTable("card_reports", {
   createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
 });
 
+export const belongingResponsesTable = pgTable(
+  "belonging_responses",
+  {
+    cardId: uuid("card_id").notNull().references(() => cardsTable.id, { onDelete: "cascade" }),
+    deviceTokenHash: text("device_token_hash").notNull(),
+    answerWelcome: integer("answer_welcome").notNull(),
+    answerBelonging: integer("answer_belonging").notNull(),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (table) => [
+    primaryKey({ columns: [table.cardId, table.deviceTokenHash] }),
+    check("belonging_answer_welcome_range", sql`${table.answerWelcome} between 1 and 5`),
+    check("belonging_answer_belonging_range", sql`${table.answerBelonging} between 1 and 5`),
+  ],
+);
+
 export type Invite = typeof invitesTable.$inferSelect;
 export type PlaceRequest = typeof requestsTable.$inferSelect;
 export type CardEvent = typeof cardEventsTable.$inferSelect;
 export type CardReport = typeof cardReportsTable.$inferSelect;
+export type BelongingResponse = typeof belongingResponsesTable.$inferSelect;

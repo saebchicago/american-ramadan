@@ -9,6 +9,7 @@ import type { AccessibilityValue } from './accessibilityValue';
 import type { CardCounts } from './cardCounts';
 import type { IftarTime } from './iftarTime';
 import type { TrustStatus } from './trustStatus';
+import type { WelcomeCardBelongingSummary } from './welcomeCardBelongingSummary';
 import type { WelcomeCardFoodSource } from './welcomeCardFoodSource';
 import type { WelcomeCardVenueType } from './welcomeCardVenueType';
 
@@ -93,6 +94,8 @@ export interface WelcomeCard {
   distanceMiles?: number | null;
   iftarTime?: IftarTime | null;
   counts?: CardCounts;
+  /** @nullable */
+  belongingSummary?: WelcomeCardBelongingSummary;
   createdAt: string;
   updatedAt: string;
 }

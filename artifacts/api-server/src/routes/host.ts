@@ -1,5 +1,5 @@
 import { Router, type IRouter } from "express";
-import { and, desc, eq, isNull } from "drizzle-orm";
+import { and, desc, eq, isNull, sql } from "drizzle-orm";
 import {
   db,
   cardsTable,
@@ -7,6 +7,7 @@ import {
   cardSeriesTable,
   firstTimeGuidesTable,
   requestsTable,
+  belongingResponsesTable,
 } from "@workspace/db";
 import {
   CreateCardSeriesBody,
@@ -20,6 +21,7 @@ import { getSessionUser } from "../lib/auth";
 import { getCardCountsMap, serializeCard } from "../lib/card-serializer";
 import { isIntakeAssistEnabled, parseFlyerText } from "../lib/intake-assist";
 import { KEY_CONFIRMATION_FIELDS, slugify } from "../lib/trust";
+import { dateInTimeZone } from "../lib/local-date";
 
 const router: IRouter = Router();
 
@@ -48,6 +50,16 @@ router.get("/host/cards", async (req, res) => {
       : (await db.select().from(firstTimeGuidesTable)).filter((g) => g.status === "approved");
 
   const countsMap = await getCardCountsMap(cards.map((c) => c.id));
+  const belongingRows = await db
+    .select({
+      cardId: belongingResponsesTable.cardId,
+      responseCount: sql<number>`count(*)::int`,
+      welcomeAverage: sql<number>`round(avg(${belongingResponsesTable.answerWelcome})::numeric, 1)::float8`,
+      belongingAverage: sql<number>`round(avg(${belongingResponsesTable.answerBelonging})::numeric, 1)::float8`,
+    })
+    .from(belongingResponsesTable)
+    .groupBy(belongingResponsesTable.cardId);
+  const belongingMap = new Map(belongingRows.filter((row) => row.responseCount >= 5).map((row) => [row.cardId, row]));
   const serializedCards = await Promise.all(
     cards.map((c) =>
       serializeCard(c, {
@@ -55,6 +67,7 @@ router.get("/host/cards", async (req, res) => {
         includeIftar: false,
         includePrivateDetails: true,
         counts: countsMap.get(c.id),
+        ...(belongingMap.has(c.id) ? { belongingSummary: belongingMap.get(c.id) } : {}),
       }),
     ),
   );
@@ -109,6 +122,22 @@ router.patch("/host/cards/:id", async (req, res) => {
   }
 
   const data = parsed.data;
+  const nextVenueType = data.venueType ?? existing.venueType;
+  const nextPublicAddress = data.publicAddress ?? existing.publicAddress;
+  if (nextVenueType !== "private_home" && nextPublicAddress.trim().length < 4) {
+    res.status(400).json({ error: "Enter a public venue address or mark the venue as a private home." });
+    return;
+  }
+  const nextRecurrence = data.recurrenceOption ?? existing.recurrenceOption;
+  const nextStartsAt = data.startsAt ? new Date(data.startsAt) : new Date(existing.startsAt);
+  const nextTimezone = data.timezone ?? existing.timezone;
+  if (
+    nextRecurrence === "every_friday_ramadan" &&
+    new Date(`${dateInTimeZone(nextStartsAt, nextTimezone)}T12:00:00Z`).getUTCDay() !== 5
+  ) {
+    res.status(400).json({ error: "Every Friday gatherings must start on a Friday." });
+    return;
+  }
   const keyFieldChanged = KEY_CONFIRMATION_FIELDS.some((key) => {
     const incoming = data[key as keyof typeof data];
     if (incoming === undefined) return false;

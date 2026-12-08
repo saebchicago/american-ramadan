@@ -46,6 +46,7 @@ export async function serializeCard(
     includeIftar?: boolean;
     includePrivateDetails?: boolean;
     counts?: { views: number; shares: number; calendarAdds: number; invitesCreated: number };
+    belongingSummary?: { responseCount: number; welcomeAverage: number; belongingAverage: number };
   },
 ) {
   let hostSlug = opts?.hostSlug ?? null;
@@ -119,6 +120,7 @@ export async function serializeCard(
     distanceMiles: opts?.distanceMiles ?? null,
     iftarTime,
     counts: opts?.counts ?? { views: 0, shares: 0, calendarAdds: 0, invitesCreated: 0 },
+    belongingSummary: opts?.belongingSummary,
     createdAt: new Date(card.createdAt).toISOString(),
     updatedAt: new Date(card.updatedAt).toISOString(),
   };

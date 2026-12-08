@@ -44,6 +44,25 @@ export interface CardCounts {
   invitesCreated: number;
 }
 
+export interface BelongingResponseInput {
+  /** @pattern ^[a-f0-9]{64}$ */
+  deviceTokenHash: string;
+  /**
+     * @minimum 1
+     * @maximum 5
+     */
+  answerWelcome: number;
+  /**
+     * @minimum 1
+     * @maximum 5
+     */
+  answerBelonging: number;
+}
+
+export interface BelongingResponseAccepted {
+  accepted: boolean;
+}
+
 export interface IftarTime {
   maghribTime: string;
   dateLocal: string;
@@ -75,6 +94,24 @@ export const WelcomeCardFoodSource = {
   potluck: 'potluck',
   not_stated: 'not_stated',
 } as const;
+
+/**
+ * @nullable
+ */
+export type WelcomeCardBelongingSummary = {
+  /** @minimum 5 */
+  responseCount: number;
+  /**
+     * @minimum 1
+     * @maximum 5
+     */
+  welcomeAverage: number;
+  /**
+     * @minimum 1
+     * @maximum 5
+     */
+  belongingAverage: number;
+} | null;
 
 export interface WelcomeCard {
   id: string;
@@ -157,6 +194,8 @@ export interface WelcomeCard {
   distanceMiles?: number | null;
   iftarTime?: IftarTime | null;
   counts?: CardCounts;
+  /** @nullable */
+  belongingSummary?: WelcomeCardBelongingSummary;
   createdAt: string;
   updatedAt: string;
 }

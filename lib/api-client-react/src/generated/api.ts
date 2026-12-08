@@ -27,6 +27,8 @@ import type {
 import type {
   AuthMeResponse,
   AuthUser,
+  BelongingResponseAccepted,
+  BelongingResponseInput,
   CardCounts,
   CardEventInput,
   CardInput,
@@ -568,6 +570,79 @@ export const useRecordCardEvent = <TError = ErrorType<unknown>,
         TContext
       > => {
       return useMutation(getRecordCardEventMutationOptions(options), queryClient);
+    }
+
+export const getSubmitBelongingResponseUrl = (id: string,) => {
+
+
+
+
+  return `/api/cards/${id}/belonging`
+}
+
+/**
+ * @summary Submit an anonymous post-event belonging response
+ */
+export const submitBelongingResponse = async (id: string,
+    belongingResponseInput: BelongingResponseInput, options?: Parameters<typeof customFetch>[1]): Promise<BelongingResponseAccepted> => {
+
+  return customFetch<BelongingResponseAccepted>(getSubmitBelongingResponseUrl(id),
+  {
+    ...options,
+    method: 'POST',
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
+    body: JSON.stringify(belongingResponseInput)
+  }
+);}
+
+
+
+
+
+export const getSubmitBelongingResponseMutationKey = () => ['submitBelongingResponse'] as const;
+
+export const getSubmitBelongingResponseMutationOptions = <TError = ErrorType<ErrorResponse>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof submitBelongingResponse>>, TError,SubmitBelongingResponseMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof submitBelongingResponse>>, TError,SubmitBelongingResponseMutationVariables, TContext> => {
+
+const mutationKey = getSubmitBelongingResponseMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof submitBelongingResponse>>, SubmitBelongingResponseMutationVariables> = (props) => {
+          const {id,data} = props ?? {};
+
+          return  submitBelongingResponse(id,data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type SubmitBelongingResponseMutationResult = NonNullable<Awaited<ReturnType<typeof submitBelongingResponse>>>
+    export type SubmitBelongingResponseMutationBody = BodyType<BelongingResponseInput>
+    export type SubmitBelongingResponseMutationError = ErrorType<ErrorResponse>
+    export type SubmitBelongingResponseMutationVariables = {id: string;data: BodyType<BelongingResponseInput>}
+
+    /** @summary Submit an anonymous post-event belonging response */
+export const useSubmitBelongingResponse = <TError = ErrorType<ErrorResponse>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof submitBelongingResponse>>, TError,SubmitBelongingResponseMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof submitBelongingResponse>>,
+        TError,
+        SubmitBelongingResponseMutationVariables,
+        TContext
+      > => {
+      return useMutation(getSubmitBelongingResponseMutationOptions(options), queryClient);
     }
 
 export const getCreateInviteUrl = (id: string,) => {

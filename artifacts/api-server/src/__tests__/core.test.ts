@@ -11,9 +11,17 @@ import { authRateLimiter, cardCreateRateLimiter, interactionRateLimiter } from "
 import { getWikimediaUserAgent, wikimediaFetch } from "../lib/wikimedia";
 import { roundCellKey } from "../lib/wikipedia";
 import { dateInTimeZone } from "../lib/local-date";
+import { hashDeviceToken, isDeviceTokenHash } from "../lib/belonging";
 
 test("card local date keeps a 7 PM Los Angeles event on its local day", () => {
   assert.equal(dateInTimeZone(new Date("2027-02-13T03:00:00.000Z"), "America/Los_Angeles"), "2027-02-12");
+});
+
+test("belonging device identifiers are stored as hashes, not raw tokens", () => {
+  const tokenHash = hashDeviceToken("local-device-token");
+  assert.equal(tokenHash.length, 64);
+  assert.ok(isDeviceTokenHash(tokenHash));
+  assert.ok(!isDeviceTokenHash("local-device-token"));
 });
 
 function makeCard(overrides: Partial<Card> = {}): Card {
