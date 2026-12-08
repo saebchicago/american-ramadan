@@ -6,8 +6,8 @@ import {
   type ListCardsParams, type WelcomeCard,
 } from "@workspace/api-client-react";
 import { t } from "@/i18n";
-import { R, RAMADAN_DEMO_FROM, RAMADAN_DEMO_TO, fmtShortDate, fmtTime, typeLabel } from "../lib";
-import { Shell, Page, PageHead, TrustBadge, SampleBadge, TrustLegend, ErrorState, EmptyState, CardSkeleton, Bone, HelpNow, RamadanPreviewControl, CapacityBand } from "../components";
+import { R, RAMADAN_DEMO_FROM, RAMADAN_DEMO_TO, fmtShortDate, fmtTime, formatClockTime, typeLabel } from "../lib";
+import { Shell, Page, PageHead, TrustBadge, SampleBadge, TrustLegend, ErrorState, EmptyState, CardSkeleton, Bone, RamadanPreviewControl, CapacityBand } from "../components";
 import { NearYouInHistory } from "./history";
 
 type Loc = { zip?: string; city?: string; near?: string } | null;
@@ -19,8 +19,7 @@ function ResultCard({ c }: { c: WelcomeCard }) {
     <li>
       <Link href={R(`/c/${c.slug}`)} className="paper-card block p-5 transition-transform hover:-translate-y-0.5 group" data-testid={`card-result-${c.slug}`}>
         <div className="flex flex-wrap items-center gap-2">
-          {c.isDemo && <SampleBadge />}
-          <TrustBadge status={c.trustStatus} confirmedAt={c.confirmedAt} />
+          {c.isDemo ? <SampleBadge /> : <TrustBadge status={c.trustStatus} confirmedAt={c.confirmedAt} />}
           {c.distanceMiles != null && <span className="ml-auto font-mono text-xs" data-testid={`text-distance-${c.slug}`}>{c.distanceMiles.toFixed(1)} {t.common.miles} {t.find.away}</span>}
         </div>
         <p className="kicker mt-3">{typeLabel(c.gatheringType)}</p>
@@ -33,7 +32,7 @@ function ResultCard({ c }: { c: WelcomeCard }) {
           <p><span className="font-semibold">{fmtShortDate(c.startsAt, c.timezone)}</span> {fmtTime(c.startsAt, c.timezone)}</p>
           <p className="flex gap-1"><MapPin size={14} className="mt-0.5 shrink-0" aria-hidden />{c.venueName}{c.city ? `, ${c.city}` : ""}</p>
         </div>
-        {c.iftarTime && <p className="mt-3 text-sm bg-[hsl(var(--neutral-accent-wash))] rounded px-3 py-2"><span className="font-semibold">{t.ramadan.iftarTitle} {c.iftarTime.maghribTime}.</span> {t.ramadan.iftarLabel}</p>}
+        {c.iftarTime && <p className="mt-3 text-sm bg-[hsl(var(--neutral-accent-wash))] rounded px-3 py-2"><span className="font-semibold">{t.ramadan.iftarTitle} {formatClockTime(c.iftarTime.maghribTime)}.</span> {t.ramadan.iftarLabel}</p>}
       </Link>
       {c.trustStatus === "public_source" && c.publicSourceUrl && (
         <a className="mt-2 inline-block text-sm underline underline-offset-4" href={c.publicSourceUrl} target="_blank" rel="noopener noreferrer">
@@ -131,7 +130,6 @@ export default function FindPage() {
     <Shell>
       <Page>
         <PageHead kicker={t.find.kicker} title={t.find.title} lede={t.find.lede} />
-        <div className="mt-5"><HelpNow /></div>
         <RamadanPreviewControl checked={ramadanPreview} onChange={setRamadanPreview} />
         <form onSubmit={submit} className="mt-5 flex flex-col sm:flex-row gap-2" role="search">
           <div className="flex-1">

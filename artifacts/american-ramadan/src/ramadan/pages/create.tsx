@@ -225,8 +225,8 @@ export default function CreatePage() {
               </section>
             )}
             <div className="paper-card p-4 mb-5" data-testid="section-templates">
-              <p className="kicker">Optional neutral templates</p>
-              <p className="text-xs text-[hsl(var(--muted-foreground))] mt-1">Pre-fills gathering type and welcome structure only. Never fills in dates, venues, or facts.</p>
+              <p className="kicker">Start from a template (optional)</p>
+              <p className="text-xs text-[hsl(var(--muted-foreground))] mt-1">Sets the gathering type and welcome wording. You add the date and place.</p>
               <div className="flex flex-wrap gap-2 mt-3">
                 {NEUTRAL_TEMPLATES.map((tpl) => (
                   <button
@@ -272,7 +272,7 @@ export default function CreatePage() {
               aria-label={t.maker.preview}
               tabIndex={0}
             >
-              <WelcomeCardView card={previewCard(form)} />
+              <WelcomeCardView card={previewCard(form)} preview />
             </div>
           </aside>
         </div>

@@ -1,6 +1,6 @@
 # 1. What this is
 
-- American Ramadan Welcome Cards for the BuildGood Ramadan Global Buildathon (LaunchGood x Replit), Social Good track.
+- Ramadan Map Welcome Cards for the BuildGood Ramadan Global Buildathon (LaunchGood x Replit), Social Good track.
 - Deadline: Sun Dec 13 2026, 11:59 PM EST. Code and live app freeze after the deadline.
 - Live URL: https://Ramadanmap.replit.app
 - Repository: github.com/saebchicago/american-ramadan. Judges read commit history.

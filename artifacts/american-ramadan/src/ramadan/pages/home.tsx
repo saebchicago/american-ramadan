@@ -1,8 +1,8 @@
 import { Link } from "wouter";
-import { ArrowRight, Calendar } from "lucide-react";
+import { ArrowRight, Calendar, ExternalLink } from "lucide-react";
 import { t } from "@/i18n";
 import { R } from "../lib";
-import { Shell, Page } from "../components";
+import { Shell, Page, Kicker } from "../components";
 
 export default function HomePage() {
   return (
@@ -19,21 +19,24 @@ export default function HomePage() {
             <p className="mt-3 text-[15px] leading-6 text-[hsl(var(--muted-foreground))] max-w-2xl reveal reveal-2">
               {t.home.lede}
             </p>
-            <div className="mt-5 flex flex-col items-start gap-3 reveal reveal-3">
-              <Link
-                href={R("/create")}
-                className="btn btn-primary min-h-14 w-full sm:w-auto px-6 text-base"
-                data-testid="link-cta-create"
-              >
-                {t.home.ctaCreate}
-                <ArrowRight size={18} aria-hidden />
-              </Link>
+            <p className="mt-2 text-[13px] leading-5 text-[hsl(var(--muted-foreground))] max-w-2xl reveal reveal-3">
+              {t.home.globalLine}
+            </p>
+            <div className="mt-5 flex flex-col items-start gap-3 reveal reveal-4">
               <Link
                 href={R("/find")}
-                className="link-u text-sm font-medium"
+                className="btn btn-primary min-h-14 w-full sm:w-auto px-6 text-base"
                 data-testid="link-cta-find"
               >
                 {t.home.ctaFind}
+                <ArrowRight size={18} aria-hidden />
+              </Link>
+              <Link
+                href={R("/create")}
+                className="link-u text-sm font-medium"
+                data-testid="link-cta-create"
+              >
+                {t.home.ctaHost}
               </Link>
             </div>
             <p className="mt-5 flex items-center gap-2 text-xs text-[hsl(var(--muted-foreground))]" data-testid="text-ramadan-2027">
@@ -41,6 +44,32 @@ export default function HomePage() {
               <span><span className="font-semibold">{t.ramadan.noticeTitle}.</span> {t.ramadan.notice2027}</span>
             </p>
           </div>
+        </Page>
+      </section>
+      <section aria-labelledby="near-far-title">
+        <Page className="mt-16">
+          <Kicker>{t.home.nearFar.kicker}</Kicker>
+          <h2 id="near-far-title" className="font-display mt-2 text-3xl sm:text-4xl font-semibold">{t.home.nearFar.title}</h2>
+          <ul className="mt-5 grid grid-cols-1 md:grid-cols-2 gap-4">
+            {t.home.nearFar.items.map((item) => (
+              <li key={item.name} className="paper-card min-w-0 p-4 sm:p-5">
+                <Kicker className="text-xs">{item.place}</Kicker>
+                <h3 className="mt-2 font-semibold">{item.name}</h3>
+                <p className="mt-2 text-sm leading-6">{item.caption}</p>
+                <a
+                  className="link-u mt-3 inline-flex min-h-11 items-center gap-1.5 text-sm"
+                  href={item.url}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  aria-label={`Source for ${item.name}`}
+                >
+                  Source
+                  <ExternalLink size={14} aria-hidden />
+                </a>
+              </li>
+            ))}
+          </ul>
+          <p className="mt-4 text-sm text-[hsl(var(--muted-foreground))]">{t.home.nearFar.note}</p>
         </Page>
       </section>
     </Shell>

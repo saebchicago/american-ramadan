@@ -1,6 +1,8 @@
-# American Ramadan
+# Ramadan Map
 
-American Ramadan is a mobile-first civic hospitality web app where mosques, Muslim student associations, workplaces, schools, and community organizers publish one-minute Welcome Cards. Every Welcome Card answers three practical questions for first-timers, newcomers, and neighbors of any faith before they walk in:
+Formerly American Ramadan. Repo name unchanged.
+
+Ramadan Map is a mobile-first civic hospitality web app where mosques, Muslim student associations, workplaces, schools, and community organizers publish one-minute Welcome Cards. Every Welcome Card answers three practical questions for first-timers, newcomers, and neighbors of any faith before they walk in:
 
 1. Can I come? (who is welcome, cost, registration, languages, children)
 2. What happens when I get there? (arrival timing, entrance, dress, food, coming alone)

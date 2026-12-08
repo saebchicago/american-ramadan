@@ -3,7 +3,7 @@ import http from "node:http";
 import test from "node:test";
 import { renderRequestHtml } from "./og-html.mjs";
 
-const template = `<!doctype html><html><head><title>American Ramadan</title><meta name="description" content="Default"><meta property="og:title" content="Old title"><meta name="twitter:card" content="summary"></head><body></body></html>`;
+const template = `<!doctype html><html><head><title>Ramadan Map</title><meta name="description" content="Default"><meta property="og:title" content="Old title"><meta name="twitter:card" content="summary"></head><body></body></html>`;
 
 test("site metadata uses an absolute HTTPS image and removes query strings", async () => {
   const html = await renderRequestHtml({
@@ -12,7 +12,10 @@ test("site metadata uses an absolute HTTPS image and removes query strings", asy
     headers: { host: "american-ramadan.example" },
   });
 
-  assert.match(html, /<meta property="og:site_name" content="American Ramadan">/);
+  assert.match(html, /<meta property="og:site_name" content="Ramadan Map">/);
+  assert.match(html, /<meta property="og:title" content="Ramadan Map">/);
+  assert.match(html, /<meta property="og:image:alt" content="Ramadan Map Welcome Card">/);
+  assert.match(html, /<meta property="og:description" content="One-minute Welcome Cards for iftars and Ramadan gatherings\. Live in the United States, built to open in more countries\.">/);
   assert.match(html, /content="https:\/\/american-ramadan\.example\/og\/default\.jpg\?v=1"/);
   assert.match(html, /<link rel="canonical" href="https:\/\/american-ramadan\.example\/ramadan">/);
   assert.doesNotMatch(html, /utm_source/);

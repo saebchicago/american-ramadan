@@ -8,6 +8,19 @@ const projectDir = path.dirname(fileURLToPath(import.meta.url));
 const publicDir = path.join(projectDir, "dist", "public");
 const indexPath = path.join(publicDir, "index.html");
 const port = Number(process.env.PORT || 20868);
+const legacyPaths = new Set([
+  "/find",
+  "/create",
+  "/host",
+  "/plan",
+  "/guides",
+  "/history",
+  "/methods",
+  "/privacy",
+  "/limitations",
+  "/data-sources",
+  "/developers",
+]);
 
 const contentTypes = {
   ".css": "text/css; charset=utf-8",
@@ -80,6 +93,15 @@ const server = http.createServer(async (req, res) => {
     return;
   }
 
+  if (legacyPaths.has(requestUrl.pathname)) {
+    res.writeHead(301, {
+      Location: `/ramadan${requestUrl.pathname}${requestUrl.search}`,
+      "Cache-Control": "no-store",
+    });
+    res.end();
+    return;
+  }
+
   try {
     const decodedPath = decodeURIComponent(requestUrl.pathname);
     const requestedPath = path.resolve(publicDir, `.${decodedPath}`);
@@ -98,5 +120,5 @@ const server = http.createServer(async (req, res) => {
 });
 
 server.listen(port, "0.0.0.0", () => {
-  console.log(`American Ramadan web server listening on ${port}`);
+  console.log(`Ramadan Map web server listening on ${port}`);
 });

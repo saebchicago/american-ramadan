@@ -15,7 +15,7 @@ export function PrivacyPage() {
       <PageHead kicker={t.footer.privacy} title="We collect as little as we can, and say so plainly." />
       <Prose>
         <h2>What we never ask</h2>
-        <p>American Ramadan never asks whether you are Muslim, a convert, fasting, your health, or your immigration status. No form on this site has a field for any of these.</p>
+        <p>Ramadan Map never asks whether you are Muslim, a convert, fasting, your health, or your immigration status. No form on this site has a field for any of these.</p>
         <h2>My plan stays on your device</h2>
         <p>Saved cards, the record that you opened a registration link, and request receipts are kept in your browser's local storage. They are separate records: saved, link opened, request submitted, confirmed, waitlisted, and cancelled are never merged or inferred from one another. Clearing your browser data removes them.</p>
         <h2>Request a place</h2>
@@ -261,7 +261,7 @@ export function JudgesPage() {
 
   const pathSteps = [
     { label: "1. Make a Welcome Card (60 seconds)", href: R("/create"), detail: "Draft as a guest or pick a neutral workplace, campus, or civic template." },
-    { label: "2. View a Welcome Card & Share Image PNG", href: R(`/c/${firstSampleSlug}`), detail: "Inspect the three first-timer questions, server-rendered PNGs, and Bring Someone invite." },
+    { label: "2. View a Welcome Card and its share image", href: R(`/c/${firstSampleSlug}`), detail: "See the three first-timer questions, the share images, and the Bring someone invite." },
     { label: "3. Open Printable Flyer", href: R(`/c/${firstSampleSlug}/flyer`), detail: "One-page letter print sheet with QR code and trust legend." },
     { label: "4. Open QR Door Sign", href: R(`/c/${firstSampleSlug}/door-sign`), detail: "Print-ready entrance sign linking first-timers straight to the card." },
     { label: "5. Find by ZIP (60602, 77002, or 95113)", href: R("/find?zip=60602"), detail: "Search Welcome Cards, unconfirmed OpenStreetMap places, and nearby historical records." },
@@ -273,7 +273,7 @@ export function JudgesPage() {
     <Shell><Page>
       <PageHead
         kicker="Judge guide"
-        title="Evaluate American Ramadan in 60 seconds."
+        title="Evaluate Ramadan Map in 60 seconds."
         lede="One screen with the walkthrough path, fictional demo host login, and a clear line between sample and real data."
       />
       <RamadanPreviewControl checked={ramadanPreview} onChange={setRamadanPreview} />
@@ -299,7 +299,7 @@ export function JudgesPage() {
           <section className="paper-card p-6 relative overflow-hidden">
             <h2 className="font-display text-2xl font-semibold">Demo host login</h2>
             <p className="text-sm text-[hsl(var(--muted-foreground))] mt-1">
-              Scoped to role "host" for the fictional demo host only. Demo cards reset to seed on every server start.
+              {t.judges.credsBody}
             </p>
             <div className="mt-4 space-y-3">
               <CopyField label="Email" value={t.judges.email} testId="judge-email" />

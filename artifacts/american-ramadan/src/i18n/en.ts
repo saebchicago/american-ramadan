@@ -1,11 +1,11 @@
-// All UI strings for American Ramadan.
+// All UI strings for Ramadan Map.
 // To add a locale, copy this file (e.g. ar.ts, es.ts), keep the same shape,
 // and set `dir: "rtl"` for Arabic. Components read strings via `t` from "@/i18n".
 export const en = {
   meta: { locale: "en", dir: "ltr" as "ltr" | "rtl" },
   brand: {
-    name: "American Ramadan",
-    tagline: "Welcome Cards for first-timers",
+    name: "Ramadan Map",
+    tagline: "Welcome Cards for iftars and Ramadan gatherings",
     kicker: "A civic hospitality bulletin",
   },
   nav: {
@@ -40,7 +40,7 @@ export const en = {
     goHome: "Return home",
   },
   footer: {
-    partOf: "Part of American Ramadan, a project connected to",
+    partOf: "Ramadan Map is a project connected to",
     site: "usmuslim.org",
     privacy: "Privacy",
     limitations: "Limitations",
@@ -83,11 +83,67 @@ export const en = {
     iftarTitle: "Iftar (sunset)",
   },
   home: {
-    headline: "Every gathering should feel open to the first-timer.",
-    lede:
-      "In one minute, tell first-timers whether they can come, what happens when they arrive, and who will help them.",
+    headline: "Find an open iftar near you.",
+    lede: "Every Welcome Card tells first-timers whether they can come, what happens when they arrive, and who will help them.",
+    globalLine: "Ramadan is a month of open tables. Live in the United States, and built to open in more countries.",
     ctaCreate: "Make a Welcome Card",
-    ctaFind: "Find a gathering",
+    ctaFind: "Find an open iftar",
+    ctaHost: "Hosting a gathering? Make a Welcome Card in one minute",
+    nearFar: {
+      kicker: "One month, many tables",
+      title: "Ramadan, near and far",
+      note: "Customs vary by family and city. Each line links to its source.",
+      items: [
+        {
+          place: "United States",
+          name: "Suhoor at IHOP",
+          caption: "In many US towns the 24-hour pancake house is the one place open before dawn, so friends meet there for suhoor.",
+          url: "https://pluralism.org/news/dc-call-restaurants-give-fasting-muslims-alternative-ihop-ramadan",
+        },
+        {
+          place: "Dearborn, Michigan",
+          name: "Ramadan Suhoor Festival",
+          caption: "On weekend nights, dozens of food trucks gather for a late meal before the fast, with neighbors of every faith.",
+          url: "https://michiganpublic.org/community/2022-04-22/mornings-in-michigan-during-ramadans-early-hours-thousands-gather-for-food-faith-and-community",
+        },
+        {
+          place: "London",
+          name: "Open Iftar",
+          caption: "A free public iftar in Trafalgar Square, run by the Ramadan Tent Project with the Mayor of London.",
+          url: "https://www.london.gov.uk/events/open-iftar-2025",
+        },
+        {
+          place: "Cape Town",
+          name: "Boeka plates",
+          caption: "Just before sunset, children carry plates of treats to neighbors so every home has something to break the fast.",
+          url: "https://www.timeout.com/cape-town/restaurants/a-guide-to-ramadan-in-cape-town",
+        },
+        {
+          place: "The Gulf",
+          name: "Garangao",
+          caption: "On a mid-Ramadan night, children knock on doors and sing, and neighbors fill their bags with sweets and nuts.",
+          url: "https://thenationalnews.com/uae/2023/04/06/with-traditions-old-and-new-families-celebrate-garangao-in-qatar",
+        },
+        {
+          place: "Cairo, Sidon, Istanbul",
+          name: "The mesaharati",
+          caption: "A drummer walks the streets before dawn, waking neighbors for suhoor.",
+          url: "https://m.gulfnews.com/uae/ramadan/in-photos--ramadan-drummers-wake-muslims-up-for-suhoor-1.1679658392824",
+        },
+        {
+          place: "UAE and Qatar",
+          name: "The iftar cannon",
+          caption: "A single cannon shot at sunset tells the whole city it is time to eat.",
+          url: "https://www.thenationalnews.com/weekend/2023/03/24/timeframe-uaes-ramadan-cannon-tradition",
+        },
+        {
+          place: "Indonesia",
+          name: "Ngabuburit",
+          caption: "A word for passing the hour before sunset, with markets, music, and evening walks.",
+          url: "https://news.detik.com/berita/d-7243842/tradisi-ngabuburit-ramadan-di-indonesia-asal-usul-dan-kegiatan",
+        },
+      ],
+    },
     questionsKicker: "Three questions every card answers",
     q1: "Can I come?",
     q1b: "Who is welcome, what it costs, whether to register, which languages are spoken.",
@@ -271,6 +327,7 @@ export const en = {
       costType: "Cost",
       costNote: "Cost note",
       arrivalNote: "What happens when someone arrives",
+      arrivalNoteHint: "Share what makes your gathering yours. For example: we break fast with dates and water, pray, then eat together.",
       entranceNote: "Which entrance to use",
       comingAloneNote: "If someone comes alone",
       welcomeContactRole: "Greeter role (a role, not a personal name)",
@@ -278,6 +335,7 @@ export const en = {
       dressNote: "What to wear",
       childrenPolicy: "Children",
       foodDietaryNote: "Food and dietary notes",
+      foodDietaryNoteHint: "For example: halal, vegetarian options, and a local favorite like boeber or samosas.",
       languages: "Languages spoken (comma separated)",
       parkingTransitNote: "Parking and transit",
       publicContactChannel: "Public contact (organization email or phone)",
@@ -431,14 +489,14 @@ export const en = {
     guideTitle: "Before you go",
     expired: "This invite link is no longer available.",
   },
-  embed: { upcoming: "Upcoming gatherings", empty: "No upcoming Welcome Cards.", poweredBy: "Welcome Cards by American Ramadan" },
+  embed: { upcoming: "Upcoming gatherings", empty: "No upcoming Welcome Cards.", poweredBy: "Welcome Cards by Ramadan Map" },
   doorSign: { heading: "First time here? Scan to see what to expect", sub: "Who is welcome, which door, what happens inside, and who can help." },
   flyer: { everyoneWelcome: "You are welcome here", scan: "Scan for the full Welcome Card" },
   judges: {
     kicker: "Judge access",
-    title: "Everything you need to evaluate American Ramadan",
+    title: "Everything you need to evaluate Ramadan Map",
     credsTitle: "Fictional host account",
-    credsBody: "Seeded for evaluation. This account has the admin role, so guide approval is available in the dashboard.",
+    credsBody: "A fictional host account. Demo cards reset when the server restarts.",
     email: "host@cedarbridge-demo.example",
     password: "BuildGood2027!",
     samplesTitle: "Sample cards",

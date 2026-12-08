@@ -13,7 +13,7 @@ import {
 } from "@workspace/api-client-react";
 import { t } from "@/i18n";
 import { useApprovedBilingualPack } from "@/i18n/bilingual";
-import { R, orNYC, isBlank, typeLabel, fmtDate, fmtShortDate, fmtTime, childrenLabel, apiErrorMessage } from "./lib";
+import { R, orNYC, isBlank, typeLabel, fmtDate, fmtShortDate, fmtTime, formatClockTime, childrenLabel, apiErrorMessage } from "./lib";
 
 const TEXT_SIZE_KEY = "ar_text_size";
 
@@ -37,8 +37,6 @@ export function LargerTextToggle() {
       /* Keep the on-page control usable when storage is unavailable. */
     }
   }, [large]);
-
-  useEffect(() => () => document.documentElement.classList.remove("text-large"), []);
 
   return (
     <button
@@ -75,13 +73,16 @@ export function Kicker({ children, className = "" }: { children: ReactNode; clas
 
 /* ---------- Shell ---------- */
 const NAV = [
-  { href: R("/create"), label: t.nav.create },
   { href: R("/find"), label: t.nav.find },
+  { href: R("/create"), label: t.nav.create },
   { href: R("/host"), label: t.nav.host },
 ];
 
 export function Shell({ children }: { children: ReactNode }) {
   const [loc] = useLocation();
+  useEffect(() => {
+    document.documentElement.classList.toggle("text-large", readLargeTextPreference());
+  }, [loc]);
   return (
     <div className="min-h-[100dvh] flex flex-col" dir={t.meta.dir} lang={t.meta.locale}>
       <a href="#main" className="sr-only focus:not-sr-only focus:absolute focus:top-2 focus:left-2 z-50 btn btn-ink btn-sm">{t.nav.skip}</a>
@@ -137,6 +138,9 @@ export function Footer() {
   return (
     <footer className="no-print mt-12 border-t border-[hsl(var(--rule))]">
       <div className="mx-auto max-w-6xl px-4 sm:px-6 py-5">
+        <p className="mb-3 text-sm text-[hsl(var(--muted-foreground))]">
+          Need help now? Emergency <span className="whitespace-nowrap"><a className="link-u" href="tel:911">911</a>.</span> Crisis call or text <span className="whitespace-nowrap"><a className="link-u" href="tel:988">988</a>.</span> Food, housing, or bills <span className="whitespace-nowrap"><a className="link-u" href="tel:211">211</a>.</span>
+        </p>
         <ul className="flex flex-wrap gap-x-5 gap-y-2 text-sm leading-6 text-[hsl(var(--muted-foreground))]">
           {links.map((x) => (
             <li key={`${x.l}-${x.href}`}><Link href={x.href} className="underline-offset-4 hover:underline" data-testid={`link-footer-${x.l.toLowerCase().replace(/\s/g, "-")}`}>{x.l}</Link></li>
@@ -270,20 +274,6 @@ export function RamadanPreviewControl({
   );
 }
 
-export function HelpNow({ showTitle = true }: { showTitle?: boolean } = {}) {
-  return (
-    <aside className={showTitle ? "paper-card p-4 sm:p-5 border-l-4 border-[hsl(var(--madder))]" : ""} aria-label="Help now" data-testid="help-now">
-      {showTitle && <h2 className="font-semibold">Help now</h2>}
-      <p className={`text-sm ${showTitle ? "mt-1" : ""}`}>
-        Emergency: call 911. Crisis support: call or text 988, or chat at{" "}
-        <a className="link-u" href="https://988lifeline.org" target="_blank" rel="noopener noreferrer">988lifeline.org</a>.
-        {" "}Help with food, housing, or bills: dial 2-1-1 or visit{" "}
-        <a className="link-u" href="https://211.org" target="_blank" rel="noopener noreferrer">211.org</a>.
-      </p>
-    </aside>
-  );
-}
-
 /* ---------- States ---------- */
 export function ErrorState({ onRetry, title = t.common.errorTitle, body = t.common.errorBody }: { onRetry?: () => void; title?: string; body?: string }) {
   return (
@@ -374,7 +364,13 @@ function Section({ n, title, title2, dir, lang, children }: { n: string; title: 
 }
 
 export function welcomeList(card: Pick<WelcomeCard, "whoIsWelcome">) {
-  return card.whoIsWelcome.length ? card.whoIsWelcome.map((w) => t.card.who[w] ?? w).join(", ") : null;
+  if (!card.whoIsWelcome.length) return null;
+  return card.whoIsWelcome
+    .map((who, index) => {
+      const label = t.card.who[who] ?? who;
+      return index === 0 ? label : `${label.charAt(0).toLowerCase()}${label.slice(1)}`;
+    })
+    .join(", ");
 }
 export function costText(card: Pick<WelcomeCard, "costType" | "costNote">) {
   const base = t.card.costTypes[card.costType] ?? (card.costType ? card.costType : "");
@@ -384,9 +380,13 @@ export function regText(card: Pick<WelcomeCard, "registrationType">) {
   return card.registrationType ? t.card.regTypes[card.registrationType] ?? card.registrationType : null;
 }
 
-export function WelcomeCardView({ card, compact = false }: { card: WelcomeCard; compact?: boolean }) {
+export function WelcomeCardView({ card, compact = false, preview = false }: { card: WelcomeCard; compact?: boolean; preview?: boolean }) {
   const tz = card.timezone;
   const bi = useApprovedBilingualPack((card as WelcomeCard & { secondaryLanguage?: string | null }).secondaryLanguage);
+  const cityRegion = [card.city, card.region].filter(Boolean).join(", ");
+  const addressIncludesCity = Boolean(
+    card.city && card.publicAddress?.toLocaleLowerCase().includes(card.city.toLocaleLowerCase()),
+  );
   return (
     <article className="paper-card min-w-0 relative overflow-hidden" data-testid={`card-welcome-${card.slug}`}>
       {card.isDemo && <SampleBand />}
@@ -409,8 +409,10 @@ export function WelcomeCardView({ card, compact = false }: { card: WelcomeCard; 
         </div>
         <CapacityBand status={card.capacityStatus} className="mt-4" />
         <CardSeal className="mt-6 text-[hsl(var(--verdigris))]" />
-        <h2 className="font-display mt-4 text-3xl sm:text-[2.6rem] max-[320px]:text-2xl font-semibold leading-[1.05] text-balance" data-testid="text-card-title">{isBlank(card.title) ? t.common.notYetConfirmed : card.title}</h2>
-        <p className="mt-2 text-[hsl(var(--muted-foreground))]">{t.card.hostedBy} <span className="font-semibold text-[hsl(var(--ink))]" data-testid="text-card-host">{orNYC(card.hostOrganization)}</span></p>
+        <h2 className={`font-display mt-4 text-3xl sm:text-[2.6rem] max-[320px]:text-2xl font-semibold leading-[1.05] text-balance ${preview && isBlank(card.title) ? "text-[hsl(var(--muted-foreground))] font-normal" : ""}`} data-testid="text-card-title">
+          {isBlank(card.title) ? (preview ? "Your gathering's name" : t.common.notYetConfirmed) : card.title}
+        </h2>
+        <p className="mt-2 text-[hsl(var(--muted-foreground))]">{t.card.hostedBy} <span className={`font-semibold ${preview && isBlank(card.hostOrganization) ? "text-[hsl(var(--muted-foreground))] font-normal" : "text-[hsl(var(--ink))]"}`} data-testid="text-card-host">{preview && isBlank(card.hostOrganization) ? "Your organization" : orNYC(card.hostOrganization)}</span></p>
 
         <div className="mt-6 grid sm:grid-cols-2 gap-4 rule-double pt-5">
           <div className="flex gap-3">
@@ -429,14 +431,16 @@ export function WelcomeCardView({ card, compact = false }: { card: WelcomeCard; 
               {bi && <p lang={bi.locale} dir={bi.dir} className="text-xs text-[hsl(var(--muted-foreground))]">{bi.where}</p>}
               <p className="font-semibold" data-testid="text-card-venue">{orNYC(card.venueName)}</p>
               {card.venueType === "private_home" ? <p>Private home{card.city ? ` · ${card.city}${card.region ? `, ${card.region}` : ""}` : ""}</p> : <p className={isBlank(card.publicAddress) ? "italic text-[hsl(var(--muted-foreground))]" : ""}>{orNYC(card.publicAddress)}</p>}
-              {card.venueType !== "private_home" && (card.city || card.region) && <p>{[card.city, card.region, card.postalCode].filter(Boolean).join(", ")}</p>}
+              {card.venueType !== "private_home" && cityRegion && !addressIncludesCity && (
+                <p>{cityRegion}{card.postalCode ? ` ${card.postalCode}` : ""}</p>
+              )}
             </div>
           </div>
         </div>
         {card.iftarTime && (
           <div className="mt-5 rounded bg-[hsl(var(--neutral-accent-wash))] px-4 py-3" data-testid="text-iftar">
             <p className="kicker">{t.ramadan.iftarTitle}</p>
-            <p className="font-display text-2xl">{card.iftarTime.maghribTime}</p>
+            <p className="font-display text-2xl">{formatClockTime(card.iftarTime.maghribTime)}</p>
             <p className="text-sm">{t.ramadan.iftarLabel}</p>
           </div>
         )}

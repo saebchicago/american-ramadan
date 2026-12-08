@@ -118,7 +118,7 @@ export function renderShareImagePng(
       <rect x="56" y="56" width="968" height="1238" fill="none" stroke="#D5DBDE" stroke-width="1"/>
 
       <!-- Top bar -->
-      <text x="96" y="128" font-family="sans-serif" font-size="22" font-weight="700" letter-spacing="3" fill="#1B5554">AMERICAN RAMADAN</text>
+      <text x="96" y="128" font-family="sans-serif" font-size="22" font-weight="700" letter-spacing="3" fill="#1B5554">RAMADAN MAP</text>
       <text x="96" y="180" font-family="sans-serif" font-size="17" font-weight="600" fill="#43515A">${escapeXml(status)}</text>
 
       <!-- Gathering type & Title -->
@@ -170,7 +170,7 @@ export function renderShareImagePng(
       <rect width="${width}" height="${height}" fill="#F7F8F7"/>
       <rect x="28" y="28" width="1144" height="574" fill="none" stroke="#B0B8BD" stroke-width="2"/>
 
-      <text x="72" y="92" font-family="sans-serif" font-size="20" font-weight="700" letter-spacing="3" fill="#1B5554">AMERICAN RAMADAN  |  WELCOME CARD</text>
+      <text x="72" y="92" font-family="sans-serif" font-size="20" font-weight="700" letter-spacing="3" fill="#1B5554">RAMADAN MAP  |  WELCOME CARD</text>
       <text x="72" y="133" font-family="sans-serif" font-size="15" font-weight="600" fill="#43515A">${escapeXml(status)}</text>
 
       <text x="72" y="186" font-family="sans-serif" font-size="16" font-weight="700" letter-spacing="2" fill="#43515A">${escapeXml(typeLabel)}</text>
