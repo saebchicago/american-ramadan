@@ -44,6 +44,10 @@ function zonedLocalTimeToUtc(
   return new Date(exactUtcMs);
 }
 
+// Aladhan calculation method per country for seeded public records
+// (2 ISNA, 3 Muslim World League, 15 Moonsighting Committee Worldwide).
+const PRAYER_METHOD_BY_COUNTRY: Record<string, number> = { US: 2, CA: 2, GB: 15 };
+
 export async function runSeed(): Promise<void> {
   // 1. Seed one demo host account for judges (is_demo=true). It publishes no gatherings;
   //    cards made with it are labeled Sample and reset on every server start.
@@ -167,6 +171,9 @@ export async function runSeed(): Promise<void> {
     PUBLIC_RECORDS.map(async (record) => {
       const prior = stored.get(record.slug);
       if (prior?.lat != null && prior?.lon != null) return { lat: prior.lat, lon: prior.lon };
+      if (record.lat != null && record.lon != null) return { lat: record.lat, lon: record.lon };
+      // The Census geocoder and ZIP/city centroids cover the US only.
+      if ((record.country ?? "US") !== "US") return null;
       const point =
         (await geocodeAddressWithCensus(record.publicAddress).catch(() => null)) ??
         (record.postalCode ? lookupZipCentroid(record.postalCode) : null) ??
@@ -178,14 +185,16 @@ export async function runSeed(): Promise<void> {
   let seededRecords = 0;
   for (const [index, record] of PUBLIC_RECORDS.entries()) {
     const point = points[index];
-    const { startTime, endTime, dateLocal, trust, ...fields } = record;
+    const { startTime, endTime, dateLocal, trust, country: recordCountry, lat: _lat, lon: _lon, ...fields } = record;
+    const country = recordCountry ?? "US";
     const values = {
       ...fields,
       startsAt: zonedLocalTimeToUtc(dateLocal, startTime, record.timezone, 0),
       endsAt: endTime ? zonedLocalTimeToUtc(dateLocal, endTime, record.timezone, 0) : null,
-      country: "US",
-      countryCode: "US",
-      locale: "en-US",
+      country,
+      countryCode: country,
+      locale: `en-${country}`,
+      prayerMethod: PRAYER_METHOD_BY_COUNTRY[country] ?? 3,
       venueType: "public_venue",
       adminTrustStatus: trust ?? "previous_ramadan",
       status: "published",

@@ -94,13 +94,17 @@ export function renderShareImagePng(
       ? "Free"
       : card.costType === "suggested_donation" || card.costType === "donation"
         ? "Suggested donation"
-        : "Ticketed";
+        : card.costType === "paid" || card.costType === "ticketed"
+          ? "Ticketed"
+          : "Not yet confirmed";
   const regLabel =
     card.registrationType === "none"
       ? "No registration needed"
       : card.registrationType === "required_link" || card.registrationType === "link"
         ? "Registration link on card"
-        : "Request a place on card";
+        : card.registrationType === "request_a_place" || card.registrationType === "requests"
+          ? "Request a place on card"
+          : "Not yet confirmed";
 
   const arrivalText = card.arrivalNote || "Not yet confirmed";
   const contactText = card.welcomeContactRole || "Not yet confirmed";

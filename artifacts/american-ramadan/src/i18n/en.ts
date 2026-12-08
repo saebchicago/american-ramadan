@@ -392,7 +392,7 @@ export const en = {
     emptyTitle: "No Welcome Cards match yet.",
     emptyBody: "Try fewer filters or a wider area. If you know a host nearby, send them the card maker.",
     lastRamadanTitle: "From Ramadan 2026",
-    lastRamadanBody: "Real programs from organizers' public announcements last Ramadan. History, not current invitations. Each card links to its source.",
+    lastRamadanBody: "Real programs from organizers' public announcements last Ramadan, in the US and abroad. History, not current invitations. Each card links to its source.",
     osmTitle: "Places without a Welcome Card yet",
     osmEmpty: "No listed places found for this area.",
     osmPrompt: "Search an area to see listed places.",
