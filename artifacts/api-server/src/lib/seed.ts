@@ -1,4 +1,4 @@
-import { eq, inArray } from "drizzle-orm";
+import { and, eq, inArray, notInArray } from "drizzle-orm";
 import {
   db,
   hostsTable,
@@ -160,8 +160,20 @@ export async function runSeed(): Promise<void> {
       .returning();
   }
 
-  // Reuse coordinates already stored for a record; geocode only the ones missing a
-  // location, in parallel, so a slow geocoder costs one timeout at most on startup.
+  // A record dropped from the file is also removed from databases seeded earlier.
+  await db
+    .delete(cardsTable)
+    .where(
+      and(
+        eq(cardsTable.hostId, recordsHost.id),
+        notInArray(cardsTable.slug, PUBLIC_RECORDS.map((r) => r.slug)),
+      ),
+    );
+
+  // Coordinates in the record file are authoritative, so a corrected or removed point
+  // also updates databases seeded earlier. Outside the US a record without coordinates
+  // has its stored point cleared. US records reuse a stored geocode and geocode only the
+  // ones missing a location, in parallel, so a slow geocoder costs one timeout at most.
   const existing = await db
     .select({ slug: cardsTable.slug, lat: cardsTable.lat, lon: cardsTable.lon })
     .from(cardsTable)
@@ -170,10 +182,10 @@ export async function runSeed(): Promise<void> {
   const points = await Promise.all(
     PUBLIC_RECORDS.map(async (record) => {
       const prior = stored.get(record.slug);
-      if (prior?.lat != null && prior?.lon != null) return { lat: prior.lat, lon: prior.lon };
       if (record.lat != null && record.lon != null) return { lat: record.lat, lon: record.lon };
       // The Census geocoder and ZIP/city centroids cover the US only.
-      if ((record.country ?? "US") !== "US") return null;
+      if ((record.country ?? "US") !== "US") return { lat: null, lon: null };
+      if (prior?.lat != null && prior?.lon != null) return { lat: prior.lat, lon: prior.lon };
       const point =
         (await geocodeAddressWithCensus(record.publicAddress).catch(() => null)) ??
         (record.postalCode ? lookupZipCentroid(record.postalCode) : null) ??
@@ -202,7 +214,7 @@ export async function runSeed(): Promise<void> {
       requestsEnabled: false,
       confirmedAt: null,
       hostId: recordsHost.id,
-      // Never overwrite a stored location with null when geocoding fails.
+      // A failed US geocode returns no point and leaves any stored location in place.
       ...(point ? { lat: point.lat, lon: point.lon } : {}),
     };
     await db
