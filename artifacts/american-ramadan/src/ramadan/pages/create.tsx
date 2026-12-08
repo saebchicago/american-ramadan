@@ -80,7 +80,10 @@ export default function CreatePage() {
       onSuccess: (card) => {
         localStorage.removeItem(DRAFT_KEY);
         qc.invalidateQueries({ queryKey: getListHostCardsQueryKey() });
-        navigate(publish ? R(`/c/${card.slug}`) : R("/host/dashboard"));
+        navigate(
+          publish ? R(`/c/${card.slug}`) : R("/host/dashboard"),
+          publish ? { state: { arJustPublished: true } } : undefined,
+        );
       },
     });
   };
@@ -162,7 +165,13 @@ export default function CreatePage() {
             const p = pendingPublish;
             setTimeout(() => {
               if (p !== null) create.mutate({ data: { ...toInput(form), publish: p } }, {
-                onSuccess: (card) => { localStorage.removeItem(DRAFT_KEY); navigate(p ? R(`/c/${card.slug}`) : R("/host/dashboard")); },
+                onSuccess: (card) => {
+                  localStorage.removeItem(DRAFT_KEY);
+                  navigate(
+                    p ? R(`/c/${card.slug}`) : R("/host/dashboard"),
+                    p ? { state: { arJustPublished: true } } : undefined,
+                  );
+                },
               });
             }, 50);
           }} />
