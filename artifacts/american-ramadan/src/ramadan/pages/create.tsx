@@ -17,6 +17,42 @@ function loadDraft(): CardFormState {
   return emptyForm();
 }
 
+const NEUTRAL_TEMPLATES: { id: string; label: string; patch: Partial<CardFormState> }[] = [
+  {
+    id: "workplace_open_iftar",
+    label: "Open iftar at work",
+    patch: {
+      gatheringType: "workplace_open_iftar",
+      whoIsWelcome: ["everyone", "all_faiths", "newcomers"],
+      costType: "free",
+      registrationType: "none",
+      languages: "English",
+    },
+  },
+  {
+    id: "school_campus_open_iftar",
+    label: "Open iftar at school or campus",
+    patch: {
+      gatheringType: "school_campus_open_iftar",
+      whoIsWelcome: ["everyone", "students", "all_faiths", "newcomers"],
+      costType: "free",
+      registrationType: "none",
+      languages: "English",
+    },
+  },
+  {
+    id: "civic_interfaith_open_iftar",
+    label: "Civic or interfaith open iftar",
+    patch: {
+      gatheringType: "civic_interfaith_open_iftar",
+      whoIsWelcome: ["everyone", "all_faiths", "families", "newcomers"],
+      costType: "free",
+      registrationType: "none",
+      languages: "English",
+    },
+  },
+];
+
 export default function CreatePage() {
   const [form, setForm] = useState<CardFormState>(loadDraft);
   const [savedAt, setSavedAt] = useState<Date | null>(null);
@@ -61,6 +97,23 @@ export default function CreatePage() {
                 {savedAt && <><Check size={15} aria-hidden />{t.maker.draftSaved}</>}
               </p>
               <button className="btn btn-ghost btn-sm" onClick={() => { localStorage.removeItem(DRAFT_KEY); setForm(emptyForm()); }} data-testid="button-clear-draft"><Trash2 size={14} aria-hidden />{t.maker.clearDraft}</button>
+            </div>
+            <div className="paper-card p-4 mb-5" data-testid="section-templates">
+              <p className="kicker">Optional neutral templates</p>
+              <p className="text-xs text-[hsl(var(--muted-foreground))] mt-1">Pre-fills gathering type and welcome structure only. Never fills in dates, venues, or facts.</p>
+              <div className="flex flex-wrap gap-2 mt-3">
+                {NEUTRAL_TEMPLATES.map((tpl) => (
+                  <button
+                    key={tpl.id}
+                    type="button"
+                    className={`btn btn-sm ${form.gatheringType === tpl.id ? "btn-primary" : "btn-outline"}`}
+                    onClick={() => setForm((prev) => ({ ...prev, ...tpl.patch }))}
+                    data-testid={`button-template-${tpl.id}`}
+                  >
+                    {tpl.label}
+                  </button>
+                ))}
+              </div>
             </div>
             <CardForm value={form} onChange={setForm} />
             <div className="sticky bottom-0 mt-6 -mx-4 px-4 py-4 bg-[hsl(var(--paper))]/95 backdrop-blur border-t border-[hsl(var(--rule))] sm:static sm:mx-0 sm:px-0 sm:bg-transparent sm:border-0">

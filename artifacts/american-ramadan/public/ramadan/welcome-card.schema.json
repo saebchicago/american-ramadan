@@ -29,6 +29,9 @@
       "enum": [
         "community_iftar",
         "open_iftar",
+        "workplace_open_iftar",
+        "school_campus_open_iftar",
+        "civic_interfaith_open_iftar",
         "new_muslim_iftar",
         "campus_iftar",
         "womens_family",
