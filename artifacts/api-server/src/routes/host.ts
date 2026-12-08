@@ -134,6 +134,11 @@ router.patch("/host/cards/:id", async (req, res) => {
   if (data.postalCode !== undefined) updatePayload.postalCode = data.postalCode;
   if (data.country !== undefined) updatePayload.country = data.country;
   if (data.locale !== undefined) updatePayload.locale = data.locale;
+  if (req.body?.secondaryLanguage !== undefined) {
+    const sl = req.body.secondaryLanguage;
+    updatePayload.secondaryLanguage =
+      typeof sl === "string" && ["ar", "es", "ur"].includes(sl) ? sl : null;
+  }
   if (data.whoIsWelcome !== undefined) updatePayload.whoIsWelcome = data.whoIsWelcome;
   if (data.registrationType !== undefined) updatePayload.registrationType = data.registrationType;
   if (data.registrationUrl !== undefined) updatePayload.registrationUrl = data.registrationUrl;

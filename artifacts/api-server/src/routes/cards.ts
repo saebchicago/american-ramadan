@@ -1,6 +1,7 @@
 import { Router, type IRouter } from "express";
 import { eq, isNull, or, sql } from "drizzle-orm";
-import { db, cardsTable, cardEventsTable, cardReportsTable } from "@workspace/db";
+import { db, cardsTable, cardEventsTable, cardReportsTable, translationPacksTable } from "@workspace/db";
+import { getBilingualPack } from "../lib/bilingual";
 import {
   CreateCardBody,
   RecordCardEventBody,
@@ -214,6 +215,11 @@ router.post("/cards", cardCreateRateLimiter, async (req, res) => {
       postalCode,
       country: data.country || "US",
       locale: data.locale || "en-US",
+      secondaryLanguage:
+        typeof req.body?.secondaryLanguage === "string" &&
+        ["ar", "es", "ur"].includes(req.body.secondaryLanguage)
+          ? req.body.secondaryLanguage
+          : null,
       lat,
       lon,
       whoIsWelcome: data.whoIsWelcome ?? [],
@@ -286,7 +292,18 @@ router.get("/cards/:idOrSlug/image", async (req, res) => {
 
   const format = req.query.format === "og" ? "og" : "social";
   try {
-    const png = renderShareImagePng(card, format);
+    let bilingual = null;
+    if (card.secondaryLanguage) {
+      const [pack] = await db
+        .select()
+        .from(translationPacksTable)
+        .where(eq(translationPacksTable.locale, card.secondaryLanguage))
+        .limit(1);
+      if (pack?.status === "approved") {
+        bilingual = getBilingualPack(card.secondaryLanguage);
+      }
+    }
+    const png = renderShareImagePng(card, format, bilingual);
     res.setHeader("Content-Type", "image/png");
     res.setHeader("Cache-Control", "public, max-age=300");
     res.setHeader("Content-Disposition", `inline; filename="${card.slug}-${format}.png"`);

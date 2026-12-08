@@ -33,6 +33,7 @@ export const cardsTable = pgTable("cards", {
   postalCode: text("postal_code"),
   country: text("country").notNull().default("US"),
   locale: text("locale").notNull().default("en-US"),
+  secondaryLanguage: text("secondary_language"), // ar | es | ur (only shown when approved)
   lat: doublePrecision("lat"),
   lon: doublePrecision("lon"),
   whoIsWelcome: text("who_is_welcome").array().notNull().default([]),

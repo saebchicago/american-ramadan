@@ -73,8 +73,18 @@ export const historyPlacesTable = pgTable("history_places", {
   fetchedAt: timestamp("fetched_at", { withTimezone: true }).notNull().defaultNow(),
 });
 
+export const translationPacksTable = pgTable("translation_packs", {
+  locale: text("locale").primaryKey(), // ar | es | ur
+  label: text("label").notNull(),
+  dir: text("dir").notNull().default("ltr"), // ltr | rtl
+  status: text("status").notNull().default("review_pending"), // review_pending | approved
+  approvedAt: timestamp("approved_at", { withTimezone: true }),
+  updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow().$onUpdate(() => new Date()),
+});
+
 export type OsmPlaceRow = typeof osmPlacesTable.$inferSelect;
 export type IftarTimeCacheRow = typeof iftarTimeCacheTable.$inferSelect;
 export type FirstTimeGuideRow = typeof firstTimeGuidesTable.$inferSelect;
 export type RamadanInAmericaRow = typeof ramadanInAmericaTable.$inferSelect;
 export type HistoryPlaceRow = typeof historyPlacesTable.$inferSelect;
+export type TranslationPackRow = typeof translationPacksTable.$inferSelect;

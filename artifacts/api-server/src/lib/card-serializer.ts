@@ -82,6 +82,7 @@ export async function serializeCard(
     postalCode: card.postalCode,
     country: card.country,
     locale: card.locale,
+    secondaryLanguage: card.secondaryLanguage ?? null,
     lat: card.lat,
     lon: card.lon,
     whoIsWelcome: card.whoIsWelcome ?? [],

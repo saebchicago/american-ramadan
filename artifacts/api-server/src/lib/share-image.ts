@@ -1,5 +1,6 @@
 import { Resvg } from "@resvg/resvg-js";
 import type { Card } from "@workspace/db";
+import type { BilingualFixedLabels } from "./bilingual";
 import { deriveTrustStatus, getGatheringTypeLabel } from "./trust";
 
 function escapeXml(str: string): string {
@@ -65,7 +66,11 @@ function trustBadgeLabel(status: string): string {
   }
 }
 
-export function renderShareImagePng(card: Card, format: "social" | "og"): Buffer {
+export function renderShareImagePng(
+  card: Card,
+  format: "social" | "og",
+  bilingual?: BilingualFixedLabels | null,
+): Buffer {
   const width = format === "og" ? 1200 : 1080;
   const height = format === "og" ? 630 : 1350;
   const trust = deriveTrustStatus(card);
@@ -113,6 +118,7 @@ export function renderShareImagePng(card: Card, format: "social" | "og"): Buffer
       <text x="96" y="128" font-family="Georgia, serif" font-size="22" font-weight="700" letter-spacing="3" fill="#8C5A2B">AMERICAN RAMADAN</text>
       <rect x="96" y="156" width="260" height="36" rx="18" fill="${trust === "sample" ? "#8C5A2B" : "#1C3542"}"/>
       <text x="226" y="180" text-anchor="middle" font-family="sans-serif" font-size="14" font-weight="700" letter-spacing="1.5" fill="#F8F4EC">${escapeXml(trustBadgeLabel(trust))}</text>
+      ${bilingual?.trustLabels[trust] ? `<text x="372" y="180" font-family="sans-serif" font-size="16" font-weight="600" fill="#6B5B4A">${escapeXml(bilingual.trustLabels[trust])}</text>` : ""}
 
       <!-- Gathering type & Title -->
       <text x="96" y="256" font-family="sans-serif" font-size="18" font-weight="700" letter-spacing="2" fill="#6B5B4A">${escapeXml(typeLabel)}</text>
@@ -128,7 +134,7 @@ export function renderShareImagePng(card: Card, format: "social" | "og"): Buffer
       <line x1="96" y1="600" x2="984" y2="600" stroke="#D5C8B3" stroke-width="2"/>
 
       <!-- Three First-Timer Questions -->
-      <text x="96" y="660" font-family="sans-serif" font-size="15" font-weight="700" letter-spacing="2" fill="#8C5A2B">WHEN &amp; WHERE</text>
+      <text x="96" y="660" font-family="sans-serif" font-size="15" font-weight="700" letter-spacing="2" fill="#8C5A2B">WHEN &amp; WHERE${bilingual ? `  /  ${escapeXml(`${bilingual.when} · ${bilingual.where}`)}` : ""}</text>
       <text x="96" y="704" font-family="sans-serif" font-size="28" font-weight="700" fill="#18252E">${escapeXml(dateLabel)}</text>
       ${addressLines
         .map(
@@ -138,12 +144,12 @@ export function renderShareImagePng(card: Card, format: "social" | "og"): Buffer
         .join("")}
 
       <rect x="96" y="832" width="888" height="126" rx="14" fill="#EFE8DA"/>
-      <text x="128" y="874" font-family="sans-serif" font-size="15" font-weight="700" letter-spacing="2" fill="#8C5A2B">CAN I COME?</text>
+      <text x="128" y="874" font-family="sans-serif" font-size="15" font-weight="700" letter-spacing="2" fill="#8C5A2B">CAN I COME?${bilingual ? `  /  ${escapeXml(bilingual.canICome)}` : ""}</text>
       <text x="128" y="914" font-family="sans-serif" font-size="24" font-weight="600" fill="#18252E">${escapeXml(welcomeText)}</text>
       <text x="128" y="944" font-family="sans-serif" font-size="20" fill="#465661">${escapeXml(costLabel)}  |  ${escapeXml(regLabel)}</text>
 
       <rect x="96" y="982" width="888" height="126" rx="14" fill="#EFE8DA"/>
-      <text x="128" y="1024" font-family="sans-serif" font-size="15" font-weight="700" letter-spacing="2" fill="#8C5A2B">WHAT HAPPENS WHEN I ARRIVE?</text>
+      <text x="128" y="1024" font-family="sans-serif" font-size="15" font-weight="700" letter-spacing="2" fill="#8C5A2B">WHAT HAPPENS WHEN I ARRIVE?${bilingual ? `  /  ${escapeXml(bilingual.whenThere)}` : ""}</text>
       ${arrivalLines
         .map(
           (line, idx) =>
@@ -151,7 +157,7 @@ export function renderShareImagePng(card: Card, format: "social" | "og"): Buffer
         )
         .join("")}
 
-      <text x="96" y="1164" font-family="sans-serif" font-size="15" font-weight="700" letter-spacing="2" fill="#8C5A2B">WHO CAN HELP ME?</text>
+      <text x="96" y="1164" font-family="sans-serif" font-size="15" font-weight="700" letter-spacing="2" fill="#8C5A2B">WHO CAN HELP ME?${bilingual ? `  /  ${escapeXml(bilingual.whoHelps)}` : ""}</text>
       <text x="96" y="1202" font-family="sans-serif" font-size="24" font-weight="600" fill="#18252E">${escapeXml(contactText)}</text>
 
       <line x1="96" y1="1238" x2="984" y2="1238" stroke="#D5C8B3" stroke-width="1"/>

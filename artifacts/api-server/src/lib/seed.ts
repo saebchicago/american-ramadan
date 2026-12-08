@@ -5,6 +5,7 @@ import {
   hostUsersTable,
   cardsTable,
   firstTimeGuidesTable,
+  translationPacksTable,
 } from "@workspace/db";
 import { hashPassword } from "./auth";
 import { getCachedIftarTime } from "./iftar";
@@ -361,6 +362,19 @@ Offering to help pass water bottles or clear a table is one of the easiest ways 
     if (!existing) {
       await db.insert(firstTimeGuidesTable).values(guide);
     }
+  }
+
+  // 4. Seed bilingual fixed-label packs (review_pending until admin approves)
+  const packs = [
+    { locale: "ar", label: "Arabic (العربية)", dir: "rtl", status: "review_pending" },
+    { locale: "es", label: "Spanish (Español)", dir: "ltr", status: "review_pending" },
+    { locale: "ur", label: "Urdu (اردو)", dir: "rtl", status: "review_pending" },
+  ];
+  for (const pack of packs) {
+    await db
+      .insert(translationPacksTable)
+      .values(pack)
+      .onConflictDoNothing({ target: translationPacksTable.locale });
   }
 
   logger.info(

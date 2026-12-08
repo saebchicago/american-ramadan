@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 import type { CardInput, WelcomeCard, AccessibilityValue } from "@workspace/api-client-react";
 import { t } from "@/i18n";
+import { useTranslations } from "@/i18n/bilingual";
 
 export interface CardFormState {
   gatheringType: string;
@@ -32,6 +33,7 @@ export interface CardFormState {
   accessibilitySeating: AccessibilityValue;
   foodDietaryNote: string;
   languages: string;
+  secondaryLanguage: string;
   parkingTransitNote: string;
   publicContactChannel: string;
 }
@@ -45,7 +47,7 @@ export const emptyForm = (): CardFormState => ({
   venueName: "", publicAddress: "", city: "", region: "", postalCode: "", whoIsWelcome: ["everyone"], registrationType: "none", registrationUrl: "",
   requestsEnabled: false, costType: "free", costNote: "", arrivalNote: "", entranceNote: "", comingAloneNote: "", welcomeContactRole: "", dressNote: "",
   childrenPolicy: "unknown", accessibilityStepFree: "not_yet_confirmed", accessibilityRestroom: "not_yet_confirmed", accessibilitySeating: "not_yet_confirmed",
-  foodDietaryNote: "", languages: "English", parkingTransitNote: "", publicContactChannel: "",
+  foodDietaryNote: "", languages: "English", secondaryLanguage: "", parkingTransitNote: "", publicContactChannel: "",
 });
 
 function toLocalInput(iso?: string | null) {
@@ -66,11 +68,11 @@ export function fromCard(c: WelcomeCard): CardFormState {
     costType: c.costType, costNote: c.costNote ?? "", arrivalNote: c.arrivalNote ?? "", entranceNote: c.entranceNote ?? "", comingAloneNote: c.comingAloneNote ?? "",
     welcomeContactRole: c.welcomeContactRole ?? "", dressNote: c.dressNote ?? "", childrenPolicy: c.childrenPolicy ?? "unknown",
     accessibilityStepFree: c.accessibilityStepFree, accessibilityRestroom: c.accessibilityRestroom, accessibilitySeating: c.accessibilitySeating,
-    foodDietaryNote: c.foodDietaryNote ?? "", languages: c.languages.join(", "), parkingTransitNote: c.parkingTransitNote ?? "", publicContactChannel: c.publicContactChannel ?? "",
+    foodDietaryNote: c.foodDietaryNote ?? "", languages: c.languages.join(", "), secondaryLanguage: (c as WelcomeCard & { secondaryLanguage?: string | null }).secondaryLanguage ?? "", parkingTransitNote: c.parkingTransitNote ?? "", publicContactChannel: c.publicContactChannel ?? "",
   };
 }
 
-export function toInput(f: CardFormState): CardInput {
+export function toInput(f: CardFormState): CardInput & { secondaryLanguage?: string | null } {
   const iso = (v: string) => { const d = new Date(v); return isNaN(d.getTime()) ? v : d.toISOString(); };
   return {
     gatheringType: f.gatheringType, title: f.title.trim(), hostOrganization: f.hostOrganization.trim(), startsAt: iso(f.startsAt), endsAt: f.endsAt ? iso(f.endsAt) : null,
@@ -79,7 +81,7 @@ export function toInput(f: CardFormState): CardInput {
     costType: f.costType, costNote: n(f.costNote), arrivalNote: n(f.arrivalNote), entranceNote: n(f.entranceNote), comingAloneNote: n(f.comingAloneNote),
     welcomeContactRole: n(f.welcomeContactRole), dressNote: n(f.dressNote), childrenPolicy: f.childrenPolicy === "unknown" ? null : f.childrenPolicy,
     accessibilityStepFree: f.accessibilityStepFree, accessibilityRestroom: f.accessibilityRestroom, accessibilitySeating: f.accessibilitySeating,
-    foodDietaryNote: n(f.foodDietaryNote), languages: f.languages.split(",").map((s) => s.trim()).filter(Boolean), parkingTransitNote: n(f.parkingTransitNote),
+    foodDietaryNote: n(f.foodDietaryNote), languages: f.languages.split(",").map((s) => s.trim()).filter(Boolean), secondaryLanguage: n(f.secondaryLanguage), parkingTransitNote: n(f.parkingTransitNote),
     publicContactChannel: n(f.publicContactChannel), country: "US", locale: "en",
   };
 }
@@ -114,6 +116,8 @@ function Group({ title, n: num, children }: { title: string; n: string; children
 export function CardForm({ value, onChange }: { value: CardFormState; onChange: (v: CardFormState) => void }) {
   const f = t.maker.fields;
   const set = <K extends keyof CardFormState>(k: K, v: CardFormState[K]) => onChange({ ...value, [k]: v });
+  const { data: translations } = useTranslations();
+  const approvedLangs = (translations?.languages ?? []).filter((l) => l.status === "approved");
   const txt = (k: keyof CardFormState, label: string, opts: { area?: boolean; full?: boolean; hint?: string; type?: string; required?: boolean } = {}) => (
     <div className={opts.full || opts.area ? "sm:col-span-2" : ""}>
       <label className="field-label" htmlFor={`f-${k}`}>{label}{opts.required && <span className="text-[hsl(var(--madder))]" aria-hidden> *</span>}</label>
@@ -153,6 +157,24 @@ export function CardForm({ value, onChange }: { value: CardFormState; onChange: 
         {txt("startsAt", f.startsAt, { type: "datetime-local", required: true })}
         {txt("endsAt", f.endsAt, { type: "datetime-local" })}
         {sel("timezone", f.timezone, Object.fromEntries(Array.from(new Set([value.timezone, ...TZS])).map((z) => [z, z.replace(/_/g, " ")])))}
+        {approvedLangs.length > 0 && (
+          <div>
+            <label className="field-label" htmlFor="f-secondaryLanguage">Second language for fixed labels (optional)</label>
+            <select
+              id="f-secondaryLanguage"
+              className="field"
+              value={value.secondaryLanguage}
+              onChange={(e) => set("secondaryLanguage", e.target.value)}
+              data-testid="select-secondaryLanguage"
+            >
+              <option value="">English only</option>
+              {approvedLangs.map((lang) => (
+                <option key={lang.locale} value={lang.locale}>{lang.label}</option>
+              ))}
+            </select>
+            <p className="field-hint">Shows approved fixed labels under English. Host-written notes stay as you wrote them.</p>
+          </div>
+        )}
       </Group>
       <Group n="02" title={t.maker.sections.welcome}>
         <fieldset className="sm:col-span-2">

@@ -8,6 +8,7 @@ import {
   hostsTable,
   osmPlacesTable,
   ramadanInAmericaTable,
+  translationPacksTable,
 } from "@workspace/db";
 import { getSessionUser } from "../lib/auth";
 import { serializeCard } from "../lib/card-serializer";
@@ -361,6 +362,51 @@ router.get("/history", async (req, res) => {
     items: mapped,
     total: mapped.length,
     disclaimer: "From public records. Verify before citing.",
+  });
+});
+
+router.get("/translations", async (req, res) => {
+  const user = await getSessionUser(req);
+  const rows = await db.select().from(translationPacksTable);
+  const visible = user?.role === "admin" ? rows : rows.filter((r) => r.status === "approved");
+  res.json({
+    languages: visible.map((r) => ({
+      locale: r.locale,
+      label: r.label,
+      dir: r.dir,
+      status: r.status,
+      approvedAt: r.approvedAt ? new Date(r.approvedAt).toISOString() : null,
+    })),
+  });
+});
+
+router.patch("/admin/translations/:locale", async (req, res) => {
+  const user = await getSessionUser(req);
+  if (!user || user.role !== "admin") {
+    res.status(403).json({ error: "Admin access required." });
+    return;
+  }
+  const locale = String(req.params.locale);
+  const status = req.body?.status === "approved" ? "approved" : "review_pending";
+  const [updated] = await db
+    .update(translationPacksTable)
+    .set({
+      status,
+      approvedAt: status === "approved" ? new Date() : null,
+      updatedAt: new Date(),
+    })
+    .where(eq(translationPacksTable.locale, locale))
+    .returning();
+  if (!updated) {
+    res.status(404).json({ error: "Translation pack not found." });
+    return;
+  }
+  res.json({
+    locale: updated.locale,
+    label: updated.label,
+    dir: updated.dir,
+    status: updated.status,
+    approvedAt: updated.approvedAt ? new Date(updated.approvedAt).toISOString() : null,
   });
 });
 
