@@ -65,8 +65,8 @@ export function Shell({ children }: { children: ReactNode }) {
               </ul>
             </nav>
           </div>
-          <nav aria-label={t.nav.menu} className="sm:hidden -mx-4 px-4 pb-2 overflow-x-auto">
-            <ul className="flex gap-1 whitespace-nowrap">
+          <nav aria-label={t.nav.menu} className="sm:hidden -mx-4 px-4 pb-2 min-w-0">
+            <ul className="flex flex-wrap gap-1">
               {NAV.map((n) => (
                 <li key={n.href}>
                   <Link href={n.href} aria-current={loc.startsWith(n.href) ? "page" : undefined}
@@ -77,7 +77,7 @@ export function Shell({ children }: { children: ReactNode }) {
           </nav>
         </div>
       </header>
-      <main id="main" className="flex-1">{children}</main>
+      <main id="main" className="flex-1 min-w-0">{children}</main>
       <Footer />
     </div>
   );
@@ -110,7 +110,7 @@ export function Footer() {
 }
 
 export function Page({ children, className = "" }: { children: ReactNode; className?: string }) {
-  return <div className={`mx-auto max-w-6xl px-4 sm:px-6 py-8 sm:py-12 ${className}`}>{children}</div>;
+  return <div className={`page-container mx-auto max-w-6xl min-w-0 px-4 sm:px-6 py-8 sm:py-12 ${className}`}>{children}</div>;
 }
 
 export function PageHead({ kicker, title, lede }: { kicker: string; title: string; lede?: string }) {
@@ -242,7 +242,7 @@ export function CopyField({ value, label, testId }: { value: string; label: stri
     <div>
       <label className="field-label" htmlFor={testId}>{label}</label>
       <div className="flex gap-2">
-        <input id={testId} readOnly value={value} className="field font-mono text-sm" data-testid={`input-${testId}`} onFocus={(e) => e.currentTarget.select()} />
+        <input id={testId} readOnly value={value} className="field min-w-0 font-mono text-sm" data-testid={`input-${testId}`} onFocus={(e) => e.currentTarget.select()} />
         <button type="button" className="btn btn-outline btn-sm shrink-0" data-testid={`button-copy-${testId}`}
           onClick={() => { navigator.clipboard?.writeText(value).then(() => { setDone(true); setTimeout(() => setDone(false), 1600); }); }}>
           {done ? <Check size={15} /> : <Copy size={15} />}{done ? t.common.copied : t.common.copy}
@@ -268,7 +268,7 @@ function Row({ label, label2, dir, lang, value, testId }: { label: string; label
 function AccessRow({ label, label2, dir, lang, value, testId }: { label: string; label2?: string; dir?: "ltr" | "rtl"; lang?: string; value: AccessibilityValue; testId: string }) {
   const ok = value === "confirmed";
   return (
-    <li className="flex items-center justify-between gap-3 py-2 border-b border-dotted border-[hsl(var(--rule))] last:border-0">
+    <li className="flex items-center justify-between gap-3 py-2 border-b border-dotted border-[hsl(var(--rule))] last:border-0 max-[320px]:flex-wrap">
       <span className="font-medium">
         {label}
         {label2 && <span lang={lang} dir={dir} className="block text-xs font-normal text-[hsl(var(--muted-foreground))]">{label2}</span>}
@@ -307,17 +307,17 @@ export function WelcomeCardView({ card, compact = false }: { card: WelcomeCard; 
   const tz = card.timezone;
   const bi = useApprovedBilingualPack((card as WelcomeCard & { secondaryLanguage?: string | null }).secondaryLanguage);
   return (
-    <article className="paper-card relative overflow-hidden" data-testid={`card-welcome-${card.slug}`}>
+    <article className="paper-card min-w-0 relative overflow-hidden" data-testid={`card-welcome-${card.slug}`}>
       {card.isDemo && <SampleBand />}
       {!card.isDemo && <CardStatusText card={card} className="px-5 pt-4 sm:px-8" />}
-      <div className="p-5 sm:p-8 relative">
+      <div className="welcome-card-content min-w-0 p-5 sm:p-8 relative">
         <div className="card-notice-band" data-testid="card-notice-band">
           <span>{[card.city, card.region].filter(Boolean).join(", ") || "United States"}</span>
           <span>{fmtShortDate(card.startsAt, tz)}</span>
           <span>{typeLabel(card.gatheringType)}</span>
         </div>
         <CardSeal className="mt-6 text-[hsl(var(--verdigris))]" />
-        <h2 className="font-display mt-4 text-3xl sm:text-[2.6rem] font-semibold leading-[1.05] text-balance" data-testid="text-card-title">{isBlank(card.title) ? t.common.notYetConfirmed : card.title}</h2>
+        <h2 className="font-display mt-4 text-3xl sm:text-[2.6rem] max-[320px]:text-2xl font-semibold leading-[1.05] text-balance" data-testid="text-card-title">{isBlank(card.title) ? t.common.notYetConfirmed : card.title}</h2>
         <p className="mt-2 text-[hsl(var(--muted-foreground))]">{t.card.hostedBy} <span className="font-semibold text-[hsl(var(--ink))]" data-testid="text-card-host">{orNYC(card.hostOrganization)}</span></p>
 
         <div className="mt-6 grid sm:grid-cols-2 gap-4 rule-double pt-5">

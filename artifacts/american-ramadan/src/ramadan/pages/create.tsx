@@ -90,9 +90,9 @@ export default function CreatePage() {
     <Shell>
       <Page>
         <PageHead kicker={t.maker.kicker} title={t.maker.title} lede={t.maker.lede} />
-        <div className="grid lg:grid-cols-[1fr_1fr] gap-8 items-start">
-          <div>
-            <div className="flex items-center justify-between mb-4 text-sm">
+        <div className="grid min-w-0 lg:grid-cols-[1fr_1fr] gap-8 items-start">
+          <div className="min-w-0">
+            <div className="flex flex-wrap items-center justify-between mb-4 text-sm">
               <p role="status" className="flex items-center gap-1.5 text-[hsl(var(--verdigris))]" data-testid="status-draft">
                 {savedAt && <><Check size={15} aria-hidden />{t.maker.draftSaved}</>}
               </p>
@@ -138,7 +138,7 @@ export default function CreatePage() {
               </div>
             </div>
           </div>
-          <aside className="lg:sticky lg:top-24" aria-label={t.maker.preview}>
+          <aside className="min-w-0 lg:sticky lg:top-24" aria-label={t.maker.preview}>
             <p className="kicker mb-3">{t.maker.preview}</p>
             <div
               className="lg:max-h-[calc(100dvh-8rem)] lg:overflow-auto rounded"

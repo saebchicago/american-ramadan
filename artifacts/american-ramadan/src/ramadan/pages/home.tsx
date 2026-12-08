@@ -11,7 +11,7 @@ export default function HomePage() {
         <Page className="!py-5 sm:!py-8">
           <div className="max-w-3xl mx-auto">
             <h1
-              className="font-display text-[2.55rem] leading-[1.02] sm:text-6xl font-semibold text-balance reveal reveal-1"
+              className="home-headline font-display text-[2.55rem] leading-[1.02] sm:text-6xl font-semibold text-balance reveal reveal-1"
               data-testid="text-headline"
             >
               {t.home.headline}

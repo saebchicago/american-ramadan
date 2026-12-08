@@ -396,14 +396,14 @@ export default function CardPage() {
   return (
     <Shell>
       <Page>
-        <div className="max-w-4xl mx-auto">
+        <div className="max-w-4xl min-w-0 mx-auto">
           <div className="reveal">
             <WelcomeCardView card={full} compact />
           </div>
 
           <section className="paper-card p-4 sm:p-5 mt-5 reveal reveal-1" aria-labelledby="share-actions">
             <h2 id="share-actions" className="font-display text-xl font-semibold">Share this card</h2>
-            <div className="mt-3 grid grid-cols-2 sm:grid-cols-3 gap-2">
+            <div className="mt-3 grid grid-cols-2 max-[320px]:grid-cols-1 sm:grid-cols-3 gap-2">
               <button type="button" className="btn btn-primary w-full" onClick={copyWhatsapp} data-testid="button-copy-whatsapp">
                 <MessageCircle size={16} aria-hidden />Copy for WhatsApp
               </button>

@@ -173,7 +173,7 @@ export function CardForm({ value, onChange }: { value: CardFormState; onChange: 
     </div>
   );
   const access = (k: "accessibilityStepFree" | "accessibilityRestroom" | "accessibilitySeating", label: string) => (
-    <label className="flex items-center justify-between gap-3 p-3 rounded border border-[hsl(var(--rule))] cursor-pointer hover:bg-[hsl(var(--paper))] transition-colors">
+    <label className="flex items-center justify-between gap-3 p-3 rounded border border-[hsl(var(--rule))] cursor-pointer hover:bg-[hsl(var(--paper))] transition-colors max-[320px]:flex-wrap">
       <span className="font-medium">{label}<span className="text-sm font-normal text-[hsl(var(--muted-foreground))]"> (Optional)</span></span>
       <span className="flex items-center gap-2 text-sm">
         <span className="text-[hsl(var(--muted-foreground))]">{value[k] === "confirmed" ? t.common.confirmed : t.common.notYetConfirmed}</span>
