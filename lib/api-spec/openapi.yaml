@@ -877,6 +877,7 @@ components:
         entranceNote: { type: ["string", "null"] }
         comingAloneNote: { type: ["string", "null"] }
         welcomeContactRole: { type: ["string", "null"] }
+        helpNeeded: { type: ["string", "null"] }
         dressNote: { type: ["string", "null"] }
         childrenPolicy: { type: ["string", "null"] }
         accessibilityStepFree:
@@ -947,6 +948,7 @@ components:
         entranceNote: { type: ["string", "null"] }
         comingAloneNote: { type: ["string", "null"] }
         welcomeContactRole: { type: ["string", "null"] }
+        helpNeeded: { type: ["string", "null"] }
         dressNote: { type: ["string", "null"] }
         childrenPolicy: { type: ["string", "null"] }
         accessibilityStepFree:
@@ -993,6 +995,7 @@ components:
         entranceNote: { type: ["string", "null"] }
         comingAloneNote: { type: ["string", "null"] }
         welcomeContactRole: { type: ["string", "null"] }
+        helpNeeded: { type: ["string", "null"] }
         dressNote: { type: ["string", "null"] }
         childrenPolicy: { type: ["string", "null"] }
         accessibilityStepFree:

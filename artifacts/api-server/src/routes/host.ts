@@ -150,6 +150,7 @@ router.patch("/host/cards/:id", async (req, res) => {
   if (data.entranceNote !== undefined) updatePayload.entranceNote = data.entranceNote;
   if (data.comingAloneNote !== undefined) updatePayload.comingAloneNote = data.comingAloneNote;
   if (data.welcomeContactRole !== undefined) updatePayload.welcomeContactRole = data.welcomeContactRole;
+  if (data.helpNeeded !== undefined) updatePayload.helpNeeded = data.helpNeeded;
   if (data.dressNote !== undefined) updatePayload.dressNote = data.dressNote;
   if (data.childrenPolicy !== undefined) updatePayload.childrenPolicy = data.childrenPolicy;
   if (data.accessibilityStepFree !== undefined) updatePayload.accessibilityStepFree = data.accessibilityStepFree;

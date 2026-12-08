@@ -53,6 +53,7 @@ function makeCard(overrides: Partial<Card> = {}): Card {
     entranceNote: "Main glass doors.",
     comingAloneNote: "Greeters stand by the entrance.",
     welcomeContactRole: "Welcome Desk Volunteer",
+    helpNeeded: null,
     dressNote: "Casual modest attire.",
     childrenPolicy: "children_welcome",
     accessibilityStepFree: "confirmed",

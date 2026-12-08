@@ -237,6 +237,7 @@ router.post("/cards", cardCreateRateLimiter, async (req, res) => {
       entranceNote: data.entranceNote || null,
       comingAloneNote: data.comingAloneNote || null,
       welcomeContactRole: data.welcomeContactRole || null,
+      helpNeeded: data.helpNeeded || null,
       dressNote: data.dressNote || null,
       childrenPolicy: data.childrenPolicy || null,
       accessibilityStepFree: data.accessibilityStepFree || "not_yet_confirmed",

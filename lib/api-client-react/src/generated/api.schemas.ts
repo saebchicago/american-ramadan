@@ -111,6 +111,8 @@ export interface WelcomeCard {
   /** @nullable */
   welcomeContactRole?: string | null;
   /** @nullable */
+  helpNeeded?: string | null;
+  /** @nullable */
   dressNote?: string | null;
   /** @nullable */
   childrenPolicy?: string | null;
@@ -191,6 +193,8 @@ export interface CardInput {
   /** @nullable */
   welcomeContactRole?: string | null;
   /** @nullable */
+  helpNeeded?: string | null;
+  /** @nullable */
   dressNote?: string | null;
   /** @nullable */
   childrenPolicy?: string | null;
@@ -251,6 +255,8 @@ export interface CardUpdate {
   comingAloneNote?: string | null;
   /** @nullable */
   welcomeContactRole?: string | null;
+  /** @nullable */
+  helpNeeded?: string | null;
   /** @nullable */
   dressNote?: string | null;
   /** @nullable */

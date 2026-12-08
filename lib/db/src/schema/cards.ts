@@ -47,6 +47,7 @@ export const cardsTable = pgTable("cards", {
   entranceNote: text("entrance_note"),
   comingAloneNote: text("coming_alone_note"),
   welcomeContactRole: text("welcome_contact_role"),
+  helpNeeded: text("help_needed"),
   dressNote: text("dress_note"),
   childrenPolicy: text("children_policy"),
   accessibilityStepFree: text("accessibility_step_free").notNull().default("not_yet_confirmed"),

@@ -27,6 +27,7 @@ export interface CardFormState {
   entranceNote: string;
   comingAloneNote: string;
   welcomeContactRole: string;
+  helpNeeded: string;
   dressNote: string;
   childrenPolicy: string;
   accessibilityStepFree: AccessibilityValue;
@@ -46,7 +47,7 @@ const localTz = () => {
 export const emptyForm = (): CardFormState => ({
   gatheringType: "iftar", title: "", hostOrganization: "", startsAt: "", endsAt: "", timezone: localTz(), recurrenceOption: "one_time",
   venueType: "public_venue", venueName: "", publicAddress: "", city: "", region: "", postalCode: "", whoIsWelcome: ["everyone"], registrationType: "none", registrationUrl: "",
-  requestsEnabled: false, costType: "free", costNote: "", arrivalNote: "", entranceNote: "", comingAloneNote: "", welcomeContactRole: "", dressNote: "",
+  requestsEnabled: false, costType: "free", costNote: "", arrivalNote: "", entranceNote: "", comingAloneNote: "", welcomeContactRole: "", helpNeeded: "", dressNote: "",
   childrenPolicy: "unknown", accessibilityStepFree: "not_yet_confirmed", accessibilityRestroom: "not_yet_confirmed", accessibilitySeating: "not_yet_confirmed",
   foodDietaryNote: "", languages: "English", secondaryLanguage: "", parkingTransitNote: "", publicContactChannel: "",
 });
@@ -67,7 +68,7 @@ export function fromCard(c: WelcomeCard): CardFormState {
     timezone: c.timezone, recurrenceOption: c.recurrenceOption, venueType: c.venueType, venueName: c.venueName, publicAddress: c.publicAddress, city: c.city ?? "", region: c.region ?? "",
     postalCode: c.postalCode ?? "", whoIsWelcome: c.whoIsWelcome, registrationType: c.registrationType, registrationUrl: c.registrationUrl ?? "", requestsEnabled: c.requestsEnabled,
     costType: c.costType, costNote: c.costNote ?? "", arrivalNote: c.arrivalNote ?? "", entranceNote: c.entranceNote ?? "", comingAloneNote: c.comingAloneNote ?? "",
-    welcomeContactRole: c.welcomeContactRole ?? "", dressNote: c.dressNote ?? "", childrenPolicy: c.childrenPolicy ?? "unknown",
+    welcomeContactRole: c.welcomeContactRole ?? "", helpNeeded: c.helpNeeded ?? "", dressNote: c.dressNote ?? "", childrenPolicy: c.childrenPolicy ?? "unknown",
     accessibilityStepFree: c.accessibilityStepFree, accessibilityRestroom: c.accessibilityRestroom, accessibilitySeating: c.accessibilitySeating,
     foodDietaryNote: c.foodDietaryNote ?? "", languages: c.languages.join(", "), secondaryLanguage: (c as WelcomeCard & { secondaryLanguage?: string | null }).secondaryLanguage ?? "", parkingTransitNote: c.parkingTransitNote ?? "", publicContactChannel: c.publicContactChannel ?? "",
   };
@@ -80,7 +81,7 @@ export function toInput(f: CardFormState): CardInput & { venueType: NonNullable<
     timezone: f.timezone, recurrenceOption: f.recurrenceOption, venueType: f.venueType, venueName: f.venueName.trim(), publicAddress: f.publicAddress.trim(), city: n(f.city), region: n(f.region),
     postalCode: n(f.postalCode), whoIsWelcome: f.whoIsWelcome, registrationType: f.registrationType, registrationUrl: n(f.registrationUrl), requestsEnabled: f.requestsEnabled,
     costType: f.costType, costNote: n(f.costNote), arrivalNote: n(f.arrivalNote), entranceNote: n(f.entranceNote), comingAloneNote: n(f.comingAloneNote),
-    welcomeContactRole: n(f.welcomeContactRole), dressNote: n(f.dressNote), childrenPolicy: f.childrenPolicy === "unknown" ? null : f.childrenPolicy,
+    welcomeContactRole: n(f.welcomeContactRole), helpNeeded: n(f.helpNeeded), dressNote: n(f.dressNote), childrenPolicy: f.childrenPolicy === "unknown" ? null : f.childrenPolicy,
     accessibilityStepFree: f.accessibilityStepFree, accessibilityRestroom: f.accessibilityRestroom, accessibilitySeating: f.accessibilitySeating,
     foodDietaryNote: n(f.foodDietaryNote), languages: f.languages.split(",").map((s) => s.trim()).filter(Boolean), secondaryLanguage: n(f.secondaryLanguage), parkingTransitNote: n(f.parkingTransitNote),
     publicContactChannel: n(f.publicContactChannel), country: "US", locale: "en",
@@ -228,6 +229,7 @@ export function CardForm({ value, onChange }: { value: CardFormState; onChange: 
       </Group>
       <Group n="04" title={t.maker.sections.help}>
         {txt("welcomeContactRole", f.welcomeContactRole, { full: true, hint: f.welcomeContactHint })}
+        {txt("helpNeeded", "Help needed (optional)", { full: true })}
         {txt("publicContactChannel", f.publicContactChannel, { full: true })}
       </Group>
       <Group n="05" title={t.maker.sections.access}>

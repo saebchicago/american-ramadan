@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { Link, useParams } from "wouter";
-import { CalendarPlus, Download, ExternalLink, Flag, Printer, QrCode, Bookmark, BookmarkCheck, Send, UserPlus } from "lucide-react";
+import { CalendarPlus, Download, ExternalLink, Flag, Printer, QrCode, Bookmark, BookmarkCheck, Send, UserPlus, MessageCircle } from "lucide-react";
 import {
   useGetCard, getGetCardQueryKey, useRecordCardEvent, useCreateInvite, useCreatePlaceRequest, useListGuides, getListGuidesQueryKey,
   useGetIftarTime, getGetIftarTimeQueryKey, useListNearbyCauses, getListNearbyCausesQueryKey, type WelcomeCard,
@@ -10,6 +10,8 @@ import { R, useJsonLd, usePlan, newIdempotencyKey, apiErrorMessage, cardLocalDat
 import { Shell, Page, WelcomeCardView, ErrorState, CardSkeleton, EmptyState, CopyField, Kicker } from "../components";
 import { NearYouInHistory } from "./history";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from "@/components/ui/dialog";
+import { useToast } from "@/hooks/use-toast";
+import { buildWhatsAppMessage } from "../share-message";
 
 function RequestDialog({ card, open, onOpenChange }: { card: WelcomeCard; open: boolean; onOpenChange: (o: boolean) => void }) {
   const [name, setName] = useState("");
@@ -177,6 +179,7 @@ export default function CardPage() {
     if (card && viewed.current !== card.id) { viewed.current = card.id; evRef.current({ id: card.id, data: { eventType: "view" } }); }
   }, [card]);
   const plan = usePlan();
+  const { toast } = useToast();
   const [reqOpen, setReqOpen] = useState(false);
   const [reportOpen, setReportOpen] = useState(false);
   const needIftar = !!card && !card.iftarTime && card.lat != null && card.lon != null;
@@ -191,6 +194,32 @@ export default function CardPage() {
   const saved = plan.get(card.slug)?.savedAt;
   const record = (eventType: "share" | "calendar_add" | "invite_created") => evRef.current({ id: card.id, data: { eventType } });
   const link = window.location.href;
+  const whatsappText = buildWhatsAppMessage(card, link, t.card.who);
+  const copyWhatsapp = async () => {
+    try {
+      if (navigator.clipboard?.writeText) {
+        await navigator.clipboard.writeText(whatsappText);
+      } else {
+        throw new Error("Clipboard API unavailable");
+      }
+    } catch {
+      const input = document.createElement("textarea");
+      input.value = whatsappText;
+      input.setAttribute("readonly", "");
+      input.style.position = "fixed";
+      input.style.opacity = "0";
+      document.body.appendChild(input);
+      input.select();
+      const copied = document.execCommand("copy");
+      input.remove();
+      if (!copied) {
+        toast({ title: t.common.errorTitle, variant: "destructive" });
+        return;
+      }
+    }
+    toast({ title: "Copied" });
+    record("share");
+  };
 
   return (
     <Shell>
@@ -217,6 +246,14 @@ export default function CardPage() {
                 <Link href={R(`/c/${card.slug}/door-sign`)} className="btn btn-ghost btn-sm border border-[hsl(var(--rule))]" data-testid="link-door-sign"><QrCode size={15} aria-hidden />{t.card.doorSign}</Link>
               </div>
               <div className="mt-4" onCopy={() => record("share")}><CopyField label={t.card.copyLink} value={link} testId="card-link" /></div>
+              <div className="grid sm:grid-cols-2 gap-2.5 mt-3">
+                <button type="button" className="btn btn-outline w-full" onClick={copyWhatsapp} data-testid="button-copy-whatsapp">
+                  <MessageCircle size={16} aria-hidden />Copy WhatsApp text
+                </button>
+                <a className="btn btn-outline w-full" href={`https://wa.me/?text=${encodeURIComponent(whatsappText)}`} target="_blank" rel="noopener noreferrer" onClick={() => record("share")} data-testid="link-open-whatsapp">
+                  Open in WhatsApp
+                </a>
+              </div>
             </section>
 
             <section className="paper-card p-5 sm:p-6" aria-labelledby="share">

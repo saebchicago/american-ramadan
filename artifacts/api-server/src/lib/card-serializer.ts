@@ -98,6 +98,7 @@ export async function serializeCard(
     entranceNote: card.entranceNote,
     comingAloneNote: card.comingAloneNote,
     welcomeContactRole: card.welcomeContactRole,
+    helpNeeded: card.helpNeeded,
     dressNote: card.dressNote,
     childrenPolicy: card.childrenPolicy,
     accessibilityStepFree: card.accessibilityStepFree as "confirmed" | "not_yet_confirmed",
