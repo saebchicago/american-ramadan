@@ -1,0 +1,343 @@
+import { Router, type IRouter } from "express";
+import { eq, or, sql } from "drizzle-orm";
+import { db, cardsTable, cardEventsTable } from "@workspace/db";
+import {
+  CreateCardBody,
+  RecordCardEventBody,
+} from "@workspace/api-zod";
+import { getSessionUser } from "../lib/auth";
+import { getCardCountsMap, serializeCard } from "../lib/card-serializer";
+import { geocodeAddressWithCensus, lookupCityCentroid, lookupZipCentroid } from "../lib/geocode";
+import { generateCardIcs } from "../lib/ics";
+import { generateQrSvg } from "../lib/qr";
+import { renderShareImagePng } from "../lib/share-image";
+import { deriveTrustStatus, haversineMiles, slugify } from "../lib/trust";
+
+const router: IRouter = Router();
+
+const UUID_REGEX = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+async function findCardByIdOrSlug(idOrSlug: string) {
+  const whereClause = UUID_REGEX.test(idOrSlug)
+    ? or(eq(cardsTable.id, idOrSlug), eq(cardsTable.slug, idOrSlug))
+    : eq(cardsTable.slug, idOrSlug);
+
+  const [card] = await db.select().from(cardsTable).where(whereClause).limit(1);
+  return card ?? null;
+}
+
+router.get("/cards", async (req, res) => {
+  const near = typeof req.query.near === "string" ? req.query.near : undefined;
+  const radius = req.query.radius ? Number(req.query.radius) : 50;
+  const zip = typeof req.query.zip === "string" ? req.query.zip.trim() : undefined;
+  const city = typeof req.query.city === "string" ? req.query.city.trim() : undefined;
+  const from = typeof req.query.from === "string" ? req.query.from : undefined;
+  const to = typeof req.query.to === "string" ? req.query.to : undefined;
+  const type = typeof req.query.type === "string" ? req.query.type : undefined;
+  const newcomers = req.query.newcomers === "true";
+  const allFaiths = req.query.all_faiths === "true";
+  const free = req.query.free === "true";
+  const noRegistration = req.query.no_registration === "true";
+  const stepFree = req.query.step_free === "true";
+  const language = typeof req.query.language === "string" ? req.query.language.trim().toLowerCase() : undefined;
+  const includeSample = req.query.include_sample !== "false";
+
+  let searchCenter: {
+    lat: number;
+    lon: number;
+    label: string;
+    city: string | null;
+    region: string | null;
+    postalCode: string | null;
+    source: string;
+  } | null = null;
+
+  if (near) {
+    const [latStr, lonStr] = near.split(",");
+    const lat = Number(latStr);
+    const lon = Number(lonStr);
+    if (!Number.isNaN(lat) && !Number.isNaN(lon)) {
+      searchCenter = {
+        lat,
+        lon,
+        label: "Your location",
+        city: null,
+        region: null,
+        postalCode: null,
+        source: "Device location",
+      };
+    }
+  } else if (zip) {
+    searchCenter = lookupZipCentroid(zip) || (await geocodeAddressWithCensus(zip));
+  } else if (city) {
+    searchCenter = lookupCityCentroid(city) || (await geocodeAddressWithCensus(city));
+  }
+
+  const allCards = await db.select().from(cardsTable);
+
+  const filtered = allCards.filter((card) => {
+    if (card.status === "draft") return false;
+    if (!includeSample && card.isDemo) return false;
+    if (type && type !== "all" && card.gatheringType !== type) return false;
+    if (newcomers && !(card.whoIsWelcome ?? []).some((w) => w === "newcomers" || w === "converts")) return false;
+    if (allFaiths && !(card.whoIsWelcome ?? []).some((w) => w === "everyone" || w === "all_faiths")) return false;
+    if (free && card.costType !== "free") return false;
+    if (noRegistration && card.registrationType !== "none") return false;
+    if (stepFree && card.accessibilityStepFree !== "confirmed") return false;
+    if (
+      language &&
+      !(card.languages ?? []).some((l) => l.toLowerCase().includes(language))
+    ) {
+      return false;
+    }
+    if (from) {
+      const fromMs = new Date(from).getTime();
+      if (!Number.isNaN(fromMs) && new Date(card.startsAt).getTime() < fromMs) return false;
+    }
+    if (to) {
+      const toMs = new Date(to).getTime();
+      if (!Number.isNaN(toMs) && new Date(card.startsAt).getTime() > toMs) return false;
+    }
+    return true;
+  });
+
+  const withDistances = filtered
+    .map((card) => {
+      let distanceMiles: number | null = null;
+      if (searchCenter && card.lat !== null && card.lon !== null) {
+        distanceMiles = Math.round(
+          haversineMiles(searchCenter.lat, searchCenter.lon, card.lat, card.lon) * 10,
+        ) / 10;
+      }
+      return { card, distanceMiles };
+    })
+    .filter((entry) => {
+      if (searchCenter && entry.distanceMiles !== null && !Number.isNaN(radius) && radius > 0) {
+        return entry.distanceMiles <= radius;
+      }
+      if (city && !searchCenter) {
+        const q = city.toLowerCase();
+        return (
+          (entry.card.city || "").toLowerCase().includes(q) ||
+          entry.card.publicAddress.toLowerCase().includes(q)
+        );
+      }
+      return true;
+    })
+    .sort((a, b) => {
+      if (a.distanceMiles !== null && b.distanceMiles !== null) {
+        return a.distanceMiles - b.distanceMiles;
+      }
+      return new Date(a.card.startsAt).getTime() - new Date(b.card.startsAt).getTime();
+    });
+
+  const countsMap = await getCardCountsMap(withDistances.map((e) => e.card.id));
+
+  const serialized = await Promise.all(
+    withDistances.map((entry) =>
+      serializeCard(entry.card, {
+        distanceMiles: entry.distanceMiles,
+        includeIftar: true,
+        counts: countsMap.get(entry.card.id),
+      }),
+    ),
+  );
+
+  res.json({
+    cards: serialized,
+    total: serialized.length,
+    searchCenter,
+  });
+});
+
+router.post("/cards", async (req, res) => {
+  const parsed = CreateCardBody.safeParse(req.body);
+  if (!parsed.success) {
+    res.status(400).json({ error: "Please check the required Welcome Card fields." });
+    return;
+  }
+
+  const data = parsed.data;
+  const user = await getSessionUser(req);
+
+  const shouldPublish = Boolean(data.publish) && Boolean(user);
+  if (data.publish && !user) {
+    res.status(401).json({ error: "Sign in or create a host account to publish your Welcome Card." });
+    return;
+  }
+
+  let lat = data.lat ?? null;
+  let lon = data.lon ?? null;
+  let city = data.city ?? null;
+  let region = data.region ?? null;
+  let postalCode = data.postalCode ?? null;
+
+  if (lat === null || lon === null) {
+    const geo =
+      (postalCode ? lookupZipCentroid(postalCode) : null) ||
+      (await geocodeAddressWithCensus(data.publicAddress));
+    if (geo) {
+      lat = geo.lat;
+      lon = geo.lon;
+      city = city || geo.city;
+      region = region || geo.region;
+      postalCode = postalCode || geo.postalCode;
+    }
+  }
+
+  const slug = `${slugify(data.title)}-${Math.random().toString(36).slice(2, 7)}`;
+  const now = new Date();
+
+  const [created] = await db
+    .insert(cardsTable)
+    .values({
+      slug,
+      hostId: user ? user.hostId : null,
+      gatheringType: data.gatheringType,
+      title: data.title.trim(),
+      hostOrganization: data.hostOrganization.trim(),
+      startsAt: new Date(data.startsAt),
+      endsAt: data.endsAt ? new Date(data.endsAt) : null,
+      timezone: data.timezone || "America/Detroit",
+      recurrenceOption: data.recurrenceOption || "none",
+      venueName: data.venueName.trim(),
+      publicAddress: data.publicAddress.trim(),
+      city,
+      region,
+      postalCode,
+      country: data.country || "US",
+      locale: data.locale || "en-US",
+      lat,
+      lon,
+      whoIsWelcome: data.whoIsWelcome ?? [],
+      registrationType: data.registrationType || "none",
+      registrationUrl: data.registrationUrl || null,
+      requestsEnabled:
+        Boolean(data.requestsEnabled) ||
+        data.registrationType === "requests" ||
+        data.registrationType === "request_a_place",
+      costType: data.costType || "free",
+      costNote: data.costNote || null,
+      arrivalNote: data.arrivalNote || null,
+      entranceNote: data.entranceNote || null,
+      comingAloneNote: data.comingAloneNote || null,
+      welcomeContactRole: data.welcomeContactRole || null,
+      dressNote: data.dressNote || null,
+      childrenPolicy: data.childrenPolicy || null,
+      accessibilityStepFree: data.accessibilityStepFree || "not_yet_confirmed",
+      accessibilityRestroom: data.accessibilityRestroom || "not_yet_confirmed",
+      accessibilitySeating: data.accessibilitySeating || "not_yet_confirmed",
+      foodDietaryNote: data.foodDietaryNote || null,
+      languages: data.languages ?? [],
+      parkingTransitNote: data.parkingTransitNote || null,
+      publicContactChannel: data.publicContactChannel || null,
+      status: shouldPublish ? "published" : "draft",
+      isDemo: false,
+      confirmedAt: shouldPublish ? now : null,
+    })
+    .returning();
+
+  const serialized = await serializeCard(created, { includeIftar: true });
+  res.status(201).json(serialized);
+});
+
+router.get("/cards/:idOrSlug", async (req, res) => {
+  const card = await findCardByIdOrSlug(req.params.idOrSlug);
+  if (!card) {
+    res.status(404).json({ error: "Welcome Card not found." });
+    return;
+  }
+
+  const countsMap = await getCardCountsMap([card.id]);
+  const serialized = await serializeCard(card, {
+    includeIftar: true,
+    counts: countsMap.get(card.id),
+  });
+  res.json(serialized);
+});
+
+router.get("/cards/:idOrSlug/ics", async (req, res) => {
+  const card = await findCardByIdOrSlug(req.params.idOrSlug);
+  if (!card) {
+    res.status(404).json({ error: "Welcome Card not found." });
+    return;
+  }
+
+  const baseUrl = `${req.protocol}://${req.get("host")}`;
+  const ics = generateCardIcs(card, baseUrl);
+  res.setHeader("Content-Type", "text/calendar; charset=utf-8");
+  res.setHeader("Content-Disposition", `attachment; filename="${card.slug}.ics"`);
+  res.send(ics);
+});
+
+router.get("/cards/:idOrSlug/image", async (req, res) => {
+  const card = await findCardByIdOrSlug(req.params.idOrSlug);
+  if (!card) {
+    res.status(404).json({ error: "Welcome Card not found." });
+    return;
+  }
+
+  const format = req.query.format === "og" ? "og" : "social";
+  try {
+    const png = renderShareImagePng(card, format);
+    res.setHeader("Content-Type", "image/png");
+    res.setHeader("Cache-Control", "public, max-age=300");
+    res.setHeader("Content-Disposition", `inline; filename="${card.slug}-${format}.png"`);
+    res.send(png);
+  } catch (err) {
+    req.log.error({ err, slug: card.slug }, "Failed to render share image");
+    res.status(500).json({ error: "Failed to generate share image." });
+  }
+});
+
+router.get("/cards/:idOrSlug/qr", async (req, res) => {
+  const card = await findCardByIdOrSlug(req.params.idOrSlug);
+  if (!card) {
+    res.status(404).json({ error: "Welcome Card not found." });
+    return;
+  }
+
+  const baseUrl = `${req.protocol}://${req.get("host")}`;
+  const targetUrl = `${baseUrl}/ramadan/c/${card.slug}`;
+  const svg = await generateQrSvg(targetUrl);
+  res.setHeader("Content-Type", "image/svg+xml; charset=utf-8");
+  res.setHeader("Cache-Control", "public, max-age=3600");
+  res.send(svg);
+});
+
+router.post("/cards/:id/events", async (req, res) => {
+  const parsed = RecordCardEventBody.safeParse(req.body);
+  if (!parsed.success) {
+    res.status(400).json({ error: "Invalid event type." });
+    return;
+  }
+
+  const card = await findCardByIdOrSlug(req.params.id);
+  if (!card) {
+    res.status(404).json({ error: "Welcome Card not found." });
+    return;
+  }
+
+  const today = new Date().toISOString().slice(0, 10);
+  await db
+    .insert(cardEventsTable)
+    .values({
+      cardId: card.id,
+      eventType: parsed.data.eventType,
+      eventDate: today,
+      count: 1,
+    })
+    .onConflictDoUpdate({
+      target: [cardEventsTable.cardId, cardEventsTable.eventType, cardEventsTable.eventDate],
+      set: {
+        count: sql`${cardEventsTable.count} + 1`,
+      },
+    });
+
+  const countsMap = await getCardCountsMap([card.id]);
+  const trust = deriveTrustStatus(card);
+  req.log.debug({ cardId: card.id, eventType: parsed.data.eventType, trust }, "Recorded aggregate card event");
+  res.json(countsMap.get(card.id) || { views: 0, shares: 0, calendarAdds: 0, invitesCreated: 0 });
+});
+
+export default router;

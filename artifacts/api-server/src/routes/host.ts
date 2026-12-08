@@ -1,0 +1,503 @@
+import { Router, type IRouter } from "express";
+import { and, desc, eq } from "drizzle-orm";
+import {
+  db,
+  cardsTable,
+  cardSeriesTable,
+  firstTimeGuidesTable,
+  requestsTable,
+} from "@workspace/db";
+import {
+  CreateCardSeriesBody,
+  RunIntakeAssistBody,
+  UpdateGuideStatusBody,
+  UpdateHostCardBody,
+  UpdateHostRequestStatusBody,
+  UpdateSeriesNightsBody,
+} from "@workspace/api-zod";
+import { getSessionUser } from "../lib/auth";
+import { getCardCountsMap, serializeCard } from "../lib/card-serializer";
+import { isIntakeAssistEnabled, parseFlyerText } from "../lib/intake-assist";
+import { KEY_CONFIRMATION_FIELDS, slugify } from "../lib/trust";
+
+const router: IRouter = Router();
+
+router.get("/host/cards", async (req, res) => {
+  const user = await getSessionUser(req);
+  if (!user) {
+    res.status(401).json({ error: "Please sign in to access the Host Dashboard." });
+    return;
+  }
+
+  const cards = await db
+    .select()
+    .from(cardsTable)
+    .where(eq(cardsTable.hostId, user.hostId))
+    .orderBy(desc(cardsTable.updatedAt));
+
+  const series = await db
+    .select()
+    .from(cardSeriesTable)
+    .where(eq(cardSeriesTable.hostId, user.hostId))
+    .orderBy(desc(cardSeriesTable.createdAt));
+
+  const guides =
+    user.role === "admin"
+      ? await db.select().from(firstTimeGuidesTable)
+      : (await db.select().from(firstTimeGuidesTable)).filter((g) => g.status === "approved");
+
+  const countsMap = await getCardCountsMap(cards.map((c) => c.id));
+  const serializedCards = await Promise.all(
+    cards.map((c) =>
+      serializeCard(c, {
+        hostSlug: user.hostSlug,
+        includeIftar: false,
+        counts: countsMap.get(c.id),
+      }),
+    ),
+  );
+
+  res.json({
+    host: user,
+    cards: serializedCards,
+    series: series.map((s) => ({
+      id: s.id,
+      hostId: s.hostId,
+      title: s.title,
+      recurrencePattern: s.recurrencePattern,
+      startDate: s.startDate,
+      endDate: s.endDate,
+      timezone: s.timezone,
+      nightOverrides: s.nightOverrides ?? {},
+    })),
+    guides: guides.map((g) => ({
+      slug: g.slug,
+      title: g.title,
+      summary: g.summary,
+      bodyMarkdown: g.bodyMarkdown,
+      status: g.status,
+      approvedAt: g.approvedAt ? new Date(g.approvedAt).toISOString() : null,
+      updatedAt: new Date(g.updatedAt).toISOString(),
+    })),
+    intakeAssistEnabled: isIntakeAssistEnabled(),
+  });
+});
+
+router.patch("/host/cards/:id", async (req, res) => {
+  const user = await getSessionUser(req);
+  if (!user) {
+    res.status(401).json({ error: "Sign in required." });
+    return;
+  }
+
+  const parsed = UpdateHostCardBody.safeParse(req.body);
+  if (!parsed.success) {
+    res.status(400).json({ error: "Invalid card update payload." });
+    return;
+  }
+
+  const [existing] = await db
+    .select()
+    .from(cardsTable)
+    .where(and(eq(cardsTable.id, req.params.id), eq(cardsTable.hostId, user.hostId)))
+    .limit(1);
+
+  if (!existing) {
+    res.status(404).json({ error: "Card not found or not owned by your host account." });
+    return;
+  }
+
+  const data = parsed.data;
+  const keyFieldChanged = KEY_CONFIRMATION_FIELDS.some((key) => {
+    const incoming = data[key as keyof typeof data];
+    if (incoming === undefined) return false;
+    const current = existing[key as keyof typeof existing];
+    return JSON.stringify(incoming) !== JSON.stringify(current);
+  });
+
+  const updatePayload: Record<string, unknown> = {
+    updatedAt: new Date(),
+  };
+
+  if (data.gatheringType !== undefined) updatePayload.gatheringType = data.gatheringType;
+  if (data.title !== undefined) updatePayload.title = data.title.trim();
+  if (data.hostOrganization !== undefined) updatePayload.hostOrganization = data.hostOrganization.trim();
+  if (data.startsAt !== undefined) updatePayload.startsAt = new Date(data.startsAt);
+  if (data.endsAt !== undefined) updatePayload.endsAt = data.endsAt ? new Date(data.endsAt) : null;
+  if (data.timezone !== undefined) updatePayload.timezone = data.timezone;
+  if (data.recurrenceOption !== undefined) updatePayload.recurrenceOption = data.recurrenceOption;
+  if (data.venueName !== undefined) updatePayload.venueName = data.venueName.trim();
+  if (data.publicAddress !== undefined) updatePayload.publicAddress = data.publicAddress.trim();
+  if (data.city !== undefined) updatePayload.city = data.city;
+  if (data.region !== undefined) updatePayload.region = data.region;
+  if (data.postalCode !== undefined) updatePayload.postalCode = data.postalCode;
+  if (data.country !== undefined) updatePayload.country = data.country;
+  if (data.locale !== undefined) updatePayload.locale = data.locale;
+  if (data.whoIsWelcome !== undefined) updatePayload.whoIsWelcome = data.whoIsWelcome;
+  if (data.registrationType !== undefined) updatePayload.registrationType = data.registrationType;
+  if (data.registrationUrl !== undefined) updatePayload.registrationUrl = data.registrationUrl;
+  if (data.requestsEnabled !== undefined) updatePayload.requestsEnabled = data.requestsEnabled;
+  if (data.costType !== undefined) updatePayload.costType = data.costType;
+  if (data.costNote !== undefined) updatePayload.costNote = data.costNote;
+  if (data.arrivalNote !== undefined) updatePayload.arrivalNote = data.arrivalNote;
+  if (data.entranceNote !== undefined) updatePayload.entranceNote = data.entranceNote;
+  if (data.comingAloneNote !== undefined) updatePayload.comingAloneNote = data.comingAloneNote;
+  if (data.welcomeContactRole !== undefined) updatePayload.welcomeContactRole = data.welcomeContactRole;
+  if (data.dressNote !== undefined) updatePayload.dressNote = data.dressNote;
+  if (data.childrenPolicy !== undefined) updatePayload.childrenPolicy = data.childrenPolicy;
+  if (data.accessibilityStepFree !== undefined) updatePayload.accessibilityStepFree = data.accessibilityStepFree;
+  if (data.accessibilityRestroom !== undefined) updatePayload.accessibilityRestroom = data.accessibilityRestroom;
+  if (data.accessibilitySeating !== undefined) updatePayload.accessibilitySeating = data.accessibilitySeating;
+  if (data.foodDietaryNote !== undefined) updatePayload.foodDietaryNote = data.foodDietaryNote;
+  if (data.languages !== undefined) updatePayload.languages = data.languages;
+  if (data.parkingTransitNote !== undefined) updatePayload.parkingTransitNote = data.parkingTransitNote;
+  if (data.publicContactChannel !== undefined) updatePayload.publicContactChannel = data.publicContactChannel;
+  if (data.status !== undefined) updatePayload.status = data.status;
+
+  if (keyFieldChanged) {
+    updatePayload.keyFieldsUpdatedAt = new Date();
+  }
+
+  const [updated] = await db
+    .update(cardsTable)
+    .set(updatePayload)
+    .where(and(eq(cardsTable.id, existing.id), eq(cardsTable.hostId, user.hostId)))
+    .returning();
+
+  const countsMap = await getCardCountsMap([updated.id]);
+  res.json(
+    await serializeCard(updated, {
+      hostSlug: user.hostSlug,
+      counts: countsMap.get(updated.id),
+    }),
+  );
+});
+
+router.post("/host/cards/:id/duplicate", async (req, res) => {
+  const user = await getSessionUser(req);
+  if (!user) {
+    res.status(401).json({ error: "Sign in required." });
+    return;
+  }
+
+  const [source] = await db
+    .select()
+    .from(cardsTable)
+    .where(and(eq(cardsTable.id, req.params.id), eq(cardsTable.hostId, user.hostId)))
+    .limit(1);
+
+  if (!source) {
+    res.status(404).json({ error: "Card not found or not owned by your host account." });
+    return;
+  }
+
+  const newTitle = `${source.title} (Copy)`;
+  const newSlug = `${slugify(newTitle)}-${Math.random().toString(36).slice(2, 7)}`;
+
+  const [created] = await db
+    .insert(cardsTable)
+    .values({
+      ...source,
+      id: undefined,
+      slug: newSlug,
+      title: newTitle,
+      status: "draft",
+      isDemo: source.isDemo,
+      confirmedAt: null,
+      keyFieldsUpdatedAt: null,
+      createdAt: new Date(),
+      updatedAt: new Date(),
+    })
+    .returning();
+
+  res.status(201).json(await serializeCard(created, { hostSlug: user.hostSlug }));
+});
+
+router.post("/host/cards/:id/confirm", async (req, res) => {
+  const user = await getSessionUser(req);
+  if (!user) {
+    res.status(401).json({ error: "Sign in required." });
+    return;
+  }
+
+  const now = new Date();
+  const [updated] = await db
+    .update(cardsTable)
+    .set({
+      status: "published",
+      confirmedAt: now,
+      keyFieldsUpdatedAt: null,
+      updatedAt: now,
+    })
+    .where(and(eq(cardsTable.id, req.params.id), eq(cardsTable.hostId, user.hostId)))
+    .returning();
+
+  if (!updated) {
+    res.status(404).json({ error: "Card not found or not owned by your host account." });
+    return;
+  }
+
+  const countsMap = await getCardCountsMap([updated.id]);
+  res.json(
+    await serializeCard(updated, {
+      hostSlug: user.hostSlug,
+      counts: countsMap.get(updated.id),
+    }),
+  );
+});
+
+router.post("/host/cards/:id/cancel", async (req, res) => {
+  const user = await getSessionUser(req);
+  if (!user) {
+    res.status(401).json({ error: "Sign in required." });
+    return;
+  }
+
+  const [updated] = await db
+    .update(cardsTable)
+    .set({
+      status: "cancelled",
+      updatedAt: new Date(),
+    })
+    .where(and(eq(cardsTable.id, req.params.id), eq(cardsTable.hostId, user.hostId)))
+    .returning();
+
+  if (!updated) {
+    res.status(404).json({ error: "Card not found or not owned by your host account." });
+    return;
+  }
+
+  const countsMap = await getCardCountsMap([updated.id]);
+  res.json(
+    await serializeCard(updated, {
+      hostSlug: user.hostSlug,
+      counts: countsMap.get(updated.id),
+    }),
+  );
+});
+
+router.post("/host/series", async (req, res) => {
+  const user = await getSessionUser(req);
+  if (!user) {
+    res.status(401).json({ error: "Sign in required." });
+    return;
+  }
+
+  const parsed = CreateCardSeriesBody.safeParse(req.body);
+  if (!parsed.success) {
+    res.status(400).json({ error: "Please provide valid series details." });
+    return;
+  }
+
+  const [created] = await db
+    .insert(cardSeriesTable)
+    .values({
+      hostId: user.hostId,
+      title: parsed.data.title.trim(),
+      recurrencePattern: parsed.data.recurrencePattern,
+      startDate: parsed.data.startDate,
+      endDate: parsed.data.endDate,
+      timezone: parsed.data.timezone,
+      nightOverrides: {},
+    })
+    .returning();
+
+  res.status(201).json({
+    id: created.id,
+    hostId: created.hostId,
+    title: created.title,
+    recurrencePattern: created.recurrencePattern,
+    startDate: created.startDate,
+    endDate: created.endDate,
+    timezone: created.timezone,
+    nightOverrides: created.nightOverrides ?? {},
+  });
+});
+
+router.patch("/host/series/:id/nights", async (req, res) => {
+  const user = await getSessionUser(req);
+  if (!user) {
+    res.status(401).json({ error: "Sign in required." });
+    return;
+  }
+
+  const parsed = UpdateSeriesNightsBody.safeParse(req.body);
+  if (!parsed.success) {
+    res.status(400).json({ error: "Invalid night overrides." });
+    return;
+  }
+
+  const [updated] = await db
+    .update(cardSeriesTable)
+    .set({
+      nightOverrides: parsed.data.nightOverrides,
+      updatedAt: new Date(),
+    })
+    .where(and(eq(cardSeriesTable.id, req.params.id), eq(cardSeriesTable.hostId, user.hostId)))
+    .returning();
+
+  if (!updated) {
+    res.status(404).json({ error: "Series not found or not owned by your host account." });
+    return;
+  }
+
+  res.json({
+    id: updated.id,
+    hostId: updated.hostId,
+    title: updated.title,
+    recurrencePattern: updated.recurrencePattern,
+    startDate: updated.startDate,
+    endDate: updated.endDate,
+    timezone: updated.timezone,
+    nightOverrides: updated.nightOverrides ?? {},
+  });
+});
+
+router.get("/host/cards/:id/requests", async (req, res) => {
+  const user = await getSessionUser(req);
+  if (!user) {
+    res.status(401).json({ error: "Sign in required." });
+    return;
+  }
+
+  const [card] = await db
+    .select({ id: cardsTable.id })
+    .from(cardsTable)
+    .where(and(eq(cardsTable.id, req.params.id), eq(cardsTable.hostId, user.hostId)))
+    .limit(1);
+
+  if (!card) {
+    res.status(404).json({ error: "Card not found or not owned by your host account." });
+    return;
+  }
+
+  const rows = await db
+    .select()
+    .from(requestsTable)
+    .where(eq(requestsTable.cardId, card.id))
+    .orderBy(desc(requestsTable.createdAt));
+
+  res.json(
+    rows.map((r) => ({
+      id: r.id,
+      cardId: r.cardId,
+      guestName: r.guestName,
+      contactValue: r.contactValue,
+      partySize: r.partySize,
+      note: r.note,
+      status: r.status,
+      deleteAfter: new Date(r.deleteAfter).toISOString(),
+      createdAt: new Date(r.createdAt).toISOString(),
+    })),
+  );
+});
+
+router.patch("/host/requests/:id", async (req, res) => {
+  const user = await getSessionUser(req);
+  if (!user) {
+    res.status(401).json({ error: "Sign in required." });
+    return;
+  }
+
+  const parsed = UpdateHostRequestStatusBody.safeParse(req.body);
+  if (!parsed.success) {
+    res.status(400).json({ error: "Invalid request status." });
+    return;
+  }
+
+  const [reqRow] = await db
+    .select({
+      request: requestsTable,
+      cardHostId: cardsTable.hostId,
+    })
+    .from(requestsTable)
+    .innerJoin(cardsTable, eq(requestsTable.cardId, cardsTable.id))
+    .where(eq(requestsTable.id, req.params.id))
+    .limit(1);
+
+  if (!reqRow || reqRow.cardHostId !== user.hostId) {
+    res.status(404).json({ error: "Request not found or not owned by your host account." });
+    return;
+  }
+
+  const [updated] = await db
+    .update(requestsTable)
+    .set({ status: parsed.data.status, updatedAt: new Date() })
+    .where(eq(requestsTable.id, reqRow.request.id))
+    .returning();
+
+  res.json({
+    id: updated.id,
+    cardId: updated.cardId,
+    guestName: updated.guestName,
+    contactValue: updated.contactValue,
+    partySize: updated.partySize,
+    note: updated.note,
+    status: updated.status,
+    deleteAfter: new Date(updated.deleteAfter).toISOString(),
+    createdAt: new Date(updated.createdAt).toISOString(),
+  });
+});
+
+router.patch("/admin/guides/:slug", async (req, res) => {
+  const user = await getSessionUser(req);
+  if (!user || user.role !== "admin") {
+    res.status(403).json({ error: "Admin permission required to approve first-time guides." });
+    return;
+  }
+
+  const parsed = UpdateGuideStatusBody.safeParse(req.body);
+  if (!parsed.success) {
+    res.status(400).json({ error: "Invalid guide status." });
+    return;
+  }
+
+  const now = new Date();
+  const [updated] = await db
+    .update(firstTimeGuidesTable)
+    .set({
+      status: parsed.data.status,
+      approvedAt: parsed.data.status === "approved" ? now : null,
+      updatedAt: now,
+    })
+    .where(eq(firstTimeGuidesTable.slug, req.params.slug))
+    .returning();
+
+  if (!updated) {
+    res.status(404).json({ error: "Guide not found." });
+    return;
+  }
+
+  res.json({
+    slug: updated.slug,
+    title: updated.title,
+    summary: updated.summary,
+    bodyMarkdown: updated.bodyMarkdown,
+    status: updated.status,
+    approvedAt: updated.approvedAt ? new Date(updated.approvedAt).toISOString() : null,
+    updatedAt: new Date(updated.updatedAt).toISOString(),
+  });
+});
+
+router.post("/host/intake-assist", async (req, res) => {
+  if (!isIntakeAssistEnabled()) {
+    res.status(403).json({ error: "Intake assist is currently disabled by feature flag." });
+    return;
+  }
+
+  const user = await getSessionUser(req);
+  if (!user) {
+    res.status(401).json({ error: "Sign in required." });
+    return;
+  }
+
+  const parsed = RunIntakeAssistBody.safeParse(req.body);
+  if (!parsed.success) {
+    res.status(400).json({ error: "Paste at least 10 characters of flyer text." });
+    return;
+  }
+
+  res.json(parseFlyerText(parsed.data.rawText));
+});
+
+export default router;

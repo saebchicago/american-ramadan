@@ -1,0 +1,323 @@
+import { Router, type IRouter } from "express";
+import { asc, eq } from "drizzle-orm";
+import {
+  db,
+  cardsTable,
+  firstTimeGuidesTable,
+  hostsTable,
+  osmPlacesTable,
+  ramadanInAmericaTable,
+} from "@workspace/db";
+import { getSessionUser } from "../lib/auth";
+import { serializeCard } from "../lib/card-serializer";
+import { geocodeAddressWithCensus, lookupCityCentroid, lookupZipCentroid } from "../lib/geocode";
+import { generateHostIcs } from "../lib/ics";
+import { getCachedIftarTime } from "../lib/iftar";
+import { OSM_ATTRIBUTION, OSM_TRUST_LABEL } from "../lib/osm";
+import { haversineMiles } from "../lib/trust";
+import { WELCOME_CARD_JSON_SCHEMA } from "../lib/welcome-card-schema";
+
+const router: IRouter = Router();
+
+router.get("/hosts/:hostSlug/cards", async (req, res) => {
+  const [host] = await db
+    .select()
+    .from(hostsTable)
+    .where(eq(hostsTable.slug, req.params.hostSlug))
+    .limit(1);
+
+  if (!host) {
+    res.status(404).json({ error: "Host not found." });
+    return;
+  }
+
+  const cards = await db
+    .select()
+    .from(cardsTable)
+    .where(eq(cardsTable.hostId, host.id))
+    .orderBy(asc(cardsTable.startsAt));
+
+  const publicCards = cards.filter((c) => c.status === "published");
+  const serialized = await Promise.all(
+    publicCards.map((c) => serializeCard(c, { hostSlug: host.slug, includeIftar: true })),
+  );
+
+  res.json({
+    hostName: host.name,
+    hostSlug: host.slug,
+    cards: serialized,
+  });
+});
+
+router.get("/hosts/:hostSlug/ics", async (req, res) => {
+  const [host] = await db
+    .select()
+    .from(hostsTable)
+    .where(eq(hostsTable.slug, req.params.hostSlug))
+    .limit(1);
+
+  if (!host) {
+    res.status(404).json({ error: "Host not found." });
+    return;
+  }
+
+  const cards = await db
+    .select()
+    .from(cardsTable)
+    .where(eq(cardsTable.hostId, host.id))
+    .orderBy(asc(cardsTable.startsAt));
+
+  const publicCards = cards.filter((c) => c.status !== "draft");
+  const baseUrl = `${req.protocol}://${req.get("host")}`;
+  const ics = generateHostIcs(host.name, publicCards, baseUrl);
+  res.setHeader("Content-Type", "text/calendar; charset=utf-8");
+  res.setHeader("Content-Disposition", `attachment; filename="${host.slug}.ics"`);
+  res.send(ics);
+});
+
+router.get("/osm-places", async (req, res) => {
+  const near = typeof req.query.near === "string" ? req.query.near : undefined;
+  const radius = req.query.radius ? Number(req.query.radius) : 35;
+  const zip = typeof req.query.zip === "string" ? req.query.zip.trim() : undefined;
+  const city = typeof req.query.city === "string" ? req.query.city.trim() : undefined;
+  const state = typeof req.query.state === "string" ? req.query.state.trim().toUpperCase() : undefined;
+
+  let center: { lat: number; lon: number } | null = null;
+  if (near) {
+    const [latStr, lonStr] = near.split(",");
+    const lat = Number(latStr);
+    const lon = Number(lonStr);
+    if (!Number.isNaN(lat) && !Number.isNaN(lon)) {
+      center = { lat, lon };
+    }
+  } else if (zip) {
+    const g = lookupZipCentroid(zip) || (await geocodeAddressWithCensus(zip));
+    if (g) center = { lat: g.lat, lon: g.lon };
+  } else if (city) {
+    const g = lookupCityCentroid(city) || (await geocodeAddressWithCensus(city));
+    if (g) center = { lat: g.lat, lon: g.lon };
+  }
+
+  const allPlaces = await db.select().from(osmPlacesTable);
+
+  const mapped = allPlaces
+    .filter((p) => {
+      if (state && (p.region || "").toUpperCase() !== state) return false;
+      if (city && !center) {
+        const q = city.toLowerCase();
+        return (
+          (p.city || "").toLowerCase().includes(q) ||
+          (p.address || "").toLowerCase().includes(q) ||
+          p.name.toLowerCase().includes(q)
+        );
+      }
+      return true;
+    })
+    .map((p) => {
+      const distanceMiles = center
+        ? Math.round(haversineMiles(center.lat, center.lon, p.lat, p.lon) * 10) / 10
+        : null;
+      return {
+        osmId: p.osmId,
+        name: p.name,
+        lat: p.lat,
+        lon: p.lon,
+        address: p.address,
+        city: p.city,
+        region: p.region,
+        postalCode: p.postalCode,
+        country: p.country,
+        distanceMiles,
+        trustStatus: "listed_osm_unconfirmed" as const,
+        trustLabel: OSM_TRUST_LABEL,
+        lastImportedAt: new Date(p.lastImportedAt).toISOString(),
+      };
+    })
+    .filter((p) => {
+      if (center && p.distanceMiles !== null && !Number.isNaN(radius) && radius > 0) {
+        return p.distanceMiles <= radius;
+      }
+      return true;
+    })
+    .sort((a, b) => {
+      if (a.distanceMiles !== null && b.distanceMiles !== null) {
+        return a.distanceMiles - b.distanceMiles;
+      }
+      return a.name.localeCompare(b.name);
+    })
+    .slice(0, 30);
+
+  res.json({
+    places: mapped,
+    total: mapped.length,
+    attribution: OSM_ATTRIBUTION,
+  });
+});
+
+router.get("/iftar-time", async (req, res) => {
+  const lat = Number(req.query.lat);
+  const lon = Number(req.query.lon);
+  const date =
+    typeof req.query.date === "string" && /^\d{4}-\d{2}-\d{2}$/.test(req.query.date)
+      ? req.query.date
+      : new Date().toISOString().slice(0, 10);
+  const method = req.query.method ? Number(req.query.method) : 2;
+
+  if (Number.isNaN(lat) || Number.isNaN(lon)) {
+    res.status(400).json({ error: "Valid lat and lon query parameters are required." });
+    return;
+  }
+
+  const result = await getCachedIftarTime(lat, lon, date, method);
+  if (!result) {
+    res.status(503).json({ error: "Unable to calculate sunset time right now." });
+    return;
+  }
+
+  res.json(result);
+});
+
+router.get("/geocode", async (req, res) => {
+  const zip = typeof req.query.zip === "string" ? req.query.zip.trim() : "";
+  const address = typeof req.query.address === "string" ? req.query.address.trim() : "";
+
+  if (!zip && !address) {
+    res.status(400).json({ error: "Provide a zip or address query parameter." });
+    return;
+  }
+
+  const result = zip
+    ? lookupZipCentroid(zip) || (await geocodeAddressWithCensus(zip))
+    : await geocodeAddressWithCensus(address);
+
+  if (!result) {
+    res.status(404).json({ error: "Could not locate that ZIP code or address." });
+    return;
+  }
+
+  res.json(result);
+});
+
+router.get("/causes", async (req, res) => {
+  const apiKey = process.env.LAUNCHGOOD_API_KEY;
+  if (!apiKey) {
+    res.json({
+      configured: false,
+      causes: [],
+      attribution: "LaunchGood (optional integration, not configured)",
+    });
+    return;
+  }
+
+  const city = typeof req.query.city === "string" ? req.query.city : "";
+  try {
+    const url = `https://api.launchgood.com/v1/campaigns?limit=3${
+      city ? `&q=${encodeURIComponent(city)}` : ""
+    }`;
+    const response = await fetch(url, {
+      headers: {
+        Authorization: `Bearer ${apiKey}`,
+        Accept: "application/json",
+      },
+      signal: AbortSignal.timeout(4000),
+    });
+    if (!response.ok) {
+      res.json({
+        configured: true,
+        causes: [],
+        attribution: "Ramadan causes via LaunchGood",
+      });
+      return;
+    }
+    const payload = (await response.json()) as {
+      data?: Array<{ id?: string; title?: string; summary?: string; url?: string; location?: string }>;
+    };
+    const causes = (payload.data || [])
+      .filter((c) => c.id && c.title && c.url)
+      .slice(0, 3)
+      .map((c) => ({
+        id: String(c.id),
+        title: String(c.title),
+        summary: c.summary ? String(c.summary) : null,
+        url: String(c.url),
+        location: c.location ? String(c.location) : null,
+      }));
+    res.json({
+      configured: true,
+      causes,
+      attribution: "Ramadan causes via LaunchGood",
+    });
+  } catch (err) {
+    req.log.warn({ err }, "LaunchGood causes fetch failed");
+    res.json({
+      configured: true,
+      causes: [],
+      attribution: "Ramadan causes via LaunchGood",
+    });
+  }
+});
+
+router.get("/guides", async (req, res) => {
+  const user = await getSessionUser(req);
+  const rows = await db.select().from(firstTimeGuidesTable);
+  const visible = user?.role === "admin" ? rows : rows.filter((g) => g.status === "approved");
+
+  res.json(
+    visible.map((g) => ({
+      slug: g.slug,
+      title: g.title,
+      summary: g.summary,
+      bodyMarkdown: g.bodyMarkdown,
+      status: g.status,
+      approvedAt: g.approvedAt ? new Date(g.approvedAt).toISOString() : null,
+      updatedAt: new Date(g.updatedAt).toISOString(),
+    })),
+  );
+});
+
+router.get("/guides/:slug", async (req, res) => {
+  const user = await getSessionUser(req);
+  const [guide] = await db
+    .select()
+    .from(firstTimeGuidesTable)
+    .where(eq(firstTimeGuidesTable.slug, req.params.slug))
+    .limit(1);
+
+  if (!guide || (guide.status !== "approved" && user?.role !== "admin")) {
+    res.status(404).json({ error: "Guide not found or pending editor review." });
+    return;
+  }
+
+  res.json({
+    slug: guide.slug,
+    title: guide.title,
+    summary: guide.summary,
+    bodyMarkdown: guide.bodyMarkdown,
+    status: guide.status,
+    approvedAt: guide.approvedAt ? new Date(guide.approvedAt).toISOString() : null,
+    updatedAt: new Date(guide.updatedAt).toISOString(),
+  });
+});
+
+router.get("/ramadan-in-america", async (_req, res) => {
+  const rows = await db.select().from(ramadanInAmericaTable);
+  res.json(
+    rows
+      .filter((r) => Boolean(r.sourceUrl))
+      .map((r) => ({
+        id: r.id,
+        title: r.title,
+        summary: r.summary,
+        sourceUrl: r.sourceUrl,
+        sourceLabel: r.sourceLabel,
+        publishedAt: r.publishedAt ? new Date(r.publishedAt).toISOString() : null,
+      })),
+  );
+});
+
+router.get("/welcome-card.schema.json", (_req, res) => {
+  res.setHeader("Content-Type", "application/schema+json; charset=utf-8");
+  res.json(WELCOME_CARD_JSON_SCHEMA);
+});
+
+export default router;
