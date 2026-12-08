@@ -1,31 +1,68 @@
-# American Ramadan
+# 1. What this is
 
-A mobile-first civic hospitality web app where mosques, Muslim student associations, and community organizers publish one-minute Welcome Cards so first-timers, newcomers, and neighbors of any faith know before walking in: Can I come? What happens when I get there? Who can help me?
+- American Ramadan Welcome Cards for the BuildGood Ramadan Global Buildathon (LaunchGood x Replit), Social Good track.
+- Deadline: Sun Dec 13 2026, 11:59 PM EST. Code and live app freeze after the deadline.
+- Live URL: https://Ramadanmap.replit.app
+- Repository: github.com/saebchicago/american-ramadan. Judges read commit history.
+- Later ported into usmuslim.org under /ramadan.
 
-## Run & Operate
+# 2. Who it serves and the one job
 
-- `pnpm run typecheck` : full typecheck across all packages
-- `pnpm --filter @workspace/api-spec run codegen` : regenerate React Query hooks and Zod schemas from OpenAPI
-- `pnpm --filter @workspace/db run push` : push Drizzle schema changes to PostgreSQL
-- `pnpm --filter @workspace/scripts exec tsx src/import-osm-michigan.ts Michigan MI` : run Overpass OSM import for a US state
-- Required env: `DATABASE_URL` (PostgreSQL). Optional env: `LAUNCHGOOD_API_KEY`, `ENABLE_INTAKE_ASSIST` (default false).
+- A host makes a one-minute Welcome Card answering: "Can I come? What happens when I get there? Who can help me?"
+- Guests, including newcomers, converts, students, travelers, and neighbors of any faith, find and share cards.
+- "Make a Welcome Card" is the single primary action.
 
-## Where things live
+# 3. How judges score
 
-- `artifacts/american-ramadan/` : React + Vite + Tailwind frontend (feature module under `src/ramadan/`, design tokens in `src/index.css`, i18n strings in `src/i18n/en.ts`, JSON Schema at `public/ramadan/welcome-card.schema.json`)
-- `artifacts/api-server/` : Express 5 API server (`src/routes/`, `src/lib/` including share image PNG renderer, QR SVG generator, `.ics` generator, Aladhan cache, US Census geocoder, OSM importer, and seed)
-- `lib/db/src/schema/` : Drizzle PostgreSQL schema (`hosts`, `cards`, `interactions`, `directory`)
-- `lib/api-spec/openapi.yaml` : OpenAPI 3.1 contract driving `@workspace/api-client-react` and `@workspace/api-zod`
-- `scripts/src/import-osm-michigan.ts` : Overpass API import script for `osm_places`
+- Judges score Useful, Works, Clear (demo), and Creative.
+- They also ask: "How much good does it do: how many people it reaches, and how much it helps each one?"
+- There are no points for code polish.
+- Best Design is one heart per judge. An AI may pre-screen.
+- With location denied and no account, judges must reach a working sample card in two taps.
 
-## Architecture decisions
+# 4. Hard rules
 
-- OpenStreetMap places live strictly in `osm_places`, separate from host-confirmed `cards`, and carry ODbL attribution and an unconfirmed label.
-- Share images (1080x1350 and 1200x630) are rendered server-side from structured SVG to PNG via `@resvg/resvg-js` without headless browser dependencies.
-- Guest drafts and "My plan" saved/link-opened states stay on-device in localStorage; optional "Request a place" records store minimal contact info with a post-event deletion timestamp and idempotency key.
-- First-time guides ship with `status = editor_review_pending` and appear publicly only after an admin toggles approval.
-- Intake Assist is gated behind `ENABLE_INTAKE_ASSIST` (off by default).
+- Never invent events, organizations, counts, testimonials, or partnerships.
+- Unknown fields show "Not yet confirmed".
+- Sample data is fictional, uses is_demo=true, and is labeled "Sample".
+- Never use "verified", "certified", "approved", or "safe" in product copy. Do not use checkmark badges.
+- Do not generate narrative, history, or religious rulings.
+- Ramadan 2027 dates are projected, around Feb 8, 2027. Venues can override.
+- Private-home cards never show a street address publicly.
+- Never store raw guest coordinates, names, or IP addresses.
+- Do not add third-party trackers.
+- Use US English. Do not use em dashes or exclamation marks.
 
-## GitHub
+# 5. Data and services
 
-- Public repository: `https://github.com/saebchicago/american-ramadan` (branch `main`, small incremental commits for BuildGood judges).
+- Use Replit Postgres with Drizzle.
+- Use Aladhan by latitude and longitude, with prayer method 2 as the default. Use each card's local date.
+- Use the US Census geocoder and ZCTA gazetteer.
+- Import OpenStreetMap data only from Geofabrik extracts into its own table. Include ODbL credit. Never use Overpass.
+- Use Wikidata through query-next.wikidata.org only.
+- Wikimedia requests send a User-Agent containing PUBLIC_APP_URL and the CONTACT_EMAIL secret.
+- LaunchGood uses api2.launchgood.com client credentials for link-outs only. Do not process payments.
+
+# 6. Trust labels in use
+
+- Listed from OpenStreetMap (unconfirmed)
+- Sample
+- Draft
+- Public source
+- Previous Ramadan
+- Host-confirmed on date
+- Needs reconfirmation
+- Cancelled/expired
+
+# 7. Workflow rules
+
+- Make small commits with clear messages.
+- Work on main or a short-lived branch merged to main the same day.
+- Run typecheck and unit tests before each commit.
+- Never publish or deploy unless the user says "publish".
+- Report pass or fail for each requested item.
+- When unsure, choose the smaller change and list the assumption.
+
+# 8. Feature freeze
+
+- After the Judge-Ready Pass, make only bug fixes and copy fixes until submission.
