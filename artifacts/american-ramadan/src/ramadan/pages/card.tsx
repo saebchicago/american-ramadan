@@ -57,7 +57,17 @@ function RequestDialog({ card, open, onOpenChange }: { card: WelcomeCard; open: 
   );
 }
 
-function BringSomeone({ card, onCreated }: { card: WelcomeCard; onCreated: () => void }) {
+type GuestActionFeedback = "" | "copy" | "calendar" | "bring";
+
+function BringSomeone({
+  card,
+  onCreated,
+  feedback,
+}: {
+  card: WelcomeCard;
+  onCreated: () => void;
+  feedback: GuestActionFeedback;
+}) {
   const [name, setName] = useState("");
   const [note, setNote] = useState("");
   const [guide, setGuide] = useState("");
@@ -78,6 +88,9 @@ function BringSomeone({ card, onCreated }: { card: WelcomeCard; onCreated: () =>
           </select></div>
         {invite.isError && <p role="alert" className="text-sm text-[hsl(var(--destructive))]">{t.common.errorTitle}</p>}
         <button className="btn btn-ink w-full" disabled={invite.isPending} data-testid="button-make-invite"><Send size={16} aria-hidden />{invite.isPending ? t.common.loading : t.card.makeInvite}</button>
+        <p role="status" aria-live="polite" className="text-sm" data-testid="status-bring-feedback">
+          {feedback === "bring" ? "Ready to send to the person you are bringing." : ""}
+        </p>
       </form>
       {invite.data && <div className="mt-4 reveal"><CopyField label={t.card.inviteReady} value={`${window.location.origin}${invite.data.sharePath.startsWith("/") ? "" : "/"}${invite.data.sharePath}`} testId="invite-link" /></div>}
     </section>
@@ -356,6 +369,7 @@ export default function CardPage() {
   const [reqOpen, setReqOpen] = useState(false);
   const [reportOpen, setReportOpen] = useState(false);
   const [bringOpen, setBringOpen] = useState(false);
+  const [actionFeedback, setActionFeedback] = useState<GuestActionFeedback>("");
   const [historyOpen, setHistoryOpen] = useState(false);
   const [causesOpen, setCausesOpen] = useState(false);
   const needIftar = !!card && !card.iftarTime && card.lat != null && card.lon != null;
@@ -372,6 +386,7 @@ export default function CardPage() {
   const link = window.location.href;
   const whatsappText = buildWhatsAppMessage(card, link, t.card.who);
   const copyWhatsapp = async () => {
+    setActionFeedback("");
     try {
       if (navigator.clipboard?.writeText) {
         await navigator.clipboard.writeText(whatsappText);
@@ -394,6 +409,7 @@ export default function CardPage() {
       }
     }
     toast({ title: "Copied" });
+    setActionFeedback("copy");
     record("share");
   };
 
@@ -409,12 +425,19 @@ export default function CardPage() {
           <section className="paper-card p-4 sm:p-5 mt-5 reveal reveal-1" aria-labelledby="share-actions">
             <h2 id="share-actions" className="font-display text-xl font-semibold">Share this card</h2>
             <div className="mt-3 grid grid-cols-2 max-[320px]:grid-cols-1 sm:grid-cols-3 gap-2">
-              <a className="btn btn-primary w-full" href={`https://wa.me/?text=${encodeURIComponent(whatsappText)}`} target="_blank" rel="noopener noreferrer" onClick={() => record("share")} data-testid="link-open-whatsapp">
-                <Send size={16} aria-hidden />Send on WhatsApp
-              </a>
-              <button type="button" className="btn btn-outline w-full" onClick={copyWhatsapp} data-testid="button-copy-whatsapp">
-                <MessageCircle size={16} aria-hidden />Copy for WhatsApp
-              </button>
+              <div>
+                <a className="btn btn-primary w-full" href={`https://wa.me/?text=${encodeURIComponent(whatsappText)}`} target="_blank" rel="noopener noreferrer" onClick={() => { setActionFeedback(""); record("share"); }} data-testid="link-open-whatsapp">
+                  <Send size={16} aria-hidden />Send on WhatsApp
+                </a>
+              </div>
+              <div>
+                <button type="button" className="btn btn-outline w-full" onClick={copyWhatsapp} data-testid="button-copy-whatsapp">
+                  <MessageCircle size={16} aria-hidden />Copy for WhatsApp
+                </button>
+                <p role="status" aria-live="polite" className="text-sm mt-1" data-testid="status-copy-whatsapp">
+                  {actionFeedback === "copy" ? "Copied. Open WhatsApp and paste." : ""}
+                </p>
+              </div>
               {justPublished ? (
                 <>
                   <Link href={R(`/c/${card.slug}/door-sign`)} className="btn btn-outline w-full" data-testid="link-door-sign">
@@ -436,9 +459,14 @@ export default function CardPage() {
                   ))}
                 </>
               ) : (
-                <a href={`/api/cards/${card.slug}/ics`} className="btn btn-outline w-full" onClick={() => record("calendar_add")} data-testid="link-ics">
-                  <CalendarPlus size={17} aria-hidden />{t.card.addToCalendar}
-                </a>
+                <div>
+                  <a href={`/api/cards/${card.slug}/ics`} className="btn btn-outline w-full" onClick={() => { setActionFeedback("calendar"); record("calendar_add"); }} data-testid="link-ics">
+                    <CalendarPlus size={17} aria-hidden />{t.card.addToCalendar}
+                  </a>
+                  <p role="status" aria-live="polite" className="text-sm mt-1" data-testid="status-calendar-add">
+                    {actionFeedback === "calendar" ? "Calendar file ready. Open it to add this event." : ""}
+                  </p>
+                </div>
               )}
             </div>
             {justPublished ? (
@@ -459,7 +487,7 @@ export default function CardPage() {
                       target="_blank"
                       rel="noopener"
                       className="btn btn-outline btn-sm"
-                      onClick={() => record("share")}
+                      onClick={() => { setActionFeedback(""); record("share"); }}
                       data-testid={`link-image-${image.f}`}
                     >
                       <Download size={14} aria-hidden />{image.label}
@@ -471,24 +499,24 @@ export default function CardPage() {
                   <Link href={R(`/c/${card.slug}/door-sign`)} className="btn btn-outline btn-sm" data-testid="link-door-sign">
                     <QrCode size={14} aria-hidden />{t.card.doorSign}
                   </Link>
-                  <button type="button" className="btn btn-outline btn-sm" aria-expanded={bringOpen} onClick={() => setBringOpen((open) => !open)} data-testid="button-toggle-bring-someone">
+                  <button type="button" className="btn btn-outline btn-sm" aria-expanded={bringOpen} onClick={() => { setActionFeedback(""); setBringOpen((open) => !open); }} data-testid="button-toggle-bring-someone">
                     <UserPlus size={14} aria-hidden />Bring someone
                   </button>
                 </div>
-                <div className="mt-3" onCopy={() => record("share")}>
+                <div className="mt-3" onCopy={() => { setActionFeedback(""); record("share"); }}>
                   <CopyField label={t.card.copyLink} value={link} testId="card-link" />
                 </div>
                 <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-2 border-t border-[hsl(var(--rule))] pt-3 text-sm">
                   <button className="inline-flex items-center gap-1.5 link-u" aria-pressed={!!saved} data-testid="button-save-plan"
-                    onClick={() => (saved ? plan.unsave(card.slug) : plan.upsert(card, { savedAt: new Date().toISOString() }))}>
+                    onClick={() => { setActionFeedback(""); saved ? plan.unsave(card.slug) : plan.upsert(card, { savedAt: new Date().toISOString() }); }}>
                     {saved ? <BookmarkCheck size={15} aria-hidden /> : <Bookmark size={15} aria-hidden />}{saved ? t.card.savedToPlan : t.card.saveToPlan}
                   </button>
                   {card.registrationUrl && (
                     <a href={card.registrationUrl} target="_blank" rel="noopener" className="link-u" data-testid="link-registration"
-                      onClick={() => plan.upsert(card, { linkOpenedAt: new Date().toISOString() })}>{t.card.openRegistration}<ExternalLink size={13} className="ml-1 inline" aria-hidden /></a>
+                      onClick={() => { setActionFeedback(""); plan.upsert(card, { linkOpenedAt: new Date().toISOString() }); }}>{t.card.openRegistration}<ExternalLink size={13} className="ml-1 inline" aria-hidden /></a>
                   )}
-                  {card.requestsEnabled && <button className="link-u" onClick={() => setReqOpen(true)} data-testid="button-request-place">{t.card.requestPlace}</button>}
-                  <button type="button" onClick={() => setReportOpen(true)} className="inline-flex items-center gap-1 link-u" data-testid="button-report-card">
+                  {card.requestsEnabled && <button className="link-u" onClick={() => { setActionFeedback(""); setReqOpen(true); }} data-testid="button-request-place">{t.card.requestPlace}</button>}
+                  <button type="button" onClick={() => { setActionFeedback(""); setReportOpen(true); }} className="inline-flex items-center gap-1 link-u" data-testid="button-report-card">
                     <Flag size={13} aria-hidden />{t.card.reportCard}
                   </button>
                 </div>
@@ -496,7 +524,7 @@ export default function CardPage() {
             )}
           </section>
 
-          {bringOpen && !justPublished && <div className="mt-3"><BringSomeone card={card} onCreated={() => record("invite_created")} /></div>}
+          {bringOpen && !justPublished && <div className="mt-3"><BringSomeone card={card} feedback={actionFeedback} onCreated={() => { setActionFeedback("bring"); record("invite_created"); }} /></div>}
 
           <div className="mt-5 space-y-2">
             <DetailSection title="Getting there" testId="section-card-getting-there">
