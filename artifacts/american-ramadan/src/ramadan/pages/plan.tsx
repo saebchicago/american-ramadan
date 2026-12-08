@@ -13,7 +13,7 @@ const STATE_STYLE: Record<string, string> = {
   waitlisted: "text-[hsl(var(--ink))] bg-[hsl(var(--muted))]",
   cancelled: "text-[hsl(var(--destructive))]",
 };
-const Chip = ({ s, extra }: { s: string; extra?: string }) => <span className={`chip ${STATE_STYLE[s]}`} data-testid={`status-plan-${s}`}>{t.plan.states[s]}{extra && <span className="font-normal opacity-75">{extra}</span>}</span>;
+const Chip = ({ s, extra }: { s: string; extra?: string }) => <span className={`chip ${STATE_STYLE[s]}`} data-testid={`status-plan-${s}`}>{t.plan.states[s]}{extra && <span className="font-normal">{extra}</span>}</span>;
 
 function RequestStatus({ item }: { item: PlanItem }) {
   const plan = usePlan();

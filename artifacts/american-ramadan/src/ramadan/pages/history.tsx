@@ -179,7 +179,7 @@ function NearbyRow({ item }: { item: NearbyItem }) {
             maxLength={500}
             required
           />
-          {err && <p className="text-xs text-[hsl(var(--terracotta))]">{err}</p>}
+          {err && <p className="text-xs text-[hsl(var(--destructive))]">{err}</p>}
           <div className="flex gap-2">
             <button type="submit" className="btn btn-primary text-xs py-1 px-3">
               Submit report
@@ -422,7 +422,7 @@ export default function HistoryPage() {
                   id={`history-group-${groupName}`}
                   className="font-display text-xl font-semibold flex items-center gap-2 pb-2 border-b border-[hsl(var(--rule))]"
                 >
-                  <Landmark size={18} className="text-[hsl(var(--terracotta))]" aria-hidden />
+                  <Landmark size={18} className="text-[hsl(var(--neutral-accent))]" aria-hidden />
                   {groupName}
                   <span className="text-xs font-normal text-[hsl(var(--muted-foreground))]">({items.length})</span>
                 </h2>

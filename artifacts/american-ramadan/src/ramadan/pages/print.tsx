@@ -40,7 +40,7 @@ const L = ({ k, k2, dir, v }: { k: string; k2?: string; dir?: "ltr" | "rtl"; v?:
       {k}
       {k2 && <span dir={dir} className="block text-[9pt] font-normal text-[hsl(var(--muted-foreground))]">{k2}</span>}
     </dt>
-    <dd className={`text-[11pt] ${!v ? "italic opacity-70" : ""}`}>{orNYC(v)}</dd>
+    <dd className={`text-[11pt] ${!v ? "italic text-[hsl(var(--muted-foreground))]" : ""}`}>{orNYC(v)}</dd>
   </div>
 );
 

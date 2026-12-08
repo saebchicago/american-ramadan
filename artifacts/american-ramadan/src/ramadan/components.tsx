@@ -50,7 +50,7 @@ export function Shell({ children }: { children: ReactNode }) {
       <header className="no-print border-b border-[hsl(var(--rule))] bg-[hsl(var(--paper))]/95 backdrop-blur sticky top-0 z-40">
         <div className="mx-auto max-w-6xl px-4 sm:px-6">
           <div className="flex items-center justify-between gap-4 py-3">
-            <Link href={R()} className="flex items-center gap-2.5 group" data-testid="link-home">
+            <Link href={R()} className="flex min-h-6 items-center gap-2.5 group" data-testid="link-home">
               <span className="font-display text-xl sm:text-2xl font-semibold leading-none">{t.brand.name}</span>
             </Link>
             <nav aria-label={t.nav.menu} className="hidden sm:block">
@@ -99,7 +99,7 @@ export function Footer() {
   return (
     <footer className="no-print mt-12 border-t border-[hsl(var(--rule))]">
       <div className="mx-auto max-w-6xl px-4 sm:px-6 py-5">
-        <ul className="flex flex-wrap gap-x-5 gap-y-2 text-sm text-[hsl(var(--muted-foreground))]">
+        <ul className="flex flex-wrap gap-x-5 gap-y-2 text-sm leading-6 text-[hsl(var(--muted-foreground))]">
           {links.map((x) => (
             <li key={`${x.l}-${x.href}`}><Link href={x.href} className="underline-offset-4 hover:underline" data-testid={`link-footer-${x.l.toLowerCase().replace(/\s/g, "-")}`}>{x.l}</Link></li>
           ))}

@@ -68,8 +68,8 @@
 
 /* LIGHT MODE */
 :root {
-  --button-outline: rgba(0, 0, 0, 0.1);
-  --badge-outline: rgba(0, 0, 0, 0.05);
+  --button-outline: hsl(210 12% 54%);
+  --badge-outline: hsl(210 12% 54%);
 
   /* Automatic computation of border around primary / danger buttons */
   --opaque-button-border-intensity: -8; /* In terms of percentages */
@@ -82,19 +82,19 @@
 
   --foreground: 205 21% 16%;
 
-  --border: 210 12% 58%;
+  --border: 210 12% 54%;
 
   --card: 0 0% 100%;
 
   --card-foreground: 205 21% 16%;
 
-  --card-border: 210 12% 58%;
+  --card-border: 210 12% 54%;
 
   --sidebar: 210 12% 94%;
 
   --sidebar-foreground: 205 21% 16%;
 
-  --sidebar-border: 210 12% 58%;
+  --sidebar-border: 210 12% 54%;
 
   --sidebar-primary: 8 64% 37%;
 
@@ -110,7 +110,7 @@
 
   --popover-foreground: 205 21% 16%;
 
-  --popover-border: 210 12% 58%;
+  --popover-border: 210 12% 54%;
 
   --primary: 8 64% 37%;
 
@@ -132,7 +132,7 @@
 
   --destructive-foreground: 0 0% 100%;
 
-  --input: 210 12% 54%;
+  --input: 210 12% 50%;
   --ring: 8 64% 37%;
   --chart-1: 8 64% 37%;
   --chart-2: 222 38% 24%;
@@ -218,8 +218,8 @@
 }
 
 .dark {
-  --button-outline: rgba(255, 255, 255, 0.1);
-  --badge-outline: rgba(255, 255, 255, 0.05);
+  --button-outline: hsl(210 14% 48%);
+  --badge-outline: hsl(210 14% 48%);
 
   --opaque-button-border-intensity: 9; /* In terms of percentages */
 
@@ -231,19 +231,19 @@
 
   --foreground: 210 15% 92%;
 
-  --border: 210 14% 34%;
+  --border: 210 14% 42%;
 
   --card: 210 22% 13%;
 
   --card-foreground: 210 15% 92%;
 
-  --card-border: 210 14% 34%;
+  --card-border: 210 14% 42%;
 
   --sidebar: 210 22% 12%;
 
   --sidebar-foreground: 210 15% 92%;
 
-  --sidebar-border: 210 14% 34%;
+  --sidebar-border: 210 14% 42%;
 
   --sidebar-primary: 8 64% 52%;
 
@@ -259,7 +259,7 @@
 
   --popover-foreground: 210 15% 92%;
 
-  --popover-border: 210 14% 34%;
+  --popover-border: 210 14% 42%;
 
   --primary: 8 64% 60%;
 
@@ -282,7 +282,7 @@
   --destructive-foreground: 0 0% 100%;
 
   /* Used as the border around inputs. Dark mode: Should be a border that is light enough to have high contrast when rendered on a --card background. More contrast than standard --border */
-  --input: 210 14% 48%;
+  --input: 210 14% 50%;
   --ring: 8 64% 65%;
   --chart-1: 8 64% 37%;
   --chart-2: 222 38% 24%;
@@ -442,9 +442,16 @@
   --verdigris-wash: 165 22% 93%;
   --paper: 210 10% 97%;
   --ivory: 0 0% 100%;
-  --rule: 210 12% 58%;
+  --rule: 210 12% 54%;
+  --sticky-bar-height: 3.25rem;
 }
-html { scroll-behavior: smooth; }
+html {
+  scroll-behavior: smooth;
+  scroll-padding-top: var(--sticky-bar-height);
+}
+@media (max-width: 639px) {
+  :root { --sticky-bar-height: 5.5rem; }
+}
 body {
   background-color: hsl(var(--paper));
   font-family: var(--app-font-sans);
@@ -465,21 +472,23 @@ h1, h2, [data-card-title], [data-testid="text-card-title"] {
 :lang(ar), :lang(ur) { font-family: "Noto Naskh Arabic", serif; }
 .rule-double { border-top: 3px double hsl(var(--ink) / .7); }
 .rule { border-top: 1px solid hsl(var(--rule)); }
-:focus-visible { outline: 3px solid hsl(var(--madder)); outline-offset: 2px; border-radius: 3px; }
+:focus-visible { outline: 2px solid hsl(var(--ring)); outline-offset: 2px; border-radius: 3px; }
 .btn { display: inline-flex; align-items: center; justify-content: center; gap: .5rem; min-height: 2.875rem; padding: .7rem 1.15rem; font-weight: 600; font-size: .95rem; border-radius: var(--radius); transition: transform .18s ease, background-color .18s ease, box-shadow .18s ease, color .18s ease; text-decoration: none; cursor: pointer; border: 1px solid transparent; }
 .btn:active { transform: translateY(1px); }
-.btn:disabled { opacity: .55; cursor: not-allowed; }
+.btn:disabled { cursor: not-allowed; }
 .btn-primary { background: hsl(var(--madder)); color: hsl(var(--ivory)); box-shadow: 0 1px 0 hsl(8 64% 25%), 0 6px 18px -10px hsl(8 64% 30% / .7); }
 .btn-primary:hover:not(:disabled) { background: hsl(8 64% 32%); transform: translateY(-1px); }
 .btn-ink { background: hsl(var(--ink)); color: hsl(var(--ivory)); }
 .btn-ink:hover:not(:disabled) { background: hsl(222 38% 22%); transform: translateY(-1px); }
-.btn-outline { background: hsl(var(--ivory)); color: hsl(var(--ink)); border-color: hsl(var(--ink) / .35); }
+.btn-outline { background: hsl(var(--ivory)); color: hsl(var(--ink)); border-color: hsl(var(--rule)); }
 .btn-outline:hover:not(:disabled) { border-color: hsl(var(--ink)); background: hsl(var(--neutral-accent-wash) / .5); }
 .btn-ghost { background: transparent; color: hsl(var(--ink)); }
 .btn-ghost:hover:not(:disabled) { background: hsl(var(--muted)); }
 .btn-sm { min-height: 2.25rem; padding: .4rem .8rem; font-size: .85rem; }
+.btn-sm.btn-primary { min-height: 2.75rem; }
 .field { display: block; width: 100%; min-height: 2.75rem; padding: .6rem .8rem; background: hsl(var(--ivory)); border: 1px solid hsl(var(--input)); border-radius: var(--radius); color: hsl(var(--ink)); font-size: 1rem; transition: border-color .15s, box-shadow .15s; }
-.field:focus { outline: none; border-color: hsl(var(--madder)); box-shadow: 0 0 0 3px hsl(var(--madder) / .18); }
+.field:focus { outline: none; border-color: hsl(var(--madder)); }
+.field:focus-visible { outline: 2px solid hsl(var(--ring)); outline-offset: 2px; box-shadow: none; }
 .field-label { display: block; font-weight: 600; font-size: .9rem; margin-bottom: .35rem; color: hsl(var(--ink)); }
 .field-hint { font-size: .8rem; color: hsl(var(--muted-foreground)); margin-top: .3rem; }
 .paper-card { background: hsl(var(--ivory)); border: 1px solid hsl(var(--rule)); border-radius: calc(var(--radius) + 2px); box-shadow: 0 1px 0 hsl(var(--rule)), 0 18px 40px -30px hsl(var(--ink) / .45); }
@@ -488,7 +497,12 @@ h1, h2, [data-card-title], [data-testid="text-card-title"] {
   .sample-band { background: #202a31 !important; color: #fff !important; print-color-adjust: exact; -webkit-print-color-adjust: exact; }
 }
 .chip { display: inline-flex; align-items: center; gap: .35rem; padding: .2rem .6rem; border-radius: 999px; font-size: .78rem; font-weight: 600; border: 1px solid currentColor; line-height: 1.3; }
-.link-u { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 3px; }
+input[type="checkbox"]:not(.sr-only), input[type="radio"]:not(.sr-only) {
+  min-width: 1.5rem;
+  min-height: 1.5rem;
+}
+.link-u { display: inline-block; min-height: 24px; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 3px; vertical-align: middle; }
+.link-u.inline-flex { display: inline-flex; align-items: center; }
 .link-u:hover { text-decoration-thickness: 2px; color: hsl(var(--madder)); }
 .card-notice-band {
   display: flex;
@@ -505,7 +519,15 @@ h1, h2, [data-card-title], [data-testid="text-card-title"] {
 .reveal { animation: reveal .6s cubic-bezier(.2,.7,.2,1) both; }
 .reveal-1 { animation-delay: .08s } .reveal-2 { animation-delay: .16s } .reveal-3 { animation-delay: .24s } .reveal-4 { animation-delay: .32s }
 @keyframes reveal { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
-@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after {
+    animation: none !important;
+    transition: none !important;
+    scroll-behavior: auto !important;
+  }
+  .btn:hover, .btn:active { transform: none !important; }
+}
 @media print {
   body::before, .no-print { display: none !important; }
   body { background: white; }
