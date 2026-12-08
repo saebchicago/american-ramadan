@@ -16,6 +16,7 @@ import { serializeCard } from "../lib/card-serializer";
 import { geocodeAddressWithCensus, lookupCityCentroid, lookupZipCentroid } from "../lib/geocode";
 import { generateHostIcs } from "../lib/ics";
 import { getCachedIftarTime } from "../lib/iftar";
+import { dateInTimeZone } from "../lib/local-date";
 import { fetchLaunchGoodCauses } from "../lib/launchgood";
 import { OSM_ATTRIBUTION, OSM_TRUST_LABEL } from "../lib/osm";
 import { haversineMiles } from "../lib/trust";
@@ -164,7 +165,7 @@ router.get("/iftar-time", async (req, res) => {
   const date =
     typeof req.query.date === "string" && /^\d{4}-\d{2}-\d{2}$/.test(req.query.date)
       ? req.query.date
-      : new Date().toISOString().slice(0, 10);
+      : dateInTimeZone(new Date(), typeof req.query.timezone === "string" ? req.query.timezone : "UTC");
   const method = req.query.method ? Number(req.query.method) : 2;
 
   if (Number.isNaN(lat) || Number.isNaN(lon)) {

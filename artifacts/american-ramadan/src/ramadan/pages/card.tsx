@@ -6,7 +6,7 @@ import {
   useGetIftarTime, getGetIftarTimeQueryKey, useListNearbyCauses, getListNearbyCausesQueryKey, type WelcomeCard,
 } from "@workspace/api-client-react";
 import { t } from "@/i18n";
-import { R, useJsonLd, usePlan, newIdempotencyKey, apiErrorMessage } from "../lib";
+import { R, useJsonLd, usePlan, newIdempotencyKey, apiErrorMessage, cardLocalDate } from "../lib";
 import { Shell, Page, WelcomeCardView, ErrorState, CardSkeleton, EmptyState, CopyField, Kicker } from "../components";
 import { NearYouInHistory } from "./history";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from "@/components/ui/dialog";
@@ -180,7 +180,7 @@ export default function CardPage() {
   const [reqOpen, setReqOpen] = useState(false);
   const [reportOpen, setReportOpen] = useState(false);
   const needIftar = !!card && !card.iftarTime && card.lat != null && card.lon != null;
-  const iftarParams = { lat: card?.lat ?? 0, lon: card?.lon ?? 0, date: card?.startsAt?.slice(0, 10) };
+  const iftarParams = { lat: card?.lat ?? 0, lon: card?.lon ?? 0, date: cardLocalDate(card?.startsAt, card?.timezone), timezone: card?.timezone };
   const iftar = useGetIftarTime(iftarParams, { query: { enabled: needIftar, queryKey: getGetIftarTimeQueryKey(iftarParams) } });
 
   if (q.isLoading) return <Shell><Page><CardSkeleton /></Page></Shell>;

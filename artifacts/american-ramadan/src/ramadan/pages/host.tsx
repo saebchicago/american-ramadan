@@ -117,7 +117,7 @@ function nightsBetween(a: string, b: string) {
   const out: string[] = [];
   const d = new Date(`${a}T12:00:00`);
   const end = new Date(`${b}T12:00:00`);
-  while (d <= end && out.length < 40) { out.push(d.toISOString().slice(0, 10)); d.setDate(d.getDate() + 1); }
+  while (d <= end && out.length < 40) { out.push(`${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`); d.setDate(d.getDate() + 1); }
   return out;
 }
 

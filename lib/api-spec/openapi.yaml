@@ -332,6 +332,9 @@ paths:
         - name: date
           in: query
           schema: { type: string }
+        - name: timezone
+          in: query
+          schema: { type: string }
         - name: method
           in: query
           schema: { type: integer }

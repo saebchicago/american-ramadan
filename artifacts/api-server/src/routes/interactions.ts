@@ -12,6 +12,7 @@ import { CreateInviteBody, CreatePlaceRequestBody } from "@workspace/api-zod";
 import { generateToken } from "../lib/auth";
 import { serializeCard } from "../lib/card-serializer";
 import { interactionRateLimiter } from "../lib/rate-limit";
+import { dateInTimeZone } from "../lib/local-date";
 
 const router: IRouter = Router();
 
@@ -60,7 +61,7 @@ router.post("/cards/:id/invites", interactionRateLimiter, async (req, res) => {
     .returning();
 
   // Increment aggregate invite_created counter
-  const today = new Date().toISOString().slice(0, 10);
+  const today = dateInTimeZone(new Date(), card.timezone);
   await db
     .insert(cardEventsTable)
     .values({

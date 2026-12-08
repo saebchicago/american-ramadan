@@ -2,6 +2,7 @@ import { eq, sql } from "drizzle-orm";
 import { db, cardEventsTable, hostsTable, type Card } from "@workspace/db";
 import { deriveTrustStatus } from "./trust";
 import { getCachedIftarTime } from "./iftar";
+import { dateInTimeZone } from "./local-date";
 
 export async function getCardCountsMap(cardIds: string[]): Promise<
   Map<string, { views: number; shares: number; calendarAdds: number; invitesCreated: number }>
@@ -58,7 +59,7 @@ export async function serializeCard(
 
   let iftarTime = null;
   if (opts?.includeIftar && card.lat !== null && card.lon !== null) {
-    const localDate = new Date(card.startsAt).toISOString().slice(0, 10);
+    const localDate = dateInTimeZone(new Date(card.startsAt), card.timezone);
     iftarTime = await getCachedIftarTime(card.lat, card.lon, localDate, 2);
   }
 

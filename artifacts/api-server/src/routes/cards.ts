@@ -10,6 +10,7 @@ import { getSessionUser } from "../lib/auth";
 import { getCardCountsMap, serializeCard } from "../lib/card-serializer";
 import { geocodeAddressWithCensus, lookupCityCentroid, lookupZipCentroid } from "../lib/geocode";
 import { generateCardIcs } from "../lib/ics";
+import { dateInTimeZone } from "../lib/local-date";
 import { generateQrSvg } from "../lib/qr";
 import { renderShareImagePng } from "../lib/share-image";
 import { deriveTrustStatus, haversineMiles, slugify } from "../lib/trust";
@@ -342,7 +343,7 @@ router.post("/cards/:id/events", async (req, res) => {
     return;
   }
 
-  const today = new Date().toISOString().slice(0, 10);
+  const today = dateInTimeZone(new Date(), card.timezone);
   await db
     .insert(cardEventsTable)
     .values({

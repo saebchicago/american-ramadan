@@ -10,6 +10,11 @@ import { generateCardIcs } from "../lib/ics";
 import { authRateLimiter, cardCreateRateLimiter, interactionRateLimiter } from "../lib/rate-limit";
 import { getWikimediaUserAgent, wikimediaFetch } from "../lib/wikimedia";
 import { roundCellKey } from "../lib/wikipedia";
+import { dateInTimeZone } from "../lib/local-date";
+
+test("card local date keeps a 7 PM Los Angeles event on its local day", () => {
+  assert.equal(dateInTimeZone(new Date("2027-02-13T03:00:00.000Z"), "America/Los_Angeles"), "2027-02-12");
+});
 
 function makeCard(overrides: Partial<Card> = {}): Card {
   const futureStart = new Date(Date.now() + 7 * 24 * 60 * 60 * 1000);

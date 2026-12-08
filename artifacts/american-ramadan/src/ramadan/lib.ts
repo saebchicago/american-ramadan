@@ -40,6 +40,26 @@ export function fmtTime(iso?: string | null, tz?: string) {
   if (isNaN(d.getTime())) return "";
   return new Intl.DateTimeFormat("en-US", { hour: "numeric", minute: "2-digit", timeZone: safeTz(tz), timeZoneName: "short" }).format(d);
 }
+export function cardLocalDate(iso?: string | null, timezone?: string) {
+  if (!iso) return undefined;
+  const date = new Date(iso);
+  if (isNaN(date.getTime())) return undefined;
+  try {
+    return new Intl.DateTimeFormat("en-CA", {
+      timeZone: timezone || "UTC",
+      year: "numeric",
+      month: "2-digit",
+      day: "2-digit",
+    }).format(date);
+  } catch {
+    return new Intl.DateTimeFormat("en-CA", {
+      timeZone: "UTC",
+      year: "numeric",
+      month: "2-digit",
+      day: "2-digit",
+    }).format(date);
+  }
+}
 export function childrenLabel(v?: string | null) {
   if (v === "children_welcome" || v === "welcome") return t.card.childrenWelcome;
   if (v === "childcare_provided") return t.card.childcareProvided;

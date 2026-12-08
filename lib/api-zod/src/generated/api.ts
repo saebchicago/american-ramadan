@@ -622,6 +622,7 @@ export const GetIftarTimeQueryParams = zod.object({
   "lat": zod.coerce.number(),
   "lon": zod.coerce.number(),
   "date": zod.coerce.string().optional(),
+  "timezone": zod.coerce.string().optional(),
   "method": zod.coerce.number().int().optional()
 })
 
