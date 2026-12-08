@@ -127,12 +127,9 @@ export function Footer() {
     { href: R("/history"), l: "History" },
     { href: R("/guides"), l: "Guides" },
     { href: R("/methods"), l: "Methods" },
-    { href: R("/developers"), l: t.footer.developers },
-    { href: "/judges", l: t.footer.judges },
     { href: R("/privacy"), l: t.footer.privacy },
-    { href: R("/limitations"), l: t.footer.limitations },
-    { href: R("/data-sources"), l: t.footer.dataSources },
-    { href: R("/methods#credits"), l: "Credits" },
+    { href: "/judges", l: t.footer.judges },
+    { href: R("/developers"), l: t.footer.developers },
     { href: R("/plan"), l: t.nav.plan },
   ];
   return (
