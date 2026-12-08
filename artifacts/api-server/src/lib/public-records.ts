@@ -746,6 +746,8 @@ export const PUBLIC_RECORDS: PublicRecord[] = [
     languages: [],
     publicSourceUrl: "https://www.eventbrite.co.uk/e/community-iftar-tickets-1983321606314",
     country: "GB",
+    lat: 52.4774,
+    lon: -1.890558,
   },
   {
     slug: "2026-ca-ubc-msa-community-iftar",
@@ -774,8 +776,8 @@ export const PUBLIC_RECORDS: PublicRecord[] = [
     languages: [],
     publicSourceUrl: "https://events.ubc.ca/event/ramadan-community-iftar-hosted-by-ubc-muslim-student-association-5/2026-03-05/",
     country: "CA",
-    lat: null,
-    lon: null,
+    lat: 49.264886,
+    lon: -123.258837,
   },
   {
     slug: "2026-ca-ccmw-interfaith-iftar-north-york",
@@ -804,6 +806,8 @@ export const PUBLIC_RECORDS: PublicRecord[] = [
     languages: [],
     publicSourceUrl: "https://www.eventbrite.ca/e/interfaith-iftar-panel-event-tickets-1982802696240",
     country: "CA",
+    lat: 43.720303,
+    lon: -79.336101,
   },
   {
     slug: "2026-ca-scarborough-civic-centre-ramadan-iftar",
@@ -918,6 +922,8 @@ export const PUBLIC_RECORDS: PublicRecord[] = [
     languages: [],
     publicSourceUrl: "https://www.eventbrite.com.au/e/invitation-multicultural-grand-community-iftar-dinner-tickets-1982420684633",
     country: "AU",
+    lat: -37.682629,
+    lon: 144.917526,
   },
   {
     slug: "2026-nl-kitlv-taste-iftar-leiden",
