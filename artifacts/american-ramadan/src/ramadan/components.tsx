@@ -138,9 +138,6 @@ export function Footer() {
   return (
     <footer className="no-print mt-12 border-t border-[hsl(var(--rule))]">
       <div className="mx-auto max-w-6xl px-4 sm:px-6 py-5">
-        <p className="mb-3 text-sm text-[hsl(var(--muted-foreground))]">
-          Need help now? Emergency <span className="whitespace-nowrap"><a className="link-u" href="tel:911">911</a>.</span> Crisis call or text <span className="whitespace-nowrap"><a className="link-u" href="tel:988">988</a>.</span> Food, housing, or bills <span className="whitespace-nowrap"><a className="link-u" href="tel:211">211</a>.</span>
-        </p>
         <ul className="flex flex-wrap gap-x-5 gap-y-2 text-sm leading-6 text-[hsl(var(--muted-foreground))]">
           {links.map((x) => (
             <li key={`${x.l}-${x.href}`}><Link href={x.href} className="underline-offset-4 hover:underline" data-testid={`link-footer-${x.l.toLowerCase().replace(/\s/g, "-")}`}>{x.l}</Link></li>
