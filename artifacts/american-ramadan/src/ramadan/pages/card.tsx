@@ -8,6 +8,7 @@ import {
 import { t } from "@/i18n";
 import { R, useJsonLd, usePlan, newIdempotencyKey, apiErrorMessage } from "../lib";
 import { Shell, Page, WelcomeCardView, ErrorState, CardSkeleton, EmptyState, CopyField, Kicker } from "../components";
+import { NearYouInHistory } from "./history";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from "@/components/ui/dialog";
 
 function RequestDialog({ card, open, onOpenChange }: { card: WelcomeCard; open: boolean; onOpenChange: (o: boolean) => void }) {
@@ -195,7 +196,7 @@ export default function CardPage() {
     <Shell>
       <Page>
         <div className="grid lg:grid-cols-[1.55fr_1fr] gap-8 items-start">
-          <div className="reveal"><WelcomeCardView card={full} /><Causes card={card} /></div>
+          <div className="reveal"><WelcomeCardView card={full} /><NearYouInHistory lat={card.lat} lon={card.lon} /><Causes card={card} /></div>
           <div className="space-y-5 lg:sticky lg:top-24 reveal reveal-2">
             <section className="paper-card p-5 sm:p-6" aria-labelledby="next">
               <h2 id="next" className="font-display text-2xl font-semibold">{t.card.nextSteps}</h2>

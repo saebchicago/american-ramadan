@@ -4,6 +4,7 @@ import {
   db,
   cardsTable,
   firstTimeGuidesTable,
+  historyPlacesTable,
   hostsTable,
   osmPlacesTable,
   ramadanInAmericaTable,
@@ -272,9 +273,95 @@ router.get("/ramadan-in-america", async (_req, res) => {
         summary: r.summary,
         sourceUrl: r.sourceUrl,
         sourceLabel: r.sourceLabel,
+        placeName: r.placeName,
+        lat: r.lat,
+        lon: r.lon,
         publishedAt: r.publishedAt ? new Date(r.publishedAt).toISOString() : null,
       })),
   );
+});
+
+router.get("/history", async (req, res) => {
+  const near = typeof req.query.near === "string" ? req.query.near : undefined;
+  const radius = req.query.radius ? Number(req.query.radius) : 50;
+  const limit = req.query.limit ? Math.min(Math.max(Number(req.query.limit), 1), 500) : 500;
+
+  let center: { lat: number; lon: number } | null = null;
+  if (near) {
+    const [latStr, lonStr] = near.split(",");
+    const lat = Number(latStr);
+    const lon = Number(lonStr);
+    if (!Number.isNaN(lat) && !Number.isNaN(lon)) {
+      center = { lat, lon };
+    }
+  }
+
+  const [wikidataRows, editorialRows] = await Promise.all([
+    db.select().from(historyPlacesTable),
+    db.select().from(ramadanInAmericaTable),
+  ]);
+
+  const items = [
+    ...wikidataRows.map((p) => ({
+      id: p.wikidataQid,
+      wikidataQid: p.wikidataQid,
+      name: p.name,
+      kind: p.kind,
+      inceptionYear: p.inceptionYear,
+      lat: p.lat,
+      lon: p.lon,
+      city: p.city,
+      region: p.region,
+      wikipediaUrl: p.wikipediaUrl,
+      sourceUrl: p.sourceUrl,
+      sourceLabel: "Source: Wikidata",
+    })),
+    ...editorialRows
+      .filter((e) => Boolean(e.sourceUrl) && e.lat !== null && e.lon !== null)
+      .map((e) => ({
+        id: e.id,
+        wikidataQid: null,
+        name: e.placeName || e.title,
+        kind: "editorial_record",
+        inceptionYear: e.publishedAt ? new Date(e.publishedAt).getUTCFullYear() : null,
+        lat: e.lat as number,
+        lon: e.lon as number,
+        city: null,
+        region: null,
+        wikipediaUrl: null,
+        sourceUrl: e.sourceUrl,
+        sourceLabel: e.sourceLabel,
+      })),
+  ];
+
+  const mapped = items
+    .map((item) => {
+      const distanceMiles = center
+        ? Math.round(haversineMiles(center.lat, center.lon, item.lat, item.lon) * 10) / 10
+        : null;
+      return { ...item, distanceMiles };
+    })
+    .filter((item) => {
+      if (center && item.distanceMiles !== null && !Number.isNaN(radius) && radius > 0) {
+        return item.distanceMiles <= radius;
+      }
+      return true;
+    })
+    .sort((a, b) => {
+      if (a.distanceMiles !== null && b.distanceMiles !== null) {
+        return a.distanceMiles - b.distanceMiles;
+      }
+      const regCmp = (a.region || "ZZ").localeCompare(b.region || "ZZ");
+      if (regCmp !== 0) return regCmp;
+      return a.name.localeCompare(b.name);
+    })
+    .slice(0, limit);
+
+  res.json({
+    items: mapped,
+    total: mapped.length,
+    disclaimer: "From public records. Verify before citing.",
+  });
 });
 
 router.get("/welcome-card.schema.json", (_req, res) => {

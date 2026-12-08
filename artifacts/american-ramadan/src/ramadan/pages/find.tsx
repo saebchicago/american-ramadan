@@ -8,6 +8,7 @@ import {
 import { t } from "@/i18n";
 import { R, fmtShortDate, fmtTime, typeLabel } from "../lib";
 import { Shell, Page, PageHead, TrustBadge, SampleBadge, TrustLegend, ErrorState, EmptyState, CardSkeleton, Bone } from "../components";
+import { NearYouInHistory } from "./history";
 
 type Loc = { zip?: string; city?: string; near?: string } | null;
 const LANGS = ["English", "Arabic", "Spanish", "Urdu", "Somali", "Bengali", "French"];
@@ -161,6 +162,7 @@ export default function FindPage() {
             </>
           )}
         </div>
+        <NearYouInHistory lat={q.data?.searchCenter?.lat} lon={q.data?.searchCenter?.lon} />
         <OsmSection loc={loc} />
       </Page>
     </Shell>

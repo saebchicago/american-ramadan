@@ -52,11 +52,29 @@ export const ramadanInAmericaTable = pgTable("ramadan_in_america_entries", {
   summary: text("summary").notNull(),
   sourceUrl: text("source_url").notNull(),
   sourceLabel: text("source_label").notNull(),
+  placeName: text("place_name"),
+  lat: doublePrecision("lat"),
+  lon: doublePrecision("lon"),
   publishedAt: timestamp("published_at", { withTimezone: true }),
   createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+});
+
+export const historyPlacesTable = pgTable("history_places", {
+  wikidataQid: text("wikidata_qid").primaryKey(),
+  name: text("name").notNull(),
+  kind: text("kind").notNull().default("mosque"),
+  inceptionYear: integer("inception_year"),
+  lat: doublePrecision("lat").notNull(),
+  lon: doublePrecision("lon").notNull(),
+  city: text("city"),
+  region: text("region"),
+  wikipediaUrl: text("wikipedia_url"),
+  sourceUrl: text("source_url").notNull(),
+  fetchedAt: timestamp("fetched_at", { withTimezone: true }).notNull().defaultNow(),
 });
 
 export type OsmPlaceRow = typeof osmPlacesTable.$inferSelect;
 export type IftarTimeCacheRow = typeof iftarTimeCacheTable.$inferSelect;
 export type FirstTimeGuideRow = typeof firstTimeGuidesTable.$inferSelect;
 export type RamadanInAmericaRow = typeof ramadanInAmericaTable.$inferSelect;
+export type HistoryPlaceRow = typeof historyPlacesTable.$inferSelect;
