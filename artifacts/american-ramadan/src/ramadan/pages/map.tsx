@@ -1,0 +1,218 @@
+import { useEffect, useMemo, useRef, useState } from "react";
+import { Link } from "wouter";
+import { useListCards, getListCardsQueryKey, type ListCardsParams, type WelcomeCard } from "@workspace/api-client-react";
+import { t } from "@/i18n";
+import { R, fmtShortDate, fmtTime, typeLabel } from "../lib";
+import { Shell, Page, PageHead } from "../components";
+import { MILESTONES, type Milestone } from "../milestones";
+
+// Leaflet is vendored in public/vendor/leaflet (BSD-2-Clause) and loaded only on this page,
+// so a map failure can never break Find or the cards. Tiles: OpenStreetMap, with attribution.
+type LeafletApi = any; // eslint-disable-line @typescript-eslint/no-explicit-any
+declare global {
+  interface Window {
+    L?: LeafletApi;
+  }
+}
+
+const BASE = import.meta.env.BASE_URL.replace(/\/$/, "");
+let leafletPromise: Promise<LeafletApi> | null = null;
+function loadLeaflet(): Promise<LeafletApi> {
+  if (window.L) return Promise.resolve(window.L);
+  if (leafletPromise) return leafletPromise;
+  leafletPromise = new Promise((resolve, reject) => {
+    const css = document.createElement("link");
+    css.rel = "stylesheet";
+    css.href = `${BASE}/vendor/leaflet/leaflet.css`;
+    document.head.appendChild(css);
+    const script = document.createElement("script");
+    script.src = `${BASE}/vendor/leaflet/leaflet.js`;
+    script.async = true;
+    script.onload = () => (window.L ? resolve(window.L) : reject(new Error("Leaflet did not load")));
+    script.onerror = () => {
+      leafletPromise = null;
+      reject(new Error("Leaflet did not load"));
+    };
+    document.head.appendChild(script);
+  });
+  return leafletPromise;
+}
+
+const COLORS = { upcoming: "#9b2f1f", past: "#3a4a55", history: "#2d5b52" } as const;
+type LayerKey = keyof typeof COLORS;
+
+function escapeHtml(value: string): string {
+  return value.replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c] as string);
+}
+
+function milesBetween(aLat: number, aLon: number, bLat: number, bLon: number): number {
+  const toRad = (d: number) => (d * Math.PI) / 180;
+  const dLat = toRad(bLat - aLat);
+  const dLon = toRad(bLon - aLon);
+  const h = Math.sin(dLat / 2) ** 2 + Math.cos(toRad(aLat)) * Math.cos(toRad(bLat)) * Math.sin(dLon / 2) ** 2;
+  return 3958.8 * 2 * Math.asin(Math.sqrt(h));
+}
+
+function cardPopup(c: WelcomeCard, layer: LayerKey): string {
+  const when = `${fmtShortDate(c.startsAt, c.timezone)} ${fmtTime(c.startsAt, c.timezone)}`;
+  const label = layer === "upcoming" ? t.map.upcomingLabel : t.map.pastLabel;
+  return `<div class="map-popup"><p class="map-popup-kicker">${escapeHtml(label)} · ${escapeHtml(typeLabel(c.gatheringType))}</p>
+    <p class="map-popup-title">${escapeHtml(c.title)}</p>
+    <p>${escapeHtml(when)}<br/>${escapeHtml(c.venueName)}${c.city ? `, ${escapeHtml(c.city)}` : ""}</p>
+    <a href="${BASE}${R(`/c/${c.slug}`)}" data-internal="1">${escapeHtml(t.map.openCard)}</a></div>`;
+}
+
+function milestonePopup(m: Milestone, nearby: { card: WelcomeCard; miles: number; upcoming: boolean }[]): string {
+  const near = nearby.length
+    ? `<p class="map-popup-kicker" style="margin-top:8px">${escapeHtml(t.map.nearHere)}</p><ul>${nearby
+        .map(
+          (n) =>
+            `<li><a href="${BASE}${R(`/c/${n.card.slug}`)}" data-internal="1">${escapeHtml(n.card.title)}</a> <span>(${escapeHtml(
+              n.upcoming ? t.map.upcomingShort : t.map.pastShort,
+            )}, ${Math.round(n.miles)} mi)</span></li>`,
+        )
+        .join("")}</ul>`
+    : "";
+  return `<div class="map-popup"><p class="map-popup-kicker">${m.year} · ${escapeHtml(m.place)}${m.approximate ? ` · ${escapeHtml(t.map.approximate)}` : ""}</p>
+    <p class="map-popup-title">${escapeHtml(m.title)}</p>
+    <p>${escapeHtml(m.caption)}</p>${m.whyItMatters ? `<p><em>${escapeHtml(m.whyItMatters)}</em></p>` : ""}
+    <p><a href="${escapeHtml(m.sourceUrl)}" target="_blank" rel="noopener noreferrer">${escapeHtml(t.map.source)}: ${escapeHtml(m.sourceTitle)}</a></p>${near}</div>`;
+}
+
+export default function MapPage() {
+  const upcomingParams = useMemo<ListCardsParams>(() => ({}), []);
+  const pastParams = useMemo<ListCardsParams>(() => ({ trust_status: "previous_ramadan" }), []);
+  const upcomingQ = useListCards(upcomingParams, { query: { queryKey: getListCardsQueryKey(upcomingParams) } });
+  const pastQ = useListCards(pastParams, { query: { queryKey: getListCardsQueryKey(pastParams) } });
+
+  const now = Date.now();
+  const upcoming = useMemo(
+    () => (upcomingQ.data?.cards ?? []).filter((c) => !c.isDemo && c.lat != null && c.lon != null && new Date(c.startsAt).getTime() >= now),
+    [upcomingQ.data, now],
+  );
+  const past = useMemo(() => (pastQ.data?.cards ?? []).filter((c) => c.lat != null && c.lon != null), [pastQ.data]);
+
+  const [show, setShow] = useState<Record<LayerKey, boolean>>({ upcoming: true, past: true, history: true });
+  const [status, setStatus] = useState<"loading" | "ready" | "error">("loading");
+  const mapEl = useRef<HTMLDivElement | null>(null);
+  const mapRef = useRef<LeafletApi>(null);
+  const layersRef = useRef<Partial<Record<LayerKey, LeafletApi>>>({});
+  const fittedRef = useRef(false);
+
+  useEffect(() => {
+    let cancelled = false;
+    loadLeaflet()
+      .then((L) => {
+        if (cancelled || !mapEl.current || mapRef.current) return;
+        const map = L.map(mapEl.current, { worldCopyJump: true, scrollWheelZoom: false }).setView([39.5, -98.35], 4);
+        L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
+          maxZoom: 18,
+          attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors',
+        }).addTo(map);
+        mapRef.current = map;
+        setStatus("ready");
+      })
+      .catch(() => !cancelled && setStatus("error"));
+    return () => {
+      cancelled = true;
+      mapRef.current?.remove();
+      mapRef.current = null;
+    };
+  }, []);
+
+  useEffect(() => {
+    const L = window.L;
+    const map = mapRef.current;
+    if (status !== "ready" || !L || !map) return;
+    Object.values(layersRef.current).forEach((layer) => layer && map.removeLayer(layer));
+    const marker = (lat: number, lon: number, layer: LayerKey) =>
+      L.circleMarker([lat, lon], {
+        radius: layer === "upcoming" ? 9 : 7,
+        color: "#ffffff",
+        weight: 2,
+        fillColor: COLORS[layer],
+        fillOpacity: layer === "past" ? 0.75 : 0.95,
+      });
+    const groups: Record<LayerKey, LeafletApi> = {
+      upcoming: L.layerGroup(upcoming.map((c) => marker(c.lat as number, c.lon as number, "upcoming").bindPopup(cardPopup(c, "upcoming")))),
+      past: L.layerGroup(past.map((c) => marker(c.lat as number, c.lon as number, "past").bindPopup(cardPopup(c, "past")))),
+      history: L.layerGroup(
+        MILESTONES.map((m) => {
+          const nearby = [
+            ...upcoming.map((c) => ({ card: c, upcoming: true })),
+            ...past.map((c) => ({ card: c, upcoming: false })),
+          ]
+            .map((n) => ({ ...n, miles: milesBetween(m.lat, m.lon, n.card.lat as number, n.card.lon as number) }))
+            .filter((n) => n.miles <= 100)
+            .sort((a, b) => Number(b.upcoming) - Number(a.upcoming) || a.miles - b.miles)
+            .slice(0, 3);
+          return marker(m.lat, m.lon, "history").bindPopup(milestonePopup(m, nearby), { maxWidth: 300 });
+        }),
+      ),
+    };
+    (Object.keys(groups) as LayerKey[]).forEach((key) => {
+      if (show[key]) groups[key].addTo(map);
+    });
+    layersRef.current = groups;
+    // Frame the pins once, preferring upcoming gatherings so the first view shows what you can attend.
+    if (!fittedRef.current) {
+      const points: [number, number][] = (upcoming.length ? upcoming : past).map((c) => [c.lat as number, c.lon as number]);
+      if (points.length) {
+        map.fitBounds(L.latLngBounds(points), { padding: [32, 32], maxZoom: 10 });
+        fittedRef.current = true;
+      }
+    }
+  }, [status, upcoming, past, show]);
+
+  const counts: Record<LayerKey, number> = { upcoming: upcoming.length, past: past.length, history: MILESTONES.length };
+  const layerLabels: Record<LayerKey, string> = { upcoming: t.map.layerUpcoming, past: t.map.layerPast, history: t.map.layerHistory };
+
+  return (
+    <Shell>
+      <Page>
+        <PageHead kicker={t.map.kicker} title={t.map.title} lede={t.map.lede} />
+        <fieldset className="flex flex-wrap gap-2" aria-label={t.map.layersLabel}>
+          {(Object.keys(COLORS) as LayerKey[])
+            .filter((key) => key !== "history" || MILESTONES.length > 0)
+            .map((key) => (
+              <label
+                key={key}
+                className={`chip cursor-pointer py-1.5 px-3 transition-colors ${show[key] ? "bg-[hsl(var(--ink))] text-[hsl(var(--ivory))] border-transparent" : "border-[hsl(var(--rule))]"}`}
+              >
+                <input
+                  type="checkbox"
+                  className="sr-only"
+                  checked={show[key]}
+                  onChange={(e) => setShow((s) => ({ ...s, [key]: e.target.checked }))}
+                  data-testid={`checkbox-map-layer-${key}`}
+                />
+                <span aria-hidden className="inline-block h-3 w-3 rounded-full mr-2 border-2 border-white" style={{ background: COLORS[key] }} />
+                {layerLabels[key]} ({counts[key]})
+              </label>
+            ))}
+        </fieldset>
+        <div
+          ref={mapEl}
+          className="mt-4 h-[62vh] min-h-[360px] w-full rounded border border-[hsl(var(--rule))] bg-[hsl(var(--paper))]"
+          role="region"
+          aria-label={t.map.mapLabel}
+          data-testid="map-canvas"
+          onClick={(e) => {
+            const target = e.target as HTMLElement;
+            const link = target.closest("a[data-internal]") as HTMLAnchorElement | null;
+            if (link) {
+              e.preventDefault();
+              window.history.pushState(null, "", link.getAttribute("href") ?? "");
+              window.dispatchEvent(new PopStateEvent("popstate"));
+            }
+          }}
+        />
+        {status === "error" && <p role="alert" className="mt-3 text-sm">{t.map.loadError}</p>}
+        <p className="mt-3 text-sm text-[hsl(var(--muted-foreground))]">
+          {t.map.note}{" "}
+          <Link href={R("/find")} className="link-u" data-testid="link-map-to-find">{t.map.listLink}</Link>
+        </p>
+      </Page>
+    </Shell>
+  );
+}

@@ -260,7 +260,7 @@ export function JudgesPage() {
     { label: "2. View a Welcome Card and its share image", href: R(`/c/${firstSampleSlug}`), detail: "See the three first-timer questions, the share images, and the Bring someone invite." },
     { label: "3. Open Printable Flyer", href: R(`/c/${firstSampleSlug}/flyer`), detail: "One-page letter print sheet with QR code and trust legend." },
     { label: "4. Open QR Door Sign", href: R(`/c/${firstSampleSlug}/door-sign`), detail: "Print-ready entrance sign linking first-timers straight to the card." },
-    { label: "5. Find by city (Seattle, Chicago, or London)", href: R("/find"), detail: "Search Welcome Cards, last Ramadan's real programs, unconfirmed OpenStreetMap places, and nearby historical records." },
+    { label: "5. Open the map, then Find by city (Seattle, Chicago, or London)", href: R("/map"), detail: "Search Welcome Cards, last Ramadan's real programs, unconfirmed OpenStreetMap places, and nearby historical records." },
     { label: "6. Browse Near You in History", href: R("/history"), detail: "Sourced US mosque and Islamic center records from Wikidata grouped by state." },
     { label: "7. Read Methods & Trust Rules", href: R("/methods"), detail: "Trust labels, data licenses, privacy boundaries, and known limits." },
   ];

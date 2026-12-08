@@ -213,7 +213,7 @@ export default function FindPage() {
         {f.trust_status !== "previous_ramadan" && !!past.data?.cards.length && (
           <section className="mt-10" aria-labelledby="last-ramadan" data-testid="section-last-ramadan">
             <h2 id="last-ramadan" className="font-display text-2xl font-semibold">{t.find.lastRamadanTitle}</h2>
-            <p className="mt-1 mb-4 text-sm text-[hsl(var(--muted-foreground))]">{t.find.lastRamadanBody}</p>
+            <p className="mt-1 mb-4 text-sm text-[hsl(var(--muted-foreground))]">{t.find.lastRamadanBody} <Link href={R("/map")} className="link-u" data-testid="link-find-to-map">{t.find.mapLink}</Link></p>
             <ul className="grid md:grid-cols-2 gap-4">{past.data.cards.map((c) => <ResultCard key={c.id} c={c} />)}</ul>
           </section>
         )}
