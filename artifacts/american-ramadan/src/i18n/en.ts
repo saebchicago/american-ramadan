@@ -33,6 +33,7 @@ export const en = {
     openCard: "Open the Welcome Card",
     nearHere: "Gatherings near here",
     approximate: "location approximate",
+    interfaith: "Across faiths",
     source: "Source",
     mapLabel: "Map of Ramadan gatherings and history",
     loadError: "The map could not load. Every gathering is also listed on Find.",
@@ -48,6 +49,15 @@ export const en = {
       "australia-nz": "Australia and New Zealand",
       world: "Whole world",
     },
+  },
+  roots: {
+    navLabel: "Roots of the fast",
+    kicker: "Roots of the fast",
+    title: "Fasting before Ramadan, and alongside it.",
+    lede: "Fasting runs through Judaism, Christianity and Islam. Each line gives a tradition's own account and its text. Tap a line for more and its source.",
+    traditions: { Judaism: "Judaism", Christianity: "Christianity", Islam: "Islam", Shared: "Shared language" },
+    note: "Interfaith iftars, from Medina to Hartford, are on the map's History layer.",
+    mapLink: "Open the map",
   },
   common: {
     notYetConfirmed: "Not yet confirmed",

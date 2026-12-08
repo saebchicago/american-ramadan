@@ -90,7 +90,7 @@ function milestonePopup(m: Milestone, nearby: { card: WelcomeCard; miles: number
         )
         .join("")}</ul>`
     : "";
-  return `<div class="map-popup"><p class="map-popup-kicker">${m.year} · ${escapeHtml(m.place)}${m.approximate ? ` · ${escapeHtml(t.map.approximate)}` : ""}</p>
+  return `<div class="map-popup"><p class="map-popup-kicker">${m.interfaith ? `${escapeHtml(t.map.interfaith)} · ` : ""}${m.year} · ${escapeHtml(m.place)}${m.approximate ? ` · ${escapeHtml(t.map.approximate)}` : ""}</p>
     <p class="map-popup-title">${escapeHtml(m.title)}</p>
     <p>${escapeHtml(m.caption)}</p>${m.whyItMatters ? `<p><em>${escapeHtml(m.whyItMatters)}</em></p>` : ""}
     <p><a href="${escapeHtml(m.sourceUrl)}" target="_blank" rel="noopener noreferrer">${escapeHtml(t.map.source)}: ${escapeHtml(m.sourceTitle)}</a></p>${near}</div>`;
@@ -263,7 +263,8 @@ export default function MapPage() {
         {status === "error" && <p role="alert" className="mt-3 text-sm">{t.map.loadError}</p>}
         <p className="mt-3 text-sm text-[hsl(var(--muted-foreground))]">
           {t.map.note}{" "}
-          <Link href={R("/find")} className="link-u" data-testid="link-map-to-find">{t.map.listLink}</Link>
+          <Link href={R("/find")} className="link-u" data-testid="link-map-to-find">{t.map.listLink}</Link>{" · "}
+          <Link href={R("/roots")} className="link-u" data-testid="link-map-to-roots">{t.roots.navLabel}</Link>
         </p>
       </Page>
     </Shell>
