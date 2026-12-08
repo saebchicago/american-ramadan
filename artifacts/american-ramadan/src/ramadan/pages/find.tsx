@@ -23,7 +23,7 @@ function ResultCard({ c }: { c: WelcomeCard }) {
           {c.distanceMiles != null && <span className="ml-auto font-mono text-xs" data-testid={`text-distance-${c.slug}`}>{c.distanceMiles.toFixed(1)} {t.common.miles} {t.find.away}</span>}
         </div>
         <p className="kicker mt-3">{typeLabel(c.gatheringType)}</p>
-        <h3 className="font-display text-2xl font-semibold mt-1 group-hover:text-[hsl(var(--madder))] transition-colors">{c.title}</h3>
+        <h3 data-card-title className="font-display text-2xl font-semibold mt-1 group-hover:text-[hsl(var(--madder))] transition-colors">{c.title}</h3>
         <p className="text-sm text-[hsl(var(--muted-foreground))]">{c.hostOrganization}</p>
         <div className="mt-3 grid sm:grid-cols-2 gap-1 text-sm">
           <p><span className="font-semibold">{fmtShortDate(c.startsAt, c.timezone)}</span> {fmtTime(c.startsAt, c.timezone)}</p>

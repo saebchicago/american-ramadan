@@ -122,7 +122,7 @@ function DoorSignSheet({ c }: { c: WelcomeCard }) {
       <div className="mt-8 p-4 bg-white border-4 border-[hsl(var(--ink))] relative">
         <img src={`/api/cards/${c.slug}/qr`} alt={`QR code for ${c.title}`} className="w-[3.4in] h-[3.4in] max-w-full" data-testid="img-qr" />
       </div>
-      <p className="font-display text-2xl mt-6 relative">{c.title}</p>
+      <p data-card-title className="font-display text-2xl mt-6 relative">{c.title}</p>
       <p className="relative">{c.hostOrganization}</p>
       <p className="mt-auto pt-6 text-[9pt] text-[hsl(var(--muted-foreground))] relative font-mono">{window.location.origin}{R(`/c/${c.slug}`)}</p>
     </article>

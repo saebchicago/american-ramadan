@@ -19,7 +19,7 @@ export default function EmbedPage() {
             <li key={c.id} className="py-3">
               <a href={R(`/c/${c.slug}`)} target="_blank" rel="noopener" className="block group" data-testid={`link-embed-${c.slug}`}>
                 <div className="flex flex-wrap gap-1.5 items-center">{c.isDemo && <SampleBadge />}<TrustBadge status={c.trustStatus} confirmedAt={c.confirmedAt} /></div>
-                <p className="font-display text-lg font-semibold mt-1 group-hover:text-[hsl(var(--madder))]">{c.title}</p>
+                <p data-card-title className="font-display text-lg font-semibold mt-1 group-hover:text-[hsl(var(--madder))]">{c.title}</p>
                 <p className="text-sm text-[hsl(var(--muted-foreground))]">{typeLabel(c.gatheringType)} · {fmtShortDate(c.startsAt, c.timezone)} {fmtTime(c.startsAt, c.timezone)} · {c.venueName}</p>
               </a>
             </li>

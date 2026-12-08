@@ -51,7 +51,7 @@ export default function PlanPage() {
                 <li key={it.slug} className="paper-card p-5 grid sm:grid-cols-[1fr_auto] gap-3 items-start" data-testid={`item-plan-${it.slug}`}>
                   <div>
                     {it.isDemo && <SampleBadge />}
-                    <Link href={R(`/c/${it.slug}`)} className="block font-display text-2xl font-semibold mt-1 hover:text-[hsl(var(--madder))]">{it.title}</Link>
+                    <Link href={R(`/c/${it.slug}`)} data-card-title className="block font-display text-2xl font-semibold mt-1 hover:text-[hsl(var(--madder))]">{it.title}</Link>
                     <p className="text-sm text-[hsl(var(--muted-foreground))]">{it.hostOrganization} · {fmtShortDate(it.startsAt, it.timezone)} {fmtTime(it.startsAt, it.timezone)}</p>
                     <div className="flex flex-wrap gap-2 mt-3">
                       {it.savedAt && <Chip s="saved" extra={d(it.savedAt)} />}

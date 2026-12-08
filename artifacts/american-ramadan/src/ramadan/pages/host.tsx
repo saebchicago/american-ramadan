@@ -82,7 +82,7 @@ function CardRow({ c }: { c: WelcomeCard }) {
         </div>
       )}
       <div className="flex flex-wrap gap-2 items-center">{c.isDemo && <SampleBadge />}<TrustBadge status={c.trustStatus} confirmedAt={c.confirmedAt} /><span className="kicker ml-auto">{typeLabel(c.gatheringType)} · {c.status}</span></div>
-      <h3 className="font-display text-2xl font-semibold mt-2">{c.title}</h3>
+      <h3 data-card-title className="font-display text-2xl font-semibold mt-2">{c.title}</h3>
       <p className="text-sm text-[hsl(var(--muted-foreground))]">{fmtShortDate(c.startsAt, c.timezone)} {fmtTime(c.startsAt, c.timezone)} · {c.venueName}</p>
       {c.counts && (
         <p className="mt-3 font-mono text-xs text-[hsl(var(--muted-foreground))]" aria-label={t.dash.counts} title={t.dash.counts}>
