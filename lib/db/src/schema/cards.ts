@@ -1,4 +1,4 @@
-import { pgTable, text, boolean, timestamp, doublePrecision, uuid, jsonb, date } from "drizzle-orm/pg-core";
+import { pgTable, text, boolean, timestamp, doublePrecision, uuid, jsonb, date, integer } from "drizzle-orm/pg-core";
 import { hostsTable } from "./hosts";
 
 export const cardSeriesTable = pgTable("card_series", {
@@ -33,7 +33,11 @@ export const cardsTable = pgTable("cards", {
   region: text("region"),
   postalCode: text("postal_code"),
   country: text("country").notNull().default("US"),
+  countryCode: text("country_code").notNull().default("US"),
   locale: text("locale").notNull().default("en-US"),
+  prayerMethod: integer("prayer_method").notNull().default(2),
+  ramadanStartBasis: text("ramadan_start_basis").notNull().default("national_authority"),
+  ramadanStartDate: date("ramadan_start_date", { mode: "string" }),
   secondaryLanguage: text("secondary_language"), // ar | es | ur (only shown when approved)
   lat: doublePrecision("lat"),
   lon: doublePrecision("lon"),

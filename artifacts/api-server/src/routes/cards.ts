@@ -17,6 +17,7 @@ import { generateQrSvg } from "../lib/qr";
 import { renderShareImagePng } from "../lib/share-image";
 import { deriveTrustStatus, haversineMiles, slugify } from "../lib/trust";
 import { cardCreateRateLimiter, interactionRateLimiter } from "../lib/rate-limit";
+import { getEnabledCountryConfig, resolveCardRamadanStartBasis } from "../config/countries";
 
 const router: IRouter = Router();
 
@@ -169,6 +170,17 @@ router.post("/cards", cardCreateRateLimiter, async (req, res) => {
   }
 
   const data = parsed.data;
+  const legacyCountryCode = (data.country ?? "US").trim().toUpperCase();
+  const countryCode = (data.countryCode ?? legacyCountryCode).trim().toUpperCase();
+  if (data.countryCode !== undefined && data.country !== undefined && legacyCountryCode !== countryCode) {
+    res.status(400).json({ error: "Country and country code must match." });
+    return;
+  }
+  const countryConfig = getEnabledCountryConfig(countryCode);
+  if (!countryConfig) {
+    res.status(400).json({ error: "That country is not enabled yet." });
+    return;
+  }
   if (data.venueType !== "private_home" && data.publicAddress.trim().length < 4) {
     res.status(400).json({ error: "Enter a public venue address or mark the venue as a private home." });
     return;
@@ -209,6 +221,7 @@ router.post("/cards", cardCreateRateLimiter, async (req, res) => {
 
   const slug = `${slugify(data.title)}-${Math.random().toString(36).slice(2, 7)}`;
   const now = new Date();
+  const ramadanStartDate = data.ramadanStartDate ?? null;
 
   const [created] = await db
     .insert(cardsTable)
@@ -228,8 +241,12 @@ router.post("/cards", cardCreateRateLimiter, async (req, res) => {
       city,
       region,
       postalCode,
-      country: data.country || "US",
-      locale: data.locale || "en-US",
+      country: countryCode,
+      countryCode,
+      locale: data.locale || countryConfig.locale,
+      prayerMethod: data.prayerMethod ?? countryConfig.prayerMethod,
+      ramadanStartBasis: resolveCardRamadanStartBasis(countryConfig, ramadanStartDate, data.ramadanStartBasis),
+      ramadanStartDate,
       secondaryLanguage:
         typeof req.body?.secondaryLanguage === "string" &&
         ["ar", "es", "ur"].includes(req.body.secondaryLanguage)

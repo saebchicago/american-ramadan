@@ -22,6 +22,7 @@ import { getCardCountsMap, serializeCard } from "../lib/card-serializer";
 import { isIntakeAssistEnabled, parseFlyerText } from "../lib/intake-assist";
 import { KEY_CONFIRMATION_FIELDS, slugify } from "../lib/trust";
 import { dateInTimeZone } from "../lib/local-date";
+import { getEnabledCountryConfig } from "../config/countries";
 
 const router: IRouter = Router();
 
@@ -122,6 +123,17 @@ router.patch("/host/cards/:id", async (req, res) => {
   }
 
   const data = parsed.data;
+  const legacyCountryCode = data.country?.trim().toUpperCase();
+  const requestedCountryCode = (data.countryCode ?? legacyCountryCode ?? existing.countryCode).trim().toUpperCase();
+  if (data.countryCode !== undefined && legacyCountryCode !== undefined && legacyCountryCode !== requestedCountryCode) {
+    res.status(400).json({ error: "Country and country code must match." });
+    return;
+  }
+  const countryConfig = getEnabledCountryConfig(requestedCountryCode);
+  if (!countryConfig) {
+    res.status(400).json({ error: "That country is not enabled yet." });
+    return;
+  }
   const nextVenueType = data.venueType ?? existing.venueType;
   const nextPublicAddress = data.publicAddress ?? existing.publicAddress;
   if (nextVenueType !== "private_home" && nextPublicAddress.trim().length < 4) {
@@ -138,7 +150,11 @@ router.patch("/host/cards/:id", async (req, res) => {
     res.status(400).json({ error: "Every Friday gatherings must start on a Friday." });
     return;
   }
-  const keyFieldChanged = KEY_CONFIRMATION_FIELDS.some((key) => {
+  const inferredHostDateBasisChanged =
+    Boolean(data.ramadanStartDate) &&
+    data.ramadanStartBasis === undefined &&
+    existing.ramadanStartBasis !== "host_date";
+  const keyFieldChanged = inferredHostDateBasisChanged || KEY_CONFIRMATION_FIELDS.some((key) => {
     const incoming = data[key as keyof typeof data];
     if (incoming === undefined) return false;
     const current = existing[key as keyof typeof existing];
@@ -163,7 +179,18 @@ router.patch("/host/cards/:id", async (req, res) => {
   if (data.region !== undefined) updatePayload.region = data.region;
   if (data.postalCode !== undefined) updatePayload.postalCode = data.postalCode;
   if (data.country !== undefined) updatePayload.country = data.country;
+  if (data.countryCode !== undefined || data.country !== undefined) {
+    updatePayload.country = requestedCountryCode;
+    updatePayload.countryCode = requestedCountryCode;
+  }
   if (data.locale !== undefined) updatePayload.locale = data.locale;
+  if (data.prayerMethod !== undefined) updatePayload.prayerMethod = data.prayerMethod;
+  if (data.ramadanStartBasis !== undefined) {
+    updatePayload.ramadanStartBasis = data.ramadanStartBasis;
+  } else if (data.ramadanStartDate) {
+    updatePayload.ramadanStartBasis = "host_date";
+  }
+  if (data.ramadanStartDate !== undefined) updatePayload.ramadanStartDate = data.ramadanStartDate;
   if (req.body?.secondaryLanguage !== undefined) {
     const sl = req.body.secondaryLanguage;
     updatePayload.secondaryLanguage =

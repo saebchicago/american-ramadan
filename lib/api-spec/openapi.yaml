@@ -878,7 +878,12 @@ components:
         - venueName
         - publicAddress
         - country
+        - countryCode
+        - region
         - locale
+        - prayerMethod
+        - ramadanStartBasis
+        - ramadanStartDate
         - whoIsWelcome
         - registrationType
         - requestsEnabled
@@ -912,7 +917,13 @@ components:
         region: { type: ["string", "null"] }
         postalCode: { type: ["string", "null"] }
         country: { type: string }
+        countryCode: { type: string, pattern: "^[A-Z]{2}$" }
         locale: { type: string }
+        prayerMethod: { type: integer, minimum: 1 }
+        ramadanStartBasis:
+          type: string
+          enum: [follow_saudi, local_sighting, national_authority, calculation, host_date]
+        ramadanStartDate: { type: ["string", "null"], pattern: "^\\d{4}-\\d{2}-\\d{2}$" }
         lat: { type: ["number", "null"] }
         lon: { type: ["number", "null"] }
         whoIsWelcome:
@@ -993,7 +1004,13 @@ components:
         region: { type: ["string", "null"] }
         postalCode: { type: ["string", "null"] }
         country: { type: string }
+        countryCode: { type: string, pattern: "^[A-Z]{2}$" }
         locale: { type: string }
+        prayerMethod: { type: integer, minimum: 1 }
+        ramadanStartBasis:
+          type: string
+          enum: [follow_saudi, local_sighting, national_authority, calculation, host_date]
+        ramadanStartDate: { type: ["string", "null"], pattern: "^\\d{4}-\\d{2}-\\d{2}$" }
         lat: { type: ["number", "null"] }
         lon: { type: ["number", "null"] }
         whoIsWelcome:
@@ -1045,7 +1062,13 @@ components:
         region: { type: ["string", "null"] }
         postalCode: { type: ["string", "null"] }
         country: { type: string }
+        countryCode: { type: string, pattern: "^[A-Z]{2}$" }
         locale: { type: string }
+        prayerMethod: { type: integer, minimum: 1 }
+        ramadanStartBasis:
+          type: string
+          enum: [follow_saudi, local_sighting, national_authority, calculation, host_date]
+        ramadanStartDate: { type: ["string", "null"], pattern: "^\\d{4}-\\d{2}-\\d{2}$" }
         whoIsWelcome:
           type: array
           items: { type: string }

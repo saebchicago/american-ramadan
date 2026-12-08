@@ -87,7 +87,7 @@ export function toInput(f: CardFormState): CardInput & { venueType: NonNullable<
     welcomeContactRole: n(f.welcomeContactRole), helpNeeded: n(f.helpNeeded), dressNote: n(f.dressNote), childrenPolicy: f.childrenPolicy === "unknown" ? null : f.childrenPolicy,
     accessibilityStepFree: f.accessibilityStepFree, accessibilityRestroom: f.accessibilityRestroom, accessibilitySeating: f.accessibilitySeating,
     foodDietaryNote: n(f.foodDietaryNote), foodSource: (f.foodSource || null) as CardInput["foodSource"], foodVendorName: n(f.foodVendorName), foodCertifier: n(f.foodCertifier), languages: f.languages.split(",").map((s) => s.trim()).filter(Boolean), secondaryLanguage: n(f.secondaryLanguage), parkingTransitNote: n(f.parkingTransitNote),
-    publicContactChannel: n(f.publicContactChannel), country: "US", locale: "en",
+    publicContactChannel: n(f.publicContactChannel), country: "US", locale: "en-US",
   };
 }
 
@@ -95,7 +95,8 @@ export function previewCard(f: CardFormState): WelcomeCard {
   const i = toInput(f);
   const now = new Date().toISOString();
   return {
-    ...i, id: "preview", slug: "preview", country: "US", locale: "en", recurrenceOption: f.recurrenceOption,
+    ...i, id: "preview", slug: "preview", country: "US", countryCode: "US", locale: "en-US", region: i.region ?? null,
+    prayerMethod: 2, ramadanStartBasis: "national_authority", ramadanStartDate: null, recurrenceOption: f.recurrenceOption,
     startsAt: f.startsAt ? i.startsAt : "", whoIsWelcome: i.whoIsWelcome ?? [], registrationType: f.registrationType, requestsEnabled: f.requestsEnabled,
     costType: f.costType, languages: i.languages ?? [], accessibilityStepFree: f.accessibilityStepFree, accessibilityRestroom: f.accessibilityRestroom,
     accessibilitySeating: f.accessibilitySeating, status: "draft", isDemo: false, trustStatus: "draft", createdAt: now, updatedAt: now,
