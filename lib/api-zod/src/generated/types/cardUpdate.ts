@@ -6,6 +6,7 @@
  * OpenAPI spec version: 0.1.0
  */
 import type { AccessibilityValue } from './accessibilityValue';
+import type { CardUpdateVenueType } from './cardUpdateVenueType';
 
 export interface CardUpdate {
   gatheringType?: string;
@@ -16,6 +17,7 @@ export interface CardUpdate {
   endsAt?: string | null;
   timezone?: string;
   recurrenceOption?: string;
+  venueType?: CardUpdateVenueType;
   venueName?: string;
   publicAddress?: string;
   /** @nullable */

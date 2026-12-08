@@ -181,7 +181,7 @@ router.post("/cards", cardCreateRateLimiter, async (req, res) => {
   let region = data.region ?? null;
   let postalCode = data.postalCode ?? null;
 
-  if (lat === null || lon === null) {
+  if ((lat === null || lon === null) && data.venueType !== "private_home") {
     const geo =
       (postalCode ? lookupZipCentroid(postalCode) : null) ||
       (await geocodeAddressWithCensus(data.publicAddress));
@@ -209,6 +209,7 @@ router.post("/cards", cardCreateRateLimiter, async (req, res) => {
       endsAt: data.endsAt ? new Date(data.endsAt) : null,
       timezone: data.timezone || "America/Detroit",
       recurrenceOption: data.recurrenceOption || "none",
+      venueType: data.venueType || "public_venue",
       venueName: data.venueName.trim(),
       publicAddress: data.publicAddress.trim(),
       city,

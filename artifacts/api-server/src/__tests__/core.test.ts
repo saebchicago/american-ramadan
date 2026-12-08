@@ -32,6 +32,7 @@ function makeCard(overrides: Partial<Card> = {}): Card {
     endsAt: futureEnd,
     timezone: "America/Chicago",
     recurrenceOption: "none",
+    venueType: "public_venue",
     venueName: "Main Hall",
     publicAddress: "100 Civic Plaza, Chicago, IL 60602",
     city: "Chicago",
@@ -151,6 +152,12 @@ test("generateCardIcs emits valid event fields and a Friday recurrence rule", ()
   assert.ok(ics.includes("DTEND:20270213T013000Z"));
   assert.ok(ics.includes("SUMMARY:Neighborhood Iftar\\, Room B"));
   assert.ok(ics.includes("URL:https://usmuslim.org/ramadan/c/ics-unit-test"));
+});
+
+test("private-home calendar entries omit street addresses", () => {
+  const ics = generateCardIcs(makeCard({ venueType: "private_home" }), "https://usmuslim.org");
+  assert.ok(ics.includes("LOCATION:Main Hall"));
+  assert.ok(!ics.includes("100 Civic Plaza"));
 });
 
 test("welcome-card.schema.json validates required fields and gathering types", () => {

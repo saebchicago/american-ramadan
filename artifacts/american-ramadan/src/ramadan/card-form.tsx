@@ -11,6 +11,7 @@ export interface CardFormState {
   endsAt: string;
   timezone: string;
   recurrenceOption: string;
+  venueType: "public_venue" | "private_home";
   venueName: string;
   publicAddress: string;
   city: string;
@@ -44,7 +45,7 @@ const localTz = () => {
 
 export const emptyForm = (): CardFormState => ({
   gatheringType: "iftar", title: "", hostOrganization: "", startsAt: "", endsAt: "", timezone: localTz(), recurrenceOption: "one_time",
-  venueName: "", publicAddress: "", city: "", region: "", postalCode: "", whoIsWelcome: ["everyone"], registrationType: "none", registrationUrl: "",
+  venueType: "public_venue", venueName: "", publicAddress: "", city: "", region: "", postalCode: "", whoIsWelcome: ["everyone"], registrationType: "none", registrationUrl: "",
   requestsEnabled: false, costType: "free", costNote: "", arrivalNote: "", entranceNote: "", comingAloneNote: "", welcomeContactRole: "", dressNote: "",
   childrenPolicy: "unknown", accessibilityStepFree: "not_yet_confirmed", accessibilityRestroom: "not_yet_confirmed", accessibilitySeating: "not_yet_confirmed",
   foodDietaryNote: "", languages: "English", secondaryLanguage: "", parkingTransitNote: "", publicContactChannel: "",
@@ -63,7 +64,7 @@ export function fromCard(c: WelcomeCard): CardFormState {
   return {
     ...emptyForm(),
     gatheringType: c.gatheringType, title: c.title, hostOrganization: c.hostOrganization, startsAt: toLocalInput(c.startsAt), endsAt: toLocalInput(c.endsAt),
-    timezone: c.timezone, recurrenceOption: c.recurrenceOption, venueName: c.venueName, publicAddress: c.publicAddress, city: c.city ?? "", region: c.region ?? "",
+    timezone: c.timezone, recurrenceOption: c.recurrenceOption, venueType: c.venueType, venueName: c.venueName, publicAddress: c.publicAddress, city: c.city ?? "", region: c.region ?? "",
     postalCode: c.postalCode ?? "", whoIsWelcome: c.whoIsWelcome, registrationType: c.registrationType, registrationUrl: c.registrationUrl ?? "", requestsEnabled: c.requestsEnabled,
     costType: c.costType, costNote: c.costNote ?? "", arrivalNote: c.arrivalNote ?? "", entranceNote: c.entranceNote ?? "", comingAloneNote: c.comingAloneNote ?? "",
     welcomeContactRole: c.welcomeContactRole ?? "", dressNote: c.dressNote ?? "", childrenPolicy: c.childrenPolicy ?? "unknown",
@@ -72,11 +73,11 @@ export function fromCard(c: WelcomeCard): CardFormState {
   };
 }
 
-export function toInput(f: CardFormState): CardInput & { secondaryLanguage?: string | null } {
+export function toInput(f: CardFormState): CardInput & { venueType: NonNullable<CardInput["venueType"]>; secondaryLanguage?: string | null } {
   const iso = (v: string) => { const d = new Date(v); return isNaN(d.getTime()) ? v : d.toISOString(); };
   return {
     gatheringType: f.gatheringType, title: f.title.trim(), hostOrganization: f.hostOrganization.trim(), startsAt: iso(f.startsAt), endsAt: f.endsAt ? iso(f.endsAt) : null,
-    timezone: f.timezone, recurrenceOption: f.recurrenceOption, venueName: f.venueName.trim(), publicAddress: f.publicAddress.trim(), city: n(f.city), region: n(f.region),
+    timezone: f.timezone, recurrenceOption: f.recurrenceOption, venueType: f.venueType, venueName: f.venueName.trim(), publicAddress: f.publicAddress.trim(), city: n(f.city), region: n(f.region),
     postalCode: n(f.postalCode), whoIsWelcome: f.whoIsWelcome, registrationType: f.registrationType, registrationUrl: n(f.registrationUrl), requestsEnabled: f.requestsEnabled,
     costType: f.costType, costNote: n(f.costNote), arrivalNote: n(f.arrivalNote), entranceNote: n(f.entranceNote), comingAloneNote: n(f.comingAloneNote),
     welcomeContactRole: n(f.welcomeContactRole), dressNote: n(f.dressNote), childrenPolicy: f.childrenPolicy === "unknown" ? null : f.childrenPolicy,
@@ -98,7 +99,7 @@ export function previewCard(f: CardFormState): WelcomeCard {
 }
 
 export function isPublishable(f: CardFormState) {
-  return f.gatheringType && f.title.trim().length >= 2 && f.hostOrganization.trim().length >= 2 && f.startsAt && f.venueName.trim().length >= 2 && f.publicAddress.trim().length >= 4;
+  return f.gatheringType && f.title.trim().length >= 2 && f.hostOrganization.trim().length >= 2 && f.startsAt && f.venueName.trim().length >= 2 && (f.venueType === "private_home" || f.publicAddress.trim().length >= 4);
 }
 
 const TZS = ["America/New_York", "America/Chicago", "America/Denver", "America/Phoenix", "America/Los_Angeles", "America/Anchorage", "Pacific/Honolulu", "America/Puerto_Rico"];
@@ -237,8 +238,10 @@ export function CardForm({ value, onChange }: { value: CardFormState; onChange: 
         </div>
       </Group>
       <Group n="06" title={t.maker.sections.logistics}>
+        {sel("venueType", "Venue type", { public_venue: "Public venue", private_home: "Private home" })}
         {txt("venueName", f.venueName, { full: true, required: true })}
-        {txt("publicAddress", f.publicAddress, { full: true, required: true })}
+        {value.venueType === "public_venue" && txt("publicAddress", f.publicAddress, { full: true, required: true })}
+        {value.venueType === "private_home" && <p className="sm:col-span-2 text-sm text-[hsl(var(--muted-foreground))]">Street address stays private and is not shown to guests.</p>}
         {txt("city", f.city)}
         {txt("region", f.region)}
         {txt("postalCode", f.postalCode)}

@@ -12,6 +12,7 @@
     "hostOrganization",
     "startsAt",
     "timezone",
+    "venueType",
     "venueName",
     "publicAddress",
     "country",
@@ -50,6 +51,10 @@
     "recurrenceOption": {
       "type": "string",
       "enum": ["none", "nightly", "weekly", "every_friday_ramadan"]
+    },
+    "venueType": {
+      "type": "string",
+      "enum": ["public_venue", "private_home"]
     },
     "venueName": { "type": "string" },
     "publicAddress": { "type": "string", "description": "Public venue address only; never private homes." },

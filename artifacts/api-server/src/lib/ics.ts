@@ -27,7 +27,7 @@ function buildEventBlock(card: Card, baseUrl: string): string {
     `Welcome Card: ${cardUrl}`,
   ].filter(Boolean);
 
-  const location = [card.venueName, card.publicAddress].filter(Boolean).join(", ");
+  const location = [card.venueName, card.venueType === "private_home" ? "" : card.publicAddress].filter(Boolean).join(", ");
 
   return [
     "BEGIN:VEVENT",

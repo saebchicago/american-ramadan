@@ -26,6 +26,7 @@ export const cardsTable = pgTable("cards", {
   endsAt: timestamp("ends_at", { withTimezone: true }),
   timezone: text("timezone").notNull().default("America/Detroit"),
   recurrenceOption: text("recurrence_option").notNull().default("none"),
+  venueType: text("venue_type").notNull().default("public_venue"),
   venueName: text("venue_name").notNull(),
   publicAddress: text("public_address").notNull(),
   city: text("city"),

@@ -9,6 +9,7 @@ import type { AccessibilityValue } from './accessibilityValue';
 import type { CardCounts } from './cardCounts';
 import type { IftarTime } from './iftarTime';
 import type { TrustStatus } from './trustStatus';
+import type { WelcomeCardVenueType } from './welcomeCardVenueType';
 
 export interface WelcomeCard {
   id: string;
@@ -27,6 +28,7 @@ export interface WelcomeCard {
   endsAt?: string | null;
   timezone: string;
   recurrenceOption: string;
+  venueType: WelcomeCardVenueType;
   venueName: string;
   publicAddress: string;
   /** @nullable */

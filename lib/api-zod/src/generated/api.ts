@@ -50,6 +50,7 @@ export const ListCardsResponse = zod.object({
   "endsAt": zod.string().nullish(),
   "timezone": zod.string(),
   "recurrenceOption": zod.string(),
+  "venueType": zod.enum(['public_venue', 'private_home']),
   "venueName": zod.string(),
   "publicAddress": zod.string(),
   "city": zod.string().nullish(),
@@ -123,8 +124,6 @@ export const createCardBodyHostOrganizationMin = 2;
 
 export const createCardBodyVenueNameMin = 2;
 
-export const createCardBodyPublicAddressMin = 4;
-
 
 
 export const CreateCardBody = zod.object({
@@ -135,8 +134,9 @@ export const CreateCardBody = zod.object({
   "endsAt": zod.string().nullish(),
   "timezone": zod.string(),
   "recurrenceOption": zod.string().optional(),
+  "venueType": zod.enum(['public_venue', 'private_home']).optional(),
   "venueName": zod.string().min(createCardBodyVenueNameMin),
-  "publicAddress": zod.string().min(createCardBodyPublicAddressMin),
+  "publicAddress": zod.string(),
   "city": zod.string().nullish(),
   "region": zod.string().nullish(),
   "postalCode": zod.string().nullish(),
@@ -179,6 +179,7 @@ export const CreateCardResponse = zod.object({
   "endsAt": zod.string().nullish(),
   "timezone": zod.string(),
   "recurrenceOption": zod.string(),
+  "venueType": zod.enum(['public_venue', 'private_home']),
   "venueName": zod.string(),
   "publicAddress": zod.string(),
   "city": zod.string().nullish(),
@@ -252,6 +253,7 @@ export const GetCardResponse = zod.object({
   "endsAt": zod.string().nullish(),
   "timezone": zod.string(),
   "recurrenceOption": zod.string(),
+  "venueType": zod.enum(['public_venue', 'private_home']),
   "venueName": zod.string(),
   "publicAddress": zod.string(),
   "city": zod.string().nullish(),
@@ -385,6 +387,7 @@ export const GetInviteResponse = zod.object({
   "endsAt": zod.string().nullish(),
   "timezone": zod.string(),
   "recurrenceOption": zod.string(),
+  "venueType": zod.enum(['public_venue', 'private_home']),
   "venueName": zod.string(),
   "publicAddress": zod.string(),
   "city": zod.string().nullish(),
@@ -529,6 +532,7 @@ export const GetHostPublicCardsResponse = zod.object({
   "endsAt": zod.string().nullish(),
   "timezone": zod.string(),
   "recurrenceOption": zod.string(),
+  "venueType": zod.enum(['public_venue', 'private_home']),
   "venueName": zod.string(),
   "publicAddress": zod.string(),
   "city": zod.string().nullish(),
@@ -837,6 +841,7 @@ export const ListHostCardsResponse = zod.object({
   "endsAt": zod.string().nullish(),
   "timezone": zod.string(),
   "recurrenceOption": zod.string(),
+  "venueType": zod.enum(['public_venue', 'private_home']),
   "venueName": zod.string(),
   "publicAddress": zod.string(),
   "city": zod.string().nullish(),
@@ -926,6 +931,7 @@ export const UpdateHostCardBody = zod.object({
   "endsAt": zod.string().nullish(),
   "timezone": zod.string().optional(),
   "recurrenceOption": zod.string().optional(),
+  "venueType": zod.enum(['public_venue', 'private_home']).optional(),
   "venueName": zod.string().optional(),
   "publicAddress": zod.string().optional(),
   "city": zod.string().nullish(),
@@ -968,6 +974,7 @@ export const UpdateHostCardResponse = zod.object({
   "endsAt": zod.string().nullish(),
   "timezone": zod.string(),
   "recurrenceOption": zod.string(),
+  "venueType": zod.enum(['public_venue', 'private_home']),
   "venueName": zod.string(),
   "publicAddress": zod.string(),
   "city": zod.string().nullish(),
@@ -1041,6 +1048,7 @@ export const DuplicateHostCardResponse = zod.object({
   "endsAt": zod.string().nullish(),
   "timezone": zod.string(),
   "recurrenceOption": zod.string(),
+  "venueType": zod.enum(['public_venue', 'private_home']),
   "venueName": zod.string(),
   "publicAddress": zod.string(),
   "city": zod.string().nullish(),
@@ -1114,6 +1122,7 @@ export const ConfirmHostCardResponse = zod.object({
   "endsAt": zod.string().nullish(),
   "timezone": zod.string(),
   "recurrenceOption": zod.string(),
+  "venueType": zod.enum(['public_venue', 'private_home']),
   "venueName": zod.string(),
   "publicAddress": zod.string(),
   "city": zod.string().nullish(),
@@ -1187,6 +1196,7 @@ export const CancelHostCardResponse = zod.object({
   "endsAt": zod.string().nullish(),
   "timezone": zod.string(),
   "recurrenceOption": zod.string(),
+  "venueType": zod.enum(['public_venue', 'private_home']),
   "venueName": zod.string(),
   "publicAddress": zod.string(),
   "city": zod.string().nullish(),

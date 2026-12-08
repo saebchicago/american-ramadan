@@ -6,6 +6,7 @@
  * OpenAPI spec version: 0.1.0
  */
 import type { AccessibilityValue } from './accessibilityValue';
+import type { CardInputVenueType } from './cardInputVenueType';
 
 export interface CardInput {
   gatheringType: string;
@@ -18,9 +19,9 @@ export interface CardInput {
   endsAt?: string | null;
   timezone: string;
   recurrenceOption?: string;
+  venueType?: CardInputVenueType;
   /** @minLength 2 */
   venueName: string;
-  /** @minLength 4 */
   publicAddress: string;
   /** @nullable */
   city?: string | null;

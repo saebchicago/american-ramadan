@@ -54,6 +54,14 @@ export interface IftarTime {
   disclaimer: string;
 }
 
+export type WelcomeCardVenueType = typeof WelcomeCardVenueType[keyof typeof WelcomeCardVenueType];
+
+
+export const WelcomeCardVenueType = {
+  public_venue: 'public_venue',
+  private_home: 'private_home',
+} as const;
+
 export interface WelcomeCard {
   id: string;
   slug: string;
@@ -71,6 +79,7 @@ export interface WelcomeCard {
   endsAt?: string | null;
   timezone: string;
   recurrenceOption: string;
+  venueType: WelcomeCardVenueType;
   venueName: string;
   publicAddress: string;
   /** @nullable */
@@ -130,6 +139,14 @@ export interface WelcomeCard {
   updatedAt: string;
 }
 
+export type CardInputVenueType = typeof CardInputVenueType[keyof typeof CardInputVenueType];
+
+
+export const CardInputVenueType = {
+  public_venue: 'public_venue',
+  private_home: 'private_home',
+} as const;
+
 export interface CardInput {
   gatheringType: string;
   /** @minLength 2 */
@@ -141,9 +158,9 @@ export interface CardInput {
   endsAt?: string | null;
   timezone: string;
   recurrenceOption?: string;
+  venueType?: CardInputVenueType;
   /** @minLength 2 */
   venueName: string;
-  /** @minLength 4 */
   publicAddress: string;
   /** @nullable */
   city?: string | null;
@@ -190,6 +207,14 @@ export interface CardInput {
   publish?: boolean;
 }
 
+export type CardUpdateVenueType = typeof CardUpdateVenueType[keyof typeof CardUpdateVenueType];
+
+
+export const CardUpdateVenueType = {
+  public_venue: 'public_venue',
+  private_home: 'private_home',
+} as const;
+
 export interface CardUpdate {
   gatheringType?: string;
   title?: string;
@@ -199,6 +224,7 @@ export interface CardUpdate {
   endsAt?: string | null;
   timezone?: string;
   recurrenceOption?: string;
+  venueType?: CardUpdateVenueType;
   venueName?: string;
   publicAddress?: string;
   /** @nullable */

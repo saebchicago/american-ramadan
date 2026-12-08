@@ -304,9 +304,9 @@ export function WelcomeCardView({ card, compact = false }: { card: WelcomeCard; 
               <p className="kicker">{t.card.where}</p>
               {bi && <p dir={bi.dir} className="text-xs text-[hsl(var(--muted-foreground))]">{bi.where}</p>}
               <p className="font-semibold" data-testid="text-card-venue">{orNYC(card.venueName)}</p>
-              <p className={isBlank(card.publicAddress) ? "italic text-[hsl(var(--muted-foreground))]" : ""}>{orNYC(card.publicAddress)}</p>
+              {card.venueType === "private_home" ? <p>Private home{card.city ? ` · ${card.city}${card.region ? `, ${card.region}` : ""}` : ""}</p> : <p className={isBlank(card.publicAddress) ? "italic text-[hsl(var(--muted-foreground))]" : ""}>{orNYC(card.publicAddress)}</p>}
               {(card.city || card.region) && <p>{[card.city, card.region, card.postalCode].filter(Boolean).join(", ")}</p>}
-              {!card.isDemo && !isBlank(card.publicAddress) && (
+              {!card.isDemo && card.venueType === "public_venue" && !isBlank(card.publicAddress) && (
                 <a
                   href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(card.publicAddress)}`}
                   target="_blank"
@@ -314,7 +314,12 @@ export function WelcomeCardView({ card, compact = false }: { card: WelcomeCard; 
                   className="link-u text-xs mt-1 inline-block"
                   data-testid="link-directions"
                 >
-                  Open directions
+                  Directions in Google Maps
+                </a>
+              )}
+              {!card.isDemo && card.venueType === "public_venue" && !isBlank(card.publicAddress) && (
+                <a href={`https://maps.apple.com/?q=${encodeURIComponent(card.publicAddress)}`} target="_blank" rel="noopener" className="link-u text-xs mt-1 ml-3 inline-block" data-testid="link-apple-maps">
+                  Apple Maps
                 </a>
               )}
             </div>

@@ -85,7 +85,7 @@ export function useJsonLd(card?: WelcomeCard) {
       location: {
         "@type": "Place",
         name: card.venueName,
-        address: { "@type": "PostalAddress", streetAddress: card.publicAddress, addressLocality: card.city ?? undefined, addressRegion: card.region ?? undefined, postalCode: card.postalCode ?? undefined, addressCountry: card.country },
+        address: { "@type": "PostalAddress", ...(card.venueType === "private_home" ? {} : { streetAddress: card.publicAddress, postalCode: card.postalCode ?? undefined }), addressLocality: card.city ?? undefined, addressRegion: card.region ?? undefined, addressCountry: card.country },
         ...(card.lat != null && card.lon != null ? { geo: { "@type": "GeoCoordinates", latitude: card.lat, longitude: card.lon } } : {}),
       },
       organizer: { "@type": "Organization", name: card.hostOrganization },

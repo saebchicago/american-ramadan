@@ -44,6 +44,7 @@ export async function serializeCard(
     hostSlug?: string | null;
     distanceMiles?: number | null;
     includeIftar?: boolean;
+    includePrivateDetails?: boolean;
     counts?: { views: number; shares: number; calendarAdds: number; invitesCreated: number };
   },
 ) {
@@ -76,16 +77,17 @@ export async function serializeCard(
     endsAt: card.endsAt ? new Date(card.endsAt).toISOString() : null,
     timezone: card.timezone,
     recurrenceOption: card.recurrenceOption,
+    venueType: card.venueType,
     venueName: card.venueName,
-    publicAddress: card.publicAddress,
+    publicAddress: card.venueType === "private_home" && !opts?.includePrivateDetails ? "" : card.publicAddress,
     city: card.city,
     region: card.region,
-    postalCode: card.postalCode,
+    postalCode: card.venueType === "private_home" && !opts?.includePrivateDetails ? null : card.postalCode,
     country: card.country,
     locale: card.locale,
     secondaryLanguage: card.secondaryLanguage ?? null,
-    lat: card.lat,
-    lon: card.lon,
+    lat: card.venueType === "private_home" && !opts?.includePrivateDetails ? null : card.lat,
+    lon: card.venueType === "private_home" && !opts?.includePrivateDetails ? null : card.lon,
     whoIsWelcome: card.whoIsWelcome ?? [],
     registrationType: card.registrationType,
     registrationUrl: card.registrationUrl,

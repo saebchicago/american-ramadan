@@ -53,6 +53,7 @@ router.get("/host/cards", async (req, res) => {
       serializeCard(c, {
         hostSlug: user.hostSlug,
         includeIftar: false,
+        includePrivateDetails: true,
         counts: countsMap.get(c.id),
       }),
     ),
@@ -126,6 +127,7 @@ router.patch("/host/cards/:id", async (req, res) => {
   if (data.endsAt !== undefined) updatePayload.endsAt = data.endsAt ? new Date(data.endsAt) : null;
   if (data.timezone !== undefined) updatePayload.timezone = data.timezone;
   if (data.recurrenceOption !== undefined) updatePayload.recurrenceOption = data.recurrenceOption;
+  if (data.venueType !== undefined) updatePayload.venueType = data.venueType;
   if (data.venueName !== undefined) updatePayload.venueName = data.venueName.trim();
   if (data.publicAddress !== undefined) updatePayload.publicAddress = data.publicAddress.trim();
   if (data.city !== undefined) updatePayload.city = data.city;

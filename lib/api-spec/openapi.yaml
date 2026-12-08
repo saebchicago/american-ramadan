@@ -824,6 +824,7 @@ components:
         - startsAt
         - timezone
         - recurrenceOption
+        - venueType
         - venueName
         - publicAddress
         - country
@@ -854,6 +855,7 @@ components:
         endsAt: { type: ["string", "null"] }
         timezone: { type: string }
         recurrenceOption: { type: string }
+        venueType: { type: string, enum: [public_venue, private_home] }
         venueName: { type: string }
         publicAddress: { type: string }
         city: { type: ["string", "null"] }
@@ -923,8 +925,9 @@ components:
         endsAt: { type: ["string", "null"] }
         timezone: { type: string }
         recurrenceOption: { type: string }
+        venueType: { type: string, enum: [public_venue, private_home] }
         venueName: { type: string, minLength: 2 }
-        publicAddress: { type: string, minLength: 4 }
+        publicAddress: { type: string }
         city: { type: ["string", "null"] }
         region: { type: ["string", "null"] }
         postalCode: { type: ["string", "null"] }
@@ -970,6 +973,7 @@ components:
         endsAt: { type: ["string", "null"] }
         timezone: { type: string }
         recurrenceOption: { type: string }
+        venueType: { type: string, enum: [public_venue, private_home] }
         venueName: { type: string }
         publicAddress: { type: string }
         city: { type: ["string", "null"] }

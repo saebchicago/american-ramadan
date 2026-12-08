@@ -100,7 +100,7 @@ export function renderShareImagePng(
 
   if (format === "social") {
     const titleLines = wrapText(card.title, 26, 3);
-    const addressLines = wrapText(`${card.venueName} - ${card.publicAddress}`, 42, 2);
+    const addressLines = wrapText(`${card.venueName} - ${card.venueType === "private_home" ? [card.city, card.region].filter(Boolean).join(", ") : card.publicAddress}`, 42, 2);
     const arrivalLines = wrapText(arrivalText, 44, 2);
 
     svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}" viewBox="0 0 ${width} ${height}">
@@ -188,7 +188,7 @@ export function renderShareImagePng(
 
       <line x1="72" y1="418" x2="1128" y2="418" stroke="#D5C8B3" stroke-width="1.5"/>
       <text x="72" y="464" font-family="sans-serif" font-size="24" font-weight="700" fill="#18252E">${escapeXml(dateLabel)}</text>
-      <text x="72" y="502" font-family="sans-serif" font-size="21" fill="#3B4B56">${escapeXml(`${card.venueName} - ${card.publicAddress}`.slice(0, 72))}</text>
+      <text x="72" y="502" font-family="sans-serif" font-size="21" fill="#3B4B56">${escapeXml(`${card.venueName} - ${card.venueType === "private_home" ? [card.city, card.region].filter(Boolean).join(", ") : card.publicAddress}`.slice(0, 72))}</text>
       <text x="72" y="556" font-family="sans-serif" font-size="18" fill="#8C5A2B">${escapeXml(costLabel)}  |  ${escapeXml(regLabel)}  |  Welcome: ${escapeXml(welcomeText.slice(0, 40))}</text>
     </svg>`;
   }
