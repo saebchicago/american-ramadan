@@ -404,12 +404,12 @@ export default function CardPage() {
           <section className="paper-card p-4 sm:p-5 mt-5 reveal reveal-1" aria-labelledby="share-actions">
             <h2 id="share-actions" className="font-display text-xl font-semibold">Share this card</h2>
             <div className="mt-3 grid grid-cols-2 max-[320px]:grid-cols-1 sm:grid-cols-3 gap-2">
-              <button type="button" className="btn btn-primary w-full" onClick={copyWhatsapp} data-testid="button-copy-whatsapp">
+              <a className="btn btn-primary w-full" href={`https://wa.me/?text=${encodeURIComponent(whatsappText)}`} target="_blank" rel="noopener noreferrer" onClick={() => record("share")} data-testid="link-open-whatsapp">
+                Send on WhatsApp
+              </a>
+              <button type="button" className="btn btn-outline w-full" onClick={copyWhatsapp} data-testid="button-copy-whatsapp">
                 <MessageCircle size={16} aria-hidden />Copy for WhatsApp
               </button>
-              <a className="btn btn-outline w-full" href={`https://wa.me/?text=${encodeURIComponent(whatsappText)}`} target="_blank" rel="noopener noreferrer" onClick={() => record("share")} data-testid="link-open-whatsapp">
-                Open in WhatsApp
-              </a>
               <a href={`/api/cards/${card.slug}/ics`} className="btn btn-outline w-full" onClick={() => record("calendar_add")} data-testid="link-ics">
                 <CalendarPlus size={17} aria-hidden />{t.card.addToCalendar}
               </a>
