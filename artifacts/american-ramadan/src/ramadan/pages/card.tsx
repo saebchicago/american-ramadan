@@ -43,10 +43,10 @@ function RequestDialog({ card, open, onOpenChange }: { card: WelcomeCard; open: 
           </div>
         ) : (
           <form onSubmit={submit} className="space-y-4">
-            <div><label className="field-label" htmlFor="rq-name">{t.card.guestName}</label><input id="rq-name" className="field" required maxLength={80} value={name} onChange={(e) => setName(e.target.value)} data-testid="input-guest-name" /></div>
-            <div><label className="field-label" htmlFor="rq-contact">{t.card.contact}</label><input id="rq-contact" className="field" required minLength={3} maxLength={120} value={contact} onChange={(e) => setContact(e.target.value)} data-testid="input-guest-contact" /></div>
-            <div><label className="field-label" htmlFor="rq-size">{t.card.partySize}</label><input id="rq-size" type="number" min={1} max={10} className="field" value={size} onChange={(e) => setSize(e.target.value)} data-testid="input-party-size" /></div>
-            <div><label className="field-label" htmlFor="rq-note">{t.card.note}</label><textarea id="rq-note" className="field" maxLength={280} rows={2} value={note} onChange={(e) => setNote(e.target.value)} data-testid="input-request-note" /></div>
+            <div><label className="field-label" htmlFor="rq-name">{t.card.guestName}</label><input id="rq-name" type="text" autoComplete="name" className="field" required maxLength={80} value={name} onChange={(e) => setName(e.target.value)} data-testid="input-guest-name" /></div>
+            <div><label className="field-label" htmlFor="rq-contact">{t.card.contact}</label><input id="rq-contact" type="text" inputMode="text" autoComplete="off" className="field" required minLength={3} maxLength={120} value={contact} onChange={(e) => setContact(e.target.value)} data-testid="input-guest-contact" /></div>
+            <div><label className="field-label" htmlFor="rq-size">{t.card.partySize}</label><input id="rq-size" type="number" inputMode="numeric" autoComplete="off" min={1} max={10} className="field" value={size} onChange={(e) => setSize(e.target.value)} data-testid="input-party-size" /></div>
+            <div><label className="field-label" htmlFor="rq-note">{t.card.note} <span className="text-sm font-normal text-[hsl(var(--muted-foreground))]">(Optional)</span></label><textarea id="rq-note" className="field" maxLength={280} rows={2} value={note} onChange={(e) => setNote(e.target.value)} data-testid="input-request-note" /></div>
             <label className="flex gap-3 items-start text-sm"><input type="checkbox" className="h-5 w-5 mt-0.5 accent-[hsl(var(--madder))]" required checked={ack} onChange={(e) => setAck(e.target.checked)} data-testid="checkbox-purpose" />{t.card.purpose}</label>
             {req.isError && <p role="alert" className="text-sm text-[hsl(var(--destructive))]">{apiErrorMessage(req.error, t.common.errorTitle)}</p>}
             <button className="btn btn-primary w-full" disabled={!ack || req.isPending} data-testid="button-submit-request">{req.isPending ? t.common.loading : t.card.submitRequest}</button>
@@ -69,9 +69,9 @@ function BringSomeone({ card, onCreated }: { card: WelcomeCard; onCreated: () =>
       <h2 id="bring" className="font-display text-2xl font-semibold flex items-center gap-2"><UserPlus size={20} className="text-[hsl(var(--madder))]" aria-hidden />{t.card.bringTitle}</h2>
       <p className="text-sm text-[hsl(var(--muted-foreground))] mt-1">{t.card.bringBody}</p>
       <form className="mt-4 space-y-3" onSubmit={(e) => { e.preventDefault(); invite.mutate({ id: card.id, data: { senderFirstName: name.trim(), note: note.trim() || null, guideSlug: guide || null } }, { onSuccess: onCreated }); }}>
-        <div><label className="field-label" htmlFor="inv-name">{t.card.senderName}</label><input id="inv-name" className="field" required maxLength={60} value={name} onChange={(e) => setName(e.target.value)} data-testid="input-sender-name" /></div>
-        <div><label className="field-label" htmlFor="inv-note">{t.card.inviteNote}</label><textarea id="inv-note" rows={2} maxLength={280} className="field" value={note} onChange={(e) => setNote(e.target.value)} data-testid="input-invite-note" /></div>
-        <div><label className="field-label" htmlFor="inv-guide">{t.card.guide}</label>
+        <div><label className="field-label" htmlFor="inv-name">{t.card.senderName}</label><input id="inv-name" type="text" autoComplete="given-name" className="field" required maxLength={60} value={name} onChange={(e) => setName(e.target.value)} data-testid="input-sender-name" /></div>
+        <div><label className="field-label" htmlFor="inv-note">{t.card.inviteNote} <span className="text-sm font-normal text-[hsl(var(--muted-foreground))]">(Optional)</span></label><textarea id="inv-note" rows={2} maxLength={280} className="field" value={note} onChange={(e) => setNote(e.target.value)} data-testid="input-invite-note" /></div>
+        <div><label className="field-label" htmlFor="inv-guide">{t.card.guide} <span className="text-sm font-normal text-[hsl(var(--muted-foreground))]">(Optional)</span></label>
           <select id="inv-guide" className="field" value={guide} onChange={(e) => setGuide(e.target.value)} data-testid="select-invite-guide">
             <option value="">{t.card.guideAuto}</option>
             {approved.map((g) => <option key={g.slug} value={g.slug}>{g.title}</option>)}
@@ -224,7 +224,7 @@ function ReportDialog({ card, open, onOpenChange }: { card: WelcomeCard; open: b
               </select>
             </div>
             <div>
-              <label className="field-label" htmlFor="rp-note">{t.card.reportNote}</label>
+              <label className="field-label" htmlFor="rp-note">{t.card.reportNote} <span className="text-sm font-normal text-[hsl(var(--muted-foreground))]">(Optional)</span></label>
               <textarea id="rp-note" className="field" rows={3} maxLength={500} value={note} onChange={(e) => setNote(e.target.value)} data-testid="input-report-note" />
             </div>
             {status === "error" && <p role="alert" className="text-sm text-[hsl(var(--destructive))]">{errorMsg}</p>}

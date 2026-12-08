@@ -139,20 +139,34 @@ export function CardForm({ value, onChange }: { value: CardFormState; onChange: 
   };
   const { data: translations } = useTranslations();
   const approvedLangs = (translations?.languages ?? []).filter((l) => l.status === "approved");
-  const txt = (k: keyof CardFormState, label: string, opts: { area?: boolean; full?: boolean; hint?: string; type?: string; required?: boolean } = {}) => (
+  const txt = (k: keyof CardFormState, label: string, opts: {
+    area?: boolean;
+    full?: boolean;
+    hint?: string;
+    type?: string;
+    required?: boolean;
+    inputMode?: "text" | "tel" | "url" | "email" | "numeric" | "decimal" | "search";
+    autoComplete?: string;
+    error?: string;
+  } = {}) => (
     <div className={opts.full || opts.area ? "sm:col-span-2" : ""}>
-      <label className="field-label" htmlFor={`f-${k}`}>{label}{opts.required && <span className="text-[hsl(var(--madder))]" aria-hidden> *</span>}</label>
+      <label className="field-label" htmlFor={`f-${k}`}>
+        {label}
+        {opts.required && <span className="text-[hsl(var(--madder))]" aria-hidden> *</span>}
+        {!opts.required && <span className="text-sm font-normal text-[hsl(var(--muted-foreground))]"> (Optional)</span>}
+      </label>
       {opts.area ? (
-        <textarea id={`f-${k}`} rows={2} className="field" value={value[k] as string} onChange={(e) => set(k, e.target.value as never)} data-testid={`input-${k}`} />
+        <textarea id={`f-${k}`} rows={2} className="field" required={opts.required} aria-invalid={opts.error ? true : undefined} aria-describedby={opts.error ? `error-${k}` : undefined} value={value[k] as string} onChange={(e) => set(k, e.target.value as never)} data-testid={`input-${k}`} />
       ) : (
-        <input id={`f-${k}`} type={opts.type ?? "text"} className="field" required={opts.required} value={value[k] as string} onChange={(e) => set(k, e.target.value as never)} data-testid={`input-${k}`} />
+        <input id={`f-${k}`} type={opts.type ?? "text"} inputMode={opts.inputMode} autoComplete={opts.autoComplete} className="field" required={opts.required} aria-invalid={opts.error ? true : undefined} aria-describedby={opts.error ? `error-${k}` : undefined} value={value[k] as string} onChange={(e) => set(k, e.target.value as never)} data-testid={`input-${k}`} />
       )}
+      {opts.error && <p id={`error-${k}`} role="alert" className="text-sm text-[hsl(var(--destructive))] mt-1">{opts.error}</p>}
       {opts.hint && <p className="field-hint">{opts.hint}</p>}
     </div>
   );
-  const sel = (k: keyof CardFormState, label: string, options: Record<string, string>) => (
+  const sel = (k: keyof CardFormState, label: string, options: Record<string, string>, opts: { optional?: boolean } = {}) => (
     <div>
-      <label className="field-label" htmlFor={`f-${k}`}>{label}</label>
+      <label className="field-label" htmlFor={`f-${k}`}>{label}{opts.optional && <span className="text-sm font-normal text-[hsl(var(--muted-foreground))]"> (Optional)</span>}</label>
       <select id={`f-${k}`} className="field" value={value[k] as string} onChange={(e) => set(k, e.target.value as never)} data-testid={`select-${k}`}>
         {Object.entries(options).map(([v, l]) => <option key={v} value={v}>{l}</option>)}
       </select>
@@ -160,7 +174,7 @@ export function CardForm({ value, onChange }: { value: CardFormState; onChange: 
   );
   const access = (k: "accessibilityStepFree" | "accessibilityRestroom" | "accessibilitySeating", label: string) => (
     <label className="flex items-center justify-between gap-3 p-3 rounded border border-[hsl(var(--rule))] cursor-pointer hover:bg-[hsl(var(--paper))] transition-colors">
-      <span className="font-medium">{label}</span>
+      <span className="font-medium">{label}<span className="text-sm font-normal text-[hsl(var(--muted-foreground))]"> (Optional)</span></span>
       <span className="flex items-center gap-2 text-sm">
         <span className="text-[hsl(var(--muted-foreground))]">{value[k] === "confirmed" ? t.common.confirmed : t.common.notYetConfirmed}</span>
         <input type="checkbox" className="h-5 w-5 accent-[hsl(var(--verdigris))]" checked={value[k] === "confirmed"} onChange={(e) => set(k, e.target.checked ? "confirmed" : "not_yet_confirmed")} data-testid={`checkbox-${k}`} />
@@ -174,8 +188,8 @@ export function CardForm({ value, onChange }: { value: CardFormState; onChange: 
         {sel("gatheringType", f.gatheringType, t.types)}
         {sel("recurrenceOption", f.recurrence, t.recurrence)}
         {txt("title", f.title, { full: true, hint: f.titleHint, required: true })}
-        {txt("hostOrganization", f.hostOrganization, { full: true, required: true })}
-        {txt("startsAt", f.startsAt, { type: "datetime-local", required: true })}
+        {txt("hostOrganization", f.hostOrganization, { full: true, required: true, autoComplete: "organization" })}
+        {txt("startsAt", f.startsAt, { type: "datetime-local", required: true, error: value.startsAt ? undefined : t.maker.eventDateError })}
         {fridayStartWarning && <div className="sm:col-span-2 flex flex-wrap items-center gap-3 text-sm" role="alert">
           <span>Start date is not a Friday. Move to next Friday?</span>
           <button type="button" className="btn btn-outline btn-sm" onClick={moveStartToFriday} data-testid="button-move-card-to-friday">Move to next Friday</button>
@@ -184,7 +198,7 @@ export function CardForm({ value, onChange }: { value: CardFormState; onChange: 
         {sel("timezone", f.timezone, Object.fromEntries(Array.from(new Set([value.timezone, ...TZS])).map((z) => [z, z.replace(/_/g, " ")])))}
         {approvedLangs.length > 0 && (
           <div>
-            <label className="field-label" htmlFor="f-secondaryLanguage">Second language for fixed labels (optional)</label>
+            <label className="field-label" htmlFor="f-secondaryLanguage">Second language for fixed labels <span className="text-sm font-normal text-[hsl(var(--muted-foreground))]">(Optional)</span></label>
             <select
               id="f-secondaryLanguage"
               className="field"
@@ -217,14 +231,14 @@ export function CardForm({ value, onChange }: { value: CardFormState; onChange: 
           </div>
         </fieldset>
         {sel("costType", f.costType, t.card.costTypes)}
-        {txt("costNote", f.costNote)}
+        {txt("costNote", f.costNote, { type: "text", inputMode: "text", autoComplete: "off" })}
         {sel("registrationType", f.registrationType, { none: t.card.regTypes.none, link: t.card.regTypes.link, requests: t.card.regTypes.requests })}
-        {txt("registrationUrl", f.registrationUrl, { type: "url" })}
+        {txt("registrationUrl", f.registrationUrl, { type: "url", inputMode: "url", autoComplete: "url" })}
         <label className="sm:col-span-2 flex items-center gap-3">
           <input type="checkbox" className="h-5 w-5 accent-[hsl(var(--madder))]" checked={value.requestsEnabled} onChange={(e) => set("requestsEnabled", e.target.checked)} data-testid="checkbox-requests" />
-          <span>{f.requestsEnabled}</span>
+          <span>{f.requestsEnabled} <span className="text-sm text-[hsl(var(--muted-foreground))]">(Optional)</span></span>
         </label>
-        {sel("childrenPolicy", f.childrenPolicy, t.maker.childrenOptions)}
+        {sel("childrenPolicy", f.childrenPolicy, t.maker.childrenOptions, { optional: true })}
         {txt("languages", f.languages)}
       </Group>
       <Group n="03" title={t.maker.sections.arrive}>
@@ -232,15 +246,15 @@ export function CardForm({ value, onChange }: { value: CardFormState; onChange: 
         {txt("entranceNote", f.entranceNote, { area: true })}
         {txt("dressNote", f.dressNote)}
         {txt("foodDietaryNote", f.foodDietaryNote)}
-        {sel("foodSource", "Food source", { "": "Not stated", host_kitchen: "Host kitchen", caterer: "Caterer", restaurant: "Restaurant", potluck: "Potluck", not_stated: "Not stated" })}
+        {sel("foodSource", "Food source", { "": "Not stated", host_kitchen: "Host kitchen", caterer: "Caterer", restaurant: "Restaurant", potluck: "Potluck", not_stated: "Not stated" }, { optional: true })}
         {txt("foodVendorName", "Vendor name")}
         {txt("foodCertifier", "Certifier as stated by host")}
         {txt("comingAloneNote", f.comingAloneNote, { area: true })}
       </Group>
       <Group n="04" title={t.maker.sections.help}>
         {txt("welcomeContactRole", f.welcomeContactRole, { full: true, hint: f.welcomeContactHint })}
-        {txt("helpNeeded", "Help needed (optional)", { full: true })}
-        {txt("publicContactChannel", f.publicContactChannel, { full: true })}
+        {txt("helpNeeded", "Help needed", { full: true })}
+        {txt("publicContactChannel", f.publicContactChannel, { full: true, type: "text", inputMode: "text", autoComplete: "off" })}
       </Group>
       <Group n="05" title={t.maker.sections.access}>
         <div className="sm:col-span-2 grid gap-2">
@@ -252,7 +266,7 @@ export function CardForm({ value, onChange }: { value: CardFormState; onChange: 
       <Group n="06" title={t.maker.sections.logistics}>
         {sel("venueType", "Venue type", { public_venue: "Public venue", private_home: "Private home" })}
         {txt("venueName", f.venueName, { full: true, required: true })}
-        {value.venueType === "public_venue" && txt("publicAddress", f.publicAddress, { full: true, required: true })}
+        {value.venueType === "public_venue" && txt("publicAddress", f.publicAddress, { full: true, required: true, autoComplete: "street-address" })}
         {value.venueType === "private_home" && <p className="sm:col-span-2 text-sm text-[hsl(var(--muted-foreground))]">Street address stays private and is not shown to guests.</p>}
         {txt("city", f.city)}
         {txt("region", f.region)}

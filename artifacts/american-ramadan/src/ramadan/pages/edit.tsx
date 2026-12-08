@@ -34,6 +34,11 @@ export default function EditPage() {
       <div className="grid lg:grid-cols-2 gap-8 items-start">
         <form onSubmit={(e) => { e.preventDefault(); update.mutate({ id: card.id, data: toInput(form) }, { onSuccess: () => { qc.invalidateQueries({ queryKey: getListHostCardsQueryKey() }); toast({ title: t.maker.saved }); } }); }}>
           <CardForm value={form} onChange={setForm} />
+          {!form.startsAt && (
+            <div role="alert" className="text-sm text-[hsl(var(--destructive))] mt-3" data-testid="form-error-summary">
+              {t.maker.eventDateError}
+            </div>
+          )}
           {update.isError && <p role="alert" className="text-sm text-[hsl(var(--destructive))] mt-3">{apiErrorMessage(update.error, t.common.errorTitle)}</p>}
           <div className="flex gap-3 mt-6">
             <button className="btn btn-primary flex-1" disabled={update.isPending} data-testid="button-save-changes">{update.isPending ? t.common.loading : t.maker.saveChanges}</button>

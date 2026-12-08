@@ -114,11 +114,13 @@ export default function FindPage() {
       <Page>
         <PageHead kicker={t.find.kicker} title={t.find.title} lede={t.find.lede} />
         <div className="mt-5"><HelpNow /></div>
-        <form onSubmit={submit} className="flex flex-col sm:flex-row gap-2" role="search">
-          <label htmlFor="q" className="sr-only">{t.find.searchLabel}</label>
-          <div className="relative flex-1">
-            <Search size={18} className="absolute left-3 top-1/2 -translate-y-1/2 text-[hsl(var(--muted-foreground))] pointer-events-none" aria-hidden />
-            <input id="q" className="field !pl-10 h-12" placeholder={t.find.searchPlaceholder} value={text} onChange={(e) => setText(e.target.value)} data-testid="input-search" />
+        <form onSubmit={submit} className="mt-5 flex flex-col sm:flex-row gap-2" role="search">
+          <div className="flex-1">
+            <label htmlFor="q" className="field-label">{t.find.searchLabel} <span className="text-sm font-normal text-[hsl(var(--muted-foreground))]">(Optional)</span></label>
+            <div className="relative">
+              <Search size={18} className="absolute left-3 top-1/2 -translate-y-1/2 text-[hsl(var(--muted-foreground))] pointer-events-none" aria-hidden />
+              <input id="q" type="search" inputMode="search" autoComplete="off" className="field !pl-10 h-12" placeholder={t.find.searchPlaceholder} value={text} onChange={(e) => setText(e.target.value)} data-testid="input-search" />
+            </div>
           </div>
           <button className="btn btn-primary h-12" data-testid="button-search">{t.find.search}</button>
           <button type="button" className="btn btn-outline h-12" onClick={locate} disabled={geoState === "locating"} data-testid="button-use-location">
@@ -135,11 +137,11 @@ export default function FindPage() {
         </div>
         {showFilters && (
           <div id="filters" className="paper-card p-5 mt-2 grid gap-4 sm:grid-cols-2 lg:grid-cols-4 reveal">
-            <div><label className="field-label" htmlFor="from">{t.find.from}</label><input id="from" type="date" className="field" value={f.from} onChange={(e) => setF({ ...f, from: e.target.value })} data-testid="input-from" /></div>
-            <div><label className="field-label" htmlFor="to">{t.find.to}</label><input id="to" type="date" className="field" value={f.to} onChange={(e) => setF({ ...f, to: e.target.value })} data-testid="input-to" /></div>
-            <div><label className="field-label" htmlFor="type">{t.find.type}</label>
+            <div><label className="field-label" htmlFor="from">{t.find.from} <span className="text-sm font-normal text-[hsl(var(--muted-foreground))]">(Optional)</span></label><input id="from" type="date" className="field" value={f.from} onChange={(e) => setF({ ...f, from: e.target.value })} data-testid="input-from" /></div>
+            <div><label className="field-label" htmlFor="to">{t.find.to} <span className="text-sm font-normal text-[hsl(var(--muted-foreground))]">(Optional)</span></label><input id="to" type="date" className="field" value={f.to} onChange={(e) => setF({ ...f, to: e.target.value })} data-testid="input-to" /></div>
+            <div><label className="field-label" htmlFor="type">{t.find.type} <span className="text-sm font-normal text-[hsl(var(--muted-foreground))]">(Optional)</span></label>
               <select id="type" className="field" value={f.type} onChange={(e) => setF({ ...f, type: e.target.value })} data-testid="select-type"><option value="">{t.find.anyType}</option>{Object.entries(t.types).map(([k, l]) => <option key={k} value={k}>{l}</option>)}</select></div>
-            <div><label className="field-label" htmlFor="lang">{t.find.language}</label>
+            <div><label className="field-label" htmlFor="lang">{t.find.language} <span className="text-sm font-normal text-[hsl(var(--muted-foreground))]">(Optional)</span></label>
               <select id="lang" className="field" value={f.language} onChange={(e) => setF({ ...f, language: e.target.value })} data-testid="select-language"><option value="">{t.find.anyLanguage}</option>{LANGS.map((l) => <option key={l} value={l}>{l}</option>)}</select></div>
             <fieldset className="sm:col-span-2 lg:col-span-4 flex flex-wrap gap-2">
               <legend className="sr-only">{t.find.filters}</legend>

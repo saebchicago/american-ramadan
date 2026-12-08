@@ -172,6 +172,8 @@ function NearbyRow({ item }: { item: NearbyItem }) {
           <input
             id={`report-${item.id}`}
             type="text"
+            inputMode="text"
+            autoComplete="off"
             className="field text-xs py-1.5"
             placeholder="Incorrect location, sensitive site, closed, or broken link"
             value={reason}

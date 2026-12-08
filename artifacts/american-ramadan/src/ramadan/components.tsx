@@ -421,10 +421,10 @@ export function AuthPanel({ onDone }: { onDone?: () => void }) {
       <form onSubmit={submit} className="space-y-4" noValidate>
         {mode === "register" && (
           <div><label className="field-label" htmlFor="org">{t.host.org}</label>
-            <input id="org" className="field" required minLength={2} value={org} onChange={(e) => setOrg(e.target.value)} data-testid="input-org" /></div>
+            <input id="org" type="text" autoComplete="organization" className="field" required minLength={2} value={org} onChange={(e) => setOrg(e.target.value)} data-testid="input-org" /></div>
         )}
         <div><label className="field-label" htmlFor="email">{t.host.email}</label>
-          <input id="email" type="email" autoComplete="email" className="field" required value={email} onChange={(e) => setEmail(e.target.value)} data-testid="input-email" /></div>
+          <input id="email" type="email" inputMode="email" autoComplete="email" className="field" required value={email} onChange={(e) => setEmail(e.target.value)} data-testid="input-email" /></div>
         <div><label className="field-label" htmlFor="password">{t.host.password}</label>
           <input id="password" type="password" autoComplete={mode === "login" ? "current-password" : "new-password"} className="field" required minLength={mode === "register" ? 8 : 1} value={password} onChange={(e) => setPassword(e.target.value)} data-testid="input-password" />
           {mode === "register" && <p className="field-hint">{t.host.passwordHint}</p>}</div>
@@ -434,7 +434,7 @@ export function AuthPanel({ onDone }: { onDone?: () => void }) {
       <form className="rule pt-5 space-y-3" onSubmit={(e) => { e.preventDefault(); magic.mutate({ data: { email: magicEmail } }); }}>
         <label className="field-label" htmlFor="magic">{t.host.magicTitle}</label>
         <div className="flex gap-2">
-          <input id="magic" type="email" className="field" required value={magicEmail} onChange={(e) => setMagicEmail(e.target.value)} data-testid="input-magic-email" />
+          <input id="magic" type="email" inputMode="email" autoComplete="email" className="field" required value={magicEmail} onChange={(e) => setMagicEmail(e.target.value)} data-testid="input-magic-email" />
           <button className="btn btn-outline shrink-0" disabled={magic.isPending} data-testid="button-magic">{t.host.magicSend}</button>
         </div>
         {magic.data && <p role="status" className="text-sm text-[hsl(var(--verdigris))]">{magic.data.message}</p>}

@@ -123,7 +123,12 @@ export default function CreatePage() {
               </p>
             )}
             <div className="sticky bottom-0 mt-6 -mx-4 px-4 py-4 bg-[hsl(var(--paper))]/95 backdrop-blur border-t border-[hsl(var(--rule))] sm:static sm:mx-0 sm:px-0 sm:bg-transparent sm:border-0">
-              {!canPublish && <p className="text-sm text-[hsl(var(--muted-foreground))] mb-3">{t.maker.required}</p>}
+              {!canPublish && (
+                <div role="alert" className="text-sm text-[hsl(var(--destructive))] mb-3" data-testid="form-error-summary">
+                  <p>{t.maker.required}</p>
+                  {!form.startsAt && <p>{t.maker.eventDateError}</p>}
+                </div>
+              )}
               {create.isError && <p role="alert" className="text-sm text-[hsl(var(--destructive))] mb-3">{apiErrorMessage(create.error, t.maker.errorPublish)}</p>}
               <div className="flex flex-col sm:flex-row gap-3">
                 <button className="btn btn-primary flex-1" disabled={!canPublish || create.isPending} onClick={() => submit(true)} data-testid="button-publish">
