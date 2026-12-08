@@ -85,6 +85,7 @@ export const en = {
   home: {
     headline: "Find an open iftar near you.",
     lede: "Every Welcome Card tells first-timers whether they can come, what happens when they arrive, and who will help them.",
+    globalLine: "Ramadan is a month of open tables. Live in the United States, and built to open in more countries.",
     ctaCreate: "Make a Welcome Card",
     ctaFind: "Find an open iftar",
     ctaHost: "Hosting a gathering? Make a Welcome Card in one minute",

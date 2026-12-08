@@ -19,7 +19,10 @@ export default function HomePage() {
             <p className="mt-3 text-[15px] leading-6 text-[hsl(var(--muted-foreground))] max-w-2xl reveal reveal-2">
               {t.home.lede}
             </p>
-            <div className="mt-5 flex flex-col items-start gap-3 reveal reveal-3">
+            <p className="mt-2 text-[13px] leading-5 text-[hsl(var(--muted-foreground))] max-w-2xl reveal reveal-3">
+              {t.home.globalLine}
+            </p>
+            <div className="mt-5 flex flex-col items-start gap-3 reveal reveal-4">
               <Link
                 href={R("/find")}
                 className="btn btn-primary min-h-14 w-full sm:w-auto px-6 text-base"
