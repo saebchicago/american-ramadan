@@ -294,7 +294,7 @@ export const en = {
     title: "Find a gathering",
     lede: "Search by ZIP or city. Your location is used only when you tap the button, and never stored.",
     searchLabel: "ZIP code or city",
-    searchPlaceholder: "e.g. 48126 or Dearborn",
+    searchPlaceholder: "e.g. 60602 or Chicago",
     search: "Search",
     useLocation: "Use my location",
     locating: "Locating",

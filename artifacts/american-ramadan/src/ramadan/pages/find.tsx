@@ -116,8 +116,8 @@ export default function FindPage() {
         <form onSubmit={submit} className="flex flex-col sm:flex-row gap-2" role="search">
           <label htmlFor="q" className="sr-only">{t.find.searchLabel}</label>
           <div className="relative flex-1">
-            <Search size={18} className="absolute left-3 top-1/2 -translate-y-1/2 text-[hsl(var(--muted-foreground))]" aria-hidden />
-            <input id="q" className="field pl-10 h-12" placeholder={t.find.searchPlaceholder} value={text} onChange={(e) => setText(e.target.value)} data-testid="input-search" />
+            <Search size={18} className="absolute left-3 top-1/2 -translate-y-1/2 text-[hsl(var(--muted-foreground))] pointer-events-none" aria-hidden />
+            <input id="q" className="field !pl-10 h-12" placeholder={t.find.searchPlaceholder} value={text} onChange={(e) => setText(e.target.value)} data-testid="input-search" />
           </div>
           <button className="btn btn-primary h-12" data-testid="button-search">{t.find.search}</button>
           <button type="button" className="btn btn-outline h-12" onClick={locate} disabled={geoState === "locating"} data-testid="button-use-location">

@@ -1,0 +1,209 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import fs from "node:fs";
+import path from "node:path";
+import http from "node:http";
+import express from "express";
+import type { Card } from "@workspace/db";
+import { deriveTrustStatus, FOURTEEN_DAYS_MS } from "../lib/trust";
+import { generateCardIcs } from "../lib/ics";
+import { authRateLimiter, cardCreateRateLimiter, interactionRateLimiter } from "../lib/rate-limit";
+
+function makeCard(overrides: Partial<Card> = {}): Card {
+  const futureStart = new Date(Date.now() + 7 * 24 * 60 * 60 * 1000);
+  const futureEnd = new Date(futureStart.getTime() + 2 * 60 * 60 * 1000);
+  const now = new Date();
+  return {
+    id: "11111111-2222-4333-8444-555555555555",
+    slug: "test-open-iftar",
+    hostId: "aaaaaaaa-bbbb-4ccc-8ddd-eeeeeeeeeeee",
+    seriesId: null,
+    gatheringType: "open_iftar",
+    title: "Test Open Iftar",
+    hostOrganization: "Test Community Center",
+    startsAt: futureStart,
+    endsAt: futureEnd,
+    timezone: "America/Chicago",
+    recurrenceOption: "none",
+    venueName: "Main Hall",
+    publicAddress: "100 Civic Plaza, Chicago, IL 60602",
+    city: "Chicago",
+    region: "IL",
+    postalCode: "60602",
+    country: "US",
+    locale: "en-US",
+    secondaryLanguage: null,
+    lat: 41.8832,
+    lon: -87.6324,
+    whoIsWelcome: ["everyone", "newcomers"],
+    registrationType: "none",
+    registrationUrl: null,
+    requestsEnabled: false,
+    costType: "free",
+    costNote: null,
+    arrivalNote: "Doors open 20 minutes before sunset.",
+    entranceNote: "Main glass doors.",
+    comingAloneNote: "Greeters stand by the entrance.",
+    welcomeContactRole: "Welcome Desk Volunteer",
+    dressNote: "Casual modest attire.",
+    childrenPolicy: "children_welcome",
+    accessibilityStepFree: "confirmed",
+    accessibilityRestroom: "confirmed",
+    accessibilitySeating: "confirmed",
+    foodDietaryNote: "Halal dinner with vegetarian option.",
+    languages: ["English"],
+    parkingTransitNote: "Street parking nearby.",
+    publicContactChannel: "info@example.org",
+    status: "published",
+    isDemo: false,
+    confirmedAt: now,
+    keyFieldsUpdatedAt: null,
+    createdAt: now,
+    updatedAt: now,
+    ...overrides,
+  };
+}
+
+test("deriveTrustStatus handles all trust states accurately", () => {
+  const now = new Date("2027-02-10T18:00:00Z");
+  const futureStart = new Date("2027-02-20T23:00:00Z");
+  const futureEnd = new Date("2027-02-21T01:30:00Z");
+
+  assert.equal(deriveTrustStatus(makeCard({ isDemo: true, startsAt: futureStart, endsAt: futureEnd }), now), "sample");
+  assert.equal(deriveTrustStatus(makeCard({ status: "draft", startsAt: futureStart, endsAt: futureEnd }), now), "draft");
+  assert.equal(deriveTrustStatus(makeCard({ status: "cancelled", startsAt: futureStart, endsAt: futureEnd }), now), "cancelled_expired");
+
+  // Past gathering
+  assert.equal(
+    deriveTrustStatus(
+      makeCard({
+        startsAt: new Date("2027-02-01T23:00:00Z"),
+        endsAt: new Date("2027-02-02T01:00:00Z"),
+      }),
+      now,
+    ),
+    "cancelled_expired",
+  );
+
+  // Confirmed recently
+  assert.equal(
+    deriveTrustStatus(
+      makeCard({
+        startsAt: futureStart,
+        endsAt: futureEnd,
+        confirmedAt: new Date(now.getTime() - 2 * 24 * 60 * 60 * 1000),
+      }),
+      now,
+    ),
+    "host_confirmed",
+  );
+
+  // Confirmed more than 14 days ago -> needs_reconfirmation
+  assert.equal(
+    deriveTrustStatus(
+      makeCard({
+        startsAt: futureStart,
+        endsAt: futureEnd,
+        confirmedAt: new Date(now.getTime() - FOURTEEN_DAYS_MS - 60_000),
+      }),
+      now,
+    ),
+    "needs_reconfirmation",
+  );
+
+  // Key fields updated after confirmedAt -> needs_reconfirmation
+  assert.equal(
+    deriveTrustStatus(
+      makeCard({
+        startsAt: futureStart,
+        endsAt: futureEnd,
+        confirmedAt: new Date(now.getTime() - 3600_000),
+        keyFieldsUpdatedAt: new Date(now.getTime() - 60_000),
+      }),
+      now,
+    ),
+    "needs_reconfirmation",
+  );
+});
+
+test("generateCardIcs emits valid VCALENDAR and VEVENT fields", () => {
+  const card = makeCard({
+    slug: "ics-unit-test",
+    title: "Neighborhood Iftar, Room B",
+    startsAt: new Date("2027-02-12T23:00:00Z"),
+    endsAt: new Date("2027-02-13T01:30:00Z"),
+  });
+  const ics = generateCardIcs(card, "https://usmuslim.org");
+  assert.ok(ics.includes("BEGIN:VCALENDAR"));
+  assert.ok(ics.includes("END:VCALENDAR"));
+  assert.ok(ics.includes("BEGIN:VEVENT"));
+  assert.ok(ics.includes("UID:11111111-2222-4333-8444-555555555555@americanramadan"));
+  assert.ok(ics.includes("DTSTART:20270212T230000Z"));
+  assert.ok(ics.includes("DTEND:20270213T013000Z"));
+  assert.ok(ics.includes("SUMMARY:Neighborhood Iftar\\, Room B"));
+  assert.ok(ics.includes("URL:https://usmuslim.org/ramadan/c/ics-unit-test"));
+});
+
+test("welcome-card.schema.json validates required fields and gathering types", () => {
+  const schemaPath = path.resolve(
+    import.meta.dirname,
+    "../../../american-ramadan/public/ramadan/welcome-card.schema.json",
+  );
+  const schema = JSON.parse(fs.readFileSync(schemaPath, "utf8")) as {
+    required: string[];
+    properties: Record<string, { enum?: string[] }>;
+  };
+
+  const sampleCard = makeCard({ gatheringType: "workplace_open_iftar" });
+  const serialized: Record<string, unknown> = {
+    ...sampleCard,
+    startsAt: sampleCard.startsAt.toISOString(),
+    endsAt: sampleCard.endsAt?.toISOString() ?? null,
+    trustStatus: deriveTrustStatus(sampleCard),
+  };
+
+  for (const field of schema.required) {
+    assert.ok(
+      serialized[field] !== undefined && serialized[field] !== null,
+      `Missing required schema field: ${field}`,
+    );
+  }
+
+  const allowedTypes = schema.properties.gatheringType.enum ?? [];
+  assert.ok(allowedTypes.includes("workplace_open_iftar"));
+  assert.ok(allowedTypes.includes("school_campus_open_iftar"));
+  assert.ok(allowedTypes.includes("civic_interfaith_open_iftar"));
+});
+
+test("rate limiters enforce HTTP 429 when request limit is exceeded", async () => {
+  const app = express();
+  app.post("/auth", authRateLimiter, (_req, res) => res.json({ ok: true }));
+  app.post("/card", cardCreateRateLimiter, (_req, res) => res.json({ ok: true }));
+  app.post("/interact", interactionRateLimiter, (_req, res) => res.json({ ok: true }));
+
+  const server = http.createServer(app);
+  await new Promise<void>((resolve) => server.listen(0, "127.0.0.1", resolve));
+  const addr = server.address();
+  assert.ok(addr && typeof addr === "object");
+  const base = `http://127.0.0.1:${addr.port}`;
+
+  try {
+    // authRateLimiter allows 20 requests per window; 21st must return 429
+    let lastStatus = 200;
+    for (let i = 0; i < 21; i++) {
+      const res = await fetch(`${base}/auth`, { method: "POST" });
+      lastStatus = res.status;
+    }
+    assert.equal(lastStatus, 429);
+
+    // cardCreateRateLimiter allows 20 requests per window; 21st must return 429
+    let cardStatus = 200;
+    for (let i = 0; i < 21; i++) {
+      const res = await fetch(`${base}/card`, { method: "POST" });
+      cardStatus = res.status;
+    }
+    assert.equal(cardStatus, 429);
+  } finally {
+    await new Promise<void>((resolve) => server.close(() => resolve()));
+  }
+});
