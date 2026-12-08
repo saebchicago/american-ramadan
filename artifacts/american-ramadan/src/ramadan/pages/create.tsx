@@ -111,10 +111,12 @@ const NEUTRAL_TEMPLATES: { id: string; label: string; patch: Partial<CardFormSta
 ];
 
 export default function CreatePage() {
-  const [resumeDraft, setResumeDraft] = useState<LocalCardDraft | null>(loadLocalDraft);
+  // A prefill (from flyer intake or "Confirm this card") wins over an older local draft.
+  const [prefill] = useState<Partial<CardFormState> | null>(loadIntakePrefill);
+  const [resumeDraft, setResumeDraft] = useState<LocalCardDraft | null>(() => (prefill ? null : loadLocalDraft()));
   const [form, setForm] = useState<CardFormState>(() => ({
     ...emptyForm(),
-    ...(resumeDraft ? {} : loadIntakePrefill() ?? {}),
+    ...(prefill ?? {}),
   }));
   const [savedAt, setSavedAt] = useState<Date | null>(() => resumeDraft ? new Date(resumeDraft.saved_at) : null);
   const [draftReady, setDraftReady] = useState(() => !resumeDraft);

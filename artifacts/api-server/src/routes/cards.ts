@@ -90,7 +90,20 @@ router.get("/cards", async (req, res) => {
     .where(isNull(cardReportsTable.clearedAt));
   const reportedCardIds = new Set(activeReports.map((r) => r.cardId));
 
+  // When a host publishes their own card for a gathering that is also listed from a
+  // public announcement (same venue address, same local date), show only the host's card.
+  const venueDayKey = (card: (typeof allCards)[number]) =>
+    `${card.publicAddress.toLowerCase().replace(/[^a-z0-9]/g, "")}|${dateInTimeZone(new Date(card.startsAt), card.timezone || "UTC")}`;
+  const hostConfirmedKeys = new Set(
+    allCards
+      .filter((card) => !card.isDemo && card.status === "published" && !card.adminTrustStatus && card.confirmedAt)
+      .map(venueDayKey),
+  );
+  const supersededPublicSource = (card: (typeof allCards)[number]) =>
+    card.adminTrustStatus === "public_source" && hostConfirmedKeys.has(venueDayKey(card));
+
   const filtered = allCards.filter((card) => {
+    if (supersededPublicSource(card)) return false;
     if (card.status === "draft") return false;
     if (reportedCardIds.has(card.id)) return false;
     if (!includeSample && card.isDemo) return false;
