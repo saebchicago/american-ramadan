@@ -314,6 +314,8 @@ export const en = {
     anyStatus: "Any status",
     publicSource: "Public source",
     previousRamadan: "Previous Ramadan",
+    whereCanIHelp: "Where can I help?",
+    helpNeeded: "Help needed",
     previewToggle: "Preview a Ramadan evening (demo)",
     previewBand: "Demo preview. Sample cards only. Ramadan 2027 dates are projected.",
     from: "From date",

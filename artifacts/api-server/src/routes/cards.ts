@@ -49,6 +49,7 @@ router.get("/cards", async (req, res) => {
   const language = typeof req.query.language === "string" ? req.query.language.trim().toLowerCase() : undefined;
   const includeSample = req.query.include_sample !== "false";
   const sampleOnly = req.query.sample_only === "true";
+  const helpNeeded = req.query.help_needed === "true";
 
   let searchCenter: {
     lat: number;
@@ -95,6 +96,7 @@ router.get("/cards", async (req, res) => {
     if (sampleOnly && !card.isDemo) return false;
     if (card.adminTrustStatus === "previous_ramadan" && trustStatus !== "previous_ramadan") return false;
     if (trustStatus && deriveTrustStatus(card) !== trustStatus) return false;
+    if (helpNeeded && !card.helpNeeded?.trim()) return false;
     if (type && type !== "all" && card.gatheringType !== type) return false;
     if (newcomers && !(card.whoIsWelcome ?? []).some((w) => w === "newcomers" || w === "converts")) return false;
     if (allFaiths && !(card.whoIsWelcome ?? []).some((w) => w === "everyone" || w === "all_faiths")) return false;
@@ -142,6 +144,9 @@ router.get("/cards", async (req, res) => {
       return true;
     })
     .sort((a, b) => {
+      if (helpNeeded) {
+        return new Date(a.card.startsAt).getTime() - new Date(b.card.startsAt).getTime();
+      }
       if (a.distanceMiles !== null && b.distanceMiles !== null) {
         return a.distanceMiles - b.distanceMiles;
       }

@@ -89,6 +89,10 @@ paths:
           in: query
           description: Limit results to public-source or previous-Ramadan cards
           schema: { type: string, enum: [public_source, previous_ramadan] }
+        - name: help_needed
+          in: query
+          description: Include cards with host-written help notes
+          schema: { type: boolean }
       responses:
         "200":
           description: List of matching cards

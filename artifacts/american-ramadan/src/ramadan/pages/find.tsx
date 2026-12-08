@@ -84,7 +84,7 @@ export default function FindPage() {
   const [historyOpen, setHistoryOpen] = useState(false);
   const [placesOpen, setPlacesOpen] = useState(false);
   const [ramadanPreview, setRamadanPreview] = useState(false);
-  const [f, setF] = useState<{ from: string; to: string; type: string; newcomers: boolean; all_faiths: boolean; free: boolean; no_registration: boolean; step_free: boolean; language: string; trust_status: "" | "public_source" | "previous_ramadan" }>({ from: "", to: "", type: "", newcomers: false, all_faiths: false, free: false, no_registration: false, step_free: false, language: "", trust_status: "" });
+  const [f, setF] = useState<{ from: string; to: string; type: string; newcomers: boolean; all_faiths: boolean; free: boolean; no_registration: boolean; step_free: boolean; language: string; trust_status: "" | "public_source" | "previous_ramadan"; help_needed: boolean }>({ from: "", to: "", type: "", newcomers: false, all_faiths: false, free: false, no_registration: false, step_free: false, language: "", trust_status: "", help_needed: false });
   const [showFilters, setShowFilters] = useState(false);
 
   const params = useMemo<ListCardsParams>(() => {
@@ -100,6 +100,7 @@ export default function FindPage() {
     if (f.type) p.type = f.type;
     if (f.language) p.language = f.language;
     if (f.trust_status) p.trust_status = f.trust_status;
+    if (f.help_needed) p.help_needed = true;
     (["newcomers", "all_faiths", "free", "no_registration", "step_free"] as const).forEach((k) => { if (f[k]) p[k] = true; });
     return p;
   }, [loc, f, ramadanPreview]);
@@ -166,7 +167,7 @@ export default function FindPage() {
           <button className="btn btn-ghost btn-sm" aria-expanded={showFilters} aria-controls="filters" onClick={() => setShowFilters((s) => !s)} data-testid="button-toggle-filters">
             <SlidersHorizontal size={15} aria-hidden />{t.find.filters}{activeCount ? ` (${activeCount})` : ""}
           </button>
-          {activeCount > 0 && <button className="btn btn-ghost btn-sm" onClick={() => setF({ from: "", to: "", type: "", newcomers: false, all_faiths: false, free: false, no_registration: false, step_free: false, language: "", trust_status: "" })} data-testid="button-clear-filters">{t.find.clear}</button>}
+          {activeCount > 0 && <button className="btn btn-ghost btn-sm" onClick={() => setF({ from: "", to: "", type: "", newcomers: false, all_faiths: false, free: false, no_registration: false, step_free: false, language: "", trust_status: "", help_needed: false })} data-testid="button-clear-filters">{t.find.clear}</button>}
         </div>
         {showFilters && (
           <div id="filters" className="paper-card p-5 mt-2 grid gap-4 sm:grid-cols-2 lg:grid-cols-4 reveal">
@@ -190,6 +191,19 @@ export default function FindPage() {
                   <input type="checkbox" className="sr-only" checked={!!f[k]} onChange={(e) => setF({ ...f, [k]: e.target.checked })} data-testid={`checkbox-filter-${k}`} />{l}
                 </label>
               ))}
+            </fieldset>
+            <fieldset className="sm:col-span-2 lg:col-span-4">
+              <legend className="field-label">{t.find.whereCanIHelp}</legend>
+              <label className={`chip cursor-pointer py-2 px-3 transition-colors ${f.help_needed ? "bg-[hsl(var(--ink))] text-[hsl(var(--ivory))] border-transparent" : "border-[hsl(var(--rule))]"}`}>
+                <input
+                  type="checkbox"
+                  className="sr-only"
+                  checked={f.help_needed}
+                  onChange={(event) => setF({ ...f, help_needed: event.target.checked })}
+                  data-testid="checkbox-filter-help-needed"
+                />
+                {t.find.helpNeeded}
+              </label>
             </fieldset>
           </div>
         )}

@@ -28,4 +28,6 @@ export type ListCardsParams = {
   sample_only?: boolean;
   /** Limit results to public-source or previous-Ramadan cards */
   trust_status?: ListCardsTrustStatus;
+  /** Include cards with host-written help notes */
+  help_needed?: boolean;
 };

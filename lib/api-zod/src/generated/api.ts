@@ -35,7 +35,8 @@ export const ListCardsQueryParams = zod.object({
   "language": zod.coerce.string().optional(),
   "include_sample": zod.coerce.boolean().optional(),
   "sample_only": zod.coerce.boolean().optional().describe('Return sample cards only for the judge demo preview'),
-  "trust_status": zod.enum(['public_source', 'previous_ramadan']).optional().describe('Limit results to public-source or previous-Ramadan cards')
+  "trust_status": zod.enum(['public_source', 'previous_ramadan']).optional().describe('Limit results to public-source or previous-Ramadan cards'),
+  "help_needed": zod.coerce.boolean().optional().describe('Include cards with host-written help notes')
 })
 
 export const listCardsResponseCardsItemCountryCodeRegExp = new RegExp('^[A-Z]{2}$');
