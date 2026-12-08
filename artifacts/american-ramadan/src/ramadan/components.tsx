@@ -86,6 +86,8 @@ export function Shell({ children }: { children: ReactNode }) {
 
 export function Footer() {
   const links = [
+    { href: R("/methods"), l: "Methods" },
+    { href: R("/history"), l: "History" },
     { href: R("/privacy"), l: t.footer.privacy },
     { href: R("/limitations"), l: t.footer.limitations },
     { href: R("/data-sources"), l: t.footer.dataSources },

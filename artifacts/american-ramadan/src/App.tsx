@@ -16,7 +16,7 @@ import { GuidesPage, GuidePage } from '@/ramadan/pages/guides';
 import { HostPage, DashboardPage } from '@/ramadan/pages/host';
 import EmbedPage from '@/ramadan/pages/embed';
 import HistoryPage from '@/ramadan/pages/history';
-import { PrivacyPage, LimitationsPage, DataSourcesPage, DevelopersPage, JudgesPage, NotFoundPage } from '@/ramadan/pages/static';
+import { PrivacyPage, LimitationsPage, DataSourcesPage, DevelopersPage, MethodsPage, JudgesPage, NotFoundPage } from '@/ramadan/pages/static';
 
 const queryClient = new QueryClient({ defaultOptions: { queries: { retry: 1, refetchOnWindowFocus: false } } });
 
@@ -42,6 +42,7 @@ function Router() {
         <Route path="/ramadan/embed/host/:hostSlug" component={EmbedPage} />
         <Route path="/ramadan/developers" component={DevelopersPage} />
         <Route path="/ramadan/history" component={HistoryPage} />
+        <Route path="/ramadan/methods" component={MethodsPage} />
         <Route path="/ramadan/privacy" component={PrivacyPage} />
         <Route path="/ramadan/limitations" component={LimitationsPage} />
         <Route path="/ramadan/data-sources" component={DataSourcesPage} />

@@ -130,38 +130,168 @@ export function DevelopersPage() {
   );
 }
 
+export function MethodsPage() {
+  const statuses = Object.keys(t.trust.labels) as (keyof typeof t.trust.labels)[];
+  const sources = [
+    { name: "OpenStreetMap", license: "ODbL 1.0", detail: "Community-mapped mosque and Islamic center listings stored in a separate table and always labeled unconfirmed.", url: "https://www.openstreetmap.org/copyright" },
+    { name: "Wikidata", license: "CC0 1.0", detail: "Public historical records for US mosques and Islamic centers shown under Near you in history.", url: "https://www.wikidata.org/" },
+    { name: "Aladhan API", license: "Public API", detail: "Calculated sunset (Maghrib) times using ISNA method 2, cached server-side and always labeled as calculated.", url: "https://aladhan.com/prayer-times-api" },
+    { name: "US Census Geocoder & ZCTA Gazetteer", license: "Public domain", detail: "Address geocoding and ZIP code centroids for distance search.", url: "https://geocoding.geo.census.gov/" },
+    { name: "LaunchGood API (optional)", license: "Partner API", detail: "Optional nearby causes when configured. Hidden when credentials are absent. No payments are processed in this app.", url: "https://www.launchgood.com/" },
+  ];
+  return (
+    <Shell><Page>
+      <PageHead
+        kicker="Methods"
+        title="How trust, data, privacy, and limits work here."
+        lede="Plain documentation of our trust labels, public data sources, privacy boundaries, and known limitations."
+      />
+      <div className="space-y-12 max-w-4xl">
+        <section>
+          <h2 className="font-display text-3xl font-semibold">Trust labels</h2>
+          <TrustLegend className="mt-3 text-base" />
+          <dl className="mt-4 divide-y divide-[hsl(var(--rule))] border-y border-[hsl(var(--rule))]">
+            {statuses.map((s) => (
+              <div key={s} className="py-3.5 grid sm:grid-cols-[14rem_1fr] gap-2 items-start">
+                <dt>{s === "sample" ? <SampleBadge /> : <TrustBadge status={s} />}</dt>
+                <dd>{t.trust.descriptions[s]}</dd>
+              </div>
+            ))}
+          </dl>
+        </section>
+
+        <section>
+          <h2 className="font-display text-3xl font-semibold">Data sources and licenses</h2>
+          <ul className="mt-4 divide-y divide-[hsl(var(--rule))] border-y border-[hsl(var(--rule))]">
+            {sources.map((s) => (
+              <li key={s.name} className="py-4">
+                <div className="flex flex-wrap items-baseline justify-between gap-2">
+                  <h3 className="font-semibold text-lg">{s.name}</h3>
+                  <span className="font-mono text-xs text-[hsl(var(--muted-foreground))]">{s.license}</span>
+                </div>
+                <p className="text-sm text-[hsl(var(--muted-foreground))] mt-1">{s.detail}</p>
+                <a href={s.url} target="_blank" rel="noopener" className="link-u text-xs mt-1.5 inline-flex items-center gap-1">
+                  {s.url}
+                  <ExternalLink size={11} aria-hidden />
+                </a>
+              </li>
+            ))}
+          </ul>
+        </section>
+
+        <section>
+          <h2 className="font-display text-3xl font-semibold">What we do not collect</h2>
+          <ul className="mt-3 space-y-2 list-disc pl-5 text-base">
+            <li>We never ask whether a guest is Muslim, a convert, fasting, their health status, or their immigration status.</li>
+            <li>Reading a card, saving to My Plan, and opening a registration link require no account and stay in browser local storage.</li>
+            <li>Device location is used only when you tap "Use my location" and is never stored on the server.</li>
+            <li>Host dashboards show aggregate counts only (views, shares, calendar adds, invites created), never per-person tracking.</li>
+            <li>Optional "Request a place" submissions store only the fields needed for the host to reply and are scheduled for deletion after the gathering.</li>
+          </ul>
+        </section>
+
+        <section>
+          <h2 className="font-display text-3xl font-semibold">Known limits</h2>
+          <ul className="mt-3 space-y-2 list-disc pl-5 text-base">
+            <li>Sunset (iftar) times are calculated estimates and can differ from local host schedules.</li>
+            <li>Ramadan 2027 dates are calculated; local moon sighting may differ by a day.</li>
+            <li>OpenStreetMap place listings are community-mapped and unconfirmed unless a host publishes a Welcome Card.</li>
+            <li>Historical records from Wikidata are public records; always verify before citing.</li>
+            <li>Blank fields always display as "{t.common.notYetConfirmed}" rather than being guessed or filled in automatically.</li>
+            <li>Reported cards are hidden from Find results until reviewed and cleared by an administrator.</li>
+          </ul>
+        </section>
+      </div>
+    </Page></Shell>
+  );
+}
+
 export function JudgesPage() {
   const params = { include_sample: true };
   const q = useListCards(params, { query: { queryKey: getListCardsQueryKey(params) } });
   const samples = (q.data?.cards ?? []).filter((c) => c.isDemo).slice(0, 3);
+  const firstSampleSlug = samples[0]?.slug ?? "sample-cedar-bridge-open-neighbor-iftar";
+
+  const pathSteps = [
+    { label: "1. Make a Welcome Card (60 seconds)", href: R("/create"), detail: "Draft as a guest or pick a neutral workplace, campus, or civic template." },
+    { label: "2. View a Welcome Card & Share Image PNG", href: R(`/c/${firstSampleSlug}`), detail: "Inspect the three first-timer questions, server-rendered PNGs, and Bring Someone invite." },
+    { label: "3. Open Printable Flyer", href: R(`/c/${firstSampleSlug}/flyer`), detail: "One-page letter print sheet with QR code and trust legend." },
+    { label: "4. Open QR Door Sign", href: R(`/c/${firstSampleSlug}/door-sign`), detail: "Print-ready entrance sign linking first-timers straight to the card." },
+    { label: "5. Find by ZIP (60602, 77002, or 95113)", href: R("/find?zip=60602"), detail: "Search Welcome Cards, unconfirmed OpenStreetMap places, and nearby historical records." },
+    { label: "6. Browse Near You in History", href: R("/history"), detail: "Sourced US mosque and Islamic center records from Wikidata grouped by state." },
+    { label: "7. Read Methods & Trust Rules", href: R("/methods"), detail: "Trust labels, data licenses, privacy boundaries, and known limits." },
+  ];
+
   return (
     <Shell><Page>
-      <PageHead kicker={t.judges.kicker} title={t.judges.title} />
-      <div className="grid lg:grid-cols-2 gap-8 items-start">
-        <section className="paper-card p-6 relative overflow-hidden">
-          <Star size={140} className="absolute -right-10 -top-10 text-[hsl(var(--saffron))] opacity-20" />
-          <h2 className="font-display text-2xl font-semibold">{t.judges.credsTitle}</h2>
-          <p className="text-sm text-[hsl(var(--muted-foreground))] mt-1">{t.judges.credsBody}</p>
-          <div className="mt-4 space-y-3">
-            <CopyField label="Email" value={t.judges.email} testId="judge-email" />
-            <CopyField label="Password" value={t.judges.password} testId="judge-password" />
-          </div>
-          <Link href={R("/host")} className="btn btn-primary mt-5 w-full" data-testid="link-judge-signin">{t.judges.openDash}</Link>
+      <PageHead
+        kicker="Judge guide"
+        title="Evaluate American Ramadan in 60 seconds."
+        lede="One screen with the walkthrough path, fictional demo host login, and a clear line between sample and real data."
+      />
+      <div className="grid lg:grid-cols-[1.25fr_1fr] gap-6 items-start">
+        <section className="paper-card p-6">
+          <h2 className="font-display text-2xl font-semibold">60-second review path</h2>
+          <ol className="mt-4 divide-y divide-[hsl(var(--rule))]">
+            {pathSteps.map((step) => (
+              <li key={step.label} className="py-3 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+                <div>
+                  <p className="font-semibold text-sm">{step.label}</p>
+                  <p className="text-xs text-[hsl(var(--muted-foreground))]">{step.detail}</p>
+                </div>
+                <Link href={step.href} className="btn btn-outline btn-sm shrink-0">
+                  Open
+                </Link>
+              </li>
+            ))}
+          </ol>
         </section>
-        <section>
-          <h2 className="font-display text-2xl font-semibold">{t.judges.samplesTitle}</h2>
-          <p className="text-sm text-[hsl(var(--muted-foreground))] mt-1">{t.judges.samplesBody}</p>
-          {q.isLoading ? <div className="space-y-2 mt-4"><Bone className="h-14" /><Bone className="h-14" /><Bone className="h-14" /></div> : samples.length === 0 ? <p className="mt-4">{t.judges.samplesEmpty}</p> : (
-            <ul className="mt-4 space-y-2">
-              {samples.map((c) => (
-                <li key={c.id}><Link href={R(`/c/${c.slug}`)} className="paper-card p-4 flex items-center gap-3 hover:-translate-y-0.5 transition-transform" data-testid={`link-sample-${c.slug}`}><SampleBadge /><span className="font-semibold">{c.title}</span></Link></li>
-              ))}
-            </ul>
-          )}
-          <h2 className="font-display text-2xl font-semibold mt-10">{t.judges.walkTitle}</h2>
-          <ol className="mt-3 space-y-2 list-decimal pl-5">{t.judges.walk.map((w) => <li key={w}>{w}</li>)}</ol>
-          <Link href={R("/create")} className="btn btn-ink mt-5" data-testid="link-judge-maker">{t.judges.openMaker}</Link>
-        </section>
+
+        <div className="space-y-6">
+          <section className="paper-card p-6 relative overflow-hidden">
+            <Star size={120} className="absolute -right-8 -top-8 text-[hsl(var(--saffron))] opacity-20" />
+            <h2 className="font-display text-2xl font-semibold">Demo host login</h2>
+            <p className="text-sm text-[hsl(var(--muted-foreground))] mt-1">
+              Scoped to role "host" for the fictional demo host only. Demo cards reset to seed on every server start.
+            </p>
+            <div className="mt-4 space-y-3">
+              <CopyField label="Email" value={t.judges.email} testId="judge-email" />
+              <CopyField label="Password" value={t.judges.password} testId="judge-password" />
+            </div>
+            <Link href={R("/host")} className="btn btn-primary mt-4 w-full" data-testid="link-judge-signin">
+              Sign in to demo host dashboard
+            </Link>
+          </section>
+
+          <section className="paper-card p-6">
+            <h2 className="font-display text-2xl font-semibold">Sample versus real</h2>
+            <dl className="mt-3 space-y-3 text-sm">
+              <div>
+                <dt className="font-semibold flex items-center gap-2"><SampleBadge /> Fictional sample cards (3)</dt>
+                <dd className="text-[hsl(var(--muted-foreground))] mt-1">
+                  Three obviously fictional cards in Chicago (IL), Houston (TX), and San Jose (CA). Directions links are hidden on sample cards.
+                </dd>
+              </div>
+              <div>
+                <dt className="font-semibold">Real public data</dt>
+                <dd className="text-[hsl(var(--muted-foreground))] mt-1">
+                  OpenStreetMap mosque listings (separate table, labeled unconfirmed), Wikidata US historical records, and live Aladhan calculated sunset times.
+                </dd>
+              </div>
+            </dl>
+            {!q.isLoading && samples.length > 0 && (
+              <ul className="mt-4 pt-3 border-t border-[hsl(var(--rule))] space-y-1.5 text-xs">
+                {samples.map((c) => (
+                  <li key={c.id}>
+                    <Link href={R(`/c/${c.slug}`)} className="link-u" data-testid={`link-sample-${c.slug}`}>
+                      {c.title} ({c.city}, {c.region})
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </section>
+        </div>
       </div>
     </Page></Shell>
   );
