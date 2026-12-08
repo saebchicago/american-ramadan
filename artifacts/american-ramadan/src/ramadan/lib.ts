@@ -42,6 +42,15 @@ export function fmtTime(iso?: string | null, tz?: string) {
   if (isNaN(d.getTime())) return "";
   return new Intl.DateTimeFormat("en-US", { hour: "numeric", minute: "2-digit", timeZone: safeTz(tz), timeZoneName: "short" }).format(d);
 }
+export function formatClockTime(value?: string | null) {
+  const match = value?.match(/^(\d{1,2}):(\d{2})$/);
+  if (!match) return value ?? "";
+  const hour = Number(match[1]);
+  const minute = Number(match[2]);
+  if (hour > 23 || minute > 59) return value;
+  const hour12 = hour % 12 || 12;
+  return `${hour12}:${String(minute).padStart(2, "0")} ${hour < 12 ? "AM" : "PM"}`;
+}
 export function cardLocalDate(iso?: string | null, timezone?: string) {
   if (!iso) return undefined;
   const date = new Date(iso);

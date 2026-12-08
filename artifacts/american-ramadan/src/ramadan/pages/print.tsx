@@ -4,7 +4,7 @@ import { ArrowLeft, Printer } from "lucide-react";
 import { useGetCard, getGetCardQueryKey, type WelcomeCard } from "@workspace/api-client-react";
 import { t } from "@/i18n";
 import { useApprovedBilingualPack } from "@/i18n/bilingual";
-import { R, orNYC, fmtDate, fmtTime, typeLabel, childrenLabel } from "../lib";
+import { R, orNYC, fmtDate, fmtTime, formatClockTime, typeLabel, childrenLabel } from "../lib";
 import { CardStatusText, SampleBand, ErrorState, CardSkeleton, welcomeList, costText, regText } from "../components";
 
 function useCardOrState() {
@@ -71,7 +71,7 @@ function FlyerSheet({ c }: { c: WelcomeCard }) {
           <p>{c.venueType === "private_home" ? [c.city, c.region].filter(Boolean).join(", ") : c.publicAddress}</p>
         </div>
       </div>
-      {c.iftarTime && <p className="mt-4 text-sm"><span className="font-semibold">{t.ramadan.iftarTitle}: {c.iftarTime.maghribTime}.</span> {t.ramadan.iftarLabel}</p>}
+      {c.iftarTime && <p className="mt-4 text-sm"><span className="font-semibold">{t.ramadan.iftarTitle}: {formatClockTime(c.iftarTime.maghribTime)}.</span> {t.ramadan.iftarLabel}</p>}
       <div className="grid grid-cols-2 gap-x-8 mt-6 flex-1">
         <dl>
           <p className="font-display text-xl font-semibold mb-1">

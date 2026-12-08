@@ -13,7 +13,7 @@ import {
 } from "@workspace/api-client-react";
 import { t } from "@/i18n";
 import { useApprovedBilingualPack } from "@/i18n/bilingual";
-import { R, orNYC, isBlank, typeLabel, fmtDate, fmtShortDate, fmtTime, childrenLabel, apiErrorMessage } from "./lib";
+import { R, orNYC, isBlank, typeLabel, fmtDate, fmtShortDate, fmtTime, formatClockTime, childrenLabel, apiErrorMessage } from "./lib";
 
 const TEXT_SIZE_KEY = "ar_text_size";
 
@@ -436,7 +436,7 @@ export function WelcomeCardView({ card, compact = false }: { card: WelcomeCard; 
         {card.iftarTime && (
           <div className="mt-5 rounded bg-[hsl(var(--neutral-accent-wash))] px-4 py-3" data-testid="text-iftar">
             <p className="kicker">{t.ramadan.iftarTitle}</p>
-            <p className="font-display text-2xl">{card.iftarTime.maghribTime}</p>
+            <p className="font-display text-2xl">{formatClockTime(card.iftarTime.maghribTime)}</p>
             <p className="text-sm">{t.ramadan.iftarLabel}</p>
           </div>
         )}
