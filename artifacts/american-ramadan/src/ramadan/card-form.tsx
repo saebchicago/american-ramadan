@@ -245,10 +245,10 @@ export function CardForm({ value, onChange }: { value: CardFormState; onChange: 
         {txt("languages", f.languages)}
       </Group>
       <Group n="03" title={t.maker.sections.arrive}>
-        {txt("arrivalNote", f.arrivalNote, { area: true })}
+        {txt("arrivalNote", f.arrivalNote, { area: true, hint: f.arrivalNoteHint })}
         {txt("entranceNote", f.entranceNote, { area: true })}
         {txt("dressNote", f.dressNote)}
-        {txt("foodDietaryNote", f.foodDietaryNote)}
+        {txt("foodDietaryNote", f.foodDietaryNote, { hint: f.foodDietaryNoteHint })}
         {sel("foodSource", "Food source", { "": "Not stated", host_kitchen: "Host kitchen", caterer: "Caterer", restaurant: "Restaurant", potluck: "Potluck", not_stated: "Not stated" }, { optional: true })}
         {txt("foodVendorName", "Vendor name")}
         {txt("foodCertifier", "Certifier as stated by host")}
