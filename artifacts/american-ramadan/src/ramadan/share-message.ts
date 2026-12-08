@@ -13,6 +13,8 @@ type ShareCard = {
 };
 
 export function buildWhatsAppMessage(card: ShareCard, link: string, welcomeLabels: Record<string, string>): string {
+  const clip = (value: string, limit: number) =>
+    value.length > limit ? `${value.slice(0, Math.max(0, limit - 1)).trimEnd()}…` : value;
   const date = new Date(card.startsAt);
   const dateLabel = new Intl.DateTimeFormat("en-US", {
     timeZone: card.timezone,
@@ -33,16 +35,28 @@ export function buildWhatsAppMessage(card: ShareCard, link: string, welcomeLabel
       ? [card.venueName, card.city, card.region].filter(Boolean).join(", ")
       : [card.venueName, card.publicAddress].filter(Boolean).join(", ");
   const lines = [
-    card.title,
-    `${dateLabel}, ${timeLabel}`,
+    clip(card.title, 110),
+    clip(`${dateLabel}, ${timeLabel}`, 80),
     maghrib ? `Iftar about ${maghrib}, confirm with host` : "Iftar time not listed, confirm with host",
-    `Venue: ${venue}`,
-    `Who is welcome: ${card.whoIsWelcome.map((key) => welcomeLabels[key] ?? key).join(", ") || "Ask the host"}`,
-    ...(card.helpNeeded?.trim() ? [`Help needed: ${card.helpNeeded.trim()}`] : []),
+    clip(`Venue: ${venue}`, 140),
+    clip(`Who is welcome: ${card.whoIsWelcome.map((key) => welcomeLabels[key] ?? key).join(", ") || "Ask the host"}`, 100),
+    ...(card.helpNeeded?.trim() ? [clip(`Help needed: ${card.helpNeeded.trim()}`, 110)] : []),
   ];
   const cardLine = `Card: ${link}`;
   const maxBodyLength = 700 - cardLine.length - 1;
   let body = lines.join("\n");
-  if (body.length > maxBodyLength) body = `${body.slice(0, Math.max(0, maxBodyLength - 1)).trimEnd()}…`;
+  if (body.length > maxBodyLength) {
+    const excess = body.length - maxBodyLength;
+    const helpIndex = lines.length - 1;
+    if (helpIndex >= 0 && lines[helpIndex].startsWith("Help needed:")) {
+      lines[helpIndex] = clip(lines[helpIndex], Math.max("Help needed:".length + 1, lines[helpIndex].length - excess));
+    }
+    body = lines.join("\n");
+    if (body.length > maxBodyLength) {
+      const venueIndex = lines.findIndex((line) => line.startsWith("Venue:"));
+      if (venueIndex >= 0) lines[venueIndex] = clip(lines[venueIndex], Math.max("Venue:".length + 1, lines[venueIndex].length - (body.length - maxBodyLength)));
+      body = lines.join("\n");
+    }
+  }
   return `${body}\n${cardLine}`;
 }
