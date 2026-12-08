@@ -49,7 +49,7 @@ export function generateCardIcs(card: Card, baseUrl: string): string {
   return [
     "BEGIN:VCALENDAR",
     "VERSION:2.0",
-    "PRODID:-//American Ramadan//Welcome Card//EN",
+    "PRODID:-//Ramadan Map//Welcome Card//EN",
     "CALSCALE:GREGORIAN",
     "METHOD:PUBLISH",
     `X-WR-CALNAME:${escapeIcsText(card.title)}`,
@@ -65,7 +65,7 @@ export function generateHostIcs(hostName: string, cards: Card[], baseUrl: string
   return [
     "BEGIN:VCALENDAR",
     "VERSION:2.0",
-    "PRODID:-//American Ramadan//Host Feed//EN",
+    "PRODID:-//Ramadan Map//Host Feed//EN",
     "CALSCALE:GREGORIAN",
     "METHOD:PUBLISH",
     `X-WR-CALNAME:${escapeIcsText(`${hostName} Gatherings`)}`,
