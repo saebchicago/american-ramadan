@@ -116,6 +116,18 @@ function Group({ title, n: num, children }: { title: string; n: string; children
 export function CardForm({ value, onChange }: { value: CardFormState; onChange: (v: CardFormState) => void }) {
   const f = t.maker.fields;
   const set = <K extends keyof CardFormState>(k: K, v: CardFormState[K]) => onChange({ ...value, [k]: v });
+  const fridayStartWarning =
+    value.recurrenceOption === "every_friday_ramadan" &&
+    !!value.startsAt &&
+    new Date(`${value.startsAt.slice(0, 10)}T12:00:00Z`).getUTCDay() !== 5;
+  const moveStartToFriday = () => {
+    if (!value.startsAt) return;
+    const date = new Date(`${value.startsAt.slice(0, 10)}T12:00:00Z`);
+    const days = (5 - date.getUTCDay() + 7) % 7 || 7;
+    date.setUTCDate(date.getUTCDate() + days);
+    const nextDate = date.toISOString().slice(0, 10);
+    set("startsAt", `${nextDate}${value.startsAt.slice(10)}`);
+  };
   const { data: translations } = useTranslations();
   const approvedLangs = (translations?.languages ?? []).filter((l) => l.status === "approved");
   const txt = (k: keyof CardFormState, label: string, opts: { area?: boolean; full?: boolean; hint?: string; type?: string; required?: boolean } = {}) => (
@@ -155,6 +167,10 @@ export function CardForm({ value, onChange }: { value: CardFormState; onChange: 
         {txt("title", f.title, { full: true, hint: f.titleHint, required: true })}
         {txt("hostOrganization", f.hostOrganization, { full: true, required: true })}
         {txt("startsAt", f.startsAt, { type: "datetime-local", required: true })}
+        {fridayStartWarning && <div className="sm:col-span-2 flex flex-wrap items-center gap-3 text-sm" role="alert">
+          <span>Start date is not a Friday. Move to next Friday?</span>
+          <button type="button" className="btn btn-outline btn-sm" onClick={moveStartToFriday} data-testid="button-move-card-to-friday">Move to next Friday</button>
+        </div>}
         {txt("endsAt", f.endsAt, { type: "datetime-local" })}
         {sel("timezone", f.timezone, Object.fromEntries(Array.from(new Set([value.timezone, ...TZS])).map((z) => [z, z.replace(/_/g, " ")])))}
         {approvedLangs.length > 0 && (

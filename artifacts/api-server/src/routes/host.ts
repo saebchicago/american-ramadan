@@ -96,7 +96,6 @@ router.patch("/host/cards/:id", async (req, res) => {
     res.status(400).json({ error: "Invalid card update payload." });
     return;
   }
-
   const [existing] = await db
     .select()
     .from(cardsTable)
@@ -292,6 +291,13 @@ router.post("/host/series", async (req, res) => {
   const parsed = CreateCardSeriesBody.safeParse(req.body);
   if (!parsed.success) {
     res.status(400).json({ error: "Please provide valid series details." });
+    return;
+  }
+  if (
+    parsed.data.recurrencePattern === "weekly" &&
+    new Date(`${parsed.data.startDate}T12:00:00Z`).getUTCDay() !== 5
+  ) {
+    res.status(400).json({ error: "Weekly series must start on a Friday." });
     return;
   }
 

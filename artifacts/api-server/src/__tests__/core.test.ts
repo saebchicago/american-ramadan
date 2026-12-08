@@ -133,12 +133,13 @@ test("deriveTrustStatus handles all trust states accurately", () => {
   );
 });
 
-test("generateCardIcs emits valid VCALENDAR and VEVENT fields", () => {
+test("generateCardIcs emits valid event fields and a Friday recurrence rule", () => {
   const card = makeCard({
     slug: "ics-unit-test",
     title: "Neighborhood Iftar, Room B",
     startsAt: new Date("2027-02-12T23:00:00Z"),
     endsAt: new Date("2027-02-13T01:30:00Z"),
+    recurrenceOption: "every_friday_ramadan",
   });
   const ics = generateCardIcs(card, "https://usmuslim.org");
   assert.ok(ics.includes("BEGIN:VCALENDAR"));
@@ -146,6 +147,7 @@ test("generateCardIcs emits valid VCALENDAR and VEVENT fields", () => {
   assert.ok(ics.includes("BEGIN:VEVENT"));
   assert.ok(ics.includes("UID:11111111-2222-4333-8444-555555555555@americanramadan"));
   assert.ok(ics.includes("DTSTART:20270212T230000Z"));
+  assert.ok(ics.includes("RRULE:FREQ=WEEKLY;BYDAY=FR"));
   assert.ok(ics.includes("DTEND:20270213T013000Z"));
   assert.ok(ics.includes("SUMMARY:Neighborhood Iftar\\, Room B"));
   assert.ok(ics.includes("URL:https://usmuslim.org/ramadan/c/ics-unit-test"));
