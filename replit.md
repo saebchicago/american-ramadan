@@ -1,45 +1,31 @@
-# [Project name]
+# American Ramadan
 
-_Replace the heading above with the project's name, and this line with one sentence describing what this app does for users._
+A mobile-first civic hospitality web app where mosques, Muslim student associations, and community organizers publish one-minute Welcome Cards so first-timers, newcomers, and neighbors of any faith know before walking in: Can I come? What happens when I get there? Who can help me?
 
 ## Run & Operate
 
-- `pnpm --filter @workspace/api-server run dev` — run the API server (port 5000)
-- `pnpm run typecheck` — full typecheck across all packages
-- `pnpm run build` — typecheck + build all packages
-- `pnpm --filter @workspace/api-spec run codegen` — regenerate API hooks and Zod schemas from the OpenAPI spec
-- `pnpm --filter @workspace/db run push` — push DB schema changes (dev only)
-- Required env: `DATABASE_URL` — Postgres connection string
-
-## Stack
-
-- pnpm workspaces, Node.js 24, TypeScript 5.9
-- API: Express 5
-- DB: PostgreSQL + Drizzle ORM
-- Validation: Zod (`zod/v4`), `drizzle-zod`
-- API codegen: Orval (from OpenAPI spec)
-- Build: esbuild (CJS bundle)
+- `pnpm run typecheck` : full typecheck across all packages
+- `pnpm --filter @workspace/api-spec run codegen` : regenerate React Query hooks and Zod schemas from OpenAPI
+- `pnpm --filter @workspace/db run push` : push Drizzle schema changes to PostgreSQL
+- `pnpm --filter @workspace/scripts exec tsx src/import-osm-michigan.ts Michigan MI` : run Overpass OSM import for a US state
+- Required env: `DATABASE_URL` (PostgreSQL). Optional env: `LAUNCHGOOD_API_KEY`, `ENABLE_INTAKE_ASSIST` (default false).
 
 ## Where things live
 
-_Populate as you build — short repo map plus pointers to the source-of-truth file for DB schema, API contracts, theme files, etc._
+- `artifacts/american-ramadan/` : React + Vite + Tailwind frontend (feature module under `src/ramadan/`, design tokens in `src/index.css`, i18n strings in `src/i18n/en.ts`, JSON Schema at `public/ramadan/welcome-card.schema.json`)
+- `artifacts/api-server/` : Express 5 API server (`src/routes/`, `src/lib/` including share image PNG renderer, QR SVG generator, `.ics` generator, Aladhan cache, US Census geocoder, OSM importer, and seed)
+- `lib/db/src/schema/` : Drizzle PostgreSQL schema (`hosts`, `cards`, `interactions`, `directory`)
+- `lib/api-spec/openapi.yaml` : OpenAPI 3.1 contract driving `@workspace/api-client-react` and `@workspace/api-zod`
+- `scripts/src/import-osm-michigan.ts` : Overpass API import script for `osm_places`
 
 ## Architecture decisions
 
-_Populate as you build — non-obvious choices a reader couldn't infer from the code (3-5 bullets)._
+- OpenStreetMap places live strictly in `osm_places`, separate from host-confirmed `cards`, and carry ODbL attribution and an unconfirmed label.
+- Share images (1080x1350 and 1200x630) are rendered server-side from structured SVG to PNG via `@resvg/resvg-js` without headless browser dependencies.
+- Guest drafts and "My plan" saved/link-opened states stay on-device in localStorage; optional "Request a place" records store minimal contact info with a post-event deletion timestamp and idempotency key.
+- First-time guides ship with `status = editor_review_pending` and appear publicly only after an admin toggles approval.
+- Intake Assist is gated behind `ENABLE_INTAKE_ASSIST` (off by default).
 
-## Product
+## GitHub
 
-_Describe the high-level user-facing capabilities of this app once they exist._
-
-## User preferences
-
-_Populate as you build — explicit user instructions worth remembering across sessions._
-
-## Gotchas
-
-_Populate as you build — sharp edges, "always run X before Y" rules._
-
-## Pointers
-
-- See the `pnpm-workspace` skill for workspace structure, TypeScript setup, and package details
+- Public repository: `https://github.com/saebchicago/american-ramadan` (branch `main`, small incremental commits for BuildGood judges).
