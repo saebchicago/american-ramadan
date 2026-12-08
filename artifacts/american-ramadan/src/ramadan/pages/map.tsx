@@ -87,7 +87,15 @@ export default function MapPage() {
 
   const now = Date.now();
   const upcoming = useMemo(
-    () => (upcomingQ.data?.cards ?? []).filter((c) => !c.isDemo && c.lat != null && c.lon != null && new Date(c.startsAt).getTime() >= now),
+    () => (upcomingQ.data?.cards ?? []).filter(
+        (c) =>
+          !c.isDemo &&
+          c.status !== "cancelled" &&
+          c.trustStatus !== "cancelled_expired" &&
+          c.lat != null &&
+          c.lon != null &&
+          new Date(c.startsAt).getTime() >= now,
+      ),
     [upcomingQ.data, now],
   );
   const past = useMemo(() => (pastQ.data?.cards ?? []).filter((c) => c.lat != null && c.lon != null), [pastQ.data]);
@@ -193,7 +201,7 @@ export default function MapPage() {
         </fieldset>
         <div
           ref={mapEl}
-          className="mt-4 h-[62vh] min-h-[360px] w-full rounded border border-[hsl(var(--rule))] bg-[hsl(var(--paper))]"
+          className="relative z-0 isolate mt-4 h-[62vh] min-h-[360px] w-full rounded border border-[hsl(var(--rule))] bg-[hsl(var(--paper))]"
           role="region"
           aria-label={t.map.mapLabel}
           data-testid="map-canvas"
