@@ -36,6 +36,16 @@ export const ListCardsQueryParams = zod.object({
   "include_sample": zod.coerce.boolean().optional()
 })
 
+export const listCardsResponseCardsItemBelongingSummaryResponseCountMin = 5;
+
+export const listCardsResponseCardsItemBelongingSummaryWelcomeAverageMin = 1;
+export const listCardsResponseCardsItemBelongingSummaryWelcomeAverageMax = 5;
+
+export const listCardsResponseCardsItemBelongingSummaryBelongingAverageMin = 1;
+export const listCardsResponseCardsItemBelongingSummaryBelongingAverageMax = 5;
+
+
+
 export const ListCardsResponse = zod.object({
   "cards": zod.array(zod.object({
   "id": zod.string(),
@@ -50,6 +60,7 @@ export const ListCardsResponse = zod.object({
   "endsAt": zod.string().nullish(),
   "timezone": zod.string(),
   "recurrenceOption": zod.string(),
+  "venueType": zod.enum(['public_venue', 'private_home']),
   "venueName": zod.string(),
   "publicAddress": zod.string(),
   "city": zod.string().nullish(),
@@ -69,12 +80,16 @@ export const ListCardsResponse = zod.object({
   "entranceNote": zod.string().nullish(),
   "comingAloneNote": zod.string().nullish(),
   "welcomeContactRole": zod.string().nullish(),
+  "helpNeeded": zod.string().nullish(),
   "dressNote": zod.string().nullish(),
   "childrenPolicy": zod.string().nullish(),
   "accessibilityStepFree": zod.enum(['confirmed', 'not_yet_confirmed']),
   "accessibilityRestroom": zod.enum(['confirmed', 'not_yet_confirmed']),
   "accessibilitySeating": zod.enum(['confirmed', 'not_yet_confirmed']),
   "foodDietaryNote": zod.string().nullish(),
+  "foodSource": zod.union([zod.literal('host_kitchen'),zod.literal('caterer'),zod.literal('restaurant'),zod.literal('potluck'),zod.literal('not_stated'),zod.literal(null)]).nullish(),
+  "foodVendorName": zod.string().nullish(),
+  "foodCertifier": zod.string().nullish(),
   "languages": zod.array(zod.string()),
   "parkingTransitNote": zod.string().nullish(),
   "publicContactChannel": zod.string().nullish(),
@@ -98,6 +113,11 @@ export const ListCardsResponse = zod.object({
   "calendarAdds": zod.int(),
   "invitesCreated": zod.int()
 }).optional(),
+  "belongingSummary": zod.object({
+  "responseCount": zod.int().min(listCardsResponseCardsItemBelongingSummaryResponseCountMin),
+  "welcomeAverage": zod.number().min(listCardsResponseCardsItemBelongingSummaryWelcomeAverageMin).max(listCardsResponseCardsItemBelongingSummaryWelcomeAverageMax),
+  "belongingAverage": zod.number().min(listCardsResponseCardsItemBelongingSummaryBelongingAverageMin).max(listCardsResponseCardsItemBelongingSummaryBelongingAverageMax)
+}).nullish(),
   "createdAt": zod.string(),
   "updatedAt": zod.string()
 })),
@@ -123,8 +143,6 @@ export const createCardBodyHostOrganizationMin = 2;
 
 export const createCardBodyVenueNameMin = 2;
 
-export const createCardBodyPublicAddressMin = 4;
-
 
 
 export const CreateCardBody = zod.object({
@@ -135,8 +153,9 @@ export const CreateCardBody = zod.object({
   "endsAt": zod.string().nullish(),
   "timezone": zod.string(),
   "recurrenceOption": zod.string().optional(),
+  "venueType": zod.enum(['public_venue', 'private_home']).optional(),
   "venueName": zod.string().min(createCardBodyVenueNameMin),
-  "publicAddress": zod.string().min(createCardBodyPublicAddressMin),
+  "publicAddress": zod.string(),
   "city": zod.string().nullish(),
   "region": zod.string().nullish(),
   "postalCode": zod.string().nullish(),
@@ -154,17 +173,31 @@ export const CreateCardBody = zod.object({
   "entranceNote": zod.string().nullish(),
   "comingAloneNote": zod.string().nullish(),
   "welcomeContactRole": zod.string().nullish(),
+  "helpNeeded": zod.string().nullish(),
   "dressNote": zod.string().nullish(),
   "childrenPolicy": zod.string().nullish(),
   "accessibilityStepFree": zod.enum(['confirmed', 'not_yet_confirmed']).optional(),
   "accessibilityRestroom": zod.enum(['confirmed', 'not_yet_confirmed']).optional(),
   "accessibilitySeating": zod.enum(['confirmed', 'not_yet_confirmed']).optional(),
   "foodDietaryNote": zod.string().nullish(),
+  "foodSource": zod.union([zod.literal('host_kitchen'),zod.literal('caterer'),zod.literal('restaurant'),zod.literal('potluck'),zod.literal('not_stated'),zod.literal(null)]).nullish(),
+  "foodVendorName": zod.string().nullish(),
+  "foodCertifier": zod.string().nullish(),
   "languages": zod.array(zod.string()).optional(),
   "parkingTransitNote": zod.string().nullish(),
   "publicContactChannel": zod.string().nullish(),
   "publish": zod.boolean().optional()
 })
+
+export const createCardResponseBelongingSummaryResponseCountMin = 5;
+
+export const createCardResponseBelongingSummaryWelcomeAverageMin = 1;
+export const createCardResponseBelongingSummaryWelcomeAverageMax = 5;
+
+export const createCardResponseBelongingSummaryBelongingAverageMin = 1;
+export const createCardResponseBelongingSummaryBelongingAverageMax = 5;
+
+
 
 export const CreateCardResponse = zod.object({
   "id": zod.string(),
@@ -179,6 +212,7 @@ export const CreateCardResponse = zod.object({
   "endsAt": zod.string().nullish(),
   "timezone": zod.string(),
   "recurrenceOption": zod.string(),
+  "venueType": zod.enum(['public_venue', 'private_home']),
   "venueName": zod.string(),
   "publicAddress": zod.string(),
   "city": zod.string().nullish(),
@@ -198,12 +232,16 @@ export const CreateCardResponse = zod.object({
   "entranceNote": zod.string().nullish(),
   "comingAloneNote": zod.string().nullish(),
   "welcomeContactRole": zod.string().nullish(),
+  "helpNeeded": zod.string().nullish(),
   "dressNote": zod.string().nullish(),
   "childrenPolicy": zod.string().nullish(),
   "accessibilityStepFree": zod.enum(['confirmed', 'not_yet_confirmed']),
   "accessibilityRestroom": zod.enum(['confirmed', 'not_yet_confirmed']),
   "accessibilitySeating": zod.enum(['confirmed', 'not_yet_confirmed']),
   "foodDietaryNote": zod.string().nullish(),
+  "foodSource": zod.union([zod.literal('host_kitchen'),zod.literal('caterer'),zod.literal('restaurant'),zod.literal('potluck'),zod.literal('not_stated'),zod.literal(null)]).nullish(),
+  "foodVendorName": zod.string().nullish(),
+  "foodCertifier": zod.string().nullish(),
   "languages": zod.array(zod.string()),
   "parkingTransitNote": zod.string().nullish(),
   "publicContactChannel": zod.string().nullish(),
@@ -227,6 +265,11 @@ export const CreateCardResponse = zod.object({
   "calendarAdds": zod.int(),
   "invitesCreated": zod.int()
 }).optional(),
+  "belongingSummary": zod.object({
+  "responseCount": zod.int().min(createCardResponseBelongingSummaryResponseCountMin),
+  "welcomeAverage": zod.number().min(createCardResponseBelongingSummaryWelcomeAverageMin).max(createCardResponseBelongingSummaryWelcomeAverageMax),
+  "belongingAverage": zod.number().min(createCardResponseBelongingSummaryBelongingAverageMin).max(createCardResponseBelongingSummaryBelongingAverageMax)
+}).nullish(),
   "createdAt": zod.string(),
   "updatedAt": zod.string()
 })
@@ -238,6 +281,16 @@ export const CreateCardResponse = zod.object({
 export const GetCardParams = zod.object({
   "idOrSlug": zod.coerce.string()
 })
+
+export const getCardResponseBelongingSummaryResponseCountMin = 5;
+
+export const getCardResponseBelongingSummaryWelcomeAverageMin = 1;
+export const getCardResponseBelongingSummaryWelcomeAverageMax = 5;
+
+export const getCardResponseBelongingSummaryBelongingAverageMin = 1;
+export const getCardResponseBelongingSummaryBelongingAverageMax = 5;
+
+
 
 export const GetCardResponse = zod.object({
   "id": zod.string(),
@@ -252,6 +305,7 @@ export const GetCardResponse = zod.object({
   "endsAt": zod.string().nullish(),
   "timezone": zod.string(),
   "recurrenceOption": zod.string(),
+  "venueType": zod.enum(['public_venue', 'private_home']),
   "venueName": zod.string(),
   "publicAddress": zod.string(),
   "city": zod.string().nullish(),
@@ -271,12 +325,16 @@ export const GetCardResponse = zod.object({
   "entranceNote": zod.string().nullish(),
   "comingAloneNote": zod.string().nullish(),
   "welcomeContactRole": zod.string().nullish(),
+  "helpNeeded": zod.string().nullish(),
   "dressNote": zod.string().nullish(),
   "childrenPolicy": zod.string().nullish(),
   "accessibilityStepFree": zod.enum(['confirmed', 'not_yet_confirmed']),
   "accessibilityRestroom": zod.enum(['confirmed', 'not_yet_confirmed']),
   "accessibilitySeating": zod.enum(['confirmed', 'not_yet_confirmed']),
   "foodDietaryNote": zod.string().nullish(),
+  "foodSource": zod.union([zod.literal('host_kitchen'),zod.literal('caterer'),zod.literal('restaurant'),zod.literal('potluck'),zod.literal('not_stated'),zod.literal(null)]).nullish(),
+  "foodVendorName": zod.string().nullish(),
+  "foodCertifier": zod.string().nullish(),
   "languages": zod.array(zod.string()),
   "parkingTransitNote": zod.string().nullish(),
   "publicContactChannel": zod.string().nullish(),
@@ -300,6 +358,11 @@ export const GetCardResponse = zod.object({
   "calendarAdds": zod.int(),
   "invitesCreated": zod.int()
 }).optional(),
+  "belongingSummary": zod.object({
+  "responseCount": zod.int().min(getCardResponseBelongingSummaryResponseCountMin),
+  "welcomeAverage": zod.number().min(getCardResponseBelongingSummaryWelcomeAverageMin).max(getCardResponseBelongingSummaryWelcomeAverageMax),
+  "belongingAverage": zod.number().min(getCardResponseBelongingSummaryBelongingAverageMin).max(getCardResponseBelongingSummaryBelongingAverageMax)
+}).nullish(),
   "createdAt": zod.string(),
   "updatedAt": zod.string()
 })
@@ -321,6 +384,33 @@ export const RecordCardEventResponse = zod.object({
   "shares": zod.int(),
   "calendarAdds": zod.int(),
   "invitesCreated": zod.int()
+})
+
+
+/**
+ * @summary Submit an anonymous post-event belonging response
+ */
+export const SubmitBelongingResponseParams = zod.object({
+  "id": zod.coerce.string()
+})
+
+export const submitBelongingResponseBodyDeviceTokenHashRegExp = new RegExp('^[a-f0-9]{64}$');
+export const submitBelongingResponseBodyAnswerWelcomeMin = 1;
+export const submitBelongingResponseBodyAnswerWelcomeMax = 5;
+
+export const submitBelongingResponseBodyAnswerBelongingMin = 1;
+export const submitBelongingResponseBodyAnswerBelongingMax = 5;
+
+
+
+export const SubmitBelongingResponseBody = zod.object({
+  "deviceTokenHash": zod.string().regex(submitBelongingResponseBodyDeviceTokenHashRegExp),
+  "answerWelcome": zod.int().min(submitBelongingResponseBodyAnswerWelcomeMin).max(submitBelongingResponseBodyAnswerWelcomeMax),
+  "answerBelonging": zod.int().min(submitBelongingResponseBodyAnswerBelongingMin).max(submitBelongingResponseBodyAnswerBelongingMax)
+})
+
+export const SubmitBelongingResponseResponse = zod.object({
+  "accepted": zod.boolean()
 })
 
 
@@ -362,6 +452,16 @@ export const GetInviteParams = zod.object({
   "token": zod.coerce.string()
 })
 
+export const getInviteResponseCardBelongingSummaryResponseCountMin = 5;
+
+export const getInviteResponseCardBelongingSummaryWelcomeAverageMin = 1;
+export const getInviteResponseCardBelongingSummaryWelcomeAverageMax = 5;
+
+export const getInviteResponseCardBelongingSummaryBelongingAverageMin = 1;
+export const getInviteResponseCardBelongingSummaryBelongingAverageMax = 5;
+
+
+
 export const GetInviteResponse = zod.object({
   "invite": zod.object({
   "token": zod.string(),
@@ -385,6 +485,7 @@ export const GetInviteResponse = zod.object({
   "endsAt": zod.string().nullish(),
   "timezone": zod.string(),
   "recurrenceOption": zod.string(),
+  "venueType": zod.enum(['public_venue', 'private_home']),
   "venueName": zod.string(),
   "publicAddress": zod.string(),
   "city": zod.string().nullish(),
@@ -404,12 +505,16 @@ export const GetInviteResponse = zod.object({
   "entranceNote": zod.string().nullish(),
   "comingAloneNote": zod.string().nullish(),
   "welcomeContactRole": zod.string().nullish(),
+  "helpNeeded": zod.string().nullish(),
   "dressNote": zod.string().nullish(),
   "childrenPolicy": zod.string().nullish(),
   "accessibilityStepFree": zod.enum(['confirmed', 'not_yet_confirmed']),
   "accessibilityRestroom": zod.enum(['confirmed', 'not_yet_confirmed']),
   "accessibilitySeating": zod.enum(['confirmed', 'not_yet_confirmed']),
   "foodDietaryNote": zod.string().nullish(),
+  "foodSource": zod.union([zod.literal('host_kitchen'),zod.literal('caterer'),zod.literal('restaurant'),zod.literal('potluck'),zod.literal('not_stated'),zod.literal(null)]).nullish(),
+  "foodVendorName": zod.string().nullish(),
+  "foodCertifier": zod.string().nullish(),
   "languages": zod.array(zod.string()),
   "parkingTransitNote": zod.string().nullish(),
   "publicContactChannel": zod.string().nullish(),
@@ -433,6 +538,11 @@ export const GetInviteResponse = zod.object({
   "calendarAdds": zod.int(),
   "invitesCreated": zod.int()
 }).optional(),
+  "belongingSummary": zod.object({
+  "responseCount": zod.int().min(getInviteResponseCardBelongingSummaryResponseCountMin),
+  "welcomeAverage": zod.number().min(getInviteResponseCardBelongingSummaryWelcomeAverageMin).max(getInviteResponseCardBelongingSummaryWelcomeAverageMax),
+  "belongingAverage": zod.number().min(getInviteResponseCardBelongingSummaryBelongingAverageMin).max(getInviteResponseCardBelongingSummaryBelongingAverageMax)
+}).nullish(),
   "createdAt": zod.string(),
   "updatedAt": zod.string()
 }),
@@ -513,6 +623,16 @@ export const GetHostPublicCardsParams = zod.object({
   "hostSlug": zod.coerce.string()
 })
 
+export const getHostPublicCardsResponseCardsItemBelongingSummaryResponseCountMin = 5;
+
+export const getHostPublicCardsResponseCardsItemBelongingSummaryWelcomeAverageMin = 1;
+export const getHostPublicCardsResponseCardsItemBelongingSummaryWelcomeAverageMax = 5;
+
+export const getHostPublicCardsResponseCardsItemBelongingSummaryBelongingAverageMin = 1;
+export const getHostPublicCardsResponseCardsItemBelongingSummaryBelongingAverageMax = 5;
+
+
+
 export const GetHostPublicCardsResponse = zod.object({
   "hostName": zod.string(),
   "hostSlug": zod.string(),
@@ -529,6 +649,7 @@ export const GetHostPublicCardsResponse = zod.object({
   "endsAt": zod.string().nullish(),
   "timezone": zod.string(),
   "recurrenceOption": zod.string(),
+  "venueType": zod.enum(['public_venue', 'private_home']),
   "venueName": zod.string(),
   "publicAddress": zod.string(),
   "city": zod.string().nullish(),
@@ -548,12 +669,16 @@ export const GetHostPublicCardsResponse = zod.object({
   "entranceNote": zod.string().nullish(),
   "comingAloneNote": zod.string().nullish(),
   "welcomeContactRole": zod.string().nullish(),
+  "helpNeeded": zod.string().nullish(),
   "dressNote": zod.string().nullish(),
   "childrenPolicy": zod.string().nullish(),
   "accessibilityStepFree": zod.enum(['confirmed', 'not_yet_confirmed']),
   "accessibilityRestroom": zod.enum(['confirmed', 'not_yet_confirmed']),
   "accessibilitySeating": zod.enum(['confirmed', 'not_yet_confirmed']),
   "foodDietaryNote": zod.string().nullish(),
+  "foodSource": zod.union([zod.literal('host_kitchen'),zod.literal('caterer'),zod.literal('restaurant'),zod.literal('potluck'),zod.literal('not_stated'),zod.literal(null)]).nullish(),
+  "foodVendorName": zod.string().nullish(),
+  "foodCertifier": zod.string().nullish(),
   "languages": zod.array(zod.string()),
   "parkingTransitNote": zod.string().nullish(),
   "publicContactChannel": zod.string().nullish(),
@@ -577,6 +702,11 @@ export const GetHostPublicCardsResponse = zod.object({
   "calendarAdds": zod.int(),
   "invitesCreated": zod.int()
 }).optional(),
+  "belongingSummary": zod.object({
+  "responseCount": zod.int().min(getHostPublicCardsResponseCardsItemBelongingSummaryResponseCountMin),
+  "welcomeAverage": zod.number().min(getHostPublicCardsResponseCardsItemBelongingSummaryWelcomeAverageMin).max(getHostPublicCardsResponseCardsItemBelongingSummaryWelcomeAverageMax),
+  "belongingAverage": zod.number().min(getHostPublicCardsResponseCardsItemBelongingSummaryBelongingAverageMin).max(getHostPublicCardsResponseCardsItemBelongingSummaryBelongingAverageMax)
+}).nullish(),
   "createdAt": zod.string(),
   "updatedAt": zod.string()
 }))
@@ -622,6 +752,7 @@ export const GetIftarTimeQueryParams = zod.object({
   "lat": zod.coerce.number(),
   "lon": zod.coerce.number(),
   "date": zod.coerce.string().optional(),
+  "timezone": zod.coerce.string().optional(),
   "method": zod.coerce.number().int().optional()
 })
 
@@ -813,6 +944,16 @@ export const GetCurrentUserResponse = zod.object({
 /**
  * @summary List cards, series, and aggregate counts owned by the signed-in host
  */
+export const listHostCardsResponseCardsItemBelongingSummaryResponseCountMin = 5;
+
+export const listHostCardsResponseCardsItemBelongingSummaryWelcomeAverageMin = 1;
+export const listHostCardsResponseCardsItemBelongingSummaryWelcomeAverageMax = 5;
+
+export const listHostCardsResponseCardsItemBelongingSummaryBelongingAverageMin = 1;
+export const listHostCardsResponseCardsItemBelongingSummaryBelongingAverageMax = 5;
+
+
+
 export const ListHostCardsResponse = zod.object({
   "host": zod.object({
   "id": zod.string(),
@@ -836,6 +977,7 @@ export const ListHostCardsResponse = zod.object({
   "endsAt": zod.string().nullish(),
   "timezone": zod.string(),
   "recurrenceOption": zod.string(),
+  "venueType": zod.enum(['public_venue', 'private_home']),
   "venueName": zod.string(),
   "publicAddress": zod.string(),
   "city": zod.string().nullish(),
@@ -855,12 +997,16 @@ export const ListHostCardsResponse = zod.object({
   "entranceNote": zod.string().nullish(),
   "comingAloneNote": zod.string().nullish(),
   "welcomeContactRole": zod.string().nullish(),
+  "helpNeeded": zod.string().nullish(),
   "dressNote": zod.string().nullish(),
   "childrenPolicy": zod.string().nullish(),
   "accessibilityStepFree": zod.enum(['confirmed', 'not_yet_confirmed']),
   "accessibilityRestroom": zod.enum(['confirmed', 'not_yet_confirmed']),
   "accessibilitySeating": zod.enum(['confirmed', 'not_yet_confirmed']),
   "foodDietaryNote": zod.string().nullish(),
+  "foodSource": zod.union([zod.literal('host_kitchen'),zod.literal('caterer'),zod.literal('restaurant'),zod.literal('potluck'),zod.literal('not_stated'),zod.literal(null)]).nullish(),
+  "foodVendorName": zod.string().nullish(),
+  "foodCertifier": zod.string().nullish(),
   "languages": zod.array(zod.string()),
   "parkingTransitNote": zod.string().nullish(),
   "publicContactChannel": zod.string().nullish(),
@@ -884,6 +1030,11 @@ export const ListHostCardsResponse = zod.object({
   "calendarAdds": zod.int(),
   "invitesCreated": zod.int()
 }).optional(),
+  "belongingSummary": zod.object({
+  "responseCount": zod.int().min(listHostCardsResponseCardsItemBelongingSummaryResponseCountMin),
+  "welcomeAverage": zod.number().min(listHostCardsResponseCardsItemBelongingSummaryWelcomeAverageMin).max(listHostCardsResponseCardsItemBelongingSummaryWelcomeAverageMax),
+  "belongingAverage": zod.number().min(listHostCardsResponseCardsItemBelongingSummaryBelongingAverageMin).max(listHostCardsResponseCardsItemBelongingSummaryBelongingAverageMax)
+}).nullish(),
   "createdAt": zod.string(),
   "updatedAt": zod.string()
 })),
@@ -925,6 +1076,7 @@ export const UpdateHostCardBody = zod.object({
   "endsAt": zod.string().nullish(),
   "timezone": zod.string().optional(),
   "recurrenceOption": zod.string().optional(),
+  "venueType": zod.enum(['public_venue', 'private_home']).optional(),
   "venueName": zod.string().optional(),
   "publicAddress": zod.string().optional(),
   "city": zod.string().nullish(),
@@ -942,17 +1094,31 @@ export const UpdateHostCardBody = zod.object({
   "entranceNote": zod.string().nullish(),
   "comingAloneNote": zod.string().nullish(),
   "welcomeContactRole": zod.string().nullish(),
+  "helpNeeded": zod.string().nullish(),
   "dressNote": zod.string().nullish(),
   "childrenPolicy": zod.string().nullish(),
   "accessibilityStepFree": zod.enum(['confirmed', 'not_yet_confirmed']).optional(),
   "accessibilityRestroom": zod.enum(['confirmed', 'not_yet_confirmed']).optional(),
   "accessibilitySeating": zod.enum(['confirmed', 'not_yet_confirmed']).optional(),
   "foodDietaryNote": zod.string().nullish(),
+  "foodSource": zod.union([zod.literal('host_kitchen'),zod.literal('caterer'),zod.literal('restaurant'),zod.literal('potluck'),zod.literal('not_stated'),zod.literal(null)]).nullish(),
+  "foodVendorName": zod.string().nullish(),
+  "foodCertifier": zod.string().nullish(),
   "languages": zod.array(zod.string()).optional(),
   "parkingTransitNote": zod.string().nullish(),
   "publicContactChannel": zod.string().nullish(),
   "status": zod.string().optional()
 })
+
+export const updateHostCardResponseBelongingSummaryResponseCountMin = 5;
+
+export const updateHostCardResponseBelongingSummaryWelcomeAverageMin = 1;
+export const updateHostCardResponseBelongingSummaryWelcomeAverageMax = 5;
+
+export const updateHostCardResponseBelongingSummaryBelongingAverageMin = 1;
+export const updateHostCardResponseBelongingSummaryBelongingAverageMax = 5;
+
+
 
 export const UpdateHostCardResponse = zod.object({
   "id": zod.string(),
@@ -967,6 +1133,7 @@ export const UpdateHostCardResponse = zod.object({
   "endsAt": zod.string().nullish(),
   "timezone": zod.string(),
   "recurrenceOption": zod.string(),
+  "venueType": zod.enum(['public_venue', 'private_home']),
   "venueName": zod.string(),
   "publicAddress": zod.string(),
   "city": zod.string().nullish(),
@@ -986,12 +1153,16 @@ export const UpdateHostCardResponse = zod.object({
   "entranceNote": zod.string().nullish(),
   "comingAloneNote": zod.string().nullish(),
   "welcomeContactRole": zod.string().nullish(),
+  "helpNeeded": zod.string().nullish(),
   "dressNote": zod.string().nullish(),
   "childrenPolicy": zod.string().nullish(),
   "accessibilityStepFree": zod.enum(['confirmed', 'not_yet_confirmed']),
   "accessibilityRestroom": zod.enum(['confirmed', 'not_yet_confirmed']),
   "accessibilitySeating": zod.enum(['confirmed', 'not_yet_confirmed']),
   "foodDietaryNote": zod.string().nullish(),
+  "foodSource": zod.union([zod.literal('host_kitchen'),zod.literal('caterer'),zod.literal('restaurant'),zod.literal('potluck'),zod.literal('not_stated'),zod.literal(null)]).nullish(),
+  "foodVendorName": zod.string().nullish(),
+  "foodCertifier": zod.string().nullish(),
   "languages": zod.array(zod.string()),
   "parkingTransitNote": zod.string().nullish(),
   "publicContactChannel": zod.string().nullish(),
@@ -1015,6 +1186,11 @@ export const UpdateHostCardResponse = zod.object({
   "calendarAdds": zod.int(),
   "invitesCreated": zod.int()
 }).optional(),
+  "belongingSummary": zod.object({
+  "responseCount": zod.int().min(updateHostCardResponseBelongingSummaryResponseCountMin),
+  "welcomeAverage": zod.number().min(updateHostCardResponseBelongingSummaryWelcomeAverageMin).max(updateHostCardResponseBelongingSummaryWelcomeAverageMax),
+  "belongingAverage": zod.number().min(updateHostCardResponseBelongingSummaryBelongingAverageMin).max(updateHostCardResponseBelongingSummaryBelongingAverageMax)
+}).nullish(),
   "createdAt": zod.string(),
   "updatedAt": zod.string()
 })
@@ -1026,6 +1202,16 @@ export const UpdateHostCardResponse = zod.object({
 export const DuplicateHostCardParams = zod.object({
   "id": zod.coerce.string()
 })
+
+export const duplicateHostCardResponseBelongingSummaryResponseCountMin = 5;
+
+export const duplicateHostCardResponseBelongingSummaryWelcomeAverageMin = 1;
+export const duplicateHostCardResponseBelongingSummaryWelcomeAverageMax = 5;
+
+export const duplicateHostCardResponseBelongingSummaryBelongingAverageMin = 1;
+export const duplicateHostCardResponseBelongingSummaryBelongingAverageMax = 5;
+
+
 
 export const DuplicateHostCardResponse = zod.object({
   "id": zod.string(),
@@ -1040,6 +1226,7 @@ export const DuplicateHostCardResponse = zod.object({
   "endsAt": zod.string().nullish(),
   "timezone": zod.string(),
   "recurrenceOption": zod.string(),
+  "venueType": zod.enum(['public_venue', 'private_home']),
   "venueName": zod.string(),
   "publicAddress": zod.string(),
   "city": zod.string().nullish(),
@@ -1059,12 +1246,16 @@ export const DuplicateHostCardResponse = zod.object({
   "entranceNote": zod.string().nullish(),
   "comingAloneNote": zod.string().nullish(),
   "welcomeContactRole": zod.string().nullish(),
+  "helpNeeded": zod.string().nullish(),
   "dressNote": zod.string().nullish(),
   "childrenPolicy": zod.string().nullish(),
   "accessibilityStepFree": zod.enum(['confirmed', 'not_yet_confirmed']),
   "accessibilityRestroom": zod.enum(['confirmed', 'not_yet_confirmed']),
   "accessibilitySeating": zod.enum(['confirmed', 'not_yet_confirmed']),
   "foodDietaryNote": zod.string().nullish(),
+  "foodSource": zod.union([zod.literal('host_kitchen'),zod.literal('caterer'),zod.literal('restaurant'),zod.literal('potluck'),zod.literal('not_stated'),zod.literal(null)]).nullish(),
+  "foodVendorName": zod.string().nullish(),
+  "foodCertifier": zod.string().nullish(),
   "languages": zod.array(zod.string()),
   "parkingTransitNote": zod.string().nullish(),
   "publicContactChannel": zod.string().nullish(),
@@ -1088,6 +1279,11 @@ export const DuplicateHostCardResponse = zod.object({
   "calendarAdds": zod.int(),
   "invitesCreated": zod.int()
 }).optional(),
+  "belongingSummary": zod.object({
+  "responseCount": zod.int().min(duplicateHostCardResponseBelongingSummaryResponseCountMin),
+  "welcomeAverage": zod.number().min(duplicateHostCardResponseBelongingSummaryWelcomeAverageMin).max(duplicateHostCardResponseBelongingSummaryWelcomeAverageMax),
+  "belongingAverage": zod.number().min(duplicateHostCardResponseBelongingSummaryBelongingAverageMin).max(duplicateHostCardResponseBelongingSummaryBelongingAverageMax)
+}).nullish(),
   "createdAt": zod.string(),
   "updatedAt": zod.string()
 })
@@ -1099,6 +1295,16 @@ export const DuplicateHostCardResponse = zod.object({
 export const ConfirmHostCardParams = zod.object({
   "id": zod.coerce.string()
 })
+
+export const confirmHostCardResponseBelongingSummaryResponseCountMin = 5;
+
+export const confirmHostCardResponseBelongingSummaryWelcomeAverageMin = 1;
+export const confirmHostCardResponseBelongingSummaryWelcomeAverageMax = 5;
+
+export const confirmHostCardResponseBelongingSummaryBelongingAverageMin = 1;
+export const confirmHostCardResponseBelongingSummaryBelongingAverageMax = 5;
+
+
 
 export const ConfirmHostCardResponse = zod.object({
   "id": zod.string(),
@@ -1113,6 +1319,7 @@ export const ConfirmHostCardResponse = zod.object({
   "endsAt": zod.string().nullish(),
   "timezone": zod.string(),
   "recurrenceOption": zod.string(),
+  "venueType": zod.enum(['public_venue', 'private_home']),
   "venueName": zod.string(),
   "publicAddress": zod.string(),
   "city": zod.string().nullish(),
@@ -1132,12 +1339,16 @@ export const ConfirmHostCardResponse = zod.object({
   "entranceNote": zod.string().nullish(),
   "comingAloneNote": zod.string().nullish(),
   "welcomeContactRole": zod.string().nullish(),
+  "helpNeeded": zod.string().nullish(),
   "dressNote": zod.string().nullish(),
   "childrenPolicy": zod.string().nullish(),
   "accessibilityStepFree": zod.enum(['confirmed', 'not_yet_confirmed']),
   "accessibilityRestroom": zod.enum(['confirmed', 'not_yet_confirmed']),
   "accessibilitySeating": zod.enum(['confirmed', 'not_yet_confirmed']),
   "foodDietaryNote": zod.string().nullish(),
+  "foodSource": zod.union([zod.literal('host_kitchen'),zod.literal('caterer'),zod.literal('restaurant'),zod.literal('potluck'),zod.literal('not_stated'),zod.literal(null)]).nullish(),
+  "foodVendorName": zod.string().nullish(),
+  "foodCertifier": zod.string().nullish(),
   "languages": zod.array(zod.string()),
   "parkingTransitNote": zod.string().nullish(),
   "publicContactChannel": zod.string().nullish(),
@@ -1161,6 +1372,11 @@ export const ConfirmHostCardResponse = zod.object({
   "calendarAdds": zod.int(),
   "invitesCreated": zod.int()
 }).optional(),
+  "belongingSummary": zod.object({
+  "responseCount": zod.int().min(confirmHostCardResponseBelongingSummaryResponseCountMin),
+  "welcomeAverage": zod.number().min(confirmHostCardResponseBelongingSummaryWelcomeAverageMin).max(confirmHostCardResponseBelongingSummaryWelcomeAverageMax),
+  "belongingAverage": zod.number().min(confirmHostCardResponseBelongingSummaryBelongingAverageMin).max(confirmHostCardResponseBelongingSummaryBelongingAverageMax)
+}).nullish(),
   "createdAt": zod.string(),
   "updatedAt": zod.string()
 })
@@ -1172,6 +1388,16 @@ export const ConfirmHostCardResponse = zod.object({
 export const CancelHostCardParams = zod.object({
   "id": zod.coerce.string()
 })
+
+export const cancelHostCardResponseBelongingSummaryResponseCountMin = 5;
+
+export const cancelHostCardResponseBelongingSummaryWelcomeAverageMin = 1;
+export const cancelHostCardResponseBelongingSummaryWelcomeAverageMax = 5;
+
+export const cancelHostCardResponseBelongingSummaryBelongingAverageMin = 1;
+export const cancelHostCardResponseBelongingSummaryBelongingAverageMax = 5;
+
+
 
 export const CancelHostCardResponse = zod.object({
   "id": zod.string(),
@@ -1186,6 +1412,7 @@ export const CancelHostCardResponse = zod.object({
   "endsAt": zod.string().nullish(),
   "timezone": zod.string(),
   "recurrenceOption": zod.string(),
+  "venueType": zod.enum(['public_venue', 'private_home']),
   "venueName": zod.string(),
   "publicAddress": zod.string(),
   "city": zod.string().nullish(),
@@ -1205,12 +1432,16 @@ export const CancelHostCardResponse = zod.object({
   "entranceNote": zod.string().nullish(),
   "comingAloneNote": zod.string().nullish(),
   "welcomeContactRole": zod.string().nullish(),
+  "helpNeeded": zod.string().nullish(),
   "dressNote": zod.string().nullish(),
   "childrenPolicy": zod.string().nullish(),
   "accessibilityStepFree": zod.enum(['confirmed', 'not_yet_confirmed']),
   "accessibilityRestroom": zod.enum(['confirmed', 'not_yet_confirmed']),
   "accessibilitySeating": zod.enum(['confirmed', 'not_yet_confirmed']),
   "foodDietaryNote": zod.string().nullish(),
+  "foodSource": zod.union([zod.literal('host_kitchen'),zod.literal('caterer'),zod.literal('restaurant'),zod.literal('potluck'),zod.literal('not_stated'),zod.literal(null)]).nullish(),
+  "foodVendorName": zod.string().nullish(),
+  "foodCertifier": zod.string().nullish(),
   "languages": zod.array(zod.string()),
   "parkingTransitNote": zod.string().nullish(),
   "publicContactChannel": zod.string().nullish(),
@@ -1234,6 +1465,11 @@ export const CancelHostCardResponse = zod.object({
   "calendarAdds": zod.int(),
   "invitesCreated": zod.int()
 }).optional(),
+  "belongingSummary": zod.object({
+  "responseCount": zod.int().min(cancelHostCardResponseBelongingSummaryResponseCountMin),
+  "welcomeAverage": zod.number().min(cancelHostCardResponseBelongingSummaryWelcomeAverageMin).max(cancelHostCardResponseBelongingSummaryWelcomeAverageMax),
+  "belongingAverage": zod.number().min(cancelHostCardResponseBelongingSummaryBelongingAverageMin).max(cancelHostCardResponseBelongingSummaryBelongingAverageMax)
+}).nullish(),
   "createdAt": zod.string(),
   "updatedAt": zod.string()
 })

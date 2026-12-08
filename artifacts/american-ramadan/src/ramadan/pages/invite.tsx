@@ -2,7 +2,7 @@ import { Link, useParams } from "wouter";
 import { useGetInvite, getGetInviteQueryKey } from "@workspace/api-client-react";
 import { t } from "@/i18n";
 import { R } from "../lib";
-import { Shell, Page, WelcomeCardView, CardSkeleton, EmptyState, Star } from "../components";
+import { Shell, Page, WelcomeCardView, CardSkeleton, EmptyState } from "../components";
 import { Markdown } from "./guides";
 
 export default function InvitePage() {
@@ -16,7 +16,7 @@ export default function InvitePage() {
         ) : (
           <>
             <header className="max-w-3xl reveal">
-              <p className="kicker flex items-center gap-2"><Star size={12} className="text-[hsl(var(--madder))]" />{t.invite.kicker}</p>
+              <p className="kicker">{t.invite.kicker}</p>
               <h1 className="font-display text-4xl sm:text-5xl font-semibold mt-3 leading-tight" data-testid="text-invite-from">{t.invite.from(q.data.invite.senderFirstName)}</h1>
               {q.data.invite.note && (
                 <blockquote className="mt-5 font-display italic text-2xl border-l-4 border-[hsl(var(--madder))] pl-5 text-[hsl(var(--ink))]" data-testid="text-invite-note">{q.data.invite.note}</blockquote>

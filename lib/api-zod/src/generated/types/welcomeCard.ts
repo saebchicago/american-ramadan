@@ -9,6 +9,9 @@ import type { AccessibilityValue } from './accessibilityValue';
 import type { CardCounts } from './cardCounts';
 import type { IftarTime } from './iftarTime';
 import type { TrustStatus } from './trustStatus';
+import type { WelcomeCardBelongingSummary } from './welcomeCardBelongingSummary';
+import type { WelcomeCardFoodSource } from './welcomeCardFoodSource';
+import type { WelcomeCardVenueType } from './welcomeCardVenueType';
 
 export interface WelcomeCard {
   id: string;
@@ -27,6 +30,7 @@ export interface WelcomeCard {
   endsAt?: string | null;
   timezone: string;
   recurrenceOption: string;
+  venueType: WelcomeCardVenueType;
   venueName: string;
   publicAddress: string;
   /** @nullable */
@@ -58,6 +62,8 @@ export interface WelcomeCard {
   /** @nullable */
   welcomeContactRole?: string | null;
   /** @nullable */
+  helpNeeded?: string | null;
+  /** @nullable */
   dressNote?: string | null;
   /** @nullable */
   childrenPolicy?: string | null;
@@ -66,6 +72,12 @@ export interface WelcomeCard {
   accessibilitySeating: AccessibilityValue;
   /** @nullable */
   foodDietaryNote?: string | null;
+  /** @nullable */
+  foodSource?: WelcomeCardFoodSource;
+  /** @nullable */
+  foodVendorName?: string | null;
+  /** @nullable */
+  foodCertifier?: string | null;
   languages: string[];
   /** @nullable */
   parkingTransitNote?: string | null;
@@ -82,6 +94,8 @@ export interface WelcomeCard {
   distanceMiles?: number | null;
   iftarTime?: IftarTime | null;
   counts?: CardCounts;
+  /** @nullable */
+  belongingSummary?: WelcomeCardBelongingSummary;
   createdAt: string;
   updatedAt: string;
 }

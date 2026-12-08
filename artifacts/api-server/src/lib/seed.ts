@@ -157,7 +157,7 @@ export async function runSeed(): Promise<void> {
     computeStartFromMaghrib({
       lat: 29.7604,
       lon: -95.3698,
-      dateLocal: "2027-02-14",
+      dateLocal: "2027-02-19",
       timezone: "America/Chicago",
       minutesBeforeMaghrib: 30,
       fallbackMaghribHHMM: "18:10",

@@ -8,12 +8,12 @@ import { Shell, Page, PageHead, EmptyState, SampleBadge } from "../components";
 const STATE_STYLE: Record<string, string> = {
   saved: "text-[hsl(var(--ink))]",
   link_opened: "text-[hsl(var(--muted-foreground))] border-dashed",
-  request_submitted: "text-[hsl(30_70%_28%)] bg-[hsl(var(--saffron-wash))]",
+  request_submitted: "text-[hsl(var(--muted-foreground))] bg-[hsl(var(--neutral-accent-wash))]",
   confirmed: "text-[hsl(var(--verdigris))] bg-[hsl(var(--verdigris-wash))]",
   waitlisted: "text-[hsl(var(--ink))] bg-[hsl(var(--muted))]",
   cancelled: "text-[hsl(var(--destructive))]",
 };
-const Chip = ({ s, extra }: { s: string; extra?: string }) => <span className={`chip ${STATE_STYLE[s]}`} data-testid={`status-plan-${s}`}>{t.plan.states[s]}{extra && <span className="font-normal opacity-75">{extra}</span>}</span>;
+const Chip = ({ s, extra }: { s: string; extra?: string }) => <span className={`chip ${STATE_STYLE[s]}`} data-testid={`status-plan-${s}`}>{t.plan.states[s]}{extra && <span className="font-normal">{extra}</span>}</span>;
 
 function RequestStatus({ item }: { item: PlanItem }) {
   const plan = usePlan();
@@ -51,7 +51,7 @@ export default function PlanPage() {
                 <li key={it.slug} className="paper-card p-5 grid sm:grid-cols-[1fr_auto] gap-3 items-start" data-testid={`item-plan-${it.slug}`}>
                   <div>
                     {it.isDemo && <SampleBadge />}
-                    <Link href={R(`/c/${it.slug}`)} className="block font-display text-2xl font-semibold mt-1 hover:text-[hsl(var(--madder))]">{it.title}</Link>
+                    <Link href={R(`/c/${it.slug}`)} data-card-title className="block font-display text-2xl font-semibold mt-1 hover:text-[hsl(var(--madder))]">{it.title}</Link>
                     <p className="text-sm text-[hsl(var(--muted-foreground))]">{it.hostOrganization} · {fmtShortDate(it.startsAt, it.timezone)} {fmtTime(it.startsAt, it.timezone)}</p>
                     <div className="flex flex-wrap gap-2 mt-3">
                       {it.savedAt && <Chip s="saved" extra={d(it.savedAt)} />}

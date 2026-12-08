@@ -10,5 +10,6 @@ export type GetIftarTimeParams = {
   lat: number;
   lon: number;
   date?: string;
+  timezone?: string;
   method?: number;
 };

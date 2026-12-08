@@ -6,6 +6,8 @@
  * OpenAPI spec version: 0.1.0
  */
 import type { AccessibilityValue } from './accessibilityValue';
+import type { CardUpdateFoodSource } from './cardUpdateFoodSource';
+import type { CardUpdateVenueType } from './cardUpdateVenueType';
 
 export interface CardUpdate {
   gatheringType?: string;
@@ -16,6 +18,7 @@ export interface CardUpdate {
   endsAt?: string | null;
   timezone?: string;
   recurrenceOption?: string;
+  venueType?: CardUpdateVenueType;
   venueName?: string;
   publicAddress?: string;
   /** @nullable */
@@ -43,6 +46,8 @@ export interface CardUpdate {
   /** @nullable */
   welcomeContactRole?: string | null;
   /** @nullable */
+  helpNeeded?: string | null;
+  /** @nullable */
   dressNote?: string | null;
   /** @nullable */
   childrenPolicy?: string | null;
@@ -51,6 +56,12 @@ export interface CardUpdate {
   accessibilitySeating?: AccessibilityValue;
   /** @nullable */
   foodDietaryNote?: string | null;
+  /** @nullable */
+  foodSource?: CardUpdateFoodSource;
+  /** @nullable */
+  foodVendorName?: string | null;
+  /** @nullable */
+  foodCertifier?: string | null;
   languages?: string[];
   /** @nullable */
   parkingTransitNote?: string | null;

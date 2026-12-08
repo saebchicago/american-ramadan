@@ -11,6 +11,7 @@ export interface CardFormState {
   endsAt: string;
   timezone: string;
   recurrenceOption: string;
+  venueType: "public_venue" | "private_home";
   venueName: string;
   publicAddress: string;
   city: string;
@@ -26,12 +27,16 @@ export interface CardFormState {
   entranceNote: string;
   comingAloneNote: string;
   welcomeContactRole: string;
+  helpNeeded: string;
   dressNote: string;
   childrenPolicy: string;
   accessibilityStepFree: AccessibilityValue;
   accessibilityRestroom: AccessibilityValue;
   accessibilitySeating: AccessibilityValue;
   foodDietaryNote: string;
+  foodSource: string;
+  foodVendorName: string;
+  foodCertifier: string;
   languages: string;
   secondaryLanguage: string;
   parkingTransitNote: string;
@@ -44,10 +49,10 @@ const localTz = () => {
 
 export const emptyForm = (): CardFormState => ({
   gatheringType: "iftar", title: "", hostOrganization: "", startsAt: "", endsAt: "", timezone: localTz(), recurrenceOption: "one_time",
-  venueName: "", publicAddress: "", city: "", region: "", postalCode: "", whoIsWelcome: ["everyone"], registrationType: "none", registrationUrl: "",
-  requestsEnabled: false, costType: "free", costNote: "", arrivalNote: "", entranceNote: "", comingAloneNote: "", welcomeContactRole: "", dressNote: "",
+  venueType: "public_venue", venueName: "", publicAddress: "", city: "", region: "", postalCode: "", whoIsWelcome: ["everyone"], registrationType: "none", registrationUrl: "",
+  requestsEnabled: false, costType: "free", costNote: "", arrivalNote: "", entranceNote: "", comingAloneNote: "", welcomeContactRole: "", helpNeeded: "", dressNote: "",
   childrenPolicy: "unknown", accessibilityStepFree: "not_yet_confirmed", accessibilityRestroom: "not_yet_confirmed", accessibilitySeating: "not_yet_confirmed",
-  foodDietaryNote: "", languages: "English", secondaryLanguage: "", parkingTransitNote: "", publicContactChannel: "",
+  foodDietaryNote: "", foodSource: "", foodVendorName: "", foodCertifier: "", languages: "English", secondaryLanguage: "", parkingTransitNote: "", publicContactChannel: "",
 });
 
 function toLocalInput(iso?: string | null) {
@@ -63,25 +68,25 @@ export function fromCard(c: WelcomeCard): CardFormState {
   return {
     ...emptyForm(),
     gatheringType: c.gatheringType, title: c.title, hostOrganization: c.hostOrganization, startsAt: toLocalInput(c.startsAt), endsAt: toLocalInput(c.endsAt),
-    timezone: c.timezone, recurrenceOption: c.recurrenceOption, venueName: c.venueName, publicAddress: c.publicAddress, city: c.city ?? "", region: c.region ?? "",
+    timezone: c.timezone, recurrenceOption: c.recurrenceOption, venueType: c.venueType, venueName: c.venueName, publicAddress: c.publicAddress, city: c.city ?? "", region: c.region ?? "",
     postalCode: c.postalCode ?? "", whoIsWelcome: c.whoIsWelcome, registrationType: c.registrationType, registrationUrl: c.registrationUrl ?? "", requestsEnabled: c.requestsEnabled,
     costType: c.costType, costNote: c.costNote ?? "", arrivalNote: c.arrivalNote ?? "", entranceNote: c.entranceNote ?? "", comingAloneNote: c.comingAloneNote ?? "",
-    welcomeContactRole: c.welcomeContactRole ?? "", dressNote: c.dressNote ?? "", childrenPolicy: c.childrenPolicy ?? "unknown",
+    welcomeContactRole: c.welcomeContactRole ?? "", helpNeeded: c.helpNeeded ?? "", dressNote: c.dressNote ?? "", childrenPolicy: c.childrenPolicy ?? "unknown",
     accessibilityStepFree: c.accessibilityStepFree, accessibilityRestroom: c.accessibilityRestroom, accessibilitySeating: c.accessibilitySeating,
-    foodDietaryNote: c.foodDietaryNote ?? "", languages: c.languages.join(", "), secondaryLanguage: (c as WelcomeCard & { secondaryLanguage?: string | null }).secondaryLanguage ?? "", parkingTransitNote: c.parkingTransitNote ?? "", publicContactChannel: c.publicContactChannel ?? "",
+    foodDietaryNote: c.foodDietaryNote ?? "", foodSource: c.foodSource ?? "", foodVendorName: c.foodVendorName ?? "", foodCertifier: c.foodCertifier ?? "", languages: c.languages.join(", "), secondaryLanguage: (c as WelcomeCard & { secondaryLanguage?: string | null }).secondaryLanguage ?? "", parkingTransitNote: c.parkingTransitNote ?? "", publicContactChannel: c.publicContactChannel ?? "",
   };
 }
 
-export function toInput(f: CardFormState): CardInput & { secondaryLanguage?: string | null } {
+export function toInput(f: CardFormState): CardInput & { venueType: NonNullable<CardInput["venueType"]>; secondaryLanguage?: string | null } {
   const iso = (v: string) => { const d = new Date(v); return isNaN(d.getTime()) ? v : d.toISOString(); };
   return {
     gatheringType: f.gatheringType, title: f.title.trim(), hostOrganization: f.hostOrganization.trim(), startsAt: iso(f.startsAt), endsAt: f.endsAt ? iso(f.endsAt) : null,
-    timezone: f.timezone, recurrenceOption: f.recurrenceOption, venueName: f.venueName.trim(), publicAddress: f.publicAddress.trim(), city: n(f.city), region: n(f.region),
+    timezone: f.timezone, recurrenceOption: f.recurrenceOption, venueType: f.venueType, venueName: f.venueName.trim(), publicAddress: f.publicAddress.trim(), city: n(f.city), region: n(f.region),
     postalCode: n(f.postalCode), whoIsWelcome: f.whoIsWelcome, registrationType: f.registrationType, registrationUrl: n(f.registrationUrl), requestsEnabled: f.requestsEnabled,
     costType: f.costType, costNote: n(f.costNote), arrivalNote: n(f.arrivalNote), entranceNote: n(f.entranceNote), comingAloneNote: n(f.comingAloneNote),
-    welcomeContactRole: n(f.welcomeContactRole), dressNote: n(f.dressNote), childrenPolicy: f.childrenPolicy === "unknown" ? null : f.childrenPolicy,
+    welcomeContactRole: n(f.welcomeContactRole), helpNeeded: n(f.helpNeeded), dressNote: n(f.dressNote), childrenPolicy: f.childrenPolicy === "unknown" ? null : f.childrenPolicy,
     accessibilityStepFree: f.accessibilityStepFree, accessibilityRestroom: f.accessibilityRestroom, accessibilitySeating: f.accessibilitySeating,
-    foodDietaryNote: n(f.foodDietaryNote), languages: f.languages.split(",").map((s) => s.trim()).filter(Boolean), secondaryLanguage: n(f.secondaryLanguage), parkingTransitNote: n(f.parkingTransitNote),
+    foodDietaryNote: n(f.foodDietaryNote), foodSource: (f.foodSource || null) as CardInput["foodSource"], foodVendorName: n(f.foodVendorName), foodCertifier: n(f.foodCertifier), languages: f.languages.split(",").map((s) => s.trim()).filter(Boolean), secondaryLanguage: n(f.secondaryLanguage), parkingTransitNote: n(f.parkingTransitNote),
     publicContactChannel: n(f.publicContactChannel), country: "US", locale: "en",
   };
 }
@@ -98,7 +103,9 @@ export function previewCard(f: CardFormState): WelcomeCard {
 }
 
 export function isPublishable(f: CardFormState) {
-  return f.gatheringType && f.title.trim().length >= 2 && f.hostOrganization.trim().length >= 2 && f.startsAt && f.venueName.trim().length >= 2 && f.publicAddress.trim().length >= 4;
+  const fridayMatches = f.recurrenceOption !== "every_friday_ramadan" ||
+    (f.startsAt && new Intl.DateTimeFormat("en-US", { timeZone: f.timezone, weekday: "short" }).format(new Date(f.startsAt)) === "Fri");
+  return f.gatheringType && f.title.trim().length >= 2 && f.hostOrganization.trim().length >= 2 && f.startsAt && fridayMatches && f.venueName.trim().length >= 2 && (f.venueType === "private_home" || f.publicAddress.trim().length >= 4);
 }
 
 const TZS = ["America/New_York", "America/Chicago", "America/Denver", "America/Phoenix", "America/Los_Angeles", "America/Anchorage", "Pacific/Honolulu", "America/Puerto_Rico"];
@@ -116,30 +123,58 @@ function Group({ title, n: num, children }: { title: string; n: string; children
 export function CardForm({ value, onChange }: { value: CardFormState; onChange: (v: CardFormState) => void }) {
   const f = t.maker.fields;
   const set = <K extends keyof CardFormState>(k: K, v: CardFormState[K]) => onChange({ ...value, [k]: v });
+  const fridayStartWarning =
+    value.recurrenceOption === "every_friday_ramadan" &&
+    !!value.startsAt &&
+    new Intl.DateTimeFormat("en-US", { timeZone: value.timezone, weekday: "short" }).format(new Date(value.startsAt)) !== "Fri";
+  const moveStartToFriday = () => {
+    if (!value.startsAt) return;
+    const dateKey = new Intl.DateTimeFormat("en-CA", { timeZone: value.timezone, year: "numeric", month: "2-digit", day: "2-digit" }).format(new Date(value.startsAt));
+    const date = new Date(`${dateKey}T12:00:00Z`);
+    const days = (5 - date.getUTCDay() + 7) % 7 || 7;
+    const next = new Date(value.startsAt);
+    next.setDate(next.getDate() + days);
+    const pad = (part: number) => String(part).padStart(2, "0");
+    set("startsAt", `${next.getFullYear()}-${pad(next.getMonth() + 1)}-${pad(next.getDate())}T${pad(next.getHours())}:${pad(next.getMinutes())}`);
+  };
   const { data: translations } = useTranslations();
   const approvedLangs = (translations?.languages ?? []).filter((l) => l.status === "approved");
-  const txt = (k: keyof CardFormState, label: string, opts: { area?: boolean; full?: boolean; hint?: string; type?: string; required?: boolean } = {}) => (
+  const txt = (k: keyof CardFormState, label: string, opts: {
+    area?: boolean;
+    full?: boolean;
+    hint?: string;
+    type?: string;
+    required?: boolean;
+    inputMode?: "text" | "tel" | "url" | "email" | "numeric" | "decimal" | "search";
+    autoComplete?: string;
+    error?: string;
+  } = {}) => (
     <div className={opts.full || opts.area ? "sm:col-span-2" : ""}>
-      <label className="field-label" htmlFor={`f-${k}`}>{label}{opts.required && <span className="text-[hsl(var(--madder))]" aria-hidden> *</span>}</label>
+      <label className="field-label" htmlFor={`f-${k}`}>
+        {label}
+        {opts.required && <span className="text-[hsl(var(--madder))]" aria-hidden> *</span>}
+        {!opts.required && <span className="text-sm font-normal text-[hsl(var(--muted-foreground))]"> (Optional)</span>}
+      </label>
       {opts.area ? (
-        <textarea id={`f-${k}`} rows={2} className="field" value={value[k] as string} onChange={(e) => set(k, e.target.value as never)} data-testid={`input-${k}`} />
+        <textarea id={`f-${k}`} rows={2} className="field" required={opts.required} aria-invalid={opts.error ? true : undefined} aria-describedby={opts.error ? `error-${k}` : undefined} value={value[k] as string} onChange={(e) => set(k, e.target.value as never)} data-testid={`input-${k}`} />
       ) : (
-        <input id={`f-${k}`} type={opts.type ?? "text"} className="field" required={opts.required} value={value[k] as string} onChange={(e) => set(k, e.target.value as never)} data-testid={`input-${k}`} />
+        <input id={`f-${k}`} type={opts.type ?? "text"} inputMode={opts.inputMode} autoComplete={opts.autoComplete} className="field" required={opts.required} aria-invalid={opts.error ? true : undefined} aria-describedby={opts.error ? `error-${k}` : undefined} value={value[k] as string} onChange={(e) => set(k, e.target.value as never)} data-testid={`input-${k}`} />
       )}
+      {opts.error && <p id={`error-${k}`} role="alert" className="text-sm text-[hsl(var(--destructive))] mt-1">{opts.error}</p>}
       {opts.hint && <p className="field-hint">{opts.hint}</p>}
     </div>
   );
-  const sel = (k: keyof CardFormState, label: string, options: Record<string, string>) => (
+  const sel = (k: keyof CardFormState, label: string, options: Record<string, string>, opts: { optional?: boolean } = {}) => (
     <div>
-      <label className="field-label" htmlFor={`f-${k}`}>{label}</label>
+      <label className="field-label" htmlFor={`f-${k}`}>{label}{opts.optional && <span className="text-sm font-normal text-[hsl(var(--muted-foreground))]"> (Optional)</span>}</label>
       <select id={`f-${k}`} className="field" value={value[k] as string} onChange={(e) => set(k, e.target.value as never)} data-testid={`select-${k}`}>
         {Object.entries(options).map(([v, l]) => <option key={v} value={v}>{l}</option>)}
       </select>
     </div>
   );
   const access = (k: "accessibilityStepFree" | "accessibilityRestroom" | "accessibilitySeating", label: string) => (
-    <label className="flex items-center justify-between gap-3 p-3 rounded border border-[hsl(var(--rule))] cursor-pointer hover:bg-[hsl(var(--paper))] transition-colors">
-      <span className="font-medium">{label}</span>
+    <label className="flex items-center justify-between gap-3 p-3 rounded border border-[hsl(var(--rule))] cursor-pointer hover:bg-[hsl(var(--paper))] transition-colors max-[320px]:flex-wrap">
+      <span className="font-medium">{label}<span className="text-sm font-normal text-[hsl(var(--muted-foreground))]"> (Optional)</span></span>
       <span className="flex items-center gap-2 text-sm">
         <span className="text-[hsl(var(--muted-foreground))]">{value[k] === "confirmed" ? t.common.confirmed : t.common.notYetConfirmed}</span>
         <input type="checkbox" className="h-5 w-5 accent-[hsl(var(--verdigris))]" checked={value[k] === "confirmed"} onChange={(e) => set(k, e.target.checked ? "confirmed" : "not_yet_confirmed")} data-testid={`checkbox-${k}`} />
@@ -153,13 +188,17 @@ export function CardForm({ value, onChange }: { value: CardFormState; onChange: 
         {sel("gatheringType", f.gatheringType, t.types)}
         {sel("recurrenceOption", f.recurrence, t.recurrence)}
         {txt("title", f.title, { full: true, hint: f.titleHint, required: true })}
-        {txt("hostOrganization", f.hostOrganization, { full: true, required: true })}
-        {txt("startsAt", f.startsAt, { type: "datetime-local", required: true })}
+        {txt("hostOrganization", f.hostOrganization, { full: true, required: true, autoComplete: "organization" })}
+        {txt("startsAt", f.startsAt, { type: "datetime-local", required: true, error: value.startsAt ? undefined : t.maker.eventDateError })}
+        {fridayStartWarning && <div className="sm:col-span-2 flex flex-wrap items-center gap-3 text-sm" role="alert">
+          <span>Start date is not a Friday. Move to next Friday?</span>
+          <button type="button" className="btn btn-outline btn-sm" onClick={moveStartToFriday} data-testid="button-move-card-to-friday">Move to next Friday</button>
+        </div>}
         {txt("endsAt", f.endsAt, { type: "datetime-local" })}
         {sel("timezone", f.timezone, Object.fromEntries(Array.from(new Set([value.timezone, ...TZS])).map((z) => [z, z.replace(/_/g, " ")])))}
         {approvedLangs.length > 0 && (
           <div>
-            <label className="field-label" htmlFor="f-secondaryLanguage">Second language for fixed labels (optional)</label>
+            <label className="field-label" htmlFor="f-secondaryLanguage">Second language for fixed labels <span className="text-sm font-normal text-[hsl(var(--muted-foreground))]">(Optional)</span></label>
             <select
               id="f-secondaryLanguage"
               className="field"
@@ -172,7 +211,7 @@ export function CardForm({ value, onChange }: { value: CardFormState; onChange: 
                 <option key={lang.locale} value={lang.locale}>{lang.label}</option>
               ))}
             </select>
-            <p className="field-hint">Shows approved fixed labels under English. Host-written notes stay as you wrote them.</p>
+            <p className="field-hint">Shows reviewed labels under English. Host-written notes stay as you wrote them.</p>
           </div>
         )}
       </Group>
@@ -192,14 +231,14 @@ export function CardForm({ value, onChange }: { value: CardFormState; onChange: 
           </div>
         </fieldset>
         {sel("costType", f.costType, t.card.costTypes)}
-        {txt("costNote", f.costNote)}
+        {txt("costNote", f.costNote, { type: "text", inputMode: "text", autoComplete: "off" })}
         {sel("registrationType", f.registrationType, { none: t.card.regTypes.none, link: t.card.regTypes.link, requests: t.card.regTypes.requests })}
-        {txt("registrationUrl", f.registrationUrl, { type: "url" })}
+        {txt("registrationUrl", f.registrationUrl, { type: "url", inputMode: "url", autoComplete: "url" })}
         <label className="sm:col-span-2 flex items-center gap-3">
           <input type="checkbox" className="h-5 w-5 accent-[hsl(var(--madder))]" checked={value.requestsEnabled} onChange={(e) => set("requestsEnabled", e.target.checked)} data-testid="checkbox-requests" />
-          <span>{f.requestsEnabled}</span>
+          <span>{f.requestsEnabled} <span className="text-sm text-[hsl(var(--muted-foreground))]">(Optional)</span></span>
         </label>
-        {sel("childrenPolicy", f.childrenPolicy, t.maker.childrenOptions)}
+        {sel("childrenPolicy", f.childrenPolicy, t.maker.childrenOptions, { optional: true })}
         {txt("languages", f.languages)}
       </Group>
       <Group n="03" title={t.maker.sections.arrive}>
@@ -207,11 +246,15 @@ export function CardForm({ value, onChange }: { value: CardFormState; onChange: 
         {txt("entranceNote", f.entranceNote, { area: true })}
         {txt("dressNote", f.dressNote)}
         {txt("foodDietaryNote", f.foodDietaryNote)}
+        {sel("foodSource", "Food source", { "": "Not stated", host_kitchen: "Host kitchen", caterer: "Caterer", restaurant: "Restaurant", potluck: "Potluck", not_stated: "Not stated" }, { optional: true })}
+        {txt("foodVendorName", "Vendor name")}
+        {txt("foodCertifier", "Certifier as stated by host")}
         {txt("comingAloneNote", f.comingAloneNote, { area: true })}
       </Group>
       <Group n="04" title={t.maker.sections.help}>
         {txt("welcomeContactRole", f.welcomeContactRole, { full: true, hint: f.welcomeContactHint })}
-        {txt("publicContactChannel", f.publicContactChannel, { full: true })}
+        {txt("helpNeeded", "Help needed", { full: true })}
+        {txt("publicContactChannel", f.publicContactChannel, { full: true, type: "text", inputMode: "text", autoComplete: "off" })}
       </Group>
       <Group n="05" title={t.maker.sections.access}>
         <div className="sm:col-span-2 grid gap-2">
@@ -221,8 +264,10 @@ export function CardForm({ value, onChange }: { value: CardFormState; onChange: 
         </div>
       </Group>
       <Group n="06" title={t.maker.sections.logistics}>
+        {sel("venueType", "Venue type", { public_venue: "Public venue", private_home: "Private home" })}
         {txt("venueName", f.venueName, { full: true, required: true })}
-        {txt("publicAddress", f.publicAddress, { full: true, required: true })}
+        {value.venueType === "public_venue" && txt("publicAddress", f.publicAddress, { full: true, required: true, autoComplete: "street-address" })}
+        {value.venueType === "private_home" && <p className="sm:col-span-2 text-sm text-[hsl(var(--muted-foreground))]">Street address stays private and is not shown to guests.</p>}
         {txt("city", f.city)}
         {txt("region", f.region)}
         {txt("postalCode", f.postalCode)}

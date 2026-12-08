@@ -10,6 +10,20 @@ import { generateCardIcs } from "../lib/ics";
 import { authRateLimiter, cardCreateRateLimiter, interactionRateLimiter } from "../lib/rate-limit";
 import { getWikimediaUserAgent, wikimediaFetch } from "../lib/wikimedia";
 import { roundCellKey } from "../lib/wikipedia";
+import { dateInTimeZone } from "../lib/local-date";
+import { hashDeviceToken, isDeviceTokenHash } from "../lib/belonging";
+import { getShareImageVenueText } from "../lib/share-image";
+
+test("card local date keeps a 7 PM Los Angeles event on its local day", () => {
+  assert.equal(dateInTimeZone(new Date("2027-02-13T03:00:00.000Z"), "America/Los_Angeles"), "2027-02-12");
+});
+
+test("belonging device identifiers are stored as hashes, not raw tokens", () => {
+  const tokenHash = hashDeviceToken("local-device-token");
+  assert.equal(tokenHash.length, 64);
+  assert.ok(isDeviceTokenHash(tokenHash));
+  assert.ok(!isDeviceTokenHash("local-device-token"));
+});
 
 function makeCard(overrides: Partial<Card> = {}): Card {
   const futureStart = new Date(Date.now() + 7 * 24 * 60 * 60 * 1000);
@@ -27,6 +41,7 @@ function makeCard(overrides: Partial<Card> = {}): Card {
     endsAt: futureEnd,
     timezone: "America/Chicago",
     recurrenceOption: "none",
+    venueType: "public_venue",
     venueName: "Main Hall",
     publicAddress: "100 Civic Plaza, Chicago, IL 60602",
     city: "Chicago",
@@ -47,12 +62,16 @@ function makeCard(overrides: Partial<Card> = {}): Card {
     entranceNote: "Main glass doors.",
     comingAloneNote: "Greeters stand by the entrance.",
     welcomeContactRole: "Welcome Desk Volunteer",
+    helpNeeded: null,
     dressNote: "Casual modest attire.",
     childrenPolicy: "children_welcome",
     accessibilityStepFree: "confirmed",
     accessibilityRestroom: "confirmed",
     accessibilitySeating: "confirmed",
     foodDietaryNote: "Halal dinner with vegetarian option.",
+    foodSource: null,
+    foodVendorName: null,
+    foodCertifier: null,
     languages: ["English"],
     parkingTransitNote: "Street parking nearby.",
     publicContactChannel: "info@example.org",
@@ -128,12 +147,13 @@ test("deriveTrustStatus handles all trust states accurately", () => {
   );
 });
 
-test("generateCardIcs emits valid VCALENDAR and VEVENT fields", () => {
+test("generateCardIcs emits valid event fields and a Friday recurrence rule", () => {
   const card = makeCard({
     slug: "ics-unit-test",
     title: "Neighborhood Iftar, Room B",
     startsAt: new Date("2027-02-12T23:00:00Z"),
     endsAt: new Date("2027-02-13T01:30:00Z"),
+    recurrenceOption: "every_friday_ramadan",
   });
   const ics = generateCardIcs(card, "https://usmuslim.org");
   assert.ok(ics.includes("BEGIN:VCALENDAR"));
@@ -141,9 +161,23 @@ test("generateCardIcs emits valid VCALENDAR and VEVENT fields", () => {
   assert.ok(ics.includes("BEGIN:VEVENT"));
   assert.ok(ics.includes("UID:11111111-2222-4333-8444-555555555555@americanramadan"));
   assert.ok(ics.includes("DTSTART:20270212T230000Z"));
+  assert.ok(ics.includes("RRULE:FREQ=WEEKLY;BYDAY=FR"));
   assert.ok(ics.includes("DTEND:20270213T013000Z"));
   assert.ok(ics.includes("SUMMARY:Neighborhood Iftar\\, Room B"));
   assert.ok(ics.includes("URL:https://usmuslim.org/ramadan/c/ics-unit-test"));
+});
+
+test("private-home calendar entries omit street addresses", () => {
+  const ics = generateCardIcs(makeCard({ venueType: "private_home" }), "https://usmuslim.org");
+  assert.ok(ics.includes("LOCATION:Main Hall"));
+  assert.ok(!ics.includes("100 Civic Plaza"));
+});
+
+test("private-home share images use the city and region instead of a street address", () => {
+  const venueText = getShareImageVenueText(makeCard({ venueType: "private_home" }));
+  assert.equal(venueText, "Main Hall - Chicago, IL");
+  assert.ok(!venueText.includes("100 Civic Plaza"));
+  assert.ok(getShareImageVenueText(makeCard()).includes("100 Civic Plaza"));
 });
 
 test("welcome-card.schema.json validates required fields and gathering types", () => {

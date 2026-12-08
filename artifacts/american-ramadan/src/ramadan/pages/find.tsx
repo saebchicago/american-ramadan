@@ -1,13 +1,13 @@
 import { useMemo, useState, type FormEvent } from "react";
 import { Link } from "wouter";
-import { LocateFixed, Search, MapPin, Share2, SlidersHorizontal } from "lucide-react";
+import { LocateFixed, Search, MapPin, Share2, SlidersHorizontal, ChevronDown } from "lucide-react";
 import {
   useListCards, getListCardsQueryKey, useListOsmPlaces, getListOsmPlacesQueryKey, useGeocodeLocation, getGeocodeLocationQueryKey,
   type ListCardsParams, type WelcomeCard,
 } from "@workspace/api-client-react";
 import { t } from "@/i18n";
 import { R, fmtShortDate, fmtTime, typeLabel } from "../lib";
-import { Shell, Page, PageHead, TrustBadge, SampleBadge, TrustLegend, ErrorState, EmptyState, CardSkeleton, Bone } from "../components";
+import { Shell, Page, PageHead, TrustBadge, SampleBadge, TrustLegend, ErrorState, EmptyState, CardSkeleton, Bone, HelpNow } from "../components";
 import { NearYouInHistory } from "./history";
 
 type Loc = { zip?: string; city?: string; near?: string } | null;
@@ -23,27 +23,25 @@ function ResultCard({ c }: { c: WelcomeCard }) {
           {c.distanceMiles != null && <span className="ml-auto font-mono text-xs" data-testid={`text-distance-${c.slug}`}>{c.distanceMiles.toFixed(1)} {t.common.miles} {t.find.away}</span>}
         </div>
         <p className="kicker mt-3">{typeLabel(c.gatheringType)}</p>
-        <h3 className="font-display text-2xl font-semibold mt-1 group-hover:text-[hsl(var(--madder))] transition-colors">{c.title}</h3>
+        <h3 data-card-title className="font-display text-2xl font-semibold mt-1 group-hover:text-[hsl(var(--madder))] transition-colors">{c.title}</h3>
         <p className="text-sm text-[hsl(var(--muted-foreground))]">{c.hostOrganization}</p>
         <div className="mt-3 grid sm:grid-cols-2 gap-1 text-sm">
           <p><span className="font-semibold">{fmtShortDate(c.startsAt, c.timezone)}</span> {fmtTime(c.startsAt, c.timezone)}</p>
           <p className="flex gap-1"><MapPin size={14} className="mt-0.5 shrink-0" aria-hidden />{c.venueName}{c.city ? `, ${c.city}` : ""}</p>
         </div>
-        {c.iftarTime && <p className="mt-3 text-sm bg-[hsl(var(--saffron-wash))] rounded px-3 py-2"><span className="font-semibold">{t.ramadan.iftarTitle} {c.iftarTime.maghribTime}.</span> {t.ramadan.iftarLabel}</p>}
+        {c.iftarTime && <p className="mt-3 text-sm bg-[hsl(var(--neutral-accent-wash))] rounded px-3 py-2"><span className="font-semibold">{t.ramadan.iftarTitle} {c.iftarTime.maghribTime}.</span> {t.ramadan.iftarLabel}</p>}
       </Link>
     </li>
   );
 }
 
-function OsmSection({ loc }: { loc: Loc }) {
+function OsmSection({ loc, expanded }: { loc: Loc; expanded: boolean }) {
   const params = loc ?? {};
-  const q = useListOsmPlaces(params, { query: { enabled: !!loc, queryKey: getListOsmPlacesQueryKey(params) } });
+  const q = useListOsmPlaces(params, { query: { enabled: !!loc && expanded, queryKey: getListOsmPlacesQueryKey(params) } });
   const shareMaker = `${window.location.origin}${R("/create")}`;
   return (
-    <section className="mt-14" aria-labelledby="osm">
-      <h2 id="osm" className="font-display text-3xl font-semibold">{t.find.osmTitle}</h2>
+    <div>
       <p className="text-sm mt-1 text-[hsl(var(--muted-foreground))]">{t.trust.osmLabel}</p>
-      <div className="rule-double mt-4" />
       {!loc ? <p className="py-6 text-[hsl(var(--muted-foreground))]">{t.find.osmPrompt}</p> : q.isLoading ? <div className="py-4 space-y-3"><Bone className="h-12" /><Bone className="h-12" /></div> : q.isError ? <div className="mt-4"><ErrorState onRetry={() => q.refetch()} /></div> : !q.data?.places.length ? <p className="py-6 text-[hsl(var(--muted-foreground))]">{t.find.osmEmpty}</p> : (
         <>
           <ul>
@@ -66,7 +64,7 @@ function OsmSection({ loc }: { loc: Loc }) {
           <p className="text-xs mt-3 text-[hsl(var(--muted-foreground))]">{q.data.attribution}</p>
         </>
       )}
-    </section>
+    </div>
   );
 }
 
@@ -74,6 +72,8 @@ export default function FindPage() {
   const [text, setText] = useState("");
   const [loc, setLoc] = useState<Loc>(null);
   const [geoState, setGeoState] = useState<"idle" | "locating" | "denied">("idle");
+  const [historyOpen, setHistoryOpen] = useState(false);
+  const [placesOpen, setPlacesOpen] = useState(false);
   const [f, setF] = useState({ from: "", to: "", type: "", newcomers: false, all_faiths: false, free: false, no_registration: false, step_free: false, language: "" });
   const [showFilters, setShowFilters] = useState(false);
 
@@ -113,11 +113,14 @@ export default function FindPage() {
     <Shell>
       <Page>
         <PageHead kicker={t.find.kicker} title={t.find.title} lede={t.find.lede} />
-        <form onSubmit={submit} className="flex flex-col sm:flex-row gap-2" role="search">
-          <label htmlFor="q" className="sr-only">{t.find.searchLabel}</label>
-          <div className="relative flex-1">
-            <Search size={18} className="absolute left-3 top-1/2 -translate-y-1/2 text-[hsl(var(--muted-foreground))] pointer-events-none" aria-hidden />
-            <input id="q" className="field !pl-10 h-12" placeholder={t.find.searchPlaceholder} value={text} onChange={(e) => setText(e.target.value)} data-testid="input-search" />
+        <div className="mt-5"><HelpNow /></div>
+        <form onSubmit={submit} className="mt-5 flex flex-col sm:flex-row gap-2" role="search">
+          <div className="flex-1">
+            <label htmlFor="q" className="field-label">{t.find.searchLabel} <span className="text-sm font-normal text-[hsl(var(--muted-foreground))]">(Optional)</span></label>
+            <div className="relative">
+              <Search size={18} className="absolute left-3 top-1/2 -translate-y-1/2 text-[hsl(var(--muted-foreground))] pointer-events-none" aria-hidden />
+              <input id="q" type="search" inputMode="search" autoComplete="off" className="field !pl-10 h-12" placeholder={t.find.searchPlaceholder} value={text} onChange={(e) => setText(e.target.value)} data-testid="input-search" />
+            </div>
           </div>
           <button className="btn btn-primary h-12" data-testid="button-search">{t.find.search}</button>
           <button type="button" className="btn btn-outline h-12" onClick={locate} disabled={geoState === "locating"} data-testid="button-use-location">
@@ -134,11 +137,11 @@ export default function FindPage() {
         </div>
         {showFilters && (
           <div id="filters" className="paper-card p-5 mt-2 grid gap-4 sm:grid-cols-2 lg:grid-cols-4 reveal">
-            <div><label className="field-label" htmlFor="from">{t.find.from}</label><input id="from" type="date" className="field" value={f.from} onChange={(e) => setF({ ...f, from: e.target.value })} data-testid="input-from" /></div>
-            <div><label className="field-label" htmlFor="to">{t.find.to}</label><input id="to" type="date" className="field" value={f.to} onChange={(e) => setF({ ...f, to: e.target.value })} data-testid="input-to" /></div>
-            <div><label className="field-label" htmlFor="type">{t.find.type}</label>
+            <div><label className="field-label" htmlFor="from">{t.find.from} <span className="text-sm font-normal text-[hsl(var(--muted-foreground))]">(Optional)</span></label><input id="from" type="date" className="field" value={f.from} onChange={(e) => setF({ ...f, from: e.target.value })} data-testid="input-from" /></div>
+            <div><label className="field-label" htmlFor="to">{t.find.to} <span className="text-sm font-normal text-[hsl(var(--muted-foreground))]">(Optional)</span></label><input id="to" type="date" className="field" value={f.to} onChange={(e) => setF({ ...f, to: e.target.value })} data-testid="input-to" /></div>
+            <div><label className="field-label" htmlFor="type">{t.find.type} <span className="text-sm font-normal text-[hsl(var(--muted-foreground))]">(Optional)</span></label>
               <select id="type" className="field" value={f.type} onChange={(e) => setF({ ...f, type: e.target.value })} data-testid="select-type"><option value="">{t.find.anyType}</option>{Object.entries(t.types).map(([k, l]) => <option key={k} value={k}>{l}</option>)}</select></div>
-            <div><label className="field-label" htmlFor="lang">{t.find.language}</label>
+            <div><label className="field-label" htmlFor="lang">{t.find.language} <span className="text-sm font-normal text-[hsl(var(--muted-foreground))]">(Optional)</span></label>
               <select id="lang" className="field" value={f.language} onChange={(e) => setF({ ...f, language: e.target.value })} data-testid="select-language"><option value="">{t.find.anyLanguage}</option>{LANGS.map((l) => <option key={l} value={l}>{l}</option>)}</select></div>
             <fieldset className="sm:col-span-2 lg:col-span-4 flex flex-wrap gap-2">
               <legend className="sr-only">{t.find.filters}</legend>
@@ -151,7 +154,6 @@ export default function FindPage() {
           </div>
         )}
 
-        <TrustLegend className="mt-6" />
         <div className="mt-6" aria-live="polite">
           {q.isLoading ? <div className="grid md:grid-cols-2 gap-4"><CardSkeleton /><CardSkeleton /><CardSkeleton /></div> : q.isError ? <ErrorState onRetry={() => q.refetch()} /> : (
             <>
@@ -162,12 +164,41 @@ export default function FindPage() {
             </>
           )}
         </div>
-        <NearYouInHistory
-          zip={loc?.zip}
-          lat={q.data?.searchCenter?.lat}
-          lon={q.data?.searchCenter?.lon}
-        />
-        <OsmSection loc={loc} />
+        <TrustLegend className="mt-6" />
+        <div className="mt-8 space-y-2">
+          <details
+            className="paper-card group"
+            data-testid="section-find-history"
+            onToggle={(event) => setHistoryOpen(event.currentTarget.open)}
+          >
+            <summary className="flex min-h-12 cursor-pointer list-none items-center px-4 py-3 font-semibold [&::-webkit-details-marker]:hidden">
+              Near you in history and place
+              <ChevronDown size={17} className="ml-auto shrink-0 transition-transform group-open:rotate-180" aria-hidden />
+            </summary>
+            <div className="border-t border-[hsl(var(--rule))] px-4 py-4 sm:px-5">
+              <NearYouInHistory
+                zip={loc?.zip}
+                lat={q.data?.searchCenter?.lat}
+                lon={q.data?.searchCenter?.lon}
+                enabled={historyOpen}
+                embedded
+              />
+            </div>
+          </details>
+          <details
+            className="paper-card group"
+            data-testid="section-find-places"
+            onToggle={(event) => setPlacesOpen(event.currentTarget.open)}
+          >
+            <summary className="flex min-h-12 cursor-pointer list-none items-center px-4 py-3 font-semibold [&::-webkit-details-marker]:hidden">
+              {t.find.osmTitle}
+              <ChevronDown size={17} className="ml-auto shrink-0 transition-transform group-open:rotate-180" aria-hidden />
+            </summary>
+            <div className="border-t border-[hsl(var(--rule))] px-4 py-4 sm:px-5">
+              <OsmSection loc={loc} expanded={placesOpen} />
+            </div>
+          </details>
+        </div>
       </Page>
     </Shell>
   );

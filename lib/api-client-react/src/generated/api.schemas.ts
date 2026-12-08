@@ -44,6 +44,25 @@ export interface CardCounts {
   invitesCreated: number;
 }
 
+export interface BelongingResponseInput {
+  /** @pattern ^[a-f0-9]{64}$ */
+  deviceTokenHash: string;
+  /**
+     * @minimum 1
+     * @maximum 5
+     */
+  answerWelcome: number;
+  /**
+     * @minimum 1
+     * @maximum 5
+     */
+  answerBelonging: number;
+}
+
+export interface BelongingResponseAccepted {
+  accepted: boolean;
+}
+
 export interface IftarTime {
   maghribTime: string;
   dateLocal: string;
@@ -53,6 +72,46 @@ export interface IftarTime {
   timezone?: string | null;
   disclaimer: string;
 }
+
+export type WelcomeCardVenueType = typeof WelcomeCardVenueType[keyof typeof WelcomeCardVenueType];
+
+
+export const WelcomeCardVenueType = {
+  public_venue: 'public_venue',
+  private_home: 'private_home',
+} as const;
+
+/**
+ * @nullable
+ */
+export type WelcomeCardFoodSource = typeof WelcomeCardFoodSource[keyof typeof WelcomeCardFoodSource] | null;
+
+
+export const WelcomeCardFoodSource = {
+  host_kitchen: 'host_kitchen',
+  caterer: 'caterer',
+  restaurant: 'restaurant',
+  potluck: 'potluck',
+  not_stated: 'not_stated',
+} as const;
+
+/**
+ * @nullable
+ */
+export type WelcomeCardBelongingSummary = {
+  /** @minimum 5 */
+  responseCount: number;
+  /**
+     * @minimum 1
+     * @maximum 5
+     */
+  welcomeAverage: number;
+  /**
+     * @minimum 1
+     * @maximum 5
+     */
+  belongingAverage: number;
+} | null;
 
 export interface WelcomeCard {
   id: string;
@@ -71,6 +130,7 @@ export interface WelcomeCard {
   endsAt?: string | null;
   timezone: string;
   recurrenceOption: string;
+  venueType: WelcomeCardVenueType;
   venueName: string;
   publicAddress: string;
   /** @nullable */
@@ -102,6 +162,8 @@ export interface WelcomeCard {
   /** @nullable */
   welcomeContactRole?: string | null;
   /** @nullable */
+  helpNeeded?: string | null;
+  /** @nullable */
   dressNote?: string | null;
   /** @nullable */
   childrenPolicy?: string | null;
@@ -110,6 +172,12 @@ export interface WelcomeCard {
   accessibilitySeating: AccessibilityValue;
   /** @nullable */
   foodDietaryNote?: string | null;
+  /** @nullable */
+  foodSource?: WelcomeCardFoodSource;
+  /** @nullable */
+  foodVendorName?: string | null;
+  /** @nullable */
+  foodCertifier?: string | null;
   languages: string[];
   /** @nullable */
   parkingTransitNote?: string | null;
@@ -126,9 +194,33 @@ export interface WelcomeCard {
   distanceMiles?: number | null;
   iftarTime?: IftarTime | null;
   counts?: CardCounts;
+  /** @nullable */
+  belongingSummary?: WelcomeCardBelongingSummary;
   createdAt: string;
   updatedAt: string;
 }
+
+export type CardInputVenueType = typeof CardInputVenueType[keyof typeof CardInputVenueType];
+
+
+export const CardInputVenueType = {
+  public_venue: 'public_venue',
+  private_home: 'private_home',
+} as const;
+
+/**
+ * @nullable
+ */
+export type CardInputFoodSource = typeof CardInputFoodSource[keyof typeof CardInputFoodSource] | null;
+
+
+export const CardInputFoodSource = {
+  host_kitchen: 'host_kitchen',
+  caterer: 'caterer',
+  restaurant: 'restaurant',
+  potluck: 'potluck',
+  not_stated: 'not_stated',
+} as const;
 
 export interface CardInput {
   gatheringType: string;
@@ -141,9 +233,9 @@ export interface CardInput {
   endsAt?: string | null;
   timezone: string;
   recurrenceOption?: string;
+  venueType?: CardInputVenueType;
   /** @minLength 2 */
   venueName: string;
-  /** @minLength 4 */
   publicAddress: string;
   /** @nullable */
   city?: string | null;
@@ -174,6 +266,8 @@ export interface CardInput {
   /** @nullable */
   welcomeContactRole?: string | null;
   /** @nullable */
+  helpNeeded?: string | null;
+  /** @nullable */
   dressNote?: string | null;
   /** @nullable */
   childrenPolicy?: string | null;
@@ -182,6 +276,12 @@ export interface CardInput {
   accessibilitySeating?: AccessibilityValue;
   /** @nullable */
   foodDietaryNote?: string | null;
+  /** @nullable */
+  foodSource?: CardInputFoodSource;
+  /** @nullable */
+  foodVendorName?: string | null;
+  /** @nullable */
+  foodCertifier?: string | null;
   languages?: string[];
   /** @nullable */
   parkingTransitNote?: string | null;
@@ -189,6 +289,28 @@ export interface CardInput {
   publicContactChannel?: string | null;
   publish?: boolean;
 }
+
+export type CardUpdateVenueType = typeof CardUpdateVenueType[keyof typeof CardUpdateVenueType];
+
+
+export const CardUpdateVenueType = {
+  public_venue: 'public_venue',
+  private_home: 'private_home',
+} as const;
+
+/**
+ * @nullable
+ */
+export type CardUpdateFoodSource = typeof CardUpdateFoodSource[keyof typeof CardUpdateFoodSource] | null;
+
+
+export const CardUpdateFoodSource = {
+  host_kitchen: 'host_kitchen',
+  caterer: 'caterer',
+  restaurant: 'restaurant',
+  potluck: 'potluck',
+  not_stated: 'not_stated',
+} as const;
 
 export interface CardUpdate {
   gatheringType?: string;
@@ -199,6 +321,7 @@ export interface CardUpdate {
   endsAt?: string | null;
   timezone?: string;
   recurrenceOption?: string;
+  venueType?: CardUpdateVenueType;
   venueName?: string;
   publicAddress?: string;
   /** @nullable */
@@ -226,6 +349,8 @@ export interface CardUpdate {
   /** @nullable */
   welcomeContactRole?: string | null;
   /** @nullable */
+  helpNeeded?: string | null;
+  /** @nullable */
   dressNote?: string | null;
   /** @nullable */
   childrenPolicy?: string | null;
@@ -234,6 +359,12 @@ export interface CardUpdate {
   accessibilitySeating?: AccessibilityValue;
   /** @nullable */
   foodDietaryNote?: string | null;
+  /** @nullable */
+  foodSource?: CardUpdateFoodSource;
+  /** @nullable */
+  foodVendorName?: string | null;
+  /** @nullable */
+  foodCertifier?: string | null;
   languages?: string[];
   /** @nullable */
   parkingTransitNote?: string | null;
@@ -607,6 +738,7 @@ export type GetIftarTimeParams = {
   lat: number;
   lon: number;
   date?: string;
+  timezone?: string;
   method?: number;
 };
 

@@ -27,7 +27,7 @@ function buildEventBlock(card: Card, baseUrl: string): string {
     `Welcome Card: ${cardUrl}`,
   ].filter(Boolean);
 
-  const location = [card.venueName, card.publicAddress].filter(Boolean).join(", ");
+  const location = [card.venueName, card.venueType === "private_home" ? "" : card.publicAddress].filter(Boolean).join(", ");
 
   return [
     "BEGIN:VEVENT",
@@ -35,6 +35,7 @@ function buildEventBlock(card: Card, baseUrl: string): string {
     `DTSTAMP:${formatUtcTimestamp(new Date())}`,
     `DTSTART:${formatUtcTimestamp(start)}`,
     `DTEND:${formatUtcTimestamp(end)}`,
+    ...(card.recurrenceOption === "every_friday_ramadan" ? ["RRULE:FREQ=WEEKLY;BYDAY=FR"] : []),
     `SUMMARY:${escapeIcsText(card.title)}`,
     `LOCATION:${escapeIcsText(location)}`,
     `DESCRIPTION:${escapeIcsText(descLines.join("\n"))}`,

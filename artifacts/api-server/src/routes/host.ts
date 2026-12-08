@@ -1,5 +1,5 @@
 import { Router, type IRouter } from "express";
-import { and, desc, eq, isNull } from "drizzle-orm";
+import { and, desc, eq, isNull, sql } from "drizzle-orm";
 import {
   db,
   cardsTable,
@@ -7,6 +7,7 @@ import {
   cardSeriesTable,
   firstTimeGuidesTable,
   requestsTable,
+  belongingResponsesTable,
 } from "@workspace/db";
 import {
   CreateCardSeriesBody,
@@ -20,6 +21,7 @@ import { getSessionUser } from "../lib/auth";
 import { getCardCountsMap, serializeCard } from "../lib/card-serializer";
 import { isIntakeAssistEnabled, parseFlyerText } from "../lib/intake-assist";
 import { KEY_CONFIRMATION_FIELDS, slugify } from "../lib/trust";
+import { dateInTimeZone } from "../lib/local-date";
 
 const router: IRouter = Router();
 
@@ -48,12 +50,24 @@ router.get("/host/cards", async (req, res) => {
       : (await db.select().from(firstTimeGuidesTable)).filter((g) => g.status === "approved");
 
   const countsMap = await getCardCountsMap(cards.map((c) => c.id));
+  const belongingRows = await db
+    .select({
+      cardId: belongingResponsesTable.cardId,
+      responseCount: sql<number>`count(*)::int`,
+      welcomeAverage: sql<number>`round(avg(${belongingResponsesTable.answerWelcome})::numeric, 1)::float8`,
+      belongingAverage: sql<number>`round(avg(${belongingResponsesTable.answerBelonging})::numeric, 1)::float8`,
+    })
+    .from(belongingResponsesTable)
+    .groupBy(belongingResponsesTable.cardId);
+  const belongingMap = new Map(belongingRows.filter((row) => row.responseCount >= 5).map((row) => [row.cardId, row]));
   const serializedCards = await Promise.all(
     cards.map((c) =>
       serializeCard(c, {
         hostSlug: user.hostSlug,
         includeIftar: false,
+        includePrivateDetails: true,
         counts: countsMap.get(c.id),
+        ...(belongingMap.has(c.id) ? { belongingSummary: belongingMap.get(c.id) } : {}),
       }),
     ),
   );
@@ -96,7 +110,6 @@ router.patch("/host/cards/:id", async (req, res) => {
     res.status(400).json({ error: "Invalid card update payload." });
     return;
   }
-
   const [existing] = await db
     .select()
     .from(cardsTable)
@@ -109,6 +122,22 @@ router.patch("/host/cards/:id", async (req, res) => {
   }
 
   const data = parsed.data;
+  const nextVenueType = data.venueType ?? existing.venueType;
+  const nextPublicAddress = data.publicAddress ?? existing.publicAddress;
+  if (nextVenueType !== "private_home" && nextPublicAddress.trim().length < 4) {
+    res.status(400).json({ error: "Enter a public venue address or mark the venue as a private home." });
+    return;
+  }
+  const nextRecurrence = data.recurrenceOption ?? existing.recurrenceOption;
+  const nextStartsAt = data.startsAt ? new Date(data.startsAt) : new Date(existing.startsAt);
+  const nextTimezone = data.timezone ?? existing.timezone;
+  if (
+    nextRecurrence === "every_friday_ramadan" &&
+    new Date(`${dateInTimeZone(nextStartsAt, nextTimezone)}T12:00:00Z`).getUTCDay() !== 5
+  ) {
+    res.status(400).json({ error: "Every Friday gatherings must start on a Friday." });
+    return;
+  }
   const keyFieldChanged = KEY_CONFIRMATION_FIELDS.some((key) => {
     const incoming = data[key as keyof typeof data];
     if (incoming === undefined) return false;
@@ -127,6 +156,7 @@ router.patch("/host/cards/:id", async (req, res) => {
   if (data.endsAt !== undefined) updatePayload.endsAt = data.endsAt ? new Date(data.endsAt) : null;
   if (data.timezone !== undefined) updatePayload.timezone = data.timezone;
   if (data.recurrenceOption !== undefined) updatePayload.recurrenceOption = data.recurrenceOption;
+  if (data.venueType !== undefined) updatePayload.venueType = data.venueType;
   if (data.venueName !== undefined) updatePayload.venueName = data.venueName.trim();
   if (data.publicAddress !== undefined) updatePayload.publicAddress = data.publicAddress.trim();
   if (data.city !== undefined) updatePayload.city = data.city;
@@ -149,12 +179,16 @@ router.patch("/host/cards/:id", async (req, res) => {
   if (data.entranceNote !== undefined) updatePayload.entranceNote = data.entranceNote;
   if (data.comingAloneNote !== undefined) updatePayload.comingAloneNote = data.comingAloneNote;
   if (data.welcomeContactRole !== undefined) updatePayload.welcomeContactRole = data.welcomeContactRole;
+  if (data.helpNeeded !== undefined) updatePayload.helpNeeded = data.helpNeeded;
   if (data.dressNote !== undefined) updatePayload.dressNote = data.dressNote;
   if (data.childrenPolicy !== undefined) updatePayload.childrenPolicy = data.childrenPolicy;
   if (data.accessibilityStepFree !== undefined) updatePayload.accessibilityStepFree = data.accessibilityStepFree;
   if (data.accessibilityRestroom !== undefined) updatePayload.accessibilityRestroom = data.accessibilityRestroom;
   if (data.accessibilitySeating !== undefined) updatePayload.accessibilitySeating = data.accessibilitySeating;
   if (data.foodDietaryNote !== undefined) updatePayload.foodDietaryNote = data.foodDietaryNote;
+  if (data.foodSource !== undefined) updatePayload.foodSource = data.foodSource;
+  if (data.foodVendorName !== undefined) updatePayload.foodVendorName = data.foodVendorName;
+  if (data.foodCertifier !== undefined) updatePayload.foodCertifier = data.foodCertifier;
   if (data.languages !== undefined) updatePayload.languages = data.languages;
   if (data.parkingTransitNote !== undefined) updatePayload.parkingTransitNote = data.parkingTransitNote;
   if (data.publicContactChannel !== undefined) updatePayload.publicContactChannel = data.publicContactChannel;
@@ -292,6 +326,13 @@ router.post("/host/series", async (req, res) => {
   const parsed = CreateCardSeriesBody.safeParse(req.body);
   if (!parsed.success) {
     res.status(400).json({ error: "Please provide valid series details." });
+    return;
+  }
+  if (
+    parsed.data.recurrencePattern === "weekly" &&
+    new Date(`${parsed.data.startDate}T12:00:00Z`).getUTCDay() !== 5
+  ) {
+    res.status(400).json({ error: "Weekly series must start on a Friday." });
     return;
   }
 

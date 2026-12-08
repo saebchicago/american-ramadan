@@ -1,0 +1,102 @@
+import { createReadStream, promises as fs } from "node:fs";
+import http from "node:http";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+import { renderRequestHtml } from "./server/og-html.mjs";
+
+const projectDir = path.dirname(fileURLToPath(import.meta.url));
+const publicDir = path.join(projectDir, "dist", "public");
+const indexPath = path.join(publicDir, "index.html");
+const port = Number(process.env.PORT || 20868);
+
+const contentTypes = {
+  ".css": "text/css; charset=utf-8",
+  ".html": "text/html; charset=utf-8",
+  ".ico": "image/x-icon",
+  ".jpeg": "image/jpeg",
+  ".jpg": "image/jpeg",
+  ".js": "text/javascript; charset=utf-8",
+  ".json": "application/json; charset=utf-8",
+  ".png": "image/png",
+  ".svg": "image/svg+xml; charset=utf-8",
+  ".txt": "text/plain; charset=utf-8",
+  ".webp": "image/webp",
+  ".woff": "font/woff",
+  ".woff2": "font/woff2",
+};
+
+function sendText(res, statusCode, body) {
+  res.writeHead(statusCode, {
+    "Content-Type": "text/plain; charset=utf-8",
+    "Cache-Control": "no-store",
+  });
+  res.end(body);
+}
+
+async function sendPage(req, res, pathname) {
+  const template = await fs.readFile(indexPath, "utf8");
+  const html = await renderRequestHtml({
+    html: template,
+    pathname,
+    headers: req.headers,
+  });
+  res.writeHead(200, {
+    "Content-Type": "text/html; charset=utf-8",
+    "Cache-Control": "no-store",
+  });
+  res.end(req.method === "HEAD" ? undefined : html);
+}
+
+async function sendStatic(res, filePath) {
+  const stat = await fs.stat(filePath);
+  if (!stat.isFile()) return false;
+  res.writeHead(200, {
+    "Content-Type": contentTypes[path.extname(filePath).toLowerCase()] || "application/octet-stream",
+    "Content-Length": stat.size,
+    "Cache-Control": filePath.includes(`${path.sep}assets${path.sep}`)
+      ? "public, max-age=31536000, immutable"
+      : "public, max-age=3600",
+  });
+  createReadStream(filePath).pipe(res);
+  return true;
+}
+
+const server = http.createServer(async (req, res) => {
+  if (req.method !== "GET" && req.method !== "HEAD") {
+    sendText(res, 405, "Method not allowed");
+    return;
+  }
+
+  let requestUrl;
+  try {
+    requestUrl = new URL(req.url || "/", "http://localhost");
+  } catch {
+    sendText(res, 400, "Bad request");
+    return;
+  }
+
+  if (requestUrl.pathname.startsWith("/api/")) {
+    sendText(res, 404, "Not found");
+    return;
+  }
+
+  try {
+    const decodedPath = decodeURIComponent(requestUrl.pathname);
+    const requestedPath = path.resolve(publicDir, `.${decodedPath}`);
+    if (requestedPath.startsWith(`${publicDir}${path.sep}`)) {
+      try {
+        if (await sendStatic(res, requestedPath)) return;
+      } catch (error) {
+        if (error?.code !== "ENOENT" && error?.code !== "ENOTDIR") throw error;
+      }
+    }
+    await sendPage(req, res, requestUrl.pathname);
+  } catch (error) {
+    console.error("Web request failed", error);
+    sendText(res, 500, "The page could not be loaded.");
+  }
+});
+
+server.listen(port, "0.0.0.0", () => {
+  console.log(`American Ramadan web server listening on ${port}`);
+});

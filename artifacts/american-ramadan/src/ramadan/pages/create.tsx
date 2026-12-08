@@ -90,9 +90,9 @@ export default function CreatePage() {
     <Shell>
       <Page>
         <PageHead kicker={t.maker.kicker} title={t.maker.title} lede={t.maker.lede} />
-        <div className="grid lg:grid-cols-[1fr_1fr] gap-8 items-start">
-          <div>
-            <div className="flex items-center justify-between mb-4 text-sm">
+        <div className="grid min-w-0 lg:grid-cols-[1fr_1fr] gap-8 items-start">
+          <div className="min-w-0">
+            <div className="flex flex-wrap items-center justify-between mb-4 text-sm">
               <p role="status" className="flex items-center gap-1.5 text-[hsl(var(--verdigris))]" data-testid="status-draft">
                 {savedAt && <><Check size={15} aria-hidden />{t.maker.draftSaved}</>}
               </p>
@@ -116,8 +116,19 @@ export default function CreatePage() {
               </div>
             </div>
             <CardForm value={form} onChange={setForm} />
+            {form.whoIsWelcome.some((value) => value === "everyone" || value === "all_faiths") && (
+              <p className="text-sm mt-4 text-[hsl(var(--muted-foreground))]">
+                Hosting an interfaith iftar? Also register it with{" "}
+                <a className="link-u" href="https://uscmo.org/national-interfaith-ramadan-iftar/" target="_blank" rel="noopener noreferrer">USCMO&apos;s national listing</a>.
+              </p>
+            )}
             <div className="sticky bottom-0 mt-6 -mx-4 px-4 py-4 bg-[hsl(var(--paper))]/95 backdrop-blur border-t border-[hsl(var(--rule))] sm:static sm:mx-0 sm:px-0 sm:bg-transparent sm:border-0">
-              {!canPublish && <p className="text-sm text-[hsl(var(--muted-foreground))] mb-3">{t.maker.required}</p>}
+              {!canPublish && (
+                <div role="alert" className="text-sm text-[hsl(var(--destructive))] mb-3" data-testid="form-error-summary">
+                  <p>{t.maker.required}</p>
+                  {!form.startsAt && <p>{t.maker.eventDateError}</p>}
+                </div>
+              )}
               {create.isError && <p role="alert" className="text-sm text-[hsl(var(--destructive))] mb-3">{apiErrorMessage(create.error, t.maker.errorPublish)}</p>}
               <div className="flex flex-col sm:flex-row gap-3">
                 <button className="btn btn-primary flex-1" disabled={!canPublish || create.isPending} onClick={() => submit(true)} data-testid="button-publish">
@@ -127,9 +138,14 @@ export default function CreatePage() {
               </div>
             </div>
           </div>
-          <aside className="lg:sticky lg:top-24" aria-label={t.maker.preview}>
+          <aside className="min-w-0 lg:sticky lg:top-24" aria-label={t.maker.preview}>
             <p className="kicker mb-3">{t.maker.preview}</p>
-            <div className="lg:max-h-[calc(100dvh-8rem)] lg:overflow-auto rounded">
+            <div
+              className="lg:max-h-[calc(100dvh-8rem)] lg:overflow-auto rounded"
+              role="region"
+              aria-label={t.maker.preview}
+              tabIndex={0}
+            >
               <WelcomeCardView card={previewCard(form)} />
             </div>
           </aside>

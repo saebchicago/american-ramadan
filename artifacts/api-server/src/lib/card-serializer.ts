@@ -2,6 +2,7 @@ import { eq, sql } from "drizzle-orm";
 import { db, cardEventsTable, hostsTable, type Card } from "@workspace/db";
 import { deriveTrustStatus } from "./trust";
 import { getCachedIftarTime } from "./iftar";
+import { dateInTimeZone } from "./local-date";
 
 export async function getCardCountsMap(cardIds: string[]): Promise<
   Map<string, { views: number; shares: number; calendarAdds: number; invitesCreated: number }>
@@ -43,7 +44,9 @@ export async function serializeCard(
     hostSlug?: string | null;
     distanceMiles?: number | null;
     includeIftar?: boolean;
+    includePrivateDetails?: boolean;
     counts?: { views: number; shares: number; calendarAdds: number; invitesCreated: number };
+    belongingSummary?: { responseCount: number; welcomeAverage: number; belongingAverage: number };
   },
 ) {
   let hostSlug = opts?.hostSlug ?? null;
@@ -58,7 +61,7 @@ export async function serializeCard(
 
   let iftarTime = null;
   if (opts?.includeIftar && card.lat !== null && card.lon !== null) {
-    const localDate = new Date(card.startsAt).toISOString().slice(0, 10);
+    const localDate = dateInTimeZone(new Date(card.startsAt), card.timezone);
     iftarTime = await getCachedIftarTime(card.lat, card.lon, localDate, 2);
   }
 
@@ -75,16 +78,17 @@ export async function serializeCard(
     endsAt: card.endsAt ? new Date(card.endsAt).toISOString() : null,
     timezone: card.timezone,
     recurrenceOption: card.recurrenceOption,
+    venueType: card.venueType,
     venueName: card.venueName,
-    publicAddress: card.publicAddress,
+    publicAddress: card.venueType === "private_home" && !opts?.includePrivateDetails ? "" : card.publicAddress,
     city: card.city,
     region: card.region,
-    postalCode: card.postalCode,
+    postalCode: card.venueType === "private_home" && !opts?.includePrivateDetails ? null : card.postalCode,
     country: card.country,
     locale: card.locale,
     secondaryLanguage: card.secondaryLanguage ?? null,
-    lat: card.lat,
-    lon: card.lon,
+    lat: card.venueType === "private_home" && !opts?.includePrivateDetails ? null : card.lat,
+    lon: card.venueType === "private_home" && !opts?.includePrivateDetails ? null : card.lon,
     whoIsWelcome: card.whoIsWelcome ?? [],
     registrationType: card.registrationType,
     registrationUrl: card.registrationUrl,
@@ -95,12 +99,16 @@ export async function serializeCard(
     entranceNote: card.entranceNote,
     comingAloneNote: card.comingAloneNote,
     welcomeContactRole: card.welcomeContactRole,
+    helpNeeded: card.helpNeeded,
     dressNote: card.dressNote,
     childrenPolicy: card.childrenPolicy,
     accessibilityStepFree: card.accessibilityStepFree as "confirmed" | "not_yet_confirmed",
     accessibilityRestroom: card.accessibilityRestroom as "confirmed" | "not_yet_confirmed",
     accessibilitySeating: card.accessibilitySeating as "confirmed" | "not_yet_confirmed",
     foodDietaryNote: card.foodDietaryNote,
+    foodSource: card.foodSource,
+    foodVendorName: card.foodVendorName,
+    foodCertifier: card.foodCertifier,
     languages: card.languages ?? [],
     parkingTransitNote: card.parkingTransitNote,
     publicContactChannel: card.publicContactChannel,
@@ -112,6 +120,7 @@ export async function serializeCard(
     distanceMiles: opts?.distanceMiles ?? null,
     iftarTime,
     counts: opts?.counts ?? { views: 0, shares: 0, calendarAdds: 0, invitesCreated: 0 },
+    belongingSummary: opts?.belongingSummary,
     createdAt: new Date(card.createdAt).toISOString(),
     updatedAt: new Date(card.updatedAt).toISOString(),
   };

@@ -172,6 +172,8 @@ function NearbyRow({ item }: { item: NearbyItem }) {
           <input
             id={`report-${item.id}`}
             type="text"
+            inputMode="text"
+            autoComplete="off"
             className="field text-xs py-1.5"
             placeholder="Incorrect location, sensitive site, closed, or broken link"
             value={reason}
@@ -179,7 +181,7 @@ function NearbyRow({ item }: { item: NearbyItem }) {
             maxLength={500}
             required
           />
-          {err && <p className="text-xs text-[hsl(var(--terracotta))]">{err}</p>}
+          {err && <p className="text-xs text-[hsl(var(--destructive))]">{err}</p>}
           <div className="flex gap-2">
             <button type="submit" className="btn btn-primary text-xs py-1 px-3">
               Submit report
@@ -199,15 +201,19 @@ export function NearYouInHistory({
   lat,
   lon,
   radiusKm = 10,
+  enabled: loadEnabled = true,
+  embedded = false,
 }: {
   zip?: string | null;
   lat?: number | null;
   lon?: number | null;
   radiusKm?: number;
+  enabled?: boolean;
+  embedded?: boolean;
 }) {
   const validZip = zip && /^\d{5}$/.test(zip.trim()) ? zip.trim() : undefined;
   const hasCoords = typeof lat === "number" && typeof lon === "number" && !Number.isNaN(lat) && !Number.isNaN(lon);
-  const enabled = Boolean(validZip || hasCoords);
+  const enabled = Boolean(loadEnabled && (validZip || hasCoords));
 
   const { data, isLoading, isError } = useQuery({
     queryKey: ["nearby-places", validZip ?? `${lat?.toFixed(2)},${lon?.toFixed(2)}`, radiusKm],
@@ -232,33 +238,40 @@ export function NearYouInHistory({
   const hasAnyOsm = (data?.groups.community_institutions_osm.length ?? 0) > 0;
 
   return (
-    <section className="mt-10" aria-labelledby="near-history-place-heading" data-testid="section-near-history">
-      <div className="flex flex-wrap items-baseline justify-between gap-2">
-        <div>
-          <Kicker>Public records</Kicker>
-          <h2 id="near-history-place-heading" className="font-display text-2xl font-semibold mt-1">
-            Near you in history and place
-          </h2>
+    <section
+      className={embedded ? "" : "mt-10"}
+      aria-label={embedded ? "Nearby public records" : undefined}
+      aria-labelledby={embedded ? undefined : "near-history-place-heading"}
+      data-testid="section-near-history"
+    >
+      {!embedded && (
+        <div className="flex flex-wrap items-baseline justify-between gap-2">
+          <div>
+            <Kicker>Public records</Kicker>
+            <h2 id="near-history-place-heading" className="font-display text-2xl font-semibold mt-1">
+              Near you in history and place
+            </h2>
+          </div>
+          <div className="flex flex-wrap items-center gap-4 text-xs">
+            <a
+              href="https://www.hmdb.org/"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="link-u inline-flex items-center gap-1"
+              data-testid="link-hmdb-outbound"
+            >
+              See markers on HMdb.org
+              <ExternalLink size={11} aria-hidden />
+            </a>
+            <Link href={R("/methods")} className="link-u">
+              Data credits and licenses
+            </Link>
+            <Link href={R("/history")} className="link-u">
+              Browse directory
+            </Link>
+          </div>
         </div>
-        <div className="flex flex-wrap items-center gap-4 text-xs">
-          <a
-            href="https://www.hmdb.org/"
-            target="_blank"
-            rel="noopener noreferrer"
-            className="link-u inline-flex items-center gap-1"
-            data-testid="link-hmdb-outbound"
-          >
-            See markers on HMdb.org
-            <ExternalLink size={11} aria-hidden />
-          </a>
-          <Link href={R("/methods")} className="link-u">
-            Data credits and licenses
-          </Link>
-          <Link href={R("/history")} className="link-u">
-            Browse directory
-          </Link>
-        </div>
-      </div>
+      )}
 
       <p className="text-xs text-[hsl(var(--muted-foreground))] mt-1">
         Sourced public records within {data?.radius_km ?? radiusKm} km for all communities. Ordered by distance only. Verify before citing.
@@ -411,7 +424,7 @@ export default function HistoryPage() {
                   id={`history-group-${groupName}`}
                   className="font-display text-xl font-semibold flex items-center gap-2 pb-2 border-b border-[hsl(var(--rule))]"
                 >
-                  <Landmark size={18} className="text-[hsl(var(--terracotta))]" aria-hidden />
+                  <Landmark size={18} className="text-[hsl(var(--neutral-accent))]" aria-hidden />
                   {groupName}
                   <span className="text-xs font-normal text-[hsl(var(--muted-foreground))]">({items.length})</span>
                 </h2>

@@ -4,11 +4,11 @@ export async function generateQrSvg(url: string): Promise<string> {
   return QRCode.toString(url, {
     type: "svg",
     errorCorrectionLevel: "M",
-    margin: 2,
+    margin: 4,
     width: 320,
     color: {
-      dark: "#1B2A38",
-      light: "#FCF9F2",
+      dark: "#000000",
+      light: "#FFFFFF",
     },
   });
 }

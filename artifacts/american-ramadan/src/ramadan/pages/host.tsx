@@ -75,18 +75,24 @@ function CardRow({ c }: { c: WelcomeCard }) {
   return (
     <li className="paper-card p-5" data-testid={`row-card-${c.id}`}>
       {c.trustStatus === "needs_reconfirmation" && (
-        <div role="alert" className="flex gap-3 items-start bg-[hsl(var(--saffron-wash))] rounded p-3 mb-4 text-sm">
-          <AlertTriangle size={18} className="shrink-0 text-[hsl(30_70%_30%)]" aria-hidden />
+        <div role="alert" className="flex gap-3 items-start bg-[hsl(var(--neutral-accent-wash))] rounded p-3 mb-4 text-sm">
+          <AlertTriangle size={18} className="shrink-0 text-[hsl(var(--muted-foreground))]" aria-hidden />
           <div className="flex-1">{t.dash.reconfirm}</div>
           <button className="btn btn-ink btn-sm" disabled={conf.isPending} onClick={() => conf.mutate({ id: c.id }, inv)} data-testid={`button-reconfirm-${c.id}`}>{t.dash.confirm}</button>
         </div>
       )}
       <div className="flex flex-wrap gap-2 items-center">{c.isDemo && <SampleBadge />}<TrustBadge status={c.trustStatus} confirmedAt={c.confirmedAt} /><span className="kicker ml-auto">{typeLabel(c.gatheringType)} · {c.status}</span></div>
-      <h3 className="font-display text-2xl font-semibold mt-2">{c.title}</h3>
+      <h3 data-card-title className="font-display text-2xl font-semibold mt-2">{c.title}</h3>
       <p className="text-sm text-[hsl(var(--muted-foreground))]">{fmtShortDate(c.startsAt, c.timezone)} {fmtTime(c.startsAt, c.timezone)} · {c.venueName}</p>
       {c.counts && (
         <p className="mt-3 font-mono text-xs text-[hsl(var(--muted-foreground))]" aria-label={t.dash.counts} title={t.dash.counts}>
           {c.counts.views} {t.dash.views} · {c.counts.shares} {t.dash.shares} · {c.counts.calendarAdds} {t.dash.calendarAdds} · {c.counts.invitesCreated} {t.dash.invites}
+        </p>
+      )}
+      {c.belongingSummary && (
+        <p className="mt-3 text-sm" data-testid={`text-belonging-summary-${c.id}`}>
+          {c.belongingSummary.responseCount} responses. Welcomed and included: {c.belongingSummary.welcomeAverage}/5. Felt like I belonged: {c.belongingSummary.belongingAverage}/5.
+          {" "}<span className="text-xs text-[hsl(var(--muted-foreground))]">adapted items, not a validated score</span>
         </p>
       )}
       <div className="flex flex-wrap gap-2 mt-4">
@@ -117,8 +123,19 @@ function nightsBetween(a: string, b: string) {
   const out: string[] = [];
   const d = new Date(`${a}T12:00:00`);
   const end = new Date(`${b}T12:00:00`);
-  while (d <= end && out.length < 40) { out.push(d.toISOString().slice(0, 10)); d.setDate(d.getDate() + 1); }
+  while (d <= end && out.length < 40) { out.push(`${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`); d.setDate(d.getDate() + 1); }
   return out;
+}
+
+function isFriday(date: string) {
+  return new Date(`${date}T12:00:00Z`).getUTCDay() === 5;
+}
+
+function nextFriday(date: string) {
+  const value = new Date(`${date}T12:00:00Z`);
+  const days = (5 - value.getUTCDay() + 7) % 7 || 7;
+  value.setUTCDate(value.getUTCDate() + days);
+  return `${value.getUTCFullYear()}-${String(value.getUTCMonth() + 1).padStart(2, "0")}-${String(value.getUTCDate()).padStart(2, "0")}`;
 }
 
 function SeriesItem({ s }: { s: CardSeries }) {
@@ -152,6 +169,7 @@ function SeriesSection({ series }: { series: CardSeries[] }) {
   const [f, setF] = useState({ title: "", recurrencePattern: "nightly", startDate: "2027-02-08", endDate: "2027-03-09", timezone: tz });
   const create = useCreateCardSeries();
   const qc = useQueryClient();
+  const weeklyStartMismatch = f.recurrencePattern === "weekly" && !isFriday(f.startDate);
   return (
     <section className="mt-14" aria-labelledby="series">
       <Kicker>{t.dash.series}</Kicker>
@@ -162,7 +180,11 @@ function SeriesSection({ series }: { series: CardSeries[] }) {
         <div><label className="field-label" htmlFor="s-pat">{t.dash.pattern}</label><select id="s-pat" className="field" value={f.recurrencePattern} onChange={(e) => setF({ ...f, recurrencePattern: e.target.value })} data-testid="select-series-pattern"><option value="nightly">{t.recurrence.nightly}</option><option value="weekly">{t.recurrence.weekly}</option></select></div>
         <div><label className="field-label" htmlFor="s-start">{t.dash.startDate}</label><input id="s-start" type="date" className="field" required value={f.startDate} onChange={(e) => setF({ ...f, startDate: e.target.value })} data-testid="input-series-start" /></div>
         <div><label className="field-label" htmlFor="s-end">{t.dash.endDate}</label><input id="s-end" type="date" className="field" required value={f.endDate} onChange={(e) => setF({ ...f, endDate: e.target.value })} data-testid="input-series-end" /></div>
-        <button className="btn btn-primary sm:col-span-2 lg:col-span-5" disabled={create.isPending} data-testid="button-create-series"><Plus size={16} aria-hidden />{t.dash.createSeries}</button>
+        {weeklyStartMismatch && <div className="sm:col-span-2 lg:col-span-5 flex flex-wrap items-center gap-3 text-sm" role="alert">
+          <span>Start date is not a Friday. Move to next Friday?</span>
+          <button type="button" className="btn btn-outline btn-sm" onClick={() => setF({ ...f, startDate: nextFriday(f.startDate) })} data-testid="button-move-series-to-friday">Move to next Friday</button>
+        </div>}
+        <button className="btn btn-primary sm:col-span-2 lg:col-span-5" disabled={create.isPending || weeklyStartMismatch} data-testid="button-create-series"><Plus size={16} aria-hidden />{t.dash.createSeries}</button>
         {create.isError && <p role="alert" className="text-sm text-[hsl(var(--destructive))] sm:col-span-2 lg:col-span-5">{t.common.errorTitle}</p>}
       </form>
       {series.length === 0 ? <p className="mt-4 text-[hsl(var(--muted-foreground))]">{t.dash.noSeries}</p> : <ul className="mt-4 space-y-3">{series.map((s) => <SeriesItem key={s.id} s={s} />)}</ul>}
@@ -183,7 +205,7 @@ function GuideAdmin({ guides }: { guides: FirstTimeGuide[] }) {
           const on = g.status === "approved";
           return (
             <li key={g.slug} className="py-3 flex items-center justify-between gap-4" data-testid={`row-guide-${g.slug}`}>
-              <div><p className="font-semibold">{g.title}</p><p className="text-xs text-[hsl(var(--muted-foreground))]">{on ? t.trust.labels.host_confirmed.replace("Host-confirmed", "Approved") : t.guides.pending}</p></div>
+              <div><p className="font-semibold">{g.title}</p><p className="text-xs text-[hsl(var(--muted-foreground))]">{on ? "Published" : t.guides.pending}</p></div>
               <label className="flex items-center gap-2 text-sm cursor-pointer">
                 <span>{on ? t.dash.approve + "d" : t.dash.approve}</span>
                 <input type="checkbox" role="switch" aria-checked={on} className="h-5 w-5 accent-[hsl(var(--verdigris))]" checked={on} disabled={upd.isPending} data-testid={`switch-guide-${g.slug}`}

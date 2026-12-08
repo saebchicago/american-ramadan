@@ -160,6 +160,42 @@ paths:
               schema:
                 $ref: "#/components/schemas/CardCounts"
 
+  /cards/{id}/belonging:
+    post:
+      operationId: submitBelongingResponse
+      tags: [cards]
+      summary: Submit an anonymous post-event belonging response
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/BelongingResponseInput"
+      responses:
+        "201":
+          description: Response accepted
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/BelongingResponseAccepted"
+        "400":
+          description: Invalid response
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "409":
+          description: This device already responded
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
   /cards/{id}/invites:
     post:
       operationId: createInvite
@@ -330,6 +366,9 @@ paths:
           required: true
           schema: { type: number }
         - name: date
+          in: query
+          schema: { type: string }
+        - name: timezone
           in: query
           schema: { type: string }
         - name: method
@@ -799,6 +838,20 @@ components:
         calendarAdds: { type: integer }
         invitesCreated: { type: integer }
 
+    BelongingResponseInput:
+      type: object
+      required: [deviceTokenHash, answerWelcome, answerBelonging]
+      properties:
+        deviceTokenHash: { type: string, pattern: "^[a-f0-9]{64}$" }
+        answerWelcome: { type: integer, minimum: 1, maximum: 5 }
+        answerBelonging: { type: integer, minimum: 1, maximum: 5 }
+
+    BelongingResponseAccepted:
+      type: object
+      required: [accepted]
+      properties:
+        accepted: { type: boolean }
+
     IftarTime:
       type: object
       required: [maghribTime, dateLocal, method, methodLabel, disclaimer]
@@ -821,6 +874,7 @@ components:
         - startsAt
         - timezone
         - recurrenceOption
+        - venueType
         - venueName
         - publicAddress
         - country
@@ -851,6 +905,7 @@ components:
         endsAt: { type: ["string", "null"] }
         timezone: { type: string }
         recurrenceOption: { type: string }
+        venueType: { type: string, enum: [public_venue, private_home] }
         venueName: { type: string }
         publicAddress: { type: string }
         city: { type: ["string", "null"] }
@@ -872,6 +927,7 @@ components:
         entranceNote: { type: ["string", "null"] }
         comingAloneNote: { type: ["string", "null"] }
         welcomeContactRole: { type: ["string", "null"] }
+        helpNeeded: { type: ["string", "null"] }
         dressNote: { type: ["string", "null"] }
         childrenPolicy: { type: ["string", "null"] }
         accessibilityStepFree:
@@ -881,6 +937,9 @@ components:
         accessibilitySeating:
           $ref: "#/components/schemas/AccessibilityValue"
         foodDietaryNote: { type: ["string", "null"] }
+        foodSource: { type: ["string", "null"], enum: [host_kitchen, caterer, restaurant, potluck, not_stated, null] }
+        foodVendorName: { type: ["string", "null"] }
+        foodCertifier: { type: ["string", "null"] }
         languages:
           type: array
           items: { type: string }
@@ -899,6 +958,13 @@ components:
             - type: "null"
         counts:
           $ref: "#/components/schemas/CardCounts"
+        belongingSummary:
+          type: ["object", "null"]
+          required: [responseCount, welcomeAverage, belongingAverage]
+          properties:
+            responseCount: { type: integer, minimum: 5 }
+            welcomeAverage: { type: number, minimum: 1, maximum: 5 }
+            belongingAverage: { type: number, minimum: 1, maximum: 5 }
         createdAt: { type: string }
         updatedAt: { type: string }
 
@@ -920,8 +986,9 @@ components:
         endsAt: { type: ["string", "null"] }
         timezone: { type: string }
         recurrenceOption: { type: string }
+        venueType: { type: string, enum: [public_venue, private_home] }
         venueName: { type: string, minLength: 2 }
-        publicAddress: { type: string, minLength: 4 }
+        publicAddress: { type: string }
         city: { type: ["string", "null"] }
         region: { type: ["string", "null"] }
         postalCode: { type: ["string", "null"] }
@@ -941,6 +1008,7 @@ components:
         entranceNote: { type: ["string", "null"] }
         comingAloneNote: { type: ["string", "null"] }
         welcomeContactRole: { type: ["string", "null"] }
+        helpNeeded: { type: ["string", "null"] }
         dressNote: { type: ["string", "null"] }
         childrenPolicy: { type: ["string", "null"] }
         accessibilityStepFree:
@@ -950,6 +1018,9 @@ components:
         accessibilitySeating:
           $ref: "#/components/schemas/AccessibilityValue"
         foodDietaryNote: { type: ["string", "null"] }
+        foodSource: { type: ["string", "null"], enum: [host_kitchen, caterer, restaurant, potluck, not_stated, null] }
+        foodVendorName: { type: ["string", "null"] }
+        foodCertifier: { type: ["string", "null"] }
         languages:
           type: array
           items: { type: string }
@@ -967,6 +1038,7 @@ components:
         endsAt: { type: ["string", "null"] }
         timezone: { type: string }
         recurrenceOption: { type: string }
+        venueType: { type: string, enum: [public_venue, private_home] }
         venueName: { type: string }
         publicAddress: { type: string }
         city: { type: ["string", "null"] }
@@ -986,6 +1058,7 @@ components:
         entranceNote: { type: ["string", "null"] }
         comingAloneNote: { type: ["string", "null"] }
         welcomeContactRole: { type: ["string", "null"] }
+        helpNeeded: { type: ["string", "null"] }
         dressNote: { type: ["string", "null"] }
         childrenPolicy: { type: ["string", "null"] }
         accessibilityStepFree:
@@ -995,6 +1068,9 @@ components:
         accessibilitySeating:
           $ref: "#/components/schemas/AccessibilityValue"
         foodDietaryNote: { type: ["string", "null"] }
+        foodSource: { type: ["string", "null"], enum: [host_kitchen, caterer, restaurant, potluck, not_stated, null] }
+        foodVendorName: { type: ["string", "null"] }
+        foodCertifier: { type: ["string", "null"] }
         languages:
           type: array
           items: { type: string }

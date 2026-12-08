@@ -1,9 +1,52 @@
 import path from 'path';
+import { readFile } from 'node:fs/promises';
+import { fileURLToPath } from 'node:url';
 import react from '@vitejs/plugin-react';
 import tailwindcss from '@tailwindcss/vite';
-import { defineConfig } from 'vite';
+import { defineConfig, type Plugin } from 'vite';
 
 import runtimeErrorOverlay from '@replit/vite-plugin-runtime-error-modal';
+import { renderRequestHtml } from './server/og-html.mjs';
+
+function cardMetadataPlugin(): Plugin {
+  return {
+    name: 'card-metadata',
+    configureServer(server) {
+      server.middlewares.use(async (req, res, next) => {
+        if (req.method !== 'GET' && req.method !== 'HEAD') return next();
+        const requestUrl = new URL(req.url ?? '/', 'http://localhost');
+        const pathname = requestUrl.pathname;
+        const isCardPage = /^\/ramadan\/c\/[^/]+\/?$/.test(pathname);
+        const isAsset =
+          pathname.startsWith('/@') ||
+          pathname.startsWith('/src/') ||
+          pathname.startsWith('/node_modules/') ||
+          /\.[a-z0-9]{1,8}$/i.test(pathname);
+        const acceptsHtml = req.headers.accept?.includes('text/html') ?? false;
+        if (isAsset || (!isCardPage && !acceptsHtml && pathname !== '/')) return next();
+
+        try {
+          const template = await readFile(
+            path.resolve(path.dirname(fileURLToPath(import.meta.url)), 'index.html'),
+            'utf8',
+          );
+          const html = await renderRequestHtml({
+            html: template,
+            pathname,
+            headers: req.headers,
+          });
+          const transformed = await server.transformIndexHtml(req.url ?? '/', html);
+          res.statusCode = 200;
+          res.setHeader('Content-Type', 'text/html; charset=utf-8');
+          res.setHeader('Cache-Control', 'no-store');
+          res.end(req.method === 'HEAD' ? undefined : transformed);
+        } catch (error) {
+          next(error);
+        }
+      });
+    },
+  };
+}
 
 const rawPort = process.env.PORT;
 
@@ -33,6 +76,7 @@ export default defineConfig({
     react(),
     tailwindcss(),
     runtimeErrorOverlay(),
+    cardMetadataPlugin(),
     ...(process.env.NODE_ENV !== 'production' &&
     process.env.REPL_ID !== undefined
       ? [

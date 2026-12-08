@@ -12,6 +12,7 @@
     "hostOrganization",
     "startsAt",
     "timezone",
+    "venueType",
     "venueName",
     "publicAddress",
     "country",
@@ -51,6 +52,10 @@
       "type": "string",
       "enum": ["none", "nightly", "weekly", "every_friday_ramadan"]
     },
+    "venueType": {
+      "type": "string",
+      "enum": ["public_venue", "private_home"]
+    },
     "venueName": { "type": "string" },
     "publicAddress": { "type": "string", "description": "Public venue address only; never private homes." },
     "city": { "type": ["string", "null"] },
@@ -81,6 +86,7 @@
       "type": ["string", "null"],
       "description": "A public role (e.g. Welcome Desk Volunteer), never a personal phone number."
     },
+    "helpNeeded": { "type": ["string", "null"] },
     "dressNote": { "type": ["string", "null"] },
     "childrenPolicy": {
       "type": ["string", "null"],
@@ -90,6 +96,12 @@
     "accessibilityRestroom": { "type": "string", "enum": ["confirmed", "not_yet_confirmed"] },
     "accessibilitySeating": { "type": "string", "enum": ["confirmed", "not_yet_confirmed"] },
     "foodDietaryNote": { "type": ["string", "null"] },
+    "foodSource": {
+      "type": ["string", "null"],
+      "enum": ["host_kitchen", "caterer", "restaurant", "potluck", "not_stated", null]
+    },
+    "foodVendorName": { "type": ["string", "null"] },
+    "foodCertifier": { "type": ["string", "null"] },
     "languages": { "type": "array", "items": { "type": "string" } },
     "parkingTransitNote": { "type": ["string", "null"] },
     "publicContactChannel": { "type": ["string", "null"] },
