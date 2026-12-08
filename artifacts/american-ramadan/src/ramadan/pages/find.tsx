@@ -12,6 +12,7 @@ import { NearYouInHistory } from "./history";
 
 type Loc = { zip?: string; city?: string; near?: string } | null;
 const LANGS = ["English", "Arabic", "Spanish", "Urdu", "Somali", "Bengali", "French"];
+const SAMPLE_CITIES = ["Chicago, IL", "Houston, TX", "San Jose, CA"] as const;
 
 function ResultCard({ c }: { c: WelcomeCard }) {
   return (
@@ -128,6 +129,21 @@ export default function FindPage() {
           </button>
         </form>
         {geoState === "denied" && <p role="alert" className="text-sm mt-2 text-[hsl(var(--destructive))]">{t.find.locationDenied}</p>}
+        {(!loc || geoState === "denied") && (
+          <div className="mt-3 flex flex-wrap items-center gap-2" role="group" aria-label="Try a sample city">
+            {SAMPLE_CITIES.map((city) => (
+              <button
+                key={city}
+                type="button"
+                className="chip cursor-pointer border-[hsl(var(--rule))] px-3 py-2 hover:bg-[hsl(var(--paper))]"
+                onClick={() => { setText(city); setLoc({ city }); }}
+                data-testid={`button-sample-city-${city.split(",")[0].toLowerCase().replaceAll(" ", "-")}`}
+              >
+                Try {city}
+              </button>
+            ))}
+          </div>
+        )}
 
         <div className="mt-4">
           <button className="btn btn-ghost btn-sm" aria-expanded={showFilters} aria-controls="filters" onClick={() => setShowFilters((s) => !s)} data-testid="button-toggle-filters">
