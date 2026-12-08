@@ -41,7 +41,7 @@ export function LargerTextToggle() {
   return (
     <button
       type="button"
-      className="btn btn-outline"
+      className="underline-offset-4 hover:underline"
       aria-pressed={large}
       onClick={() => setLarge((current) => !current)}
       data-testid="button-larger-text"
@@ -142,6 +142,7 @@ export function Footer() {
           {links.map((x) => (
             <li key={`${x.l}-${x.href}`}><Link href={x.href} className="underline-offset-4 hover:underline" data-testid={`link-footer-${x.l.toLowerCase().replace(/\s/g, "-")}`}>{x.l}</Link></li>
           ))}
+          <li><LargerTextToggle /></li>
         </ul>
       </div>
     </footer>
