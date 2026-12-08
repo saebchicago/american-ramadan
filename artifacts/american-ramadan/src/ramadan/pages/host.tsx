@@ -1,0 +1,284 @@
+import { useState } from "react";
+import { Link, useLocation } from "wouter";
+import { useQueryClient } from "@tanstack/react-query";
+import { ExternalLink, Plus, Copy, Pencil, ShieldCheck, Ban, Inbox, AlertTriangle, LogOut } from "lucide-react";
+import {
+  useGetCurrentUser, getGetCurrentUserQueryKey, useLogoutHost, useListHostCards, getListHostCardsQueryKey, useDuplicateHostCard, useConfirmHostCard,
+  useCancelHostCard, useListHostCardRequests, getListHostCardRequestsQueryKey, useUpdateHostRequestStatus, useCreateCardSeries, useUpdateSeriesNights,
+  useUpdateGuideStatus, useRunIntakeAssist, getListGuidesQueryKey, type WelcomeCard, type CardSeries, type FirstTimeGuide, type RequestStatusUpdateStatus,
+} from "@workspace/api-client-react";
+import { t } from "@/i18n";
+import { R, DRAFT_KEY, fmtShortDate, fmtTime, typeLabel } from "../lib";
+import { Shell, Page, PageHead, AuthPanel, TrustBadge, SampleBadge, ErrorState, EmptyState, CardSkeleton, CopyField, Kicker, Bone } from "../components";
+import { emptyForm } from "../card-form";
+import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle, AlertDialogTrigger } from "@/components/ui/alert-dialog";
+import { useToast } from "@/hooks/use-toast";
+
+export function HostPage() {
+  const me = useGetCurrentUser();
+  const [, navigate] = useLocation();
+  return (
+    <Shell>
+      <Page className="max-w-5xl">
+        <div className="grid md:grid-cols-[1fr_1fr] gap-10 items-start">
+          <PageHead kicker={t.host.kicker} title={t.host.title} lede={t.home.hostsBody} />
+          <div className="paper-card p-6">
+            {me.isLoading ? <div className="space-y-3"><Bone className="h-10" /><Bone className="h-10" /></div> : me.data?.user ? (
+              <div className="space-y-4">
+                <p>{t.host.welcome} <span className="font-semibold">{me.data.user.email}</span></p>
+                <Link href={R("/host/dashboard")} className="btn btn-primary w-full" data-testid="link-dashboard">{t.dash.kicker}</Link>
+              </div>
+            ) : <AuthPanel onDone={() => navigate(R("/host/dashboard"))} />}
+          </div>
+        </div>
+      </Page>
+    </Shell>
+  );
+}
+
+function Requests({ cardId }: { cardId: string }) {
+  const q = useListHostCardRequests(cardId, { query: { enabled: !!cardId, queryKey: getListHostCardRequestsQueryKey(cardId) } });
+  const upd = useUpdateHostRequestStatus();
+  const qc = useQueryClient();
+  if (q.isLoading) return <Bone className="h-16 mt-3" />;
+  if (q.isError) return <div className="mt-3"><ErrorState onRetry={() => q.refetch()} /></div>;
+  if (!q.data?.length) return <p className="text-sm mt-3 text-[hsl(var(--muted-foreground))]">{t.dash.noRequests}</p>;
+  return (
+    <ul className="mt-3 divide-y divide-[hsl(var(--rule))] border-y border-[hsl(var(--rule))]">
+      {q.data.map((r) => (
+        <li key={r.id} className="py-3 grid sm:grid-cols-[1fr_auto] gap-2 items-center" data-testid={`row-request-${r.id}`}>
+          <div>
+            <p className="font-semibold">{r.guestName} <span className="font-normal text-sm text-[hsl(var(--muted-foreground))]">· {r.partySize}</span></p>
+            <p className="text-sm font-mono">{r.contactValue}</p>
+            {r.note && <p className="text-sm italic mt-1">{r.note}</p>}
+          </div>
+          <label className="sr-only" htmlFor={`rs-${r.id}`}>{t.dash.requests}</label>
+          <select id={`rs-${r.id}`} className="field btn-sm w-auto" value={r.status} disabled={upd.isPending} data-testid={`select-request-status-${r.id}`}
+            onChange={(e) => upd.mutate({ id: r.id, data: { status: e.target.value as RequestStatusUpdateStatus } }, { onSuccess: () => qc.invalidateQueries({ queryKey: getListHostCardRequestsQueryKey(cardId) }) })}>
+            {(["submitted", "confirmed", "waitlisted", "cancelled"] as const).map((s) => <option key={s} value={s}>{t.plan.states[s === "submitted" ? "request_submitted" : s]}</option>)}
+          </select>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+function CardRow({ c }: { c: WelcomeCard }) {
+  const qc = useQueryClient();
+  const { toast } = useToast();
+  const [showReq, setShowReq] = useState(false);
+  const inv = { onSuccess: () => qc.invalidateQueries({ queryKey: getListHostCardsQueryKey() }), onError: () => toast({ title: t.common.errorTitle, variant: "destructive" as const }) };
+  const dup = useDuplicateHostCard();
+  const conf = useConfirmHostCard();
+  const canc = useCancelHostCard();
+  const cancelled = c.trustStatus === "cancelled_expired";
+  return (
+    <li className="paper-card p-5" data-testid={`row-card-${c.id}`}>
+      {c.trustStatus === "needs_reconfirmation" && (
+        <div role="alert" className="flex gap-3 items-start bg-[hsl(var(--saffron-wash))] rounded p-3 mb-4 text-sm">
+          <AlertTriangle size={18} className="shrink-0 text-[hsl(30_70%_30%)]" aria-hidden />
+          <div className="flex-1">{t.dash.reconfirm}</div>
+          <button className="btn btn-ink btn-sm" disabled={conf.isPending} onClick={() => conf.mutate({ id: c.id }, inv)} data-testid={`button-reconfirm-${c.id}`}>{t.dash.confirm}</button>
+        </div>
+      )}
+      <div className="flex flex-wrap gap-2 items-center">{c.isDemo && <SampleBadge />}<TrustBadge status={c.trustStatus} confirmedAt={c.confirmedAt} /><span className="kicker ml-auto">{typeLabel(c.gatheringType)} · {c.status}</span></div>
+      <h3 className="font-display text-2xl font-semibold mt-2">{c.title}</h3>
+      <p className="text-sm text-[hsl(var(--muted-foreground))]">{fmtShortDate(c.startsAt, c.timezone)} {fmtTime(c.startsAt, c.timezone)} · {c.venueName}</p>
+      {c.counts && (
+        <p className="mt-3 font-mono text-xs text-[hsl(var(--muted-foreground))]" aria-label={t.dash.counts} title={t.dash.counts}>
+          {c.counts.views} {t.dash.views} · {c.counts.shares} {t.dash.shares} · {c.counts.calendarAdds} {t.dash.calendarAdds} · {c.counts.invitesCreated} {t.dash.invites}
+        </p>
+      )}
+      <div className="flex flex-wrap gap-2 mt-4">
+        <Link href={R(`/host/cards/${c.id}/edit`)} className="btn btn-outline btn-sm" data-testid={`link-edit-${c.id}`}><Pencil size={14} aria-hidden />{t.dash.edit}</Link>
+        <Link href={R(`/c/${c.slug}`)} className="btn btn-ghost btn-sm" data-testid={`link-view-${c.id}`}><ExternalLink size={14} aria-hidden />{t.dash.view}</Link>
+        <button className="btn btn-ghost btn-sm" disabled={dup.isPending} onClick={() => dup.mutate({ id: c.id }, inv)} data-testid={`button-duplicate-${c.id}`}><Copy size={14} aria-hidden />{t.dash.duplicate}</button>
+        {!cancelled && <button className="btn btn-ghost btn-sm" disabled={conf.isPending} onClick={() => conf.mutate({ id: c.id }, { ...inv, onSuccess: () => { inv.onSuccess(); toast({ title: t.trust.labels.host_confirmed }); } })} data-testid={`button-confirm-${c.id}`}><ShieldCheck size={14} aria-hidden />{t.dash.confirm}</button>}
+        <button className="btn btn-ghost btn-sm" aria-expanded={showReq} onClick={() => setShowReq((s) => !s)} data-testid={`button-requests-${c.id}`}><Inbox size={14} aria-hidden />{t.dash.requests}</button>
+        {!cancelled && (
+          <AlertDialog>
+            <AlertDialogTrigger asChild><button className="btn btn-ghost btn-sm text-[hsl(var(--destructive))]" data-testid={`button-cancel-${c.id}`}><Ban size={14} aria-hidden />{t.dash.cancelCard}</button></AlertDialogTrigger>
+            <AlertDialogContent className="bg-[hsl(var(--ivory))]">
+              <AlertDialogHeader><AlertDialogTitle className="font-display text-2xl">{t.dash.cancelTitle}</AlertDialogTitle><AlertDialogDescription>{t.dash.cancelBody}</AlertDialogDescription></AlertDialogHeader>
+              <AlertDialogFooter>
+                <AlertDialogCancel>{t.common.back}</AlertDialogCancel>
+                <AlertDialogAction className="bg-[hsl(var(--destructive))]" onClick={() => canc.mutate({ id: c.id }, inv)} data-testid={`button-confirm-cancel-${c.id}`}>{t.dash.cancelCard}</AlertDialogAction>
+              </AlertDialogFooter>
+            </AlertDialogContent>
+          </AlertDialog>
+        )}
+      </div>
+      {showReq && <Requests cardId={c.id} />}
+    </li>
+  );
+}
+
+function nightsBetween(a: string, b: string) {
+  const out: string[] = [];
+  const d = new Date(`${a}T12:00:00`);
+  const end = new Date(`${b}T12:00:00`);
+  while (d <= end && out.length < 40) { out.push(d.toISOString().slice(0, 10)); d.setDate(d.getDate() + 1); }
+  return out;
+}
+
+function SeriesItem({ s }: { s: CardSeries }) {
+  const [nights, setNights] = useState<Record<string, string>>(s.nightOverrides);
+  const upd = useUpdateSeriesNights();
+  const qc = useQueryClient();
+  const { toast } = useToast();
+  return (
+    <li className="paper-card p-5" data-testid={`row-series-${s.id}`}>
+      <h4 className="font-display text-xl font-semibold">{s.title}</h4>
+      <p className="text-sm text-[hsl(var(--muted-foreground))]">{s.recurrencePattern} · {s.startDate} to {s.endDate}</p>
+      <ul className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-2 mt-4">
+        {nightsBetween(s.startDate, s.endDate).map((n) => (
+          <li key={n}>
+            <label className="text-xs font-mono block mb-0.5" htmlFor={`n-${s.id}-${n}`}>{new Date(`${n}T12:00:00`).toLocaleDateString("en-US", { weekday: "short", month: "short", day: "numeric" })}</label>
+            <select id={`n-${s.id}-${n}`} className={`field btn-sm ${nights[n] ? "border-[hsl(var(--madder))]" : ""}`} value={nights[n] ?? "scheduled"} data-testid={`select-night-${n}`}
+              onChange={(e) => { const v = { ...nights }; if (e.target.value === "scheduled") delete v[n]; else v[n] = e.target.value; setNights(v); }}>
+              {Object.entries(t.dash.nightOptions).map(([k, l]) => <option key={k} value={k}>{l}</option>)}
+            </select>
+          </li>
+        ))}
+      </ul>
+      <button className="btn btn-ink btn-sm mt-4" disabled={upd.isPending} data-testid={`button-save-nights-${s.id}`}
+        onClick={() => upd.mutate({ id: s.id, data: { nightOverrides: nights } }, { onSuccess: () => { qc.invalidateQueries({ queryKey: getListHostCardsQueryKey() }); toast({ title: t.maker.saved }); } })}>{t.dash.saveNights}</button>
+    </li>
+  );
+}
+
+function SeriesSection({ series }: { series: CardSeries[] }) {
+  const tz = Intl.DateTimeFormat().resolvedOptions().timeZone || "America/New_York";
+  const [f, setF] = useState({ title: "", recurrencePattern: "nightly", startDate: "2027-02-08", endDate: "2027-03-09", timezone: tz });
+  const create = useCreateCardSeries();
+  const qc = useQueryClient();
+  return (
+    <section className="mt-14" aria-labelledby="series">
+      <Kicker>{t.dash.series}</Kicker>
+      <h2 id="series" className="font-display text-3xl font-semibold mt-1">{t.dash.series}</h2>
+      <p className="text-[hsl(var(--muted-foreground))]">{t.dash.seriesBody}</p>
+      <form className="paper-card p-5 mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-5 items-end" onSubmit={(e) => { e.preventDefault(); create.mutate({ data: f }, { onSuccess: () => { qc.invalidateQueries({ queryKey: getListHostCardsQueryKey() }); setF({ ...f, title: "" }); } }); }}>
+        <div className="lg:col-span-2"><label className="field-label" htmlFor="s-title">{t.dash.seriesTitle}</label><input id="s-title" className="field" required minLength={2} value={f.title} onChange={(e) => setF({ ...f, title: e.target.value })} data-testid="input-series-title" /></div>
+        <div><label className="field-label" htmlFor="s-pat">{t.dash.pattern}</label><select id="s-pat" className="field" value={f.recurrencePattern} onChange={(e) => setF({ ...f, recurrencePattern: e.target.value })} data-testid="select-series-pattern"><option value="nightly">{t.recurrence.nightly}</option><option value="weekly">{t.recurrence.weekly}</option></select></div>
+        <div><label className="field-label" htmlFor="s-start">{t.dash.startDate}</label><input id="s-start" type="date" className="field" required value={f.startDate} onChange={(e) => setF({ ...f, startDate: e.target.value })} data-testid="input-series-start" /></div>
+        <div><label className="field-label" htmlFor="s-end">{t.dash.endDate}</label><input id="s-end" type="date" className="field" required value={f.endDate} onChange={(e) => setF({ ...f, endDate: e.target.value })} data-testid="input-series-end" /></div>
+        <button className="btn btn-primary sm:col-span-2 lg:col-span-5" disabled={create.isPending} data-testid="button-create-series"><Plus size={16} aria-hidden />{t.dash.createSeries}</button>
+        {create.isError && <p role="alert" className="text-sm text-[hsl(var(--destructive))] sm:col-span-2 lg:col-span-5">{t.common.errorTitle}</p>}
+      </form>
+      {series.length === 0 ? <p className="mt-4 text-[hsl(var(--muted-foreground))]">{t.dash.noSeries}</p> : <ul className="mt-4 space-y-3">{series.map((s) => <SeriesItem key={s.id} s={s} />)}</ul>}
+    </section>
+  );
+}
+
+function GuideAdmin({ guides }: { guides: FirstTimeGuide[] }) {
+  const upd = useUpdateGuideStatus();
+  const qc = useQueryClient();
+  return (
+    <section className="mt-14" aria-labelledby="gadmin">
+      <Kicker>Admin</Kicker>
+      <h2 id="gadmin" className="font-display text-3xl font-semibold mt-1">{t.dash.guidesAdmin}</h2>
+      <p className="text-[hsl(var(--muted-foreground))]">{t.dash.guidesAdminBody}</p>
+      <ul className="mt-4 divide-y divide-[hsl(var(--rule))] border-y border-[hsl(var(--rule))]">
+        {guides.map((g) => {
+          const on = g.status === "approved";
+          return (
+            <li key={g.slug} className="py-3 flex items-center justify-between gap-4" data-testid={`row-guide-${g.slug}`}>
+              <div><p className="font-semibold">{g.title}</p><p className="text-xs text-[hsl(var(--muted-foreground))]">{on ? t.trust.labels.host_confirmed.replace("Host-confirmed", "Approved") : t.guides.pending}</p></div>
+              <label className="flex items-center gap-2 text-sm cursor-pointer">
+                <span>{on ? t.dash.approve + "d" : t.dash.approve}</span>
+                <input type="checkbox" role="switch" aria-checked={on} className="h-5 w-5 accent-[hsl(var(--verdigris))]" checked={on} disabled={upd.isPending} data-testid={`switch-guide-${g.slug}`}
+                  onChange={() => upd.mutate({ slug: g.slug, data: { status: on ? "editor_review_pending" : "approved" } }, { onSuccess: () => { qc.invalidateQueries({ queryKey: getListHostCardsQueryKey() }); qc.invalidateQueries({ queryKey: getListGuidesQueryKey() }); } })} />
+              </label>
+            </li>
+          );
+        })}
+      </ul>
+    </section>
+  );
+}
+
+function IntakeAssist() {
+  const [raw, setRaw] = useState("");
+  const run = useRunIntakeAssist();
+  const [, navigate] = useLocation();
+  const use = () => {
+    if (!run.data) return;
+    const base = emptyForm() as unknown as Record<string, unknown>;
+    const merged: Record<string, unknown> = { ...base };
+    Object.entries(run.data.proposed).forEach(([k, v]) => {
+      if (!(k in base) || v == null) return;
+      merged[k] = Array.isArray(v) && k === "languages" ? v.join(", ") : v;
+    });
+    localStorage.setItem(DRAFT_KEY, JSON.stringify(merged));
+    navigate(R("/create"));
+  };
+  return (
+    <section className="mt-14" aria-labelledby="intake">
+      <h2 id="intake" className="font-display text-3xl font-semibold">{t.dash.intake}</h2>
+      <p className="text-[hsl(var(--muted-foreground))]">{t.dash.intakeBody}</p>
+      <form className="mt-4 space-y-3" onSubmit={(e) => { e.preventDefault(); run.mutate({ data: { rawText: raw } }); }}>
+        <label className="sr-only" htmlFor="intake-raw">{t.dash.intake}</label>
+        <textarea id="intake-raw" className="field" rows={5} minLength={10} maxLength={6000} required value={raw} onChange={(e) => setRaw(e.target.value)} data-testid="input-intake" />
+        <button className="btn btn-ink" disabled={run.isPending} data-testid="button-intake-run">{run.isPending ? t.common.loading : t.dash.intakeRun}</button>
+      </form>
+      {run.isError && <p role="alert" className="text-sm text-[hsl(var(--destructive))] mt-2">{t.common.errorTitle}</p>}
+      {run.data && (
+        <div className="paper-card p-5 mt-4 reveal">
+          <dl className="grid sm:grid-cols-2 gap-x-6">
+            {Object.entries(run.data.proposed).map(([k, v]) => (
+              <div key={k} className="py-1.5 border-b border-dotted border-[hsl(var(--rule))]"><dt className="text-xs font-mono">{k}</dt><dd>{Array.isArray(v) ? v.join(", ") : String(v ?? "")}</dd></div>
+            ))}
+          </dl>
+          {run.data.unknowns.length > 0 && <p className="text-sm mt-3"><span className="font-semibold">{t.dash.intakeUnknowns}:</span> {run.data.unknowns.join(", ")}</p>}
+          <button className="btn btn-primary mt-4" onClick={use} data-testid="button-intake-use">{t.dash.intakeUse}</button>
+        </div>
+      )}
+    </section>
+  );
+}
+
+export function DashboardPage() {
+  const me = useGetCurrentUser();
+  const user = me.data?.user;
+  const dash = useListHostCards({ query: { enabled: !!user, queryKey: getListHostCardsQueryKey() } });
+  const logout = useLogoutHost();
+  const qc = useQueryClient();
+  const [, navigate] = useLocation();
+
+  if (me.isLoading) return <Shell><Page><CardSkeleton /></Page></Shell>;
+  if (!user) return <Shell><Page><EmptyState title={t.dash.signedOut}><Link href={R("/host")} className="btn btn-primary" data-testid="link-signin">{t.host.login}</Link></EmptyState></Page></Shell>;
+
+  const d = dash.data;
+  const embed = `<iframe src="${window.location.origin}${R(`/embed/host/${user.hostSlug}`)}" title="${user.hostName} Welcome Cards" width="100%" height="520" style="border:0"></iframe>`;
+  return (
+    <Shell>
+      <Page>
+        <div className="flex flex-wrap items-start justify-between gap-4">
+          <PageHead kicker={t.dash.kicker} title={user.hostName} lede={`${t.host.welcome} ${user.email}`} />
+          <div className="flex gap-2">
+            <Link href={R("/create")} className="btn btn-primary" data-testid="link-new-card"><Plus size={16} aria-hidden />{t.dash.newCard}</Link>
+            <button className="btn btn-ghost" disabled={logout.isPending} data-testid="button-logout"
+              onClick={() => logout.mutate(undefined, { onSuccess: () => { qc.setQueryData(getGetCurrentUserQueryKey(), { user: null, intakeAssistEnabled: false }); qc.removeQueries({ queryKey: getListHostCardsQueryKey() }); navigate(R("/host")); } })}>
+              <LogOut size={16} aria-hidden />{t.host.logout}
+            </button>
+          </div>
+        </div>
+        <section aria-labelledby="cards">
+          <h2 id="cards" className="font-display text-3xl font-semibold">{t.dash.cards}</h2>
+          <p className="text-sm text-[hsl(var(--muted-foreground))] mb-4">{t.dash.counts}</p>
+          {dash.isLoading ? <div className="space-y-3"><CardSkeleton /><CardSkeleton /></div> : dash.isError ? <ErrorState onRetry={() => dash.refetch()} /> : !d?.cards.length ? (
+            <EmptyState title={t.dash.empty}><Link href={R("/create")} className="btn btn-primary">{t.home.ctaCreate}</Link></EmptyState>
+          ) : <ul className="grid lg:grid-cols-2 gap-4">{d.cards.map((c) => <CardRow key={c.id} c={c} />)}</ul>}
+        </section>
+        {d && <SeriesSection series={d.series} />}
+        {d && user.role === "admin" && <GuideAdmin guides={d.guides} />}
+        {(d?.intakeAssistEnabled ?? me.data?.intakeAssistEnabled) === true && <IntakeAssist />}
+        <section className="mt-14 max-w-3xl" aria-labelledby="embed">
+          <h2 id="embed" className="font-display text-3xl font-semibold mb-3">{t.dash.embed}</h2>
+          <CopyField label="iframe" value={embed} testId="embed-code" />
+          <p className="text-sm mt-2"><a className="link-u" href={`/api/hosts/${user.hostSlug}/ics`} data-testid="link-host-ics">{t.card.addToCalendar} (.ics feed)</a></p>
+        </section>
+      </Page>
+    </Shell>
+  );
+}

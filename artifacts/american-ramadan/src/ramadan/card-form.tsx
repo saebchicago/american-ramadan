@@ -1,0 +1,212 @@
+import type { ReactNode } from "react";
+import type { CardInput, WelcomeCard, AccessibilityValue } from "@workspace/api-client-react";
+import { t } from "@/i18n";
+
+export interface CardFormState {
+  gatheringType: string;
+  title: string;
+  hostOrganization: string;
+  startsAt: string; // datetime-local
+  endsAt: string;
+  timezone: string;
+  recurrenceOption: string;
+  venueName: string;
+  publicAddress: string;
+  city: string;
+  region: string;
+  postalCode: string;
+  whoIsWelcome: string[];
+  registrationType: string;
+  registrationUrl: string;
+  requestsEnabled: boolean;
+  costType: string;
+  costNote: string;
+  arrivalNote: string;
+  entranceNote: string;
+  comingAloneNote: string;
+  welcomeContactRole: string;
+  dressNote: string;
+  childrenPolicy: string;
+  accessibilityStepFree: AccessibilityValue;
+  accessibilityRestroom: AccessibilityValue;
+  accessibilitySeating: AccessibilityValue;
+  foodDietaryNote: string;
+  languages: string;
+  parkingTransitNote: string;
+  publicContactChannel: string;
+}
+
+const localTz = () => {
+  try { return Intl.DateTimeFormat().resolvedOptions().timeZone || "America/New_York"; } catch { return "America/New_York"; }
+};
+
+export const emptyForm = (): CardFormState => ({
+  gatheringType: "iftar", title: "", hostOrganization: "", startsAt: "", endsAt: "", timezone: localTz(), recurrenceOption: "one_time",
+  venueName: "", publicAddress: "", city: "", region: "", postalCode: "", whoIsWelcome: ["everyone"], registrationType: "none", registrationUrl: "",
+  requestsEnabled: false, costType: "free", costNote: "", arrivalNote: "", entranceNote: "", comingAloneNote: "", welcomeContactRole: "", dressNote: "",
+  childrenPolicy: "unknown", accessibilityStepFree: "not_yet_confirmed", accessibilityRestroom: "not_yet_confirmed", accessibilitySeating: "not_yet_confirmed",
+  foodDietaryNote: "", languages: "English", parkingTransitNote: "", publicContactChannel: "",
+});
+
+function toLocalInput(iso?: string | null) {
+  if (!iso) return "";
+  const d = new Date(iso);
+  if (isNaN(d.getTime())) return "";
+  const p = (n: number) => String(n).padStart(2, "0");
+  return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}T${p(d.getHours())}:${p(d.getMinutes())}`;
+}
+const n = (s: string) => (s.trim() ? s.trim() : null);
+
+export function fromCard(c: WelcomeCard): CardFormState {
+  return {
+    ...emptyForm(),
+    gatheringType: c.gatheringType, title: c.title, hostOrganization: c.hostOrganization, startsAt: toLocalInput(c.startsAt), endsAt: toLocalInput(c.endsAt),
+    timezone: c.timezone, recurrenceOption: c.recurrenceOption, venueName: c.venueName, publicAddress: c.publicAddress, city: c.city ?? "", region: c.region ?? "",
+    postalCode: c.postalCode ?? "", whoIsWelcome: c.whoIsWelcome, registrationType: c.registrationType, registrationUrl: c.registrationUrl ?? "", requestsEnabled: c.requestsEnabled,
+    costType: c.costType, costNote: c.costNote ?? "", arrivalNote: c.arrivalNote ?? "", entranceNote: c.entranceNote ?? "", comingAloneNote: c.comingAloneNote ?? "",
+    welcomeContactRole: c.welcomeContactRole ?? "", dressNote: c.dressNote ?? "", childrenPolicy: c.childrenPolicy ?? "unknown",
+    accessibilityStepFree: c.accessibilityStepFree, accessibilityRestroom: c.accessibilityRestroom, accessibilitySeating: c.accessibilitySeating,
+    foodDietaryNote: c.foodDietaryNote ?? "", languages: c.languages.join(", "), parkingTransitNote: c.parkingTransitNote ?? "", publicContactChannel: c.publicContactChannel ?? "",
+  };
+}
+
+export function toInput(f: CardFormState): CardInput {
+  const iso = (v: string) => { const d = new Date(v); return isNaN(d.getTime()) ? v : d.toISOString(); };
+  return {
+    gatheringType: f.gatheringType, title: f.title.trim(), hostOrganization: f.hostOrganization.trim(), startsAt: iso(f.startsAt), endsAt: f.endsAt ? iso(f.endsAt) : null,
+    timezone: f.timezone, recurrenceOption: f.recurrenceOption, venueName: f.venueName.trim(), publicAddress: f.publicAddress.trim(), city: n(f.city), region: n(f.region),
+    postalCode: n(f.postalCode), whoIsWelcome: f.whoIsWelcome, registrationType: f.registrationType, registrationUrl: n(f.registrationUrl), requestsEnabled: f.requestsEnabled,
+    costType: f.costType, costNote: n(f.costNote), arrivalNote: n(f.arrivalNote), entranceNote: n(f.entranceNote), comingAloneNote: n(f.comingAloneNote),
+    welcomeContactRole: n(f.welcomeContactRole), dressNote: n(f.dressNote), childrenPolicy: f.childrenPolicy === "unknown" ? null : f.childrenPolicy,
+    accessibilityStepFree: f.accessibilityStepFree, accessibilityRestroom: f.accessibilityRestroom, accessibilitySeating: f.accessibilitySeating,
+    foodDietaryNote: n(f.foodDietaryNote), languages: f.languages.split(",").map((s) => s.trim()).filter(Boolean), parkingTransitNote: n(f.parkingTransitNote),
+    publicContactChannel: n(f.publicContactChannel), country: "US", locale: "en",
+  };
+}
+
+export function previewCard(f: CardFormState): WelcomeCard {
+  const i = toInput(f);
+  const now = new Date().toISOString();
+  return {
+    ...i, id: "preview", slug: "preview", country: "US", locale: "en", recurrenceOption: f.recurrenceOption,
+    startsAt: f.startsAt ? i.startsAt : "", whoIsWelcome: i.whoIsWelcome ?? [], registrationType: f.registrationType, requestsEnabled: f.requestsEnabled,
+    costType: f.costType, languages: i.languages ?? [], accessibilityStepFree: f.accessibilityStepFree, accessibilityRestroom: f.accessibilityRestroom,
+    accessibilitySeating: f.accessibilitySeating, status: "draft", isDemo: false, trustStatus: "draft", createdAt: now, updatedAt: now,
+  };
+}
+
+export function isPublishable(f: CardFormState) {
+  return f.gatheringType && f.title.trim().length >= 2 && f.hostOrganization.trim().length >= 2 && f.startsAt && f.venueName.trim().length >= 2 && f.publicAddress.trim().length >= 4;
+}
+
+const TZS = ["America/New_York", "America/Chicago", "America/Denver", "America/Phoenix", "America/Los_Angeles", "America/Anchorage", "Pacific/Honolulu", "America/Puerto_Rico"];
+
+function Group({ title, n: num, children }: { title: string; n: string; children: ReactNode }) {
+  return (
+    <fieldset className="paper-card p-5 sm:p-6">
+      <legend className="sr-only">{title}</legend>
+      <p aria-hidden className="flex items-baseline gap-3 font-display text-xl font-semibold mb-4"><span className="font-mono text-xs text-[hsl(var(--madder))] tracking-widest">{num}</span>{title}</p>
+      <div className="grid gap-4 sm:grid-cols-2">{children}</div>
+    </fieldset>
+  );
+}
+
+export function CardForm({ value, onChange }: { value: CardFormState; onChange: (v: CardFormState) => void }) {
+  const f = t.maker.fields;
+  const set = <K extends keyof CardFormState>(k: K, v: CardFormState[K]) => onChange({ ...value, [k]: v });
+  const txt = (k: keyof CardFormState, label: string, opts: { area?: boolean; full?: boolean; hint?: string; type?: string; required?: boolean } = {}) => (
+    <div className={opts.full || opts.area ? "sm:col-span-2" : ""}>
+      <label className="field-label" htmlFor={`f-${k}`}>{label}{opts.required && <span className="text-[hsl(var(--madder))]" aria-hidden> *</span>}</label>
+      {opts.area ? (
+        <textarea id={`f-${k}`} rows={2} className="field" value={value[k] as string} onChange={(e) => set(k, e.target.value as never)} data-testid={`input-${k}`} />
+      ) : (
+        <input id={`f-${k}`} type={opts.type ?? "text"} className="field" required={opts.required} value={value[k] as string} onChange={(e) => set(k, e.target.value as never)} data-testid={`input-${k}`} />
+      )}
+      {opts.hint && <p className="field-hint">{opts.hint}</p>}
+    </div>
+  );
+  const sel = (k: keyof CardFormState, label: string, options: Record<string, string>) => (
+    <div>
+      <label className="field-label" htmlFor={`f-${k}`}>{label}</label>
+      <select id={`f-${k}`} className="field" value={value[k] as string} onChange={(e) => set(k, e.target.value as never)} data-testid={`select-${k}`}>
+        {Object.entries(options).map(([v, l]) => <option key={v} value={v}>{l}</option>)}
+      </select>
+    </div>
+  );
+  const access = (k: "accessibilityStepFree" | "accessibilityRestroom" | "accessibilitySeating", label: string) => (
+    <label className="flex items-center justify-between gap-3 p-3 rounded border border-[hsl(var(--rule))] cursor-pointer hover:bg-[hsl(var(--paper))] transition-colors">
+      <span className="font-medium">{label}</span>
+      <span className="flex items-center gap-2 text-sm">
+        <span className="text-[hsl(var(--muted-foreground))]">{value[k] === "confirmed" ? t.common.confirmed : t.common.notYetConfirmed}</span>
+        <input type="checkbox" className="h-5 w-5 accent-[hsl(var(--verdigris))]" checked={value[k] === "confirmed"} onChange={(e) => set(k, e.target.checked ? "confirmed" : "not_yet_confirmed")} data-testid={`checkbox-${k}`} />
+      </span>
+    </label>
+  );
+
+  return (
+    <div className="space-y-5">
+      <Group n="01" title={t.maker.sections.basics}>
+        {sel("gatheringType", f.gatheringType, t.types)}
+        {sel("recurrenceOption", f.recurrence, t.recurrence)}
+        {txt("title", f.title, { full: true, hint: f.titleHint, required: true })}
+        {txt("hostOrganization", f.hostOrganization, { full: true, required: true })}
+        {txt("startsAt", f.startsAt, { type: "datetime-local", required: true })}
+        {txt("endsAt", f.endsAt, { type: "datetime-local" })}
+        {sel("timezone", f.timezone, Object.fromEntries(Array.from(new Set([value.timezone, ...TZS])).map((z) => [z, z.replace(/_/g, " ")])))}
+      </Group>
+      <Group n="02" title={t.maker.sections.welcome}>
+        <fieldset className="sm:col-span-2">
+          <legend className="field-label">{f.whoIsWelcome}</legend>
+          <div className="flex flex-wrap gap-2">
+            {Object.entries(t.card.who).map(([k, l]) => {
+              const on = value.whoIsWelcome.includes(k);
+              return (
+                <label key={k} className={`chip cursor-pointer py-1.5 px-3 transition-colors ${on ? "bg-[hsl(var(--ink))] text-[hsl(var(--ivory))] border-transparent" : "border-[hsl(var(--rule))]"}`}>
+                  <input type="checkbox" className="sr-only" checked={on} onChange={() => set("whoIsWelcome", on ? value.whoIsWelcome.filter((x) => x !== k) : [...value.whoIsWelcome, k])} data-testid={`checkbox-who-${k}`} />
+                  {l}
+                </label>
+              );
+            })}
+          </div>
+        </fieldset>
+        {sel("costType", f.costType, t.card.costTypes)}
+        {txt("costNote", f.costNote)}
+        {sel("registrationType", f.registrationType, { none: t.card.regTypes.none, link: t.card.regTypes.link, requests: t.card.regTypes.requests })}
+        {txt("registrationUrl", f.registrationUrl, { type: "url" })}
+        <label className="sm:col-span-2 flex items-center gap-3">
+          <input type="checkbox" className="h-5 w-5 accent-[hsl(var(--madder))]" checked={value.requestsEnabled} onChange={(e) => set("requestsEnabled", e.target.checked)} data-testid="checkbox-requests" />
+          <span>{f.requestsEnabled}</span>
+        </label>
+        {sel("childrenPolicy", f.childrenPolicy, t.maker.childrenOptions)}
+        {txt("languages", f.languages)}
+      </Group>
+      <Group n="03" title={t.maker.sections.arrive}>
+        {txt("arrivalNote", f.arrivalNote, { area: true })}
+        {txt("entranceNote", f.entranceNote, { area: true })}
+        {txt("dressNote", f.dressNote)}
+        {txt("foodDietaryNote", f.foodDietaryNote)}
+        {txt("comingAloneNote", f.comingAloneNote, { area: true })}
+      </Group>
+      <Group n="04" title={t.maker.sections.help}>
+        {txt("welcomeContactRole", f.welcomeContactRole, { full: true, hint: f.welcomeContactHint })}
+        {txt("publicContactChannel", f.publicContactChannel, { full: true })}
+      </Group>
+      <Group n="05" title={t.maker.sections.access}>
+        <div className="sm:col-span-2 grid gap-2">
+          {access("accessibilityStepFree", f.stepFree)}
+          {access("accessibilityRestroom", f.restroom)}
+          {access("accessibilitySeating", f.seating)}
+        </div>
+      </Group>
+      <Group n="06" title={t.maker.sections.logistics}>
+        {txt("venueName", f.venueName, { full: true, required: true })}
+        {txt("publicAddress", f.publicAddress, { full: true, required: true })}
+        {txt("city", f.city)}
+        {txt("region", f.region)}
+        {txt("postalCode", f.postalCode)}
+        {txt("parkingTransitNote", f.parkingTransitNote, { area: true })}
+      </Group>
+      <p className="text-sm text-[hsl(var(--muted-foreground))]">{t.maker.privacyNote}</p>
+    </div>
+  );
+}

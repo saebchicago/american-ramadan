@@ -1,0 +1,104 @@
+import { useEffect, useRef, useState } from "react";
+import { useLocation } from "wouter";
+import { useQueryClient } from "@tanstack/react-query";
+import { Check, Trash2 } from "lucide-react";
+import { useCreateCard, useGetCurrentUser, getListHostCardsQueryKey } from "@workspace/api-client-react";
+import { t } from "@/i18n";
+import { R, DRAFT_KEY, apiErrorMessage } from "../lib";
+import { Shell, Page, PageHead, WelcomeCardView, AuthPanel } from "../components";
+import { CardForm, emptyForm, previewCard, toInput, isPublishable, type CardFormState } from "../card-form";
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from "@/components/ui/dialog";
+
+function loadDraft(): CardFormState {
+  try {
+    const raw = localStorage.getItem(DRAFT_KEY);
+    if (raw) return { ...emptyForm(), ...(JSON.parse(raw) as Partial<CardFormState>) };
+  } catch { /* ignore */ }
+  return emptyForm();
+}
+
+export default function CreatePage() {
+  const [form, setForm] = useState<CardFormState>(loadDraft);
+  const [savedAt, setSavedAt] = useState<Date | null>(null);
+  const [authOpen, setAuthOpen] = useState(false);
+  const [pendingPublish, setPendingPublish] = useState<boolean | null>(null);
+  const timer = useRef<number | undefined>(undefined);
+  const [, navigate] = useLocation();
+  const qc = useQueryClient();
+  const me = useGetCurrentUser();
+  const create = useCreateCard();
+  const signedIn = !!me.data?.user;
+
+  useEffect(() => {
+    window.clearTimeout(timer.current);
+    timer.current = window.setTimeout(() => {
+      localStorage.setItem(DRAFT_KEY, JSON.stringify(form));
+      setSavedAt(new Date());
+    }, 400);
+    return () => window.clearTimeout(timer.current);
+  }, [form]);
+
+  const submit = (publish: boolean) => {
+    if (!signedIn) { setPendingPublish(publish); setAuthOpen(true); return; }
+    create.mutate({ data: { ...toInput(form), publish } }, {
+      onSuccess: (card) => {
+        localStorage.removeItem(DRAFT_KEY);
+        qc.invalidateQueries({ queryKey: getListHostCardsQueryKey() });
+        navigate(publish ? R(`/c/${card.slug}`) : R("/host/dashboard"));
+      },
+    });
+  };
+  const canPublish = !!isPublishable(form);
+
+  return (
+    <Shell>
+      <Page>
+        <PageHead kicker={t.maker.kicker} title={t.maker.title} lede={t.maker.lede} />
+        <div className="grid lg:grid-cols-[1fr_1fr] gap-8 items-start">
+          <div>
+            <div className="flex items-center justify-between mb-4 text-sm">
+              <p role="status" className="flex items-center gap-1.5 text-[hsl(var(--verdigris))]" data-testid="status-draft">
+                {savedAt && <><Check size={15} aria-hidden />{t.maker.draftSaved}</>}
+              </p>
+              <button className="btn btn-ghost btn-sm" onClick={() => { localStorage.removeItem(DRAFT_KEY); setForm(emptyForm()); }} data-testid="button-clear-draft"><Trash2 size={14} aria-hidden />{t.maker.clearDraft}</button>
+            </div>
+            <CardForm value={form} onChange={setForm} />
+            <div className="sticky bottom-0 mt-6 -mx-4 px-4 py-4 bg-[hsl(var(--paper))]/95 backdrop-blur border-t border-[hsl(var(--rule))] sm:static sm:mx-0 sm:px-0 sm:bg-transparent sm:border-0">
+              {!canPublish && <p className="text-sm text-[hsl(var(--muted-foreground))] mb-3">{t.maker.required}</p>}
+              {create.isError && <p role="alert" className="text-sm text-[hsl(var(--destructive))] mb-3">{apiErrorMessage(create.error, t.maker.errorPublish)}</p>}
+              <div className="flex flex-col sm:flex-row gap-3">
+                <button className="btn btn-primary flex-1" disabled={!canPublish || create.isPending} onClick={() => submit(true)} data-testid="button-publish">
+                  {create.isPending ? t.common.loading : signedIn ? t.maker.publish : t.maker.signInToPublish}
+                </button>
+                {signedIn && <button className="btn btn-outline" disabled={!canPublish || create.isPending} onClick={() => submit(false)} data-testid="button-save-draft">{t.maker.saveDraftServer}</button>}
+              </div>
+            </div>
+          </div>
+          <aside className="lg:sticky lg:top-24" aria-label={t.maker.preview}>
+            <p className="kicker mb-3">{t.maker.preview}</p>
+            <div className="lg:max-h-[calc(100dvh-8rem)] lg:overflow-auto rounded">
+              <WelcomeCardView card={previewCard(form)} />
+            </div>
+          </aside>
+        </div>
+      </Page>
+      <Dialog open={authOpen} onOpenChange={setAuthOpen}>
+        <DialogContent className="bg-[hsl(var(--ivory))] max-w-md">
+          <DialogHeader>
+            <DialogTitle className="font-display text-2xl">{t.maker.signInToPublish}</DialogTitle>
+            <DialogDescription>{t.maker.signInBody}</DialogDescription>
+          </DialogHeader>
+          <AuthPanel onDone={() => {
+            setAuthOpen(false);
+            const p = pendingPublish;
+            setTimeout(() => {
+              if (p !== null) create.mutate({ data: { ...toInput(form), publish: p } }, {
+                onSuccess: (card) => { localStorage.removeItem(DRAFT_KEY); navigate(p ? R(`/c/${card.slug}`) : R("/host/dashboard")); },
+              });
+            }, 50);
+          }} />
+        </DialogContent>
+      </Dialog>
+    </Shell>
+  );
+}

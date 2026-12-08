@@ -1,0 +1,178 @@
+import { useEffect, useRef, useState, type FormEvent } from "react";
+import { Link, useParams } from "wouter";
+import { CalendarPlus, Download, ExternalLink, Printer, QrCode, Bookmark, BookmarkCheck, Send, UserPlus } from "lucide-react";
+import {
+  useGetCard, getGetCardQueryKey, useRecordCardEvent, useCreateInvite, useCreatePlaceRequest, useListGuides, getListGuidesQueryKey,
+  useGetIftarTime, getGetIftarTimeQueryKey, useListNearbyCauses, getListNearbyCausesQueryKey, type WelcomeCard,
+} from "@workspace/api-client-react";
+import { t } from "@/i18n";
+import { R, useJsonLd, usePlan, newIdempotencyKey, apiErrorMessage } from "../lib";
+import { Shell, Page, WelcomeCardView, ErrorState, CardSkeleton, EmptyState, CopyField, Kicker } from "../components";
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from "@/components/ui/dialog";
+
+function RequestDialog({ card, open, onOpenChange }: { card: WelcomeCard; open: boolean; onOpenChange: (o: boolean) => void }) {
+  const [name, setName] = useState("");
+  const [contact, setContact] = useState("");
+  const [size, setSize] = useState("1");
+  const [note, setNote] = useState("");
+  const [ack, setAck] = useState(false);
+  const key = useRef(newIdempotencyKey());
+  const req = useCreatePlaceRequest();
+  const plan = usePlan();
+  const submit = (e: FormEvent) => {
+    e.preventDefault();
+    req.mutate({ id: card.id, data: { idempotencyKey: key.current, guestName: name.trim(), contactValue: contact.trim(), partySize: Math.min(10, Math.max(1, Number(size) || 1)), note: note.trim() || null, purposeAcknowledged: ack } }, {
+      onSuccess: (r) => plan.upsert(card, { request: { receiptToken: r.receiptToken, cardId: r.cardId, status: r.status, submittedAt: r.createdAt } }),
+    });
+  };
+  return (
+    <Dialog open={open} onOpenChange={onOpenChange}>
+      <DialogContent className="bg-[hsl(var(--ivory))] max-w-md">
+        <DialogHeader>
+          <DialogTitle className="font-display text-2xl">{t.card.requestPlace}</DialogTitle>
+          <DialogDescription>{t.card.requestBody}</DialogDescription>
+        </DialogHeader>
+        {req.isSuccess ? (
+          <div role="status" className="space-y-4">
+            <p className="font-medium text-[hsl(var(--verdigris))]">{t.card.requestSent}</p>
+            <Link href={R("/plan")} className="btn btn-ink w-full" data-testid="link-go-plan">{t.nav.plan}</Link>
+          </div>
+        ) : (
+          <form onSubmit={submit} className="space-y-4">
+            <div><label className="field-label" htmlFor="rq-name">{t.card.guestName}</label><input id="rq-name" className="field" required maxLength={80} value={name} onChange={(e) => setName(e.target.value)} data-testid="input-guest-name" /></div>
+            <div><label className="field-label" htmlFor="rq-contact">{t.card.contact}</label><input id="rq-contact" className="field" required minLength={3} maxLength={120} value={contact} onChange={(e) => setContact(e.target.value)} data-testid="input-guest-contact" /></div>
+            <div><label className="field-label" htmlFor="rq-size">{t.card.partySize}</label><input id="rq-size" type="number" min={1} max={10} className="field" value={size} onChange={(e) => setSize(e.target.value)} data-testid="input-party-size" /></div>
+            <div><label className="field-label" htmlFor="rq-note">{t.card.note}</label><textarea id="rq-note" className="field" maxLength={280} rows={2} value={note} onChange={(e) => setNote(e.target.value)} data-testid="input-request-note" /></div>
+            <label className="flex gap-3 items-start text-sm"><input type="checkbox" className="h-5 w-5 mt-0.5 accent-[hsl(var(--madder))]" required checked={ack} onChange={(e) => setAck(e.target.checked)} data-testid="checkbox-purpose" />{t.card.purpose}</label>
+            {req.isError && <p role="alert" className="text-sm text-[hsl(var(--destructive))]">{apiErrorMessage(req.error, t.common.errorTitle)}</p>}
+            <button className="btn btn-primary w-full" disabled={!ack || req.isPending} data-testid="button-submit-request">{req.isPending ? t.common.loading : t.card.submitRequest}</button>
+          </form>
+        )}
+      </DialogContent>
+    </Dialog>
+  );
+}
+
+function BringSomeone({ card, onCreated }: { card: WelcomeCard; onCreated: () => void }) {
+  const [name, setName] = useState("");
+  const [note, setNote] = useState("");
+  const [guide, setGuide] = useState("");
+  const guides = useListGuides({ query: { queryKey: getListGuidesQueryKey() } });
+  const approved = (guides.data ?? []).filter((g) => g.status === "approved");
+  const invite = useCreateInvite();
+  return (
+    <section className="paper-card p-5 sm:p-6" aria-labelledby="bring">
+      <h2 id="bring" className="font-display text-2xl font-semibold flex items-center gap-2"><UserPlus size={20} className="text-[hsl(var(--madder))]" aria-hidden />{t.card.bringTitle}</h2>
+      <p className="text-sm text-[hsl(var(--muted-foreground))] mt-1">{t.card.bringBody}</p>
+      <form className="mt-4 space-y-3" onSubmit={(e) => { e.preventDefault(); invite.mutate({ id: card.id, data: { senderFirstName: name.trim(), note: note.trim() || null, guideSlug: guide || null } }, { onSuccess: onCreated }); }}>
+        <div><label className="field-label" htmlFor="inv-name">{t.card.senderName}</label><input id="inv-name" className="field" required maxLength={60} value={name} onChange={(e) => setName(e.target.value)} data-testid="input-sender-name" /></div>
+        <div><label className="field-label" htmlFor="inv-note">{t.card.inviteNote}</label><textarea id="inv-note" rows={2} maxLength={280} className="field" value={note} onChange={(e) => setNote(e.target.value)} data-testid="input-invite-note" /></div>
+        <div><label className="field-label" htmlFor="inv-guide">{t.card.guide}</label>
+          <select id="inv-guide" className="field" value={guide} onChange={(e) => setGuide(e.target.value)} data-testid="select-invite-guide">
+            <option value="">{t.card.guideAuto}</option>
+            {approved.map((g) => <option key={g.slug} value={g.slug}>{g.title}</option>)}
+          </select></div>
+        {invite.isError && <p role="alert" className="text-sm text-[hsl(var(--destructive))]">{t.common.errorTitle}</p>}
+        <button className="btn btn-ink w-full" disabled={invite.isPending} data-testid="button-make-invite"><Send size={16} aria-hidden />{invite.isPending ? t.common.loading : t.card.makeInvite}</button>
+      </form>
+      {invite.data && <div className="mt-4 reveal"><CopyField label={t.card.inviteReady} value={`${window.location.origin}${invite.data.sharePath.startsWith("/") ? "" : "/"}${invite.data.sharePath}`} testId="invite-link" /></div>}
+    </section>
+  );
+}
+
+function Causes({ card }: { card: WelcomeCard }) {
+  const params = { lat: card.lat ?? undefined, lon: card.lon ?? undefined, city: card.city ?? undefined };
+  const { data } = useListNearbyCauses(params, { query: { queryKey: getListNearbyCausesQueryKey(params) } });
+  if (!data?.configured || data.causes.length === 0) return null;
+  return (
+    <section className="mt-12" aria-labelledby="causes">
+      <Kicker>{t.card.causesTitle}</Kicker>
+      <p className="text-sm text-[hsl(var(--muted-foreground))] mt-2">{t.card.causesBody}</p>
+      <ul className="mt-4 grid sm:grid-cols-2 gap-3">
+        {data.causes.map((c) => (
+          <li key={c.id} className="paper-card p-4"><a href={c.url} target="_blank" rel="noopener" className="font-semibold link-u inline-flex gap-1 items-center" data-testid={`link-cause-${c.id}`}>{c.title}<ExternalLink size={13} aria-hidden /></a>
+            {c.summary && <p className="text-sm mt-1 text-[hsl(var(--muted-foreground))]">{c.summary}</p>}{c.location && <p className="kicker mt-2">{c.location}</p>}</li>
+        ))}
+      </ul>
+      <p className="text-xs mt-3 text-[hsl(var(--muted-foreground))]">{data.attribution}</p>
+    </section>
+  );
+}
+
+export default function CardPage() {
+  const { slug } = useParams<{ slug: string }>();
+  const q = useGetCard(slug, { query: { enabled: !!slug, queryKey: getGetCardQueryKey(slug) } });
+  const card = q.data;
+  useJsonLd(card);
+  const ev = useRecordCardEvent();
+  const evRef = useRef(ev.mutate);
+  evRef.current = ev.mutate;
+  const viewed = useRef<string | null>(null);
+  useEffect(() => {
+    if (card && viewed.current !== card.id) { viewed.current = card.id; evRef.current({ id: card.id, data: { eventType: "view" } }); }
+  }, [card]);
+  const plan = usePlan();
+  const [reqOpen, setReqOpen] = useState(false);
+  const needIftar = !!card && !card.iftarTime && card.lat != null && card.lon != null;
+  const iftarParams = { lat: card?.lat ?? 0, lon: card?.lon ?? 0, date: card?.startsAt?.slice(0, 10) };
+  const iftar = useGetIftarTime(iftarParams, { query: { enabled: needIftar, queryKey: getGetIftarTimeQueryKey(iftarParams) } });
+
+  if (q.isLoading) return <Shell><Page><CardSkeleton /></Page></Shell>;
+  if (q.isError && (q.error as { status?: number })?.status !== 404) return <Shell><Page><ErrorState onRetry={() => q.refetch()} /></Page></Shell>;
+  if (!card) return <Shell><Page><EmptyState title={t.card.notFound} body={t.common.notFoundBody}><Link href={R("/find")} className="btn btn-primary">{t.nav.find}</Link></EmptyState></Page></Shell>;
+
+  const full = { ...card, iftarTime: card.iftarTime ?? iftar.data ?? null };
+  const saved = plan.get(card.slug)?.savedAt;
+  const record = (eventType: "share" | "calendar_add" | "invite_created") => evRef.current({ id: card.id, data: { eventType } });
+  const link = window.location.href;
+
+  return (
+    <Shell>
+      <Page>
+        <div className="grid lg:grid-cols-[1.55fr_1fr] gap-8 items-start">
+          <div className="reveal"><WelcomeCardView card={full} /><Causes card={card} /></div>
+          <div className="space-y-5 lg:sticky lg:top-24 reveal reveal-2">
+            <section className="paper-card p-5 sm:p-6" aria-labelledby="next">
+              <h2 id="next" className="font-display text-2xl font-semibold">{t.card.nextSteps}</h2>
+              <div className="mt-4 grid gap-2.5">
+                <button className={`btn ${saved ? "btn-outline" : "btn-primary"} w-full`} aria-pressed={!!saved} data-testid="button-save-plan"
+                  onClick={() => (saved ? plan.unsave(card.slug) : plan.upsert(card, { savedAt: new Date().toISOString() }))}>
+                  {saved ? <BookmarkCheck size={17} aria-hidden /> : <Bookmark size={17} aria-hidden />}{saved ? t.card.savedToPlan : t.card.saveToPlan}
+                </button>
+                {card.registrationUrl && (
+                  <a href={card.registrationUrl} target="_blank" rel="noopener" className="btn btn-outline w-full" data-testid="link-registration"
+                    onClick={() => plan.upsert(card, { linkOpenedAt: new Date().toISOString() })}>{t.card.openRegistration}<ExternalLink size={15} aria-hidden /></a>
+                )}
+                {card.requestsEnabled && <button className="btn btn-ink w-full" onClick={() => setReqOpen(true)} data-testid="button-request-place">{t.card.requestPlace}</button>}
+                <a href={`/api/cards/${card.slug}/ics`} className="btn btn-outline w-full" onClick={() => record("calendar_add")} data-testid="link-ics"><CalendarPlus size={17} aria-hidden />{t.card.addToCalendar}</a>
+              </div>
+              <div className="grid grid-cols-2 gap-2.5 mt-2.5">
+                <Link href={R(`/c/${card.slug}/flyer`)} className="btn btn-ghost btn-sm border border-[hsl(var(--rule))]" data-testid="link-flyer"><Printer size={15} aria-hidden />{t.card.flyer}</Link>
+                <Link href={R(`/c/${card.slug}/door-sign`)} className="btn btn-ghost btn-sm border border-[hsl(var(--rule))]" data-testid="link-door-sign"><QrCode size={15} aria-hidden />{t.card.doorSign}</Link>
+              </div>
+              <div className="mt-4" onCopy={() => record("share")}><CopyField label={t.card.copyLink} value={link} testId="card-link" /></div>
+            </section>
+
+            <section className="paper-card p-5 sm:p-6" aria-labelledby="share">
+              <h2 id="share" className="font-display text-2xl font-semibold">{t.card.shareImage}</h2>
+              <p className="text-sm text-[hsl(var(--muted-foreground))] mt-1">{t.card.shareImageBody}</p>
+              <div className="mt-4 grid grid-cols-[0.8fr_1fr] gap-3 items-start">
+                {[{ f: "social", l: t.card.portrait, a: "aspect-[4/5]" }, { f: "og", l: t.card.landscape, a: "aspect-[1200/630]" }].map((x) => (
+                  <figure key={x.f}>
+                    <a href={`/api/cards/${card.slug}/image?format=${x.f}`} download target="_blank" rel="noopener" onClick={() => record("share")} className={`block ${x.a} rounded overflow-hidden border border-[hsl(var(--rule))] bg-[hsl(var(--muted))] hover:opacity-90 transition-opacity`} data-testid={`link-image-${x.f}`}>
+                      <img src={`/api/cards/${card.slug}/image?format=${x.f}`} alt={`${t.card.shareImage}: ${x.l}`} loading="lazy" className="w-full h-full object-cover" />
+                    </a>
+                    <figcaption className="text-xs mt-1.5 flex items-center gap-1"><Download size={12} aria-hidden />{x.l}</figcaption>
+                  </figure>
+                ))}
+              </div>
+            </section>
+
+            <BringSomeone card={card} onCreated={() => record("invite_created")} />
+          </div>
+        </div>
+      </Page>
+      {card.requestsEnabled && <RequestDialog card={card} open={reqOpen} onOpenChange={setReqOpen} />}
+    </Shell>
+  );
+}

@@ -1,0 +1,168 @@
+import { useMemo, useState, type FormEvent } from "react";
+import { Link } from "wouter";
+import { LocateFixed, Search, MapPin, Share2, SlidersHorizontal } from "lucide-react";
+import {
+  useListCards, getListCardsQueryKey, useListOsmPlaces, getListOsmPlacesQueryKey, useGeocodeLocation, getGeocodeLocationQueryKey,
+  type ListCardsParams, type WelcomeCard,
+} from "@workspace/api-client-react";
+import { t } from "@/i18n";
+import { R, fmtShortDate, fmtTime, typeLabel } from "../lib";
+import { Shell, Page, PageHead, TrustBadge, SampleBadge, TrustLegend, ErrorState, EmptyState, CardSkeleton, Bone } from "../components";
+
+type Loc = { zip?: string; city?: string; near?: string } | null;
+const LANGS = ["English", "Arabic", "Spanish", "Urdu", "Somali", "Bengali", "French"];
+
+function ResultCard({ c }: { c: WelcomeCard }) {
+  return (
+    <li>
+      <Link href={R(`/c/${c.slug}`)} className="paper-card block p-5 transition-transform hover:-translate-y-0.5 group" data-testid={`card-result-${c.slug}`}>
+        <div className="flex flex-wrap items-center gap-2">
+          {c.isDemo && <SampleBadge />}
+          <TrustBadge status={c.trustStatus} confirmedAt={c.confirmedAt} />
+          {c.distanceMiles != null && <span className="ml-auto font-mono text-xs" data-testid={`text-distance-${c.slug}`}>{c.distanceMiles.toFixed(1)} {t.common.miles} {t.find.away}</span>}
+        </div>
+        <p className="kicker mt-3">{typeLabel(c.gatheringType)}</p>
+        <h3 className="font-display text-2xl font-semibold mt-1 group-hover:text-[hsl(var(--madder))] transition-colors">{c.title}</h3>
+        <p className="text-sm text-[hsl(var(--muted-foreground))]">{c.hostOrganization}</p>
+        <div className="mt-3 grid sm:grid-cols-2 gap-1 text-sm">
+          <p><span className="font-semibold">{fmtShortDate(c.startsAt, c.timezone)}</span> {fmtTime(c.startsAt, c.timezone)}</p>
+          <p className="flex gap-1"><MapPin size={14} className="mt-0.5 shrink-0" aria-hidden />{c.venueName}{c.city ? `, ${c.city}` : ""}</p>
+        </div>
+        {c.iftarTime && <p className="mt-3 text-sm bg-[hsl(var(--saffron-wash))] rounded px-3 py-2"><span className="font-semibold">{t.ramadan.iftarTitle} {c.iftarTime.maghribTime}.</span> {t.ramadan.iftarLabel}</p>}
+      </Link>
+    </li>
+  );
+}
+
+function OsmSection({ loc }: { loc: Loc }) {
+  const params = loc ?? {};
+  const q = useListOsmPlaces(params, { query: { enabled: !!loc, queryKey: getListOsmPlacesQueryKey(params) } });
+  const shareMaker = `${window.location.origin}${R("/create")}`;
+  return (
+    <section className="mt-14" aria-labelledby="osm">
+      <h2 id="osm" className="font-display text-3xl font-semibold">{t.find.osmTitle}</h2>
+      <p className="text-sm mt-1 text-[hsl(var(--muted-foreground))]">{t.trust.osmLabel}</p>
+      <div className="rule-double mt-4" />
+      {!loc ? <p className="py-6 text-[hsl(var(--muted-foreground))]">{t.find.osmPrompt}</p> : q.isLoading ? <div className="py-4 space-y-3"><Bone className="h-12" /><Bone className="h-12" /></div> : q.isError ? <div className="mt-4"><ErrorState onRetry={() => q.refetch()} /></div> : !q.data?.places.length ? <p className="py-6 text-[hsl(var(--muted-foreground))]">{t.find.osmEmpty}</p> : (
+        <>
+          <ul>
+            {q.data.places.map((p) => (
+              <li key={p.osmId} className="py-4 border-b border-[hsl(var(--rule))] grid sm:grid-cols-[1fr_auto] gap-2 items-center" data-testid={`item-osm-${p.osmId}`}>
+                <div>
+                  <p className="font-semibold">{p.name}</p>
+                  <p className="text-sm text-[hsl(var(--muted-foreground))]">{[p.address, p.city, p.region].filter(Boolean).join(", ")}{p.distanceMiles != null ? ` · ${p.distanceMiles.toFixed(1)} ${t.common.miles}` : ""}</p>
+                  <p className="mt-1"><TrustBadge status={p.trustStatus} /></p>
+                  <p className="text-xs mt-1 text-[hsl(var(--muted-foreground))]">{t.trust.osmLabel}</p>
+                </div>
+                <a className="btn btn-outline btn-sm" data-testid={`link-osm-share-${p.osmId}`}
+                  href={`mailto:?subject=${encodeURIComponent("A Welcome Card for " + p.name)}&body=${encodeURIComponent(shareMaker)}`}
+                  onClick={(e) => { if (navigator.share) { e.preventDefault(); navigator.share({ title: t.maker.kicker, url: shareMaker }).catch(() => undefined); } }}>
+                  <Share2 size={14} aria-hidden />{t.trust.osmShare}
+                </a>
+              </li>
+            ))}
+          </ul>
+          <p className="text-xs mt-3 text-[hsl(var(--muted-foreground))]">{q.data.attribution}</p>
+        </>
+      )}
+    </section>
+  );
+}
+
+export default function FindPage() {
+  const [text, setText] = useState("");
+  const [loc, setLoc] = useState<Loc>(null);
+  const [geoState, setGeoState] = useState<"idle" | "locating" | "denied">("idle");
+  const [f, setF] = useState({ from: "", to: "", type: "", newcomers: false, all_faiths: false, free: false, no_registration: false, step_free: false, language: "" });
+  const [showFilters, setShowFilters] = useState(false);
+
+  const params = useMemo<ListCardsParams>(() => {
+    const p: ListCardsParams = { include_sample: true, ...(loc ?? {}) };
+    if (f.from) p.from = f.from;
+    if (f.to) p.to = f.to;
+    if (f.type) p.type = f.type;
+    if (f.language) p.language = f.language;
+    (["newcomers", "all_faiths", "free", "no_registration", "step_free"] as const).forEach((k) => { if (f[k]) p[k] = true; });
+    return p;
+  }, [loc, f]);
+  const q = useListCards(params, { query: { queryKey: getListCardsQueryKey(params) } });
+  const geoParams = { zip: loc?.zip };
+  const geo = useGeocodeLocation(geoParams, { query: { enabled: !!loc?.zip, queryKey: getGeocodeLocationQueryKey(geoParams) } });
+  const center = q.data?.searchCenter?.label ?? geo.data?.label;
+
+  const submit = (e: FormEvent) => {
+    e.preventDefault();
+    const v = text.trim();
+    if (!v) return setLoc(null);
+    setLoc(/^\d{5}$/.test(v) ? { zip: v } : { city: v });
+  };
+  const locate = () => {
+    if (!navigator.geolocation) return setGeoState("denied");
+    setGeoState("locating");
+    navigator.geolocation.getCurrentPosition(
+      (pos) => { setGeoState("idle"); setText(""); setLoc({ near: `${pos.coords.latitude.toFixed(4)},${pos.coords.longitude.toFixed(4)}` }); },
+      () => setGeoState("denied"),
+      { timeout: 10000 },
+    );
+  };
+  const toggles: [keyof typeof f, string][] = [["newcomers", t.find.newcomers], ["all_faiths", t.find.allFaiths], ["free", t.find.free], ["no_registration", t.find.noRegistration], ["step_free", t.find.stepFree]];
+  const activeCount = Object.values(f).filter(Boolean).length;
+
+  return (
+    <Shell>
+      <Page>
+        <PageHead kicker={t.find.kicker} title={t.find.title} lede={t.find.lede} />
+        <form onSubmit={submit} className="flex flex-col sm:flex-row gap-2" role="search">
+          <label htmlFor="q" className="sr-only">{t.find.searchLabel}</label>
+          <div className="relative flex-1">
+            <Search size={18} className="absolute left-3 top-1/2 -translate-y-1/2 text-[hsl(var(--muted-foreground))]" aria-hidden />
+            <input id="q" className="field pl-10 h-12" placeholder={t.find.searchPlaceholder} value={text} onChange={(e) => setText(e.target.value)} data-testid="input-search" />
+          </div>
+          <button className="btn btn-primary h-12" data-testid="button-search">{t.find.search}</button>
+          <button type="button" className="btn btn-outline h-12" onClick={locate} disabled={geoState === "locating"} data-testid="button-use-location">
+            <LocateFixed size={17} aria-hidden />{geoState === "locating" ? t.find.locating : t.find.useLocation}
+          </button>
+        </form>
+        {geoState === "denied" && <p role="alert" className="text-sm mt-2 text-[hsl(var(--destructive))]">{t.find.locationDenied}</p>}
+
+        <div className="mt-4">
+          <button className="btn btn-ghost btn-sm" aria-expanded={showFilters} aria-controls="filters" onClick={() => setShowFilters((s) => !s)} data-testid="button-toggle-filters">
+            <SlidersHorizontal size={15} aria-hidden />{t.find.filters}{activeCount ? ` (${activeCount})` : ""}
+          </button>
+          {activeCount > 0 && <button className="btn btn-ghost btn-sm" onClick={() => setF({ from: "", to: "", type: "", newcomers: false, all_faiths: false, free: false, no_registration: false, step_free: false, language: "" })} data-testid="button-clear-filters">{t.find.clear}</button>}
+        </div>
+        {showFilters && (
+          <div id="filters" className="paper-card p-5 mt-2 grid gap-4 sm:grid-cols-2 lg:grid-cols-4 reveal">
+            <div><label className="field-label" htmlFor="from">{t.find.from}</label><input id="from" type="date" className="field" value={f.from} onChange={(e) => setF({ ...f, from: e.target.value })} data-testid="input-from" /></div>
+            <div><label className="field-label" htmlFor="to">{t.find.to}</label><input id="to" type="date" className="field" value={f.to} onChange={(e) => setF({ ...f, to: e.target.value })} data-testid="input-to" /></div>
+            <div><label className="field-label" htmlFor="type">{t.find.type}</label>
+              <select id="type" className="field" value={f.type} onChange={(e) => setF({ ...f, type: e.target.value })} data-testid="select-type"><option value="">{t.find.anyType}</option>{Object.entries(t.types).map(([k, l]) => <option key={k} value={k}>{l}</option>)}</select></div>
+            <div><label className="field-label" htmlFor="lang">{t.find.language}</label>
+              <select id="lang" className="field" value={f.language} onChange={(e) => setF({ ...f, language: e.target.value })} data-testid="select-language"><option value="">{t.find.anyLanguage}</option>{LANGS.map((l) => <option key={l} value={l}>{l}</option>)}</select></div>
+            <fieldset className="sm:col-span-2 lg:col-span-4 flex flex-wrap gap-2">
+              <legend className="sr-only">{t.find.filters}</legend>
+              {toggles.map(([k, l]) => (
+                <label key={k} className={`chip cursor-pointer py-1.5 px-3 transition-colors ${f[k] ? "bg-[hsl(var(--ink))] text-[hsl(var(--ivory))] border-transparent" : "border-[hsl(var(--rule))]"}`}>
+                  <input type="checkbox" className="sr-only" checked={!!f[k]} onChange={(e) => setF({ ...f, [k]: e.target.checked })} data-testid={`checkbox-filter-${k}`} />{l}
+                </label>
+              ))}
+            </fieldset>
+          </div>
+        )}
+
+        <TrustLegend className="mt-6" />
+        <div className="mt-6" aria-live="polite">
+          {q.isLoading ? <div className="grid md:grid-cols-2 gap-4"><CardSkeleton /><CardSkeleton /><CardSkeleton /></div> : q.isError ? <ErrorState onRetry={() => q.refetch()} /> : (
+            <>
+              <p className="kicker mb-4" data-testid="text-result-count">{t.find.results(q.data?.total ?? 0)}{center ? ` ${t.find.near} ${center}` : ""}</p>
+              {!q.data?.cards.length ? (
+                <EmptyState title={t.find.emptyTitle} body={t.find.emptyBody}><Link href={R("/create")} className="btn btn-primary">{t.home.ctaCreate}</Link></EmptyState>
+              ) : <ul className="grid md:grid-cols-2 gap-4">{q.data.cards.map((c) => <ResultCard key={c.id} c={c} />)}</ul>}
+            </>
+          )}
+        </div>
+        <OsmSection loc={loc} />
+      </Page>
+    </Shell>
+  );
+}
