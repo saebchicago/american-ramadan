@@ -47,7 +47,7 @@ async function run() {
     // 2. Sign in with demo host credentials and publish
     await page.click('[data-testid="button-publish"]');
     await page.waitForSelector('[data-testid="input-email"]');
-    await page.fill('[data-testid="input-email"]', "host@cedarbridge-demo.example");
+    await page.fill('[data-testid="input-email"]', "judge@ramadanmap-demo.example");
     await page.fill('[data-testid="input-password"]', "BuildGood2027!");
     await page.click('[data-testid="button-submit-auth"]');
     await page.waitForSelector('[data-testid="text-card-title"]');

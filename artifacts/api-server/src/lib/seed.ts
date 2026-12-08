@@ -1,4 +1,4 @@
-import { eq } from "drizzle-orm";
+import { eq, inArray } from "drizzle-orm";
 import {
   db,
   hostsTable,
@@ -8,10 +8,11 @@ import {
   translationPacksTable,
 } from "@workspace/db";
 import { hashPassword } from "./auth";
-import { getCachedIftarTime } from "./iftar";
 import { logger } from "./logger";
+import { geocodeAddressWithCensus, lookupCityCentroid, lookupZipCentroid } from "./geocode";
+import { PREVIOUS_RAMADAN_2026, PUBLIC_RECORDS_HOST_SLUG, RETIRED_SAMPLE_SLUGS } from "./public-records";
 
-export const DEMO_HOST_EMAIL = "host@cedarbridge-demo.example";
+export const DEMO_HOST_EMAIL = "judge@ramadanmap-demo.example";
 export const DEMO_HOST_PASSWORD = "BuildGood2027!";
 
 /**
@@ -43,28 +44,9 @@ function zonedLocalTimeToUtc(
   return new Date(exactUtcMs);
 }
 
-async function computeStartFromMaghrib(opts: {
-  lat: number;
-  lon: number;
-  dateLocal: string;
-  timezone: string;
-  minutesBeforeMaghrib: number;
-  fallbackMaghribHHMM: string;
-}): Promise<{ startsAt: Date; endsAt: Date; maghribHHMM: string }> {
-  const iftar = await getCachedIftarTime(opts.lat, opts.lon, opts.dateLocal, 2);
-  const maghribHHMM = iftar?.maghribTime ?? opts.fallbackMaghribHHMM;
-  const startsAt = zonedLocalTimeToUtc(
-    opts.dateLocal,
-    maghribHHMM,
-    opts.timezone,
-    opts.minutesBeforeMaghrib,
-  );
-  const endsAt = new Date(startsAt.getTime() + 150 * 60_000);
-  return { startsAt, endsAt, maghribHHMM };
-}
-
 export async function runSeed(): Promise<void> {
-  // 1. Seed one fictional host account (obviously fictional name, is_demo=true)
+  // 1. Seed one demo host account for judges (is_demo=true). It publishes no gatherings;
+  //    cards made with it are labeled Sample and reset on every server start.
   let [demoHost] = await db
     .select()
     .from(hostsTable)
@@ -75,17 +57,22 @@ export async function runSeed(): Promise<void> {
     [demoHost] = await db
       .insert(hostsTable)
       .values({
-        name: "Cedar Bridge Community Center (Sample)",
+        name: "Ramadan Map demo host",
         slug: "cedar-bridge-community-center-sample",
         organizationType: "community_center",
-        websiteUrl: "https://example.org/cedar-bridge-sample",
-        publicContactChannel: "welcome@cedarbridge-demo.example",
         country: "US",
-        region: "IL",
         locale: "en-US",
         timezone: "America/Chicago",
         isDemo: true,
       })
+      .returning();
+  }
+
+  if (demoHost.name !== "Ramadan Map demo host") {
+    [demoHost] = await db
+      .update(hostsTable)
+      .set({ name: "Ramadan Map demo host", websiteUrl: null, publicContactChannel: null, region: null })
+      .where(eq(hostsTable.id, demoHost.id))
       .returning();
   }
 
@@ -142,167 +129,62 @@ export async function runSeed(): Promise<void> {
   // On every server start, reset the demo host's cards to the seed so edits by visitors do not persist
   await db.delete(cardsTable).where(eq(cardsTable.hostId, demoHost.id));
 
-  // 2. Seed three fictional sample cards in three different states (IL, TX, CA)
-  //    with start times aligned to calculated Aladhan Maghrib (method 2) for each location and date.
-  const now = new Date();
-  const [ilTime, txTime, caTime] = await Promise.all([
-    computeStartFromMaghrib({
-      lat: 41.8832,
-      lon: -87.6324,
-      dateLocal: "2027-02-12",
-      timezone: "America/Chicago",
-      minutesBeforeMaghrib: 20,
-      fallbackMaghribHHMM: "17:20",
-    }),
-    computeStartFromMaghrib({
-      lat: 29.7604,
-      lon: -95.3698,
-      dateLocal: "2027-02-19",
-      timezone: "America/Chicago",
-      minutesBeforeMaghrib: 30,
-      fallbackMaghribHHMM: "18:10",
-    }),
-    computeStartFromMaghrib({
-      lat: 37.3382,
-      lon: -121.8863,
-      dateLocal: "2027-02-19",
-      timezone: "America/Los_Angeles",
-      minutesBeforeMaghrib: 15,
-      fallbackMaghribHHMM: "17:50",
-    }),
-  ]);
+  // 2. Retire the old fictional sample cards and seed real Ramadan 2026 programs from
+  //    organizers' public announcements. Each card is labeled Previous Ramadan, links to its
+  //    source, and fills only fields the source states. Everything else stays blank so the
+  //    card shows "Not yet confirmed". Location comes from the US Census geocoder, falling
+  //    back to the ZIP or city centroid.
+  await db.delete(cardsTable).where(inArray(cardsTable.slug, RETIRED_SAMPLE_SLUGS));
 
-  const sampleCards = [
-    {
-      slug: "sample-cedar-bridge-open-neighbor-iftar",
-      gatheringType: "open_iftar",
-      title: "Cedar Bridge Open Neighbor Iftar",
-      hostOrganization: "Cedar Bridge Community Center",
-      startsAt: ilTime.startsAt,
-      endsAt: ilTime.endsAt,
-      timezone: "America/Chicago",
-      recurrenceOption: "weekly",
-      venueName: "Cedar Bridge Hall",
-      publicAddress: "100 Sample Civic Plaza, Chicago, IL 60602",
-      city: "Chicago",
-      region: "IL",
-      postalCode: "60602",
-      country: "US",
-      locale: "en-US",
-      lat: 41.8832,
-      lon: -87.6324,
-      whoIsWelcome: ["everyone", "newcomers", "families"],
-      registrationType: "request_a_place",
-      registrationUrl: null,
-      requestsEnabled: true,
-      costType: "free",
-      costNote: "Nothing to bring.",
-      arrivalNote: "Arrive 20 minutes before sunset so you can settle in before dates and water are served.",
-      entranceNote: "Enter through the East Courtyard doors; volunteers in green lanyards stand just inside.",
-      comingAloneNote: "Many guests come on their own. Ask at the welcome table for a seat at the host table.",
-      welcomeContactRole: "A volunteer at the first-timer welcome desk",
-      dressNote: "Casual modest attire is comfortable. Headscarves are not required in the dining hall.",
-      childrenPolicy: "children_welcome",
-      accessibilityStepFree: "confirmed",
-      accessibilityRestroom: "confirmed",
-      accessibilitySeating: "confirmed",
-      foodDietaryNote: "Halal buffet with clearly labeled vegetarian and gluten-free trays.",
-      languages: ["English", "Arabic", "Spanish"],
-      parkingTransitNote: "CTA train stop two blocks east; metered street parking nearby.",
-      publicContactChannel: "welcome@cedarbridge-demo.example",
-      status: "published",
-      isDemo: true,
-      confirmedAt: now,
-    },
-    {
-      slug: "sample-maple-creek-newcomer-iftar",
-      gatheringType: "new_muslim_iftar",
-      title: "Maple Creek Newcomer & Student Iftar",
-      hostOrganization: "Maple Creek Student Fellowship",
-      startsAt: txTime.startsAt,
-      endsAt: txTime.endsAt,
-      timezone: "America/Chicago",
-      recurrenceOption: "every_friday_ramadan",
-      venueName: "Maple Creek Commons Room 204",
-      publicAddress: "250 Sample Campus Way, Houston, TX 77002",
-      city: "Houston",
-      region: "TX",
-      postalCode: "77002",
-      country: "US",
-      locale: "en-US",
-      lat: 29.7604,
-      lon: -95.3698,
-      whoIsWelcome: ["newcomers", "students", "muslims"],
-      registrationType: "none",
-      registrationUrl: null,
-      requestsEnabled: false,
-      costType: "free",
-      costNote: "Free for students and newcomers.",
-      arrivalNote: "Doors open 30 minutes before Maghrib. Quiet prayer space opens right after dates and water.",
-      entranceNote: "Take the main elevator to the 2nd floor and follow the paper Welcome Card signs.",
-      comingAloneNote: "Built for people attending alone. Small-group introductions happen before dinner.",
-      welcomeContactRole: "Student hospitality coordinator",
-      dressNote: "Come as you are from class or work.",
-      childrenPolicy: "not_specified",
-      accessibilityStepFree: "confirmed",
-      accessibilityRestroom: "confirmed",
-      accessibilitySeating: "confirmed",
-      foodDietaryNote: "Halal warm bowls with vegan option.",
-      languages: ["English", "Urdu"],
-      parkingTransitNote: "METRORail stop one block away; visitor garage on Sample Campus Way.",
-      publicContactChannel: "hello@maplecreek-demo.example",
-      status: "published",
-      isDemo: true,
-      confirmedAt: now,
-    },
-    {
-      slug: "sample-oak-hollow-friday-dinner",
-      gatheringType: "community_dinner_class",
-      title: "Oak Hollow Friday Community Dinner",
-      hostOrganization: "Oak Hollow Neighborhood Mosque",
-      startsAt: caTime.startsAt,
-      endsAt: caTime.endsAt,
-      timezone: "America/Los_Angeles",
-      recurrenceOption: "weekly",
-      venueName: "Oak Hollow Fellowship Hall",
-      publicAddress: "410 Sample Orchard Ave, San Jose, CA 95113",
-      city: "San Jose",
-      region: "CA",
-      postalCode: "95113",
-      country: "US",
-      locale: "en-US",
-      lat: 37.3382,
-      lon: -121.8863,
-      whoIsWelcome: ["everyone", "families", "newcomers"],
-      registrationType: "required_link",
-      registrationUrl: "https://example.org/oak-hollow-rsvp-sample",
-      requestsEnabled: false,
-      costType: "suggested_donation",
-      costNote: "$5 suggested donation; no one is turned away.",
-      arrivalNote: "Doors open 15 minutes before sunset; dates and water are served at Maghrib followed by dinner.",
-      entranceNote: "Use the side ramp entrance on the north side of the building.",
-      comingAloneNote: "Tell the greeter at the door it is your first visit and they will walk you in.",
-      welcomeContactRole: "Community greeter lead",
-      dressNote: null,
-      childrenPolicy: "childcare_provided",
-      accessibilityStepFree: "confirmed",
-      accessibilityRestroom: "not_yet_confirmed",
-      accessibilitySeating: "confirmed",
-      foodDietaryNote: "Halal family-style dinner; nut-free dessert table.",
-      languages: ["English", "Arabic", "Bengali"],
-      parkingTransitNote: "Surface lot across the street; VTA light rail station three blocks north.",
-      publicContactChannel: "info@oakhollow-demo.example",
-      status: "published",
-      isDemo: true,
-      confirmedAt: now,
-    },
-  ];
+  let [recordsHost] = await db
+    .select()
+    .from(hostsTable)
+    .where(eq(hostsTable.slug, PUBLIC_RECORDS_HOST_SLUG))
+    .limit(1);
+  if (!recordsHost) {
+    [recordsHost] = await db
+      .insert(hostsTable)
+      .values({
+        name: "Ramadan Map public records",
+        slug: PUBLIC_RECORDS_HOST_SLUG,
+        organizationType: "community",
+        country: "US",
+        locale: "en-US",
+        timezone: "America/Detroit",
+        isDemo: false,
+      })
+      .returning();
+  }
 
-  for (const card of sampleCards) {
-    await db.insert(cardsTable).values({
-      ...card,
-      hostId: demoHost.id,
-    });
+  let seededRecords = 0;
+  for (const record of PREVIOUS_RAMADAN_2026) {
+    const point =
+      (await geocodeAddressWithCensus(record.publicAddress)) ??
+      (record.postalCode ? lookupZipCentroid(record.postalCode) : null) ??
+      (record.city ? lookupCityCentroid(record.city) : null);
+    const { startTime, endTime, dateLocal, ...fields } = record;
+    const values = {
+      ...fields,
+      startsAt: zonedLocalTimeToUtc(dateLocal, startTime, record.timezone, 0),
+      endsAt: endTime ? zonedLocalTimeToUtc(dateLocal, endTime, record.timezone, 0) : null,
+      country: "US",
+      countryCode: "US",
+      locale: "en-US",
+      venueType: "public_venue",
+      lat: point?.lat ?? null,
+      lon: point?.lon ?? null,
+      adminTrustStatus: "previous_ramadan",
+      status: "published",
+      isDemo: false,
+      requestsEnabled: false,
+      confirmedAt: null,
+      hostId: recordsHost.id,
+    };
+    await db
+      .insert(cardsTable)
+      .values(values)
+      .onConflictDoUpdate({ target: cardsTable.slug, set: values });
+    seededRecords += 1;
   }
 
   // 3. Seed the two First-Time Guides (marked "editor_review_pending" per spec;
@@ -378,7 +260,7 @@ Offering to help pass water bottles or clear a table is one of the easiest ways 
   }
 
   logger.info(
-    { ilMaghrib: ilTime.maghribHHMM, txMaghrib: txTime.maghribHHMM, caMaghrib: caTime.maghribHHMM },
-    "Seed completed (fictional demo host, 3 national sample cards in IL/TX/CA, 2 pending guides)",
+    { seededRecords },
+    "Seed completed (demo host account, Ramadan 2026 public-record cards, 2 pending guides)",
   );
 }

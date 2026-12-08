@@ -389,8 +389,8 @@ export function WelcomeCardView({ card, compact = false, preview = false }: { ca
         <div className="flex flex-wrap items-center gap-2 px-5 pt-4 sm:px-8">
           <TrustBadge status={card.trustStatus} confirmedAt={card.confirmedAt} />
           <CardStatusText card={card} />
-          {card.trustStatus === "public_source" && card.publicSourceUrl && (
-            <a className="text-sm underline underline-offset-4" href={card.publicSourceUrl} target="_blank" rel="noopener noreferrer">
+          {(card.trustStatus === "public_source" || card.trustStatus === "previous_ramadan") && card.publicSourceUrl && (
+            <a className="text-sm underline underline-offset-4" href={card.publicSourceUrl} target="_blank" rel="noopener noreferrer" data-testid="link-card-source">
               Organizer's public announcement
             </a>
           )}
