@@ -94,9 +94,78 @@ export const translationPacksTable = pgTable("translation_packs", {
   updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow().$onUpdate(() => new Date()),
 });
 
+export const placeItemsTable = pgTable(
+  "place_items",
+  {
+    id: uuid("id").defaultRandom().primaryKey(),
+    source: text("source").notNull(), // nrhp | wikidata | gnis | nps
+    sourceId: text("source_id").notNull(),
+    name: text("name").notNull(),
+    kind: text("kind").notNull(),
+    lat: doublePrecision("lat").notNull(),
+    lon: doublePrecision("lon").notNull(),
+    inception: text("inception"),
+    designation: text("designation"),
+    sourceUrl: text("source_url").notNull(),
+    license: text("license").notNull(),
+    attribution: text("attribution").notNull(),
+    retrievedAt: timestamp("retrieved_at", { withTimezone: true }).notNull().defaultNow(),
+    suppressed: boolean("suppressed").notNull().default(false),
+    suppressReason: text("suppress_reason"),
+  },
+  (table) => [
+    uniqueIndex("place_items_source_source_id_idx").on(table.source, table.sourceId),
+    index("place_items_lat_lon_idx").on(table.lat, table.lon),
+    index("place_items_source_suppressed_idx").on(table.source, table.suppressed),
+  ],
+);
+
+export const wikiCacheTable = pgTable(
+  "wiki_cache",
+  {
+    cellKey: text("cell_key").notNull(),
+    lang: text("lang").notNull().default("en"),
+    fetchedAt: timestamp("fetched_at", { withTimezone: true }).notNull().defaultNow(),
+    payload: jsonb("payload").$type<unknown>().notNull(),
+  },
+  (table) => [uniqueIndex("wiki_cache_cell_lang_idx").on(table.cellKey, table.lang)],
+);
+
+export const mediaLicenseTable = pgTable("media_license", {
+  fileTitle: text("file_title").primaryKey(),
+  artist: text("artist"),
+  licenseShort: text("license_short"),
+  usageTerms: text("usage_terms"),
+  attribution: text("attribution"),
+  fileUrl: text("file_url").notNull(),
+});
+
+export const itemReportsTable = pgTable("item_reports", {
+  id: uuid("id").defaultRandom().primaryKey(),
+  itemRef: text("item_ref").notNull(),
+  reason: text("reason").notNull(),
+  createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+});
+
+export const zctaCentroidsTable = pgTable(
+  "zcta_centroids",
+  {
+    zcta: text("zcta").primaryKey(),
+    lat: doublePrecision("lat").notNull(),
+    lon: doublePrecision("lon").notNull(),
+    vintage: text("vintage").notNull().default("2026"),
+  },
+  (table) => [index("zcta_centroids_lat_lon_idx").on(table.lat, table.lon)],
+);
+
 export type OsmPlaceRow = typeof osmPlacesTable.$inferSelect;
 export type IftarTimeCacheRow = typeof iftarTimeCacheTable.$inferSelect;
 export type FirstTimeGuideRow = typeof firstTimeGuidesTable.$inferSelect;
 export type RamadanInAmericaRow = typeof ramadanInAmericaTable.$inferSelect;
 export type HistoryPlaceRow = typeof historyPlacesTable.$inferSelect;
 export type TranslationPackRow = typeof translationPacksTable.$inferSelect;
+export type PlaceItemRow = typeof placeItemsTable.$inferSelect;
+export type WikiCacheRow = typeof wikiCacheTable.$inferSelect;
+export type MediaLicenseRow = typeof mediaLicenseTable.$inferSelect;
+export type ItemReportRow = typeof itemReportsTable.$inferSelect;
+export type ZctaCentroidRow = typeof zctaCentroidsTable.$inferSelect;

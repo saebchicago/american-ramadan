@@ -133,11 +133,54 @@ export function DevelopersPage() {
 export function MethodsPage() {
   const statuses = Object.keys(t.trust.labels) as (keyof typeof t.trust.labels)[];
   const sources = [
-    { name: "OpenStreetMap", license: "ODbL 1.0", detail: "Community-mapped mosque and Islamic center listings stored in a separate table and always labeled unconfirmed.", url: "https://www.openstreetmap.org/copyright" },
-    { name: "Wikidata", license: "CC0 1.0", detail: "Public historical records for US mosques and Islamic centers shown under Near you in history.", url: "https://www.wikidata.org/" },
-    { name: "Aladhan API", license: "Public API", detail: "Calculated sunset (Maghrib) times using ISNA method 2, cached server-side and always labeled as calculated.", url: "https://aladhan.com/prayer-times-api" },
-    { name: "US Census Geocoder & ZCTA Gazetteer", license: "Public domain", detail: "Address geocoding and ZIP code centroids for distance search.", url: "https://geocoding.geo.census.gov/" },
-    { name: "LaunchGood API (optional)", license: "Partner API", detail: "Optional nearby causes when configured. Hidden when credentials are absent. No payments are processed in this app.", url: "https://www.launchgood.com/" },
+    {
+      name: "US Census 2026 ZCTA Gazetteer",
+      license: "Public domain (U.S. Government) · Vintage: 2026",
+      detail: "33,791 US ZIP Code Tabulation Area centroids loaded into Postgres for ZIP-to-coordinate lookup without third-party geocoders.",
+      url: "https://www2.census.gov/geo/docs/maps-data/data/gazetteer/2026_Gazetteer/",
+    },
+    {
+      name: "National Register of Historic Places (NPS)",
+      license: "Public domain (U.S. Government) · Vintage: 2026-12-08",
+      detail: "Public, non-restricted historic properties from the National Park Service spatial layer. Restricted, archaeological, burial, and sacred sites are suppressed.",
+      url: "https://mapservices.nps.gov/arcgis/rest/services/cultural_resources/nrhp_locations/MapServer",
+    },
+    {
+      name: "OpenStreetMap (via Geofabrik US state extracts)",
+      license: "ODbL-1.0 · Vintage: 2026-12-08",
+      detail: "Community institutions, libraries, parks, schools, town halls, museums, historic sites, and places of worship kept strictly in osm_places, never merged with other datasets or ranked by religion.",
+      url: "https://www.openstreetmap.org/copyright",
+    },
+    {
+      name: "Wikidata (query-next.wikidata.org)",
+      license: "CC0 1.0 · Vintage: 2026-12-08",
+      detail: "Structured records for museums, libraries, parks, historic buildings, monuments, places of worship, schools, town halls, and community centers. Items with NRHP references absent from the NPS public spatial layer are suppressed.",
+      url: "https://www.wikidata.org/",
+    },
+    {
+      name: "Wikipedia (en.wikipedia.org)",
+      license: "CC BY-SA 4.0 · Live (cached 14 days per rounded 2-decimal cell)",
+      detail: "Nearby encyclopedia articles and verbatim introductory excerpts labeled Excerpt. Never rewritten by an LLM.",
+      url: "https://en.wikipedia.org/wiki/Wikipedia:Text_of_the_Creative_Commons_Attribution-ShareAlike_4.0_International_License",
+    },
+    {
+      name: "USGS Geographic Names Information System (GNIS)",
+      license: "Public domain (U.S. Geological Survey) · Vintage: 2026-12-08",
+      detail: "Topical Historical Features and Populated Places from The National Map staged products.",
+      url: "https://prd-tnm.s3.amazonaws.com/index.html?prefix=StagedProducts/GeographicNames/",
+    },
+    {
+      name: "Aladhan API",
+      license: "Public API · Cached per rounded cell",
+      detail: "Calculated sunset (Maghrib) times using ISNA method 2, cached server-side and always labeled as calculated.",
+      url: "https://aladhan.com/prayer-times-api",
+    },
+    {
+      name: "HMdb.org (outbound link only)",
+      license: "External site · Not scraped or embedded",
+      detail: "Outbound link only ('See markers on HMdb.org'). We never scrape, store, frame, or embed HMdb content.",
+      url: "https://www.hmdb.org/",
+    },
   ];
   return (
     <Shell><Page>

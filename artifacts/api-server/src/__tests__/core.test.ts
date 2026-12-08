@@ -8,6 +8,8 @@ import type { Card } from "@workspace/db";
 import { deriveTrustStatus, FOURTEEN_DAYS_MS } from "../lib/trust";
 import { generateCardIcs } from "../lib/ics";
 import { authRateLimiter, cardCreateRateLimiter, interactionRateLimiter } from "../lib/rate-limit";
+import { getWikimediaUserAgent, wikimediaFetch } from "../lib/wikimedia";
+import { roundCellKey } from "../lib/wikipedia";
 
 function makeCard(overrides: Partial<Card> = {}): Card {
   const futureStart = new Date(Date.now() + 7 * 24 * 60 * 60 * 1000);
@@ -206,4 +208,44 @@ test("rate limiters enforce HTTP 429 when request limit is exceeded", async () =
   } finally {
     await new Promise<void>((resolve) => server.close(() => resolve()));
   }
+});
+
+test("Wikimedia User-Agent format and 429 backoff work without crashing", async () => {
+  process.env.PUBLIC_APP_URL = "https://Ramadanmap.replit.app";
+  process.env.CONTACT_EMAIL = process.env.CONTACT_EMAIL || "test@example.org";
+
+  const ua = getWikimediaUserAgent();
+  assert.ok(ua.startsWith("AmericanRamadan/0.1 (https://Ramadanmap.replit.app; "));
+  assert.ok(ua.includes(`node/${process.versions.node}`));
+
+  let attempts = 0;
+  let capturedUa = "";
+  const mockFetch = (async (_url: string | URL | Request, init?: RequestInit) => {
+    attempts += 1;
+    const headers = init?.headers as Record<string, string> | undefined;
+    capturedUa = headers?.["User-Agent"] || "";
+    if (attempts < 3) {
+      return new Response("Too Many Requests", {
+        status: 429,
+        headers: { "retry-after": "0" },
+      });
+    }
+    return new Response(JSON.stringify({ ok: true }), { status: 200 });
+  }) as typeof fetch;
+
+  const res = await wikimediaFetch("https://en.wikipedia.org/w/api.php?action=query", {
+    fetchImpl: mockFetch,
+    maxRetries: 3,
+    minBackoffMs: 10,
+  });
+  assert.equal(res.status, 200);
+  assert.equal(attempts, 3);
+  assert.equal(capturedUa, ua);
+});
+
+test("roundCellKey rounds coordinates to 2 decimal places", () => {
+  const { cellKey, roundedLat, roundedLon } = roundCellKey(42.345678, -83.058912);
+  assert.equal(cellKey, "42.35,-83.06");
+  assert.equal(roundedLat, 42.35);
+  assert.equal(roundedLon, -83.06);
 });

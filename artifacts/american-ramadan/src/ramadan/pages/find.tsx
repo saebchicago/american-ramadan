@@ -162,7 +162,11 @@ export default function FindPage() {
             </>
           )}
         </div>
-        <NearYouInHistory lat={q.data?.searchCenter?.lat} lon={q.data?.searchCenter?.lon} />
+        <NearYouInHistory
+          zip={loc?.zip}
+          lat={q.data?.searchCenter?.lat}
+          lon={q.data?.searchCenter?.lon}
+        />
         <OsmSection loc={loc} />
       </Page>
     </Shell>

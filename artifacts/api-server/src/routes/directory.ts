@@ -2,6 +2,7 @@ import { Router, type IRouter } from "express";
 import { asc, eq } from "drizzle-orm";
 import {
   db,
+  pool,
   cardsTable,
   firstTimeGuidesTable,
   historyPlacesTable,
@@ -297,25 +298,49 @@ router.get("/history", async (req, res) => {
     }
   }
 
-  const [wikidataRows, editorialRows] = await Promise.all([
-    db.select().from(historyPlacesTable),
+  const [placeRows, editorialRows] = await Promise.all([
+    pool.query<{
+      id: string;
+      source: string;
+      source_id: string;
+      name: string;
+      kind: string;
+      inception: string | null;
+      designation: string | null;
+      lat: number;
+      lon: number;
+      source_url: string;
+      license: string;
+      attribution: string;
+    }>(
+      `SELECT id, source, source_id, name, kind, inception, designation, lat, lon, source_url, license, attribution
+       FROM place_items
+       WHERE suppressed = false
+       ORDER BY source ASC, name ASC
+       LIMIT 500`,
+    ),
     db.select().from(ramadanInAmericaTable),
   ]);
 
   const items = [
-    ...wikidataRows.map((p) => ({
-      id: p.wikidataQid,
-      wikidataQid: p.wikidataQid,
+    ...placeRows.rows.map((p) => ({
+      id: `${p.source}:${p.source_id}`,
+      wikidataQid: p.source === "wikidata" ? p.source_id : null,
       name: p.name,
       kind: p.kind,
-      inceptionYear: p.inceptionYear,
+      inceptionYear: p.inception && /^\d{4}/.test(p.inception) ? Number(p.inception.slice(0, 4)) : null,
       lat: p.lat,
       lon: p.lon,
-      city: p.city,
-      region: p.region,
-      wikipediaUrl: p.wikipediaUrl,
-      sourceUrl: p.sourceUrl,
-      sourceLabel: "Source: Wikidata",
+      city: null,
+      region:
+        p.source === "nrhp" || p.source === "nps"
+          ? "National Register (NPS)"
+          : p.source === "wikidata"
+            ? "Wikidata"
+            : "USGS GNIS",
+      wikipediaUrl: null,
+      sourceUrl: p.source_url,
+      sourceLabel: `${p.attribution} (${p.license})`,
     })),
     ...editorialRows
       .filter((e) => Boolean(e.sourceUrl) && e.lat !== null && e.lon !== null)
@@ -328,7 +353,7 @@ router.get("/history", async (req, res) => {
         lat: e.lat as number,
         lon: e.lon as number,
         city: null,
-        region: null,
+        region: "Editorial records",
         wikipediaUrl: null,
         sourceUrl: e.sourceUrl,
         sourceLabel: e.sourceLabel,
