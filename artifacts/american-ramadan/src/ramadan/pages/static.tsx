@@ -203,7 +203,7 @@ export function MethodsPage() {
           </dl>
         </section>
 
-        <section>
+        <section id="credits">
           <h2 className="font-display text-3xl font-semibold">Data sources and licenses</h2>
           <ul className="mt-4 divide-y divide-[hsl(var(--rule))] border-y border-[hsl(var(--rule))]">
             {sources.map((s) => (

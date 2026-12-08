@@ -1,6 +1,6 @@
-import { useEffect, useRef, useState, type FormEvent } from "react";
+import { useEffect, useRef, useState, type FormEvent, type ReactNode } from "react";
 import { Link, useParams } from "wouter";
-import { CalendarPlus, Download, ExternalLink, Flag, Printer, QrCode, Bookmark, BookmarkCheck, Send, UserPlus, MessageCircle } from "lucide-react";
+import { CalendarPlus, ChevronDown, Download, ExternalLink, Flag, Printer, QrCode, Bookmark, BookmarkCheck, Send, UserPlus, MessageCircle } from "lucide-react";
 import {
   useGetCard, getGetCardQueryKey, useRecordCardEvent, useCreateInvite, useCreatePlaceRequest, useListGuides, getListGuidesQueryKey,
   useGetIftarTime, getGetIftarTimeQueryKey, useListNearbyCauses, getListNearbyCausesQueryKey, type WelcomeCard,
@@ -8,7 +8,7 @@ import {
 } from "@workspace/api-client-react";
 import { t } from "@/i18n";
 import { R, useJsonLd, usePlan, newIdempotencyKey, apiErrorMessage, cardLocalDate } from "../lib";
-import { Shell, Page, WelcomeCardView, ErrorState, CardSkeleton, EmptyState, CopyField, Kicker, HelpNow } from "../components";
+import { Shell, Page, WelcomeCardView, ErrorState, CardSkeleton, EmptyState, CopyField, HelpNow } from "../components";
 import { NearYouInHistory } from "./history";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from "@/components/ui/dialog";
 import { useToast } from "@/hooks/use-toast";
@@ -84,13 +84,12 @@ function BringSomeone({ card, onCreated }: { card: WelcomeCard; onCreated: () =>
   );
 }
 
-function Causes({ card }: { card: WelcomeCard }) {
+function Causes({ card, enabled }: { card: WelcomeCard; enabled: boolean }) {
   const params = { lat: card.lat ?? undefined, lon: card.lon ?? undefined, city: card.city ?? undefined };
-  const { data } = useListNearbyCauses(params, { query: { queryKey: getListNearbyCausesQueryKey(params) } });
+  const { data } = useListNearbyCauses(params, { query: { enabled, queryKey: getListNearbyCausesQueryKey(params) } });
   if (!data?.configured || data.causes.length === 0) return null;
   return (
-    <section className="mt-12" aria-labelledby="causes">
-      <Kicker>{t.card.causesTitle}</Kicker>
+    <section aria-label={t.card.causesTitle}>
       <p className="text-sm text-[hsl(var(--muted-foreground))] mt-2">{t.card.causesBody}</p>
       <ul className="mt-4 grid sm:grid-cols-2 gap-3">
         {data.causes.map((c) => (
@@ -100,6 +99,78 @@ function Causes({ card }: { card: WelcomeCard }) {
       </ul>
       <p className="text-xs mt-3 text-[hsl(var(--muted-foreground))]">{data.attribution}</p>
     </section>
+  );
+}
+
+function DetailSection({
+  title,
+  children,
+  testId,
+  note,
+}: {
+  title: string;
+  children: ReactNode;
+  testId: string;
+  note?: string;
+}) {
+  return (
+    <details className="paper-card group" data-testid={testId}>
+      <summary className="flex min-h-12 cursor-pointer list-none items-center gap-3 px-4 py-3 sm:px-5 [&::-webkit-details-marker]:hidden">
+        <span className="font-semibold">{title}</span>
+        {note && <span className="text-xs text-[hsl(var(--muted-foreground))]">{note}</span>}
+        <ChevronDown size={17} className="ml-auto shrink-0 transition-transform group-open:rotate-180" aria-hidden />
+      </summary>
+      <div className="border-t border-[hsl(var(--rule))] px-4 py-4 sm:px-5">
+        {children}
+      </div>
+    </details>
+  );
+}
+
+function GettingThere({ card }: { card: WelcomeCard }) {
+  return (
+    <div className="space-y-3">
+      {card.parkingTransitNote && <p className="text-sm">{card.parkingTransitNote}</p>}
+      {!card.parkingTransitNote && card.venueType === "private_home" && <p className="text-sm">Ask the host for arrival details.</p>}
+      {!card.parkingTransitNote && card.venueType !== "private_home" && <p className="text-sm text-[hsl(var(--muted-foreground))]">No parking or transit details listed.</p>}
+      {!card.isDemo && card.venueType === "public_venue" && card.publicAddress?.trim() && (
+        <div className="flex flex-wrap gap-2">
+          <a
+            href={`https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(card.publicAddress)}`}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="btn btn-outline btn-sm"
+            data-testid="link-directions"
+          >
+            Directions in Google Maps
+          </a>
+          <a
+            href={`https://maps.apple.com/?daddr=${encodeURIComponent(card.publicAddress)}`}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="btn btn-outline btn-sm"
+            data-testid="link-apple-maps"
+          >
+            Apple Maps
+          </a>
+        </div>
+      )}
+    </div>
+  );
+}
+
+function HalalSourcing({ card }: { card: WelcomeCard }) {
+  return (
+    <div className="space-y-1" data-testid="text-halal-sourcing">
+      <p className="text-sm">Food: {card.foodSource && card.foodSource !== "not_stated" ? card.foodSource.replaceAll("_", " ") : "not stated"}.</p>
+      {card.foodVendorName && <p className="text-sm">Vendor: {card.foodVendorName}.</p>}
+      <p className="text-sm">Halal sourcing as stated by host: {card.foodCertifier?.trim() || "not stated"}.</p>
+      <p className="flex flex-wrap gap-x-3 text-xs pt-1">
+        <span>Look up halal listings:</span>
+        <a className="link-u" href="https://zabihah.com" target="_blank" rel="noopener noreferrer">Zabihah.com</a>
+        <a className="link-u" href="https://hmsusa.org" target="_blank" rel="noopener noreferrer">HMS directory (hmsusa.org)</a>
+      </p>
+    </div>
   );
 }
 
@@ -280,6 +351,9 @@ export default function CardPage() {
   const { toast } = useToast();
   const [reqOpen, setReqOpen] = useState(false);
   const [reportOpen, setReportOpen] = useState(false);
+  const [bringOpen, setBringOpen] = useState(false);
+  const [historyOpen, setHistoryOpen] = useState(false);
+  const [causesOpen, setCausesOpen] = useState(false);
   const needIftar = !!card && !card.iftarTime && card.lat != null && card.lon != null;
   const iftarParams = { lat: card?.lat ?? 0, lon: card?.lon ?? 0, date: cardLocalDate(card?.startsAt, card?.timezone), timezone: card?.timezone };
   const iftar = useGetIftarTime(iftarParams, { query: { enabled: needIftar, queryKey: getGetIftarTimeQueryKey(iftarParams) } });
@@ -322,70 +396,111 @@ export default function CardPage() {
   return (
     <Shell>
       <Page>
-        <div className="grid lg:grid-cols-[1.55fr_1fr] gap-8 items-start">
-          <div className="reveal"><WelcomeCardView card={full} /><NearYouInHistory lat={card.lat} lon={card.lon} /><Causes card={card} /></div>
-          <div className="space-y-5 lg:sticky lg:top-24 reveal reveal-2">
-            <section className="paper-card p-5 sm:p-6" aria-labelledby="next">
-              <h2 id="next" className="font-display text-2xl font-semibold">{t.card.nextSteps}</h2>
-              <div className="mt-4 grid gap-2.5">
-                <button className={`btn ${saved ? "btn-outline" : "btn-primary"} w-full`} aria-pressed={!!saved} data-testid="button-save-plan"
-                  onClick={() => (saved ? plan.unsave(card.slug) : plan.upsert(card, { savedAt: new Date().toISOString() }))}>
-                  {saved ? <BookmarkCheck size={17} aria-hidden /> : <Bookmark size={17} aria-hidden />}{saved ? t.card.savedToPlan : t.card.saveToPlan}
-                </button>
-                {card.registrationUrl && (
-                  <a href={card.registrationUrl} target="_blank" rel="noopener" className="btn btn-outline w-full" data-testid="link-registration"
-                    onClick={() => plan.upsert(card, { linkOpenedAt: new Date().toISOString() })}>{t.card.openRegistration}<ExternalLink size={15} aria-hidden /></a>
-                )}
-                {card.requestsEnabled && <button className="btn btn-ink w-full" onClick={() => setReqOpen(true)} data-testid="button-request-place">{t.card.requestPlace}</button>}
-                <a href={`/api/cards/${card.slug}/ics`} className="btn btn-outline w-full" onClick={() => record("calendar_add")} data-testid="link-ics"><CalendarPlus size={17} aria-hidden />{t.card.addToCalendar}</a>
-              </div>
-              <div className="grid grid-cols-2 gap-2.5 mt-2.5">
-                <Link href={R(`/c/${card.slug}/flyer`)} className="btn btn-ghost btn-sm border border-[hsl(var(--rule))]" data-testid="link-flyer"><Printer size={15} aria-hidden />{t.card.flyer}</Link>
-                <Link href={R(`/c/${card.slug}/door-sign`)} className="btn btn-ghost btn-sm border border-[hsl(var(--rule))]" data-testid="link-door-sign"><QrCode size={15} aria-hidden />{t.card.doorSign}</Link>
-              </div>
-              <div className="mt-4" onCopy={() => record("share")}><CopyField label={t.card.copyLink} value={link} testId="card-link" /></div>
-              <div className="grid sm:grid-cols-2 gap-2.5 mt-3">
-                <button type="button" className="btn btn-outline w-full" onClick={copyWhatsapp} data-testid="button-copy-whatsapp">
-                  <MessageCircle size={16} aria-hidden />Copy WhatsApp text
-                </button>
-                <a className="btn btn-outline w-full" href={`https://wa.me/?text=${encodeURIComponent(whatsappText)}`} target="_blank" rel="noopener noreferrer" onClick={() => record("share")} data-testid="link-open-whatsapp">
-                  Open in WhatsApp
+        <div className="max-w-4xl mx-auto">
+          <div className="reveal">
+            <WelcomeCardView card={full} compact />
+          </div>
+
+          <section className="paper-card p-4 sm:p-5 mt-5 reveal reveal-1" aria-labelledby="share-actions">
+            <h2 id="share-actions" className="font-display text-xl font-semibold">Share this card</h2>
+            <div className="mt-3 grid grid-cols-2 sm:grid-cols-3 gap-2">
+              <button type="button" className="btn btn-primary w-full" onClick={copyWhatsapp} data-testid="button-copy-whatsapp">
+                <MessageCircle size={16} aria-hidden />Copy for WhatsApp
+              </button>
+              <a className="btn btn-outline w-full" href={`https://wa.me/?text=${encodeURIComponent(whatsappText)}`} target="_blank" rel="noopener noreferrer" onClick={() => record("share")} data-testid="link-open-whatsapp">
+                Open in WhatsApp
+              </a>
+              <a href={`/api/cards/${card.slug}/ics`} className="btn btn-outline w-full" onClick={() => record("calendar_add")} data-testid="link-ics">
+                <CalendarPlus size={17} aria-hidden />{t.card.addToCalendar}
+              </a>
+            </div>
+            <div className="mt-3 flex flex-wrap gap-2">
+              {[{ f: "social", label: "Portrait image" }, { f: "og", label: "Landscape image" }].map((image) => (
+                <a
+                  key={image.f}
+                  href={`/api/cards/${card.slug}/image?format=${image.f}`}
+                  download
+                  target="_blank"
+                  rel="noopener"
+                  className="btn btn-outline btn-sm"
+                  onClick={() => record("share")}
+                  data-testid={`link-image-${image.f}`}
+                >
+                  <Download size={14} aria-hidden />{image.label}
                 </a>
-              </div>
-            </section>
-
-            <section className="paper-card p-5 sm:p-6" aria-labelledby="share">
-              <h2 id="share" className="font-display text-2xl font-semibold">{t.card.shareImage}</h2>
-              <p className="text-sm text-[hsl(var(--muted-foreground))] mt-1">{t.card.shareImageBody}</p>
-              <div className="mt-4 grid grid-cols-[0.8fr_1fr] gap-3 items-start">
-                {[{ f: "social", l: t.card.portrait, a: "aspect-[4/5]" }, { f: "og", l: t.card.landscape, a: "aspect-[1200/630]" }].map((x) => (
-                  <figure key={x.f}>
-                    <a href={`/api/cards/${card.slug}/image?format=${x.f}`} download target="_blank" rel="noopener" onClick={() => record("share")} className={`block ${x.a} rounded overflow-hidden border border-[hsl(var(--rule))] bg-[hsl(var(--muted))] hover:opacity-90 transition-opacity`} data-testid={`link-image-${x.f}`}>
-                      <img src={`/api/cards/${card.slug}/image?format=${x.f}`} alt={`${t.card.shareImage}: ${x.l}`} loading="lazy" className="w-full h-full object-cover" />
-                    </a>
-                    <figcaption className="text-xs mt-1.5 flex items-center gap-1"><Download size={12} aria-hidden />{x.l}</figcaption>
-                  </figure>
-                ))}
-              </div>
-            </section>
-
-            <BringSomeone card={card} onCreated={() => record("invite_created")} />
-
-            <div className="pt-2 text-center">
-              <button
-                type="button"
-                onClick={() => setReportOpen(true)}
-                className="inline-flex items-center gap-1.5 text-xs text-[hsl(var(--muted-foreground))] hover:text-[hsl(var(--foreground))] underline underline-offset-4"
-                data-testid="button-report-card"
-              >
-                <Flag size={13} aria-hidden />
-                {t.card.reportCard}
+              ))}
+              <Link href={R(`/c/${card.slug}/flyer`)} className="btn btn-outline btn-sm" data-testid="link-flyer">
+                <Printer size={14} aria-hidden />{t.card.flyer}
+              </Link>
+              <Link href={R(`/c/${card.slug}/door-sign`)} className="btn btn-outline btn-sm" data-testid="link-door-sign">
+                <QrCode size={14} aria-hidden />{t.card.doorSign}
+              </Link>
+              <button type="button" className="btn btn-outline btn-sm" aria-expanded={bringOpen} onClick={() => setBringOpen((open) => !open)} data-testid="button-toggle-bring-someone">
+                <UserPlus size={14} aria-hidden />Bring someone
               </button>
             </div>
+            <div className="mt-3" onCopy={() => record("share")}>
+              <CopyField label={t.card.copyLink} value={link} testId="card-link" />
+            </div>
+            <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-2 border-t border-[hsl(var(--rule))] pt-3 text-sm">
+              <button className="inline-flex items-center gap-1.5 link-u" aria-pressed={!!saved} data-testid="button-save-plan"
+                onClick={() => (saved ? plan.unsave(card.slug) : plan.upsert(card, { savedAt: new Date().toISOString() }))}>
+                {saved ? <BookmarkCheck size={15} aria-hidden /> : <Bookmark size={15} aria-hidden />}{saved ? t.card.savedToPlan : t.card.saveToPlan}
+              </button>
+              {card.registrationUrl && (
+                <a href={card.registrationUrl} target="_blank" rel="noopener" className="link-u" data-testid="link-registration"
+                  onClick={() => plan.upsert(card, { linkOpenedAt: new Date().toISOString() })}>{t.card.openRegistration}<ExternalLink size={13} className="ml-1 inline" aria-hidden /></a>
+              )}
+              {card.requestsEnabled && <button className="link-u" onClick={() => setReqOpen(true)} data-testid="button-request-place">{t.card.requestPlace}</button>}
+              <button type="button" onClick={() => setReportOpen(true)} className="inline-flex items-center gap-1 link-u" data-testid="button-report-card">
+                <Flag size={13} aria-hidden />{t.card.reportCard}
+              </button>
+            </div>
+          </section>
+
+          {bringOpen && <div className="mt-3"><BringSomeone card={card} onCreated={() => record("invite_created")} /></div>}
+
+          <div className="mt-5 space-y-2">
+            <DetailSection title="Getting there" testId="section-card-getting-there">
+              <GettingThere card={card} />
+            </DetailSection>
+            <DetailSection title="Halal sourcing" testId="section-card-halal">
+              <HalalSourcing card={card} />
+            </DetailSection>
+            <details
+              className="paper-card group"
+              data-testid="section-card-history"
+              onToggle={(event) => setHistoryOpen(event.currentTarget.open)}
+            >
+              <summary className="flex min-h-12 cursor-pointer list-none items-center px-4 py-3 font-semibold [&::-webkit-details-marker]:hidden">
+                Near you in history and place
+                <ChevronDown size={17} className="ml-auto shrink-0 transition-transform group-open:rotate-180" aria-hidden />
+              </summary>
+              <div className="border-t border-[hsl(var(--rule))] px-4 py-4 sm:px-5">
+                <NearYouInHistory lat={card.lat} lon={card.lon} enabled={historyOpen} embedded />
+              </div>
+            </details>
+            <details
+              className="paper-card group"
+              data-testid="section-card-causes"
+              onToggle={(event) => setCausesOpen(event.currentTarget.open)}
+            >
+              <summary className="flex min-h-12 cursor-pointer list-none items-center px-4 py-3 font-semibold [&::-webkit-details-marker]:hidden">
+                Causes near you
+                <ChevronDown size={17} className="ml-auto shrink-0 transition-transform group-open:rotate-180" aria-hidden />
+              </summary>
+              <div className="border-t border-[hsl(var(--rule))] px-4 py-4 sm:px-5">
+                <Causes card={card} enabled={causesOpen} />
+              </div>
+            </details>
+            {card.country === "US" && (
+              <DetailSection title="Help now" note="911 · 988 · 2-1-1" testId="section-card-help">
+                <HelpNow showTitle={false} />
+              </DetailSection>
+            )}
           </div>
         </div>
         <BelongingCheck card={card} />
-        {card.country === "US" && <div className="mt-10"><HelpNow /></div>}
         <footer className="mt-10 border-t border-[hsl(var(--rule))] pt-5 text-sm text-center text-[hsl(var(--muted-foreground))]">
           Want a conversation after iftar?{" "}
           <a className="link-u" href="https://livingroomconversations.org" target="_blank" rel="noopener noreferrer">Free guides from Living Room Conversations</a>.

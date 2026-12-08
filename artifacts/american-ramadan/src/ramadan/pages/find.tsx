@@ -1,6 +1,6 @@
 import { useMemo, useState, type FormEvent } from "react";
 import { Link } from "wouter";
-import { LocateFixed, Search, MapPin, Share2, SlidersHorizontal } from "lucide-react";
+import { LocateFixed, Search, MapPin, Share2, SlidersHorizontal, ChevronDown } from "lucide-react";
 import {
   useListCards, getListCardsQueryKey, useListOsmPlaces, getListOsmPlacesQueryKey, useGeocodeLocation, getGeocodeLocationQueryKey,
   type ListCardsParams, type WelcomeCard,
@@ -35,15 +35,13 @@ function ResultCard({ c }: { c: WelcomeCard }) {
   );
 }
 
-function OsmSection({ loc }: { loc: Loc }) {
+function OsmSection({ loc, expanded }: { loc: Loc; expanded: boolean }) {
   const params = loc ?? {};
-  const q = useListOsmPlaces(params, { query: { enabled: !!loc, queryKey: getListOsmPlacesQueryKey(params) } });
+  const q = useListOsmPlaces(params, { query: { enabled: !!loc && expanded, queryKey: getListOsmPlacesQueryKey(params) } });
   const shareMaker = `${window.location.origin}${R("/create")}`;
   return (
-    <section className="mt-14" aria-labelledby="osm">
-      <h2 id="osm" className="font-display text-3xl font-semibold">{t.find.osmTitle}</h2>
+    <div>
       <p className="text-sm mt-1 text-[hsl(var(--muted-foreground))]">{t.trust.osmLabel}</p>
-      <div className="rule-double mt-4" />
       {!loc ? <p className="py-6 text-[hsl(var(--muted-foreground))]">{t.find.osmPrompt}</p> : q.isLoading ? <div className="py-4 space-y-3"><Bone className="h-12" /><Bone className="h-12" /></div> : q.isError ? <div className="mt-4"><ErrorState onRetry={() => q.refetch()} /></div> : !q.data?.places.length ? <p className="py-6 text-[hsl(var(--muted-foreground))]">{t.find.osmEmpty}</p> : (
         <>
           <ul>
@@ -66,7 +64,7 @@ function OsmSection({ loc }: { loc: Loc }) {
           <p className="text-xs mt-3 text-[hsl(var(--muted-foreground))]">{q.data.attribution}</p>
         </>
       )}
-    </section>
+    </div>
   );
 }
 
@@ -74,6 +72,8 @@ export default function FindPage() {
   const [text, setText] = useState("");
   const [loc, setLoc] = useState<Loc>(null);
   const [geoState, setGeoState] = useState<"idle" | "locating" | "denied">("idle");
+  const [historyOpen, setHistoryOpen] = useState(false);
+  const [placesOpen, setPlacesOpen] = useState(false);
   const [f, setF] = useState({ from: "", to: "", type: "", newcomers: false, all_faiths: false, free: false, no_registration: false, step_free: false, language: "" });
   const [showFilters, setShowFilters] = useState(false);
 
@@ -152,7 +152,6 @@ export default function FindPage() {
           </div>
         )}
 
-        <TrustLegend className="mt-6" />
         <div className="mt-6" aria-live="polite">
           {q.isLoading ? <div className="grid md:grid-cols-2 gap-4"><CardSkeleton /><CardSkeleton /><CardSkeleton /></div> : q.isError ? <ErrorState onRetry={() => q.refetch()} /> : (
             <>
@@ -163,12 +162,41 @@ export default function FindPage() {
             </>
           )}
         </div>
-        <NearYouInHistory
-          zip={loc?.zip}
-          lat={q.data?.searchCenter?.lat}
-          lon={q.data?.searchCenter?.lon}
-        />
-        <OsmSection loc={loc} />
+        <TrustLegend className="mt-6" />
+        <div className="mt-8 space-y-2">
+          <details
+            className="paper-card group"
+            data-testid="section-find-history"
+            onToggle={(event) => setHistoryOpen(event.currentTarget.open)}
+          >
+            <summary className="flex min-h-12 cursor-pointer list-none items-center px-4 py-3 font-semibold [&::-webkit-details-marker]:hidden">
+              Near you in history and place
+              <ChevronDown size={17} className="ml-auto shrink-0 transition-transform group-open:rotate-180" aria-hidden />
+            </summary>
+            <div className="border-t border-[hsl(var(--rule))] px-4 py-4 sm:px-5">
+              <NearYouInHistory
+                zip={loc?.zip}
+                lat={q.data?.searchCenter?.lat}
+                lon={q.data?.searchCenter?.lon}
+                enabled={historyOpen}
+                embedded
+              />
+            </div>
+          </details>
+          <details
+            className="paper-card group"
+            data-testid="section-find-places"
+            onToggle={(event) => setPlacesOpen(event.currentTarget.open)}
+          >
+            <summary className="flex min-h-12 cursor-pointer list-none items-center px-4 py-3 font-semibold [&::-webkit-details-marker]:hidden">
+              {t.find.osmTitle}
+              <ChevronDown size={17} className="ml-auto shrink-0 transition-transform group-open:rotate-180" aria-hidden />
+            </summary>
+            <div className="border-t border-[hsl(var(--rule))] px-4 py-4 sm:px-5">
+              <OsmSection loc={loc} expanded={placesOpen} />
+            </div>
+          </details>
+        </div>
       </Page>
     </Shell>
   );

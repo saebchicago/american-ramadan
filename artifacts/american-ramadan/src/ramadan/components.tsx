@@ -34,10 +34,8 @@ export function Kicker({ children, className = "" }: { children: ReactNode; clas
 
 /* ---------- Shell ---------- */
 const NAV = [
-  { href: R("/find"), label: t.nav.find },
   { href: R("/create"), label: t.nav.create },
-  { href: R("/guides"), label: t.nav.guides },
-  { href: R("/plan"), label: t.nav.plan },
+  { href: R("/find"), label: t.nav.find },
   { href: R("/host"), label: t.nav.host },
 ];
 
@@ -53,8 +51,7 @@ export function Shell({ children }: { children: ReactNode }) {
               <Star size={26} className="text-[hsl(var(--madder))] transition-transform duration-500 group-hover:rotate-45" />
               <span className="font-display text-xl sm:text-2xl font-semibold leading-none">{t.brand.name}</span>
             </Link>
-            <Link href={R("/create")} className="btn btn-primary btn-sm md:hidden" data-testid="link-header-create">{t.nav.create}</Link>
-            <nav aria-label={t.nav.menu} className="hidden md:block">
+            <nav aria-label={t.nav.menu} className="hidden sm:block">
               <ul className="flex items-center gap-1">
                 {NAV.map((n) => (
                   <li key={n.href}>
@@ -66,7 +63,7 @@ export function Shell({ children }: { children: ReactNode }) {
               </ul>
             </nav>
           </div>
-          <nav aria-label={t.nav.menu} className="md:hidden -mx-4 px-4 pb-2 overflow-x-auto">
+          <nav aria-label={t.nav.menu} className="sm:hidden -mx-4 px-4 pb-2 overflow-x-auto">
             <ul className="flex gap-1 whitespace-nowrap">
               {NAV.map((n) => (
                 <li key={n.href}>
@@ -86,28 +83,23 @@ export function Shell({ children }: { children: ReactNode }) {
 
 export function Footer() {
   const links = [
-    { href: R("/methods"), l: "Methods" },
     { href: R("/history"), l: "History" },
+    { href: R("/guides"), l: "Guides" },
+    { href: R("/methods"), l: "Methods" },
+    { href: R("/developers"), l: t.footer.developers },
+    { href: "/judges", l: t.footer.judges },
     { href: R("/privacy"), l: t.footer.privacy },
     { href: R("/limitations"), l: t.footer.limitations },
     { href: R("/data-sources"), l: t.footer.dataSources },
-    { href: R("/developers"), l: t.footer.developers },
-    { href: "/judges", l: t.footer.judges },
+    { href: R("/methods#credits"), l: "Credits" },
+    { href: R("/plan"), l: t.nav.plan },
   ];
   return (
-    <footer className="no-print mt-20 bg-[hsl(var(--ink))] text-[hsl(var(--ivory))]">
-      <div className="mx-auto max-w-6xl px-4 sm:px-6 py-10 grid gap-6 md:grid-cols-[1.4fr_1fr]">
-        <div>
-          <div className="flex items-center gap-2"><Star size={20} className="text-[hsl(var(--saffron))]" /><span className="font-display text-lg">{t.brand.name}</span></div>
-          <p className="mt-3 text-sm opacity-85" data-testid="text-footer-partof">
-            {t.footer.partOf}{" "}
-            <a href="https://usmuslim.org" className="underline underline-offset-4 hover:text-[hsl(var(--saffron))]" rel="noopener" data-testid="link-usmuslim">{t.footer.site}</a>
-          </p>
-          <p className="mt-2 text-xs opacity-70">{t.footer.note}</p>
-        </div>
-        <ul className="flex flex-wrap gap-x-5 gap-y-2 text-sm md:justify-end content-start">
+    <footer className="no-print mt-12 border-t border-[hsl(var(--rule))]">
+      <div className="mx-auto max-w-6xl px-4 sm:px-6 py-5">
+        <ul className="flex flex-wrap gap-x-5 gap-y-2 text-sm text-[hsl(var(--muted-foreground))]">
           {links.map((x) => (
-            <li key={x.href}><Link href={x.href} className="underline-offset-4 hover:underline" data-testid={`link-footer-${x.l.toLowerCase().replace(/\s/g, "-")}`}>{x.l}</Link></li>
+            <li key={`${x.l}-${x.href}`}><Link href={x.href} className="underline-offset-4 hover:underline" data-testid={`link-footer-${x.l.toLowerCase().replace(/\s/g, "-")}`}>{x.l}</Link></li>
           ))}
         </ul>
       </div>
@@ -164,11 +156,11 @@ export function TrustLegend({ className = "" }: { className?: string }) {
   );
 }
 
-export function HelpNow() {
+export function HelpNow({ showTitle = true }: { showTitle?: boolean } = {}) {
   return (
-    <aside className="paper-card p-4 sm:p-5 border-l-4 border-[hsl(var(--madder))]" aria-label="Help now" data-testid="help-now">
-      <h2 className="font-semibold">Help now</h2>
-      <p className="text-sm mt-1">
+    <aside className={showTitle ? "paper-card p-4 sm:p-5 border-l-4 border-[hsl(var(--madder))]" : ""} aria-label="Help now" data-testid="help-now">
+      {showTitle && <h2 className="font-semibold">Help now</h2>}
+      <p className={`text-sm ${showTitle ? "mt-1" : ""}`}>
         Emergency: call 911. Crisis support: call or text 988, or chat at{" "}
         <a className="link-u" href="https://988lifeline.org" target="_blank" rel="noopener noreferrer">988lifeline.org</a>.
         {" "}Help with food, housing, or bills: dial 2-1-1 or visit{" "}
@@ -320,22 +312,6 @@ export function WelcomeCardView({ card, compact = false }: { card: WelcomeCard; 
               <p className="font-semibold" data-testid="text-card-venue">{orNYC(card.venueName)}</p>
               {card.venueType === "private_home" ? <p>Private home{card.city ? ` · ${card.city}${card.region ? `, ${card.region}` : ""}` : ""}</p> : <p className={isBlank(card.publicAddress) ? "italic text-[hsl(var(--muted-foreground))]" : ""}>{orNYC(card.publicAddress)}</p>}
               {card.venueType !== "private_home" && (card.city || card.region) && <p>{[card.city, card.region, card.postalCode].filter(Boolean).join(", ")}</p>}
-              {!card.isDemo && card.venueType === "public_venue" && !isBlank(card.publicAddress) && (
-                <div className="flex flex-wrap gap-2 mt-2">
-                  <a
-                    href={`https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(card.publicAddress)}`}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="btn btn-outline btn-sm"
-                    data-testid="link-directions"
-                  >
-                    Directions in Google Maps
-                  </a>
-                  <a href={`https://maps.apple.com/?daddr=${encodeURIComponent(card.publicAddress)}`} target="_blank" rel="noopener noreferrer" className="btn btn-outline btn-sm" data-testid="link-apple-maps">
-                    Apple Maps
-                  </a>
-                </div>
-              )}
             </div>
           </div>
         </div>
@@ -357,38 +333,28 @@ export function WelcomeCardView({ card, compact = false }: { card: WelcomeCard; 
         <Section n="02" title={t.card.whenThere} title2={bi?.whenThere} dir={bi?.dir}>
           <Row label={t.card.arrival} label2={bi?.arrival} dir={bi?.dir} value={card.arrivalNote} testId="arrival" />
           <Row label={t.card.entrance} label2={bi?.entrance} dir={bi?.dir} value={card.entranceNote} testId="entrance" />
-          <Row label={t.card.dress} label2={bi?.dress} dir={bi?.dir} value={card.dressNote} testId="dress" />
-          <Row label={t.card.food} label2={bi?.food} dir={bi?.dir} value={card.foodDietaryNote} testId="food" />
-          <div className="py-2 border-b border-dotted border-[hsl(var(--rule))]" data-testid="text-halal-sourcing">
-            <p className="text-sm">Food: {card.foodSource && card.foodSource !== "not_stated" ? card.foodSource.replaceAll("_", " ") : "not stated"}.</p>
-            {card.foodVendorName && <p className="text-sm">Vendor: {card.foodVendorName}.</p>}
-            <p className="text-sm">Halal sourcing as stated by host: {card.foodCertifier?.trim() || "not stated"}.</p>
-            <p className="flex flex-wrap gap-x-3 text-xs mt-1">
-              <span>Look up halal listings:</span>
-              <a className="link-u" href="https://zabihah.com" target="_blank" rel="noopener noreferrer">Zabihah.com</a>
-              <a className="link-u" href="https://hmsusa.org" target="_blank" rel="noopener noreferrer">HMS directory (hmsusa.org)</a>
-            </p>
-          </div>
           <Row label={t.card.comingAlone} label2={bi?.comingAlone} dir={bi?.dir} value={card.comingAloneNote} testId="alone" />
+          <Row label={t.card.dress} label2={bi?.dress} dir={bi?.dir} value={card.dressNote} testId="dress" />
         </Section>
         <Section n="03" title={t.card.whoHelps} title2={bi?.whoHelps} dir={bi?.dir}>
           <Row label={t.card.welcomeContact} label2={bi?.welcomeContact} dir={bi?.dir} value={card.welcomeContactRole} testId="greeter" />
           <Row label={t.card.publicContact} label2={bi?.publicContact} dir={bi?.dir} value={card.publicContactChannel} testId="contact" />
         </Section>
+        <section className="pt-6">
+          <h3 className="font-display text-2xl font-semibold">{t.card.access}</h3>
+          <ul className="mt-2">
+            <AccessRow label={t.card.stepFree} label2={bi?.stepFree} dir={bi?.dir} value={card.accessibilityStepFree} testId="stepfree" />
+            <AccessRow label={t.card.restroom} label2={bi?.restroom} dir={bi?.dir} value={card.accessibilityRestroom} testId="restroom" />
+            <AccessRow label={t.card.seating} label2={bi?.seating} dir={bi?.dir} value={card.accessibilitySeating} testId="seating" />
+          </ul>
+        </section>
+        <Section n="04" title="Food">
+          <Row label={t.card.food} label2={bi?.food} dir={bi?.dir} value={card.foodDietaryNote} testId="food" />
+        </Section>
         {!compact && (
-          <>
-            <section className="pt-6">
-              <h3 className="font-display text-2xl font-semibold">{t.card.access}</h3>
-              <ul className="mt-2">
-                <AccessRow label={t.card.stepFree} label2={bi?.stepFree} dir={bi?.dir} value={card.accessibilityStepFree} testId="stepfree" />
-                <AccessRow label={t.card.restroom} label2={bi?.restroom} dir={bi?.dir} value={card.accessibilityRestroom} testId="restroom" />
-                <AccessRow label={t.card.seating} label2={bi?.seating} dir={bi?.dir} value={card.accessibilitySeating} testId="seating" />
-              </ul>
-            </section>
-            <Section n="" title={t.card.gettingThere}>
-              <Row label={t.card.parking} label2={bi?.parking} dir={bi?.dir} value={card.parkingTransitNote} testId="parking" />
-            </Section>
-          </>
+          <Section n="" title={t.card.gettingThere}>
+            <Row label={t.card.parking} label2={bi?.parking} dir={bi?.dir} value={card.parkingTransitNote} testId="parking" />
+          </Section>
         )}
         <TrustLegend className="mt-6" />
       </div>

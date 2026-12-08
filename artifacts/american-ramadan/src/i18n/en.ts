@@ -9,11 +9,11 @@ export const en = {
     kicker: "A civic hospitality bulletin",
   },
   nav: {
-    find: "Find a gathering",
+    find: "Find",
     create: "Make a card",
     guides: "First-time guides",
     plan: "My plan",
-    host: "Hosts",
+    host: "Host sign in",
     skip: "Skip to content",
     menu: "Main navigation",
   },
@@ -51,7 +51,7 @@ export const en = {
   },
   trust: {
     legend:
-      "Host-confirmed means the host stated these details on that date. It is not a safety guarantee, background check, religious endorsement, or accessibility inspection.",
+      "Host-confirmed means the host stated these details on the date shown. It is not a safety guarantee or background check.",
     labels: {
       listed_osm_unconfirmed: "Listed, not confirmed",
       sample: "Sample",
@@ -73,7 +73,7 @@ export const en = {
     osmShare: "Know the host? Send them the card maker",
   },
   ramadan: {
-    notice2027: "Expected to begin around Feb 8, 2027 (calculated; local moon sighting may differ by a day).",
+    notice2027: "Projected start: around February 8, 2027. Local moon sighting may differ by a day.",
     noticeTitle: "Ramadan 2027",
     iftarLabel: "Calculated sunset time. Confirm with your host.",
     iftarTitle: "Iftar (sunset)",
@@ -81,7 +81,7 @@ export const en = {
   home: {
     headline: "Every gathering should feel open to the first-timer.",
     lede:
-      "Mosques, student associations, and community organizers make a one-minute Welcome Card so newcomers and neighbors of any faith know, before walking in: Can I come? What happens when I get there? Who can help me?",
+      "In one minute, tell first-timers whether they can come, what happens when they arrive, and who will help them.",
     ctaCreate: "Make a Welcome Card",
     ctaFind: "Find a gathering",
     questionsKicker: "Three questions every card answers",
@@ -292,7 +292,7 @@ export const en = {
   find: {
     kicker: "Directory",
     title: "Find a gathering",
-    lede: "Search by ZIP or city. Your location is used only when you tap the button, and never stored.",
+    lede: "Search by ZIP or city. Your location is used only for this search and is never stored.",
     searchLabel: "ZIP code or city",
     searchPlaceholder: "e.g. 60602 or Chicago",
     search: "Search",
@@ -315,7 +315,7 @@ export const en = {
     near: "near",
     emptyTitle: "No Welcome Cards match yet.",
     emptyBody: "Try fewer filters or a wider area. If you know a host nearby, send them the card maker.",
-    osmTitle: "Places near you without a Welcome Card yet",
+    osmTitle: "Places without a Welcome Card yet",
     osmEmpty: "No listed places found for this area.",
     osmPrompt: "Search an area to see listed places.",
     away: "away",
