@@ -5,6 +5,7 @@ import { t } from "@/i18n";
 import { R, fmtShortDate, fmtTime, typeLabel } from "../lib";
 import { Shell, Page, PageHead } from "../components";
 import { MILESTONES, type Milestone } from "../milestones";
+import { TRADITIONS, type Tradition } from "../traditions";
 
 // Leaflet is vendored in public/vendor/leaflet (BSD-2-Clause) and loaded only on this page,
 // so a map failure can never break Find or the cards. Tiles: OpenStreetMap, with attribution.
@@ -38,7 +39,7 @@ function loadLeaflet(): Promise<LeafletApi> {
   return leafletPromise;
 }
 
-const COLORS = { upcoming: "#9b2f1f", past: "#3a4a55", history: "#2d5b52" } as const;
+const COLORS = { upcoming: "#9b2f1f", past: "#3a4a55", history: "#2d5b52", traditions: "#a2681a" } as const;
 
 // Region views: south-west and north-east corners. Shareable as /map?region=<key>.
 const REGIONS = {
@@ -96,6 +97,25 @@ function milestonePopup(m: Milestone, nearby: { card: WelcomeCard; miles: number
     <p><a href="${escapeHtml(m.sourceUrl)}" target="_blank" rel="noopener noreferrer">${escapeHtml(t.map.source)}: ${escapeHtml(m.sourceTitle)}</a></p>${near}</div>`;
 }
 
+function hostOf(url: string): string {
+  try {
+    return new URL(url).hostname.replace(/^www\./, "");
+  } catch {
+    return url;
+  }
+}
+
+function traditionPopup(tr: Tradition): string {
+  const scholar = tr.scholarUrl
+    ? `<p><a href="${escapeHtml(tr.scholarUrl)}" target="_blank" rel="noopener noreferrer">${escapeHtml(t.map.reference)}: ${escapeHtml(tr.scholarCitation ?? hostOf(tr.scholarUrl))}</a></p>`
+    : "";
+  const kicker = [tr.beforeRamadan ? t.map.beforeRamadan : null, tr.place, tr.approximate ? t.map.approximate : null].filter(Boolean).join(" · ");
+  return `<div class="map-popup"><p class="map-popup-kicker">${escapeHtml(kicker)}</p>
+    <p class="map-popup-title">${escapeHtml(tr.name)}</p>
+    <p>${escapeHtml(tr.line)}</p><p>${escapeHtml(tr.depth)}</p>${scholar}
+    <p><a href="${escapeHtml(tr.readUrl)}" target="_blank" rel="noopener noreferrer">${escapeHtml(t.map.readMore)}: ${escapeHtml(hostOf(tr.readUrl))}</a></p></div>`;
+}
+
 export default function MapPage() {
   const upcomingParams = useMemo<ListCardsParams>(() => ({}), []);
   const pastParams = useMemo<ListCardsParams>(() => ({ trust_status: "previous_ramadan" }), []);
@@ -117,7 +137,7 @@ export default function MapPage() {
   );
   const past = useMemo(() => (pastQ.data?.cards ?? []).filter((c) => c.lat != null && c.lon != null), [pastQ.data]);
 
-  const [show, setShow] = useState<Record<LayerKey, boolean>>({ upcoming: true, past: true, history: true });
+  const [show, setShow] = useState<Record<LayerKey, boolean>>({ upcoming: true, past: true, history: true, traditions: true });
   const [status, setStatus] = useState<"loading" | "ready" | "error">("loading");
   const mapEl = useRef<HTMLDivElement | null>(null);
   const mapRef = useRef<LeafletApi>(null);
@@ -183,6 +203,9 @@ export default function MapPage() {
           return marker(m.lat, m.lon, "history").bindPopup(milestonePopup(m, nearby), { maxWidth: 300 });
         }),
       ),
+      traditions: L.layerGroup(
+        TRADITIONS.map((tr) => marker(tr.lat, tr.lon, "traditions").bindPopup(traditionPopup(tr), { maxWidth: 300 })),
+      ),
     };
     (Object.keys(groups) as LayerKey[]).forEach((key) => {
       if (show[key]) groups[key].addTo(map);
@@ -202,8 +225,8 @@ export default function MapPage() {
     }
   }, [status, upcoming, past, show]);
 
-  const counts: Record<LayerKey, number> = { upcoming: upcoming.length, past: past.length, history: MILESTONES.length };
-  const layerLabels: Record<LayerKey, string> = { upcoming: t.map.layerUpcoming, past: t.map.layerPast, history: t.map.layerHistory };
+  const counts: Record<LayerKey, number> = { upcoming: upcoming.length, past: past.length, history: MILESTONES.length, traditions: TRADITIONS.length };
+  const layerLabels: Record<LayerKey, string> = { upcoming: t.map.layerUpcoming, past: t.map.layerPast, history: t.map.layerHistory, traditions: t.map.layerTraditions };
 
   return (
     <Shell>
@@ -211,7 +234,7 @@ export default function MapPage() {
         <PageHead kicker={t.map.kicker} title={t.map.title} lede={t.map.lede} />
         <fieldset className="flex flex-wrap gap-2" aria-label={t.map.layersLabel}>
           {(Object.keys(COLORS) as LayerKey[])
-            .filter((key) => key !== "history" || MILESTONES.length > 0)
+            .filter((key) => counts[key] > 0 || key === "upcoming" || key === "past")
             .map((key) => (
               <label
                 key={key}
