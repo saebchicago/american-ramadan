@@ -1077,6 +1077,8 @@ export const PUBLIC_RECORDS: PublicRecord[] = [
     publicSourceUrl: "https://www.yrp.ca/event/ramadan-interfaith-iftar",
     country: "CA",
     trust: "public_source",
+    lat: 43.869054,
+    lon: -79.442352,
   },
   {
     slug: "2027-almaidah-mill-creek-iftar",
