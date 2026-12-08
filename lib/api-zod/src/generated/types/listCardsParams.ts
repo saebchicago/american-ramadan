@@ -23,4 +23,6 @@ export type ListCardsParams = {
   step_free?: boolean;
   language?: string;
   include_sample?: boolean;
+  /** Return sample cards only for the judge demo preview */
+  sample_only?: boolean;
 };

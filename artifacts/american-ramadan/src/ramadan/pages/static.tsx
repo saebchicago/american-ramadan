@@ -1,10 +1,10 @@
-import type { ReactNode } from "react";
+import { useMemo, useState, type ReactNode } from "react";
 import { Link } from "wouter";
 import { ExternalLink } from "lucide-react";
 import { useHealthCheck, useListCards, getListCardsQueryKey } from "@workspace/api-client-react";
 import { t } from "@/i18n";
-import { R } from "../lib";
-import { Shell, Page, PageHead, TrustLegend, TrustBadge, SampleBadge, CopyField, Bone } from "../components";
+import { R, RAMADAN_DEMO_FROM, RAMADAN_DEMO_TO } from "../lib";
+import { Shell, Page, PageHead, TrustLegend, TrustBadge, SampleBadge, CopyField, Bone, RamadanPreviewControl } from "../components";
 
 const Prose = ({ children }: { children: ReactNode }) => <div className="max-w-3xl space-y-5 text-lg leading-relaxed [&_h2]:font-display [&_h2]:text-2xl [&_h2]:font-semibold [&_h2]:pt-4 [&_a]:underline [&_a]:underline-offset-4">{children}</div>;
 const Ext = ({ href, children }: { href: string; children: ReactNode }) => <a href={href} target="_blank" rel="noopener">{children}</a>;
@@ -250,7 +250,11 @@ export function MethodsPage() {
 }
 
 export function JudgesPage() {
-  const params = { include_sample: true };
+  const [ramadanPreview, setRamadanPreview] = useState(false);
+  const params = useMemo(() => ({
+    include_sample: true,
+    ...(ramadanPreview ? { sample_only: true, from: RAMADAN_DEMO_FROM, to: RAMADAN_DEMO_TO } : {}),
+  }), [ramadanPreview]);
   const q = useListCards(params, { query: { queryKey: getListCardsQueryKey(params) } });
   const samples = (q.data?.cards ?? []).filter((c) => c.isDemo).slice(0, 3);
   const firstSampleSlug = samples[0]?.slug ?? "sample-cedar-bridge-open-neighbor-iftar";
@@ -272,6 +276,7 @@ export function JudgesPage() {
         title="Evaluate American Ramadan in 60 seconds."
         lede="One screen with the walkthrough path, fictional demo host login, and a clear line between sample and real data."
       />
+      <RamadanPreviewControl checked={ramadanPreview} onChange={setRamadanPreview} />
       <div className="grid lg:grid-cols-[1.25fr_1fr] gap-6 items-start">
         <section className="paper-card p-6">
           <h2 className="font-display text-2xl font-semibold">60-second review path</h2>

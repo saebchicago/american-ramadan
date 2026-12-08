@@ -3,6 +3,8 @@ import type { WelcomeCard } from "@workspace/api-client-react";
 import { t } from "@/i18n";
 
 export const R = (p = "") => `/ramadan${p}`;
+export const RAMADAN_DEMO_FROM = "2027-02-19";
+export const RAMADAN_DEMO_TO = "2027-02-21";
 
 export function orNYC(v?: string | null): string {
   return v && String(v).trim() ? String(v) : t.common.notYetConfirmed;

@@ -189,6 +189,36 @@ export function TrustLegend({ className = "" }: { className?: string }) {
   );
 }
 
+export function RamadanPreviewControl({
+  checked,
+  onChange,
+}: {
+  checked: boolean;
+  onChange: (checked: boolean) => void;
+}) {
+  return (
+    <div className="mt-4 space-y-2" data-testid="ramadan-preview-control">
+      <label className="inline-flex min-h-11 cursor-pointer items-center gap-3 rounded border border-[hsl(var(--rule))] px-3 py-2 text-sm">
+        <input
+          type="checkbox"
+          role="switch"
+          aria-checked={checked}
+          className="h-5 w-5 accent-[hsl(var(--verdigris))]"
+          checked={checked}
+          onChange={(event) => onChange(event.target.checked)}
+          data-testid="switch-ramadan-preview"
+        />
+        <span>{t.find.previewToggle}</span>
+      </label>
+      {checked && (
+        <p role="status" className="rounded border border-[hsl(var(--rule))] bg-[hsl(var(--neutral-accent-wash))] px-3 py-2 text-sm" data-testid="band-ramadan-preview">
+          {t.find.previewBand}
+        </p>
+      )}
+    </div>
+  );
+}
+
 export function HelpNow({ showTitle = true }: { showTitle?: boolean } = {}) {
   return (
     <aside className={showTitle ? "paper-card p-4 sm:p-5 border-l-4 border-[hsl(var(--madder))]" : ""} aria-label="Help now" data-testid="help-now">

@@ -6,8 +6,8 @@ import {
   type ListCardsParams, type WelcomeCard,
 } from "@workspace/api-client-react";
 import { t } from "@/i18n";
-import { R, fmtShortDate, fmtTime, typeLabel } from "../lib";
-import { Shell, Page, PageHead, TrustBadge, SampleBadge, TrustLegend, ErrorState, EmptyState, CardSkeleton, Bone, HelpNow } from "../components";
+import { R, RAMADAN_DEMO_FROM, RAMADAN_DEMO_TO, fmtShortDate, fmtTime, typeLabel } from "../lib";
+import { Shell, Page, PageHead, TrustBadge, SampleBadge, TrustLegend, ErrorState, EmptyState, CardSkeleton, Bone, HelpNow, RamadanPreviewControl } from "../components";
 import { NearYouInHistory } from "./history";
 
 type Loc = { zip?: string; city?: string; near?: string } | null;
@@ -75,18 +75,25 @@ export default function FindPage() {
   const [geoState, setGeoState] = useState<"idle" | "locating" | "denied">("idle");
   const [historyOpen, setHistoryOpen] = useState(false);
   const [placesOpen, setPlacesOpen] = useState(false);
+  const [ramadanPreview, setRamadanPreview] = useState(false);
   const [f, setF] = useState({ from: "", to: "", type: "", newcomers: false, all_faiths: false, free: false, no_registration: false, step_free: false, language: "" });
   const [showFilters, setShowFilters] = useState(false);
 
   const params = useMemo<ListCardsParams>(() => {
     const p: ListCardsParams = { include_sample: true, ...(loc ?? {}) };
-    if (f.from) p.from = f.from;
-    if (f.to) p.to = f.to;
+    if (ramadanPreview) {
+      p.sample_only = true;
+      p.from = RAMADAN_DEMO_FROM;
+      p.to = RAMADAN_DEMO_TO;
+    } else {
+      if (f.from) p.from = f.from;
+      if (f.to) p.to = f.to;
+    }
     if (f.type) p.type = f.type;
     if (f.language) p.language = f.language;
     (["newcomers", "all_faiths", "free", "no_registration", "step_free"] as const).forEach((k) => { if (f[k]) p[k] = true; });
     return p;
-  }, [loc, f]);
+  }, [loc, f, ramadanPreview]);
   const q = useListCards(params, { query: { queryKey: getListCardsQueryKey(params) } });
   const geoParams = { zip: loc?.zip };
   const geo = useGeocodeLocation(geoParams, { query: { enabled: !!loc?.zip, queryKey: getGeocodeLocationQueryKey(geoParams) } });
@@ -115,6 +122,7 @@ export default function FindPage() {
       <Page>
         <PageHead kicker={t.find.kicker} title={t.find.title} lede={t.find.lede} />
         <div className="mt-5"><HelpNow /></div>
+        <RamadanPreviewControl checked={ramadanPreview} onChange={setRamadanPreview} />
         <form onSubmit={submit} className="mt-5 flex flex-col sm:flex-row gap-2" role="search">
           <div className="flex-1">
             <label htmlFor="q" className="field-label">{t.find.searchLabel} <span className="text-sm font-normal text-[hsl(var(--muted-foreground))]">(Optional)</span></label>
@@ -153,8 +161,8 @@ export default function FindPage() {
         </div>
         {showFilters && (
           <div id="filters" className="paper-card p-5 mt-2 grid gap-4 sm:grid-cols-2 lg:grid-cols-4 reveal">
-            <div><label className="field-label" htmlFor="from">{t.find.from} <span className="text-sm font-normal text-[hsl(var(--muted-foreground))]">(Optional)</span></label><input id="from" type="date" className="field" value={f.from} onChange={(e) => setF({ ...f, from: e.target.value })} data-testid="input-from" /></div>
-            <div><label className="field-label" htmlFor="to">{t.find.to} <span className="text-sm font-normal text-[hsl(var(--muted-foreground))]">(Optional)</span></label><input id="to" type="date" className="field" value={f.to} onChange={(e) => setF({ ...f, to: e.target.value })} data-testid="input-to" /></div>
+            <div><label className="field-label" htmlFor="from">{t.find.from} <span className="text-sm font-normal text-[hsl(var(--muted-foreground))]">(Optional)</span></label><input id="from" type="date" className="field" disabled={ramadanPreview} value={ramadanPreview ? RAMADAN_DEMO_FROM : f.from} onChange={(e) => setF({ ...f, from: e.target.value })} data-testid="input-from" /></div>
+            <div><label className="field-label" htmlFor="to">{t.find.to} <span className="text-sm font-normal text-[hsl(var(--muted-foreground))]">(Optional)</span></label><input id="to" type="date" className="field" disabled={ramadanPreview} value={ramadanPreview ? RAMADAN_DEMO_TO : f.to} onChange={(e) => setF({ ...f, to: e.target.value })} data-testid="input-to" /></div>
             <div><label className="field-label" htmlFor="type">{t.find.type} <span className="text-sm font-normal text-[hsl(var(--muted-foreground))]">(Optional)</span></label>
               <select id="type" className="field" value={f.type} onChange={(e) => setF({ ...f, type: e.target.value })} data-testid="select-type"><option value="">{t.find.anyType}</option>{Object.entries(t.types).map(([k, l]) => <option key={k} value={k}>{l}</option>)}</select></div>
             <div><label className="field-label" htmlFor="lang">{t.find.language} <span className="text-sm font-normal text-[hsl(var(--muted-foreground))]">(Optional)</span></label>

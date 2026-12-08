@@ -47,6 +47,7 @@ router.get("/cards", async (req, res) => {
   const stepFree = req.query.step_free === "true";
   const language = typeof req.query.language === "string" ? req.query.language.trim().toLowerCase() : undefined;
   const includeSample = req.query.include_sample !== "false";
+  const sampleOnly = req.query.sample_only === "true";
 
   let searchCenter: {
     lat: number;
@@ -90,6 +91,7 @@ router.get("/cards", async (req, res) => {
     if (card.status === "draft") return false;
     if (reportedCardIds.has(card.id)) return false;
     if (!includeSample && card.isDemo) return false;
+    if (sampleOnly && !card.isDemo) return false;
     if (type && type !== "all" && card.gatheringType !== type) return false;
     if (newcomers && !(card.whoIsWelcome ?? []).some((w) => w === "newcomers" || w === "converts")) return false;
     if (allFaiths && !(card.whoIsWelcome ?? []).some((w) => w === "everyone" || w === "all_faiths")) return false;

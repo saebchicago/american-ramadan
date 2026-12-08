@@ -33,7 +33,8 @@ export const ListCardsQueryParams = zod.object({
   "no_registration": zod.coerce.boolean().optional(),
   "step_free": zod.coerce.boolean().optional(),
   "language": zod.coerce.string().optional(),
-  "include_sample": zod.coerce.boolean().optional()
+  "include_sample": zod.coerce.boolean().optional(),
+  "sample_only": zod.coerce.boolean().optional().describe('Return sample cards only for the judge demo preview')
 })
 
 export const listCardsResponseCardsItemCountryCodeRegExp = new RegExp('^[A-Z]{2}$');

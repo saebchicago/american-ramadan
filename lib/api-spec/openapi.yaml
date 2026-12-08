@@ -81,6 +81,10 @@ paths:
         - name: include_sample
           in: query
           schema: { type: boolean }
+        - name: sample_only
+          in: query
+          description: Return sample cards only for the judge demo preview
+          schema: { type: boolean }
       responses:
         "200":
           description: List of matching cards

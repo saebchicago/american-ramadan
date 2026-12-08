@@ -301,6 +301,8 @@ export const en = {
     locating: "Locating",
     locationDenied: "Location was not shared. You can search by ZIP or city instead.",
     filters: "Filters",
+    previewToggle: "Preview a Ramadan evening (demo)",
+    previewBand: "Demo preview. Sample cards only. Ramadan 2027 dates are projected.",
     from: "From date",
     to: "To date",
     type: "Type",
