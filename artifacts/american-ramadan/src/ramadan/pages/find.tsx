@@ -12,7 +12,7 @@ import { NearYouInHistory } from "./history";
 
 type Loc = { zip?: string; city?: string; near?: string } | null;
 const LANGS = ["English", "Arabic", "Spanish", "Urdu", "Somali", "Bengali", "French"];
-const SAMPLE_CITIES = ["Chicago, IL", "Oakland, CA", "Dearborn, MI"] as const;
+const SAMPLE_CITIES = ["Seattle, WA", "Chicago, IL", "London"] as const;
 
 function ResultCard({ c }: { c: WelcomeCard }) {
   return (
