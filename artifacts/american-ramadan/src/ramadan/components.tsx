@@ -13,7 +13,7 @@ import {
 } from "@workspace/api-client-react";
 import { t } from "@/i18n";
 import { useApprovedBilingualPack } from "@/i18n/bilingual";
-import { R, orNYC, isBlank, typeLabel, fmtDate, fmtShortDate, fmtTime, formatClockTime, childrenLabel, apiErrorMessage } from "./lib";
+import { R, orNYC, isBlank, fmtDate, fmtTime, formatClockTime, childrenLabel, apiErrorMessage } from "./lib";
 
 const TEXT_SIZE_KEY = "ar_text_size";
 
@@ -399,11 +399,6 @@ export function WelcomeCardView({ card, compact = false, preview = false }: { ca
         </div>
       )}
       <div className="welcome-card-content min-w-0 p-5 sm:p-8 relative">
-        <div className="card-notice-band" data-testid="card-notice-band">
-          <span>{[card.city, card.region].filter(Boolean).join(", ") || "United States"}</span>
-          <span>{fmtShortDate(card.startsAt, tz)}</span>
-          <span>{typeLabel(card.gatheringType)}</span>
-        </div>
         <CapacityBand status={card.capacityStatus} className="mt-4" />
         <CardSeal className="mt-6 text-[hsl(var(--verdigris))]" />
         <h2 className={`font-display mt-4 text-3xl sm:text-[2.6rem] max-[320px]:text-2xl font-semibold leading-[1.05] text-balance ${preview && isBlank(card.title) ? "text-[hsl(var(--muted-foreground))] font-normal" : ""}`} data-testid="text-card-title">
