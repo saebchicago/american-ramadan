@@ -10,7 +10,7 @@ export const en = {
   },
   nav: {
     map: "Map",
-    atlas: "Atlas",
+    atlas: "Field Guide",
     find: "Find",
     create: "Make a card",
     guides: "First-time guides",
@@ -40,10 +40,10 @@ export const en = {
     reference: "Reference",
     readMore: "Read more",
     goDeeper: "Go deeper",
-    alsoNearby: "Also on the Atlas nearby",
+    alsoNearby: "Also in the Field Guide nearby",
     sameThemeElsewhere: (theme: string) => `${theme} elsewhere`,
-    seeAllTheme: (n: number) => `See all ${n} in the Atlas`,
-    moreFromCountry: (country: string, n: number) => `All ${n} from ${country} in the Atlas`,
+    seeAllTheme: (n: number) => `See all ${n} in the Field Guide`,
+    moreFromCountry: (country: string, n: number) => `All ${n} from ${country} in the Field Guide`,
     themes: {
       cannons: "Iftar cannons",
       callers: "Pre-dawn callers",
@@ -73,7 +73,7 @@ export const en = {
     },
   },
   atlas: {
-    kicker: "Ramadan Atlas",
+    kicker: "Ramadan Field Guide",
     title: "How the world keeps the fast.",
     lede: (customs: number, moments: number, countries: number) =>
       `${customs} customs and ${moments} moments across ${countries} countries and places. One line each. Tap any line for depth and sources.`,
@@ -83,14 +83,14 @@ export const en = {
     custom: "Custom",
     filterLabel: "Show",
     filters: { all: "Everything", customs: "Customs", history: "History", interfaith: "Across faiths" },
-    searchLabel: "Search the Atlas",
+    searchLabel: "Search the Field Guide",
     searchPlaceholder: "Try Ottoman, Arctic, porridge, 1835, Kenya",
     expandAll: "Expand all",
     collapseAll: "Collapse all",
     showing: (n: number) => `Showing ${n}.`,
     none: "Nothing matches. Try a place, a year or a food.",
     note: "Customs vary by family and city. Every line links its source. See also:",
-    navLabel: "Ramadan Atlas",
+    navLabel: "Ramadan Field Guide",
     filteredBy: "Filtered to",
     clearFilter: "Show everything",
   },
@@ -181,7 +181,7 @@ export const en = {
       kicker: "One month, many tables",
       title: "Ramadan, near and far",
       note: "Customs vary by family and city. Each line links to its source.",
-      moreTraditions: "Browse the Ramadan Atlas: 372 customs and 254 moments",
+      moreTraditions: "Browse the Ramadan Field Guide: 372 customs and 249 moments",
       roots: "Read how fasting runs through Judaism, Christianity and Islam",
       items: [
         {

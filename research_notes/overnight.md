@@ -280,3 +280,11 @@ Shipped 17. Held for neutrality: Tak Bai 2004, Ajmer Sharif 2007 bombing, Srinag
 Shipped 3 previously held: downing-street-eid-reception-boycott-2024, victoria-premiers-iftar-cancelled-2024, trafalgar-square-open-iftar-prayer-debate-2026. Each presents both sides from one source. Omitted from Victoria pin: ICV president's separate October 7 remarks (not about the iftar).
 ## Sacred and burial site rule fix
 milestones.ts requires burial, archaeological and sacred sites to use the city point. Moved to Wikidata city coordinates, approximate=true, with a note in text: cave-of-hira-first-revelation-ramadan-610, khadija-dies-ramadan-619-jannat-al-mualla, conquest-of-mecca-kaaba-ramadan-8-ah (Mecca); mashhad-imam-reza-shrine-iftar-332-years (Mashhad); brunei-royal-mausoleum-ramadan-pilgrimage (Bandar Seri Begawan).
+
+## Three-lens review before merge (domain expert, copy editor, compliance)
+Reviewed all 370 pins added since main. 135 findings: 5 BLOCK, 73 FIX, 57 NIT.
+- Held (removed, kept in research files): columbus-council-cancels-annual-iftar-2024 (partisan dispute), marawi-eid-humanitarian-pause-2017 (conflict framing), dearborn-heights-first-eid-event-cancelled-2026 (air-strike framing), ann-arbor-law-school-gaza-solidarity-iftar-2024 (one-sided activism), orlando-mosque-ramadan-2016 (mass-shooting framing).
+- Applied 72 FIX edits: unsupported "first"/"largest" claims, arithmetic and date errors, US spelling, Gaza asides in custom pins, politician-promotional clauses, internal notes in public copy, one http URL.
+- Not applied: the Guantanamo trim, since the owner asked for the innocence and detention-incentive context.
+- spring-branch-ramadan-display-removed-2026: interfaith flag removed (not an interfaith moment).
+- NITs left for owner: three Mamdani pins may read as promotional; a named 16-year-old in the Des Moines pin; date and spelling consistency (9 p.m., Mecca/Makkah).

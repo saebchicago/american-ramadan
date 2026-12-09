@@ -130,14 +130,14 @@ function buildConnectionsHtml(id: string): string {
     parts.push(
       `<p class="map-popup-kicker" style="margin-top:8px">${escapeHtml(t.map.sameThemeElsewhere(label))}</p><ul>${others
         .map((o) => `<li>${pinLink(o.id, o.place)}</li>`)
-        .join("")}</ul><p><a href="${BASE}${R("/atlas")}?theme=${key}" data-internal="1">${escapeHtml(t.map.seeAllTheme(pinsWithTheme(key).length))}</a></p>`,
+        .join("")}</ul><p><a href="${BASE}${R("/field-guide")}?theme=${key}" data-internal="1">${escapeHtml(t.map.seeAllTheme(pinsWithTheme(key).length))}</a></p>`,
     );
   }
   const country = self.country ? COUNTRIES[self.country]?.name : JERUSALEM.name;
   const n = countryPinCount(self.country);
   if (country && n > 1)
     parts.push(
-      `<p style="margin-top:8px"><a href="${BASE}${R("/atlas")}?country=${encodeURIComponent(self.country ?? "JER")}" data-internal="1">${escapeHtml(
+      `<p style="margin-top:8px"><a href="${BASE}${R("/field-guide")}?country=${encodeURIComponent(self.country ?? "JER")}" data-internal="1">${escapeHtml(
         t.map.moreFromCountry(country, n),
       )}</a></p>`,
     );
