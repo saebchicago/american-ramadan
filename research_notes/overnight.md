@@ -291,3 +291,6 @@ Reviewed all 370 pins added since main. 135 findings: 5 BLOCK, 73 FIX, 57 NIT.
 
 ## US metro depth round 6
 14 pins added, 0 dropped in verification. Held for neutrality: MIT 2024 iftars (Gaza framing), Paterson 2026 AP piece (political framing), Clara Muhammad Square Eid (shooting coverage), Charlotte 2016 interfaith iftar (attack framing), Louisville fairgrounds Eid (Gaza-centered, no printed date). Rejected: Ahmadiyya sources (Bensalem, WUNC 2022, Rosedale, Niagara Falls, Charlotte), no Ramadan content (Durham marker, Germantown academy, Las Vegas PBS, Eat With Muslims), Eid al-Adha only (Cambridge 2011), passing mention (Milwaukee coffee), out of scope (Foodhini DC), 20 duplicates of existing pins. Blocked hosts: Star Tribune, MPR, Inquirer, nj.com, Tennessean, WBFO.
+
+## Muslim-majority breadth round 7
+31 pins added. Dropped: sokoto-sultan-moon-announcement and herat-ramazan-khwani (their Wikipedia source articles carry a possible-LLM-generated warning); kazakhstan-zharapazan-aitu-eid-rhymes (no Wikidata coordinates for the country item). Neutrality: Sudan, Yemen and Libya pins use only custom text; Arab News war-framed pieces and Al Jazeera's Algiers cost criticism excluded. Gaps: Iran 0, and no usable named-site sources for NE, ML, SN, SO, AZ, TJ, GN, BF, TM, KG; ich.unesco.org and aramcoworld.com blocked.
