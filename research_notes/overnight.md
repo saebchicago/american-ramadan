@@ -249,6 +249,9 @@ HELD for the user's editorial call (sourced, not shipped): nabra-hassanen-adams-
 Review edits: Carter whyItMatters softened to the article's wording; Husain Abdullah source named as Huffington Post (not AP); Biden 2024 caption rephrased neutrally.
 
 
+## Batch AH: iconic and hidden, Muslim-majority countries and India
+20 pins verified, 0 dropped. Regions normalized to the Atlas set; Al-Aqsa pin has no country field (Jerusalem grouping). Souq Waqif moved to its exact Wikidata coordinates (Q4117959). City or district fallbacks (Sayeda Zeinab, Matareya, Deira, Old Delhi, Lucknow, Tashkent, Tehran, Dhaka) stated in pin text where applicable.
+
 ## Neutrality hold (user direction: hold the most controversial political events)
 Removed before merge, held for editorial call, not deleted from research files:
 - white-house-state-dept-skip-iftar-2017, trump-white-house-iftar-resumes-2018, obama-iftar-remarks-park51-2010, biden-white-house-iftar-cancelled-2024: partisan presidential politics.
