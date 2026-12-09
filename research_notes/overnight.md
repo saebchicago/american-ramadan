@@ -229,3 +229,7 @@ Verified 13 of 13. Waterdown caption trimmed to claims. St. Thomas Islamic Centr
 ## Batch X: metro Detroit neighborhoods
 23 pins verified, 0 dropped. Coordinates re-pointed to city level (approximate): Woodward Avenue and DPSCD to Detroit; Dearborn Public Schools and Arab American National Museum to Dearborn, Michigan. Woodward depth text updated to match.
 
+
+## Batch Z + AE: big-state metros and Atlanta
+21 pins verified. Dropped: atlanta-al-islam-iftar-eid (Atlanta Magazine page returned no text on re-fetch; 5 claims NOTFOUND). Review edits: Austin depth punctuation; Georgia legislature caption 'House members' to 'lawmakers' (source wording); Orlando whyItMatters limited to the imam's quoted statement; Atlanta Mayor's Eid 'performances' removed.
+
