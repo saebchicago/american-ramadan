@@ -200,6 +200,7 @@ export default function MapPage() {
         .filter((n) => n.miles <= 100)
         .sort((a, b) => Number(b.upcoming) - Number(a.upcoming) || a.miles - b.miles)
         .slice(0, 3);
+    const historyPoints = new Set(MILESTONES.map((m) => `${m.lat},${m.lon}`));
     const groups: Record<LayerKey, LeafletApi> = {
       upcoming: L.layerGroup(upcoming.map((c) => marker(c.lat as number, c.lon as number, "upcoming").bindPopup(cardPopup(c, "upcoming")))),
       past: L.layerGroup(past.map((c) => marker(c.lat as number, c.lon as number, "past").bindPopup(cardPopup(c, "past")))),
@@ -210,7 +211,12 @@ export default function MapPage() {
       ),
       traditions: L.layerGroup(
         TRADITIONS.map((tr) =>
-          marker(tr.lat, tr.lon, "traditions").bindPopup(traditionPopup(tr, nearbyTo(tr.lat, tr.lon)), { maxWidth: 300 }),
+          // An approximate city point that sits exactly on a history pin is drawn about 2 km north,
+          // so both stay clickable. Stored coordinates are unchanged.
+          marker(tr.approximate && historyPoints.has(`${tr.lat},${tr.lon}`) ? tr.lat + 0.02 : tr.lat, tr.lon, "traditions").bindPopup(
+            traditionPopup(tr, nearbyTo(tr.lat, tr.lon)),
+            { maxWidth: 300 },
+          ),
         ),
       ),
     };
