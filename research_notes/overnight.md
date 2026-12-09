@@ -318,3 +318,6 @@ Added on owner approval (previously held, re-verified): ain-jalut-battle-26-rama
 
 ## US thin metros round 12
 6 pins added, 0 dropped. Rejected: Tampa mosque fire and Dayton mosque article (attack framing), KPBS 2026 war and shooting coverage, KUT 2017 Ahmadiyya source, three duplicates. Held: Pembroke Pines Darul Uloom 2014, Columbus Eid 2003 and Hilliard Eid holiday, Fort Collins 2021, Manchester NH. Gaps: most thin metros; public radio search mostly returns syndicated NPR, and loc.gov, smithsonianmag (Cloudflare), alaskapublic and thepublicsradio are unreachable.
+
+## Newly allowed hosts round 11
+19 pins added. Dropped in review: sultan-of-sokoto-ramadan-moonsighting, herat-ramazan-khwani, iran-family-iftar-small-first-course (sources flagged as possibly LLM-generated); muar-johor-pelita-hari-raya-eve, johor-kedah-malacca-first-day-ramadan-holiday (thin text, filler claim); banda-aceh-baiturrahman-buffalo-blessing-ramadan-end (undated, not shown as living custom). Skipped: kensington-eid-suite-2019 (no Wikidata coordinates). Rejected: Coon Rapids Eid (Ahmadiyya, immigration and governor framing), Parkside Eid shooting, 2013 City Hall iftar (politician hosts). Hosts still unreadable: ich.unesco.org (captcha), aramcoworld (bot challenge), startribune, wpln, malaymail, nst, wbfo/btpm, kjzz.
