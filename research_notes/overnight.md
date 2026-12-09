@@ -237,3 +237,7 @@ Verified 13 of 13. Waterdown caption trimmed to claims. St. Thomas Islamic Centr
 ## Batch AB + AC: Los Angeles, Houston, Dallas
 24 pins verified. Dropped: houston-isd-first-eid-holiday-2023 (Houston Independent School District has no Wikidata P625; to be re-pointed and re-verified in a later batch). Coordinates re-pointed: Little India, Artesia to Artesia, California; Islam in Houston to Houston (both approximate).
 
+
+## Batch AG: Malaysia round 5
+17 pins verified, 0 dropped. Exact-site coordinates applied: Istana Negara (Wikidata Q6088543), TTDI, Sungai Pelek. Review edit: Jalan TAR line no longer cites '10pm' or 'raya songs' (not in quoted text).
+
