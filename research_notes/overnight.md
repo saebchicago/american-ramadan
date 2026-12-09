@@ -154,3 +154,11 @@ Verified 10 of 10. Columbus and Boston text trimmed to what the claims state. Ag
 | Dropped | Reason |
 |---|---|
 | (none) | |
+
+## Batch P: UK, Australia, Ireland, Singapore round 3
+
+Verified 11 of 11. Ireland caption trimmed to claims.
+
+| Dropped | Reason |
+|---|---|
+| (none) | |
