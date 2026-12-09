@@ -64,3 +64,14 @@ Stacked on #32. Every claim passed on the first full pass. Miami failed one earl
 
 ### Status
 All 12 US states that had only a public record now have at least one custom or history pin, pending merge of #31 to #33. All four zero countries (DE, NL, FI, IT) are covered by #30. Next-thinnest: about 40 countries with a single entry (MX, BR, IE, AT, BE and others).
+
+### Batch E shipped: PR #34, BR, MX, IE (3 pins, 18 claims verified)
+Stacked on #33. Every claim and coordinate passed on the first verification pass. Counts are now 110 customs and 93 moments.
+
+| Item | Reason |
+|---|---|
+| Russia: XIV Republican Iftar, Kazan Expo, 2026 (shaimiev.tatarstan.ru) | Connection reset on every attempt; not opened |
+| Russia: Moscow "Ramadan Tent", Poklonnaya Hill (prav.tatarstan.ru) | Connection reset on every attempt; not opened |
+| Russia: Kazan mosque iftar tents (realnoevremya.com) | Page returned 403 |
+| Brazil: UNHCR and FAMBRAS solidarity iftar, São Paulo, 2026 (acnur.org) | Page returned 403 |
+| Ireland: Croke Park Eid celebration, 2026 | Eid al-Adha, not Ramadan |
