@@ -75,3 +75,12 @@ Stacked on #33. Every claim and coordinate passed on the first verification pass
 | Russia: Kazan mosque iftar tents (realnoevremya.com) | Page returned 403 |
 | Brazil: UNHCR and FAMBRAS solidarity iftar, São Paulo, 2026 (acnur.org) | Page returned 403 |
 | Ireland: Croke Park Eid celebration, 2026 | Eid al-Adha, not Ramadan |
+
+### Batch F: US city depth, Houston, Sugar Land, Chicago, Hamtramck (5 customs, 31 claims verified)
+At the user's request, PRs #29 to #34 were merged into main with merge commits. This batch adds customs to major US Muslim cities that had none. The first verification pass dropped two pins on claim wording (Houstonia's "250,000" sentence and WTTW's date as written in the URL). The claims were corrected to the exact page text, and a full re-run passed all 5.
+
+| Item | Reason |
+|---|---|
+| Altadena mosque nightly iftars after the Eaton Fire (NPR transcript) | Page returned 403 |
+| Houston city iftar dinner (FOX 26, 2023) | Headline says 24th annual and body says 25th; conflicting, not used |
+| Southern California Ramadan reconnection story (LAist, 2022) | Region-wide, not place-specific |
