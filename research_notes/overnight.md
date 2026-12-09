@@ -217,3 +217,7 @@ Verified 13 of 13. Waterdown caption trimmed to claims. St. Thomas Islamic Centr
 ## Batch Y: Chicago neighborhoods
 19 pins verified, 0 dropped by verification. Edits on review: Lincolnwood depth dropped an ambiguous 'her son' detail; Morton Grove line softened to match 'Soon, Spanish could also be heard.'
 
+
+## Batch AA: NYC neighborhoods
+22 pins verified, 0 dropped. Coordinates re-pointed: Little Pakistan to Midwood, Brooklyn; NYC Department of Education to New York City (both approximate). Review edits: Harlem line no longer says 'newly arrived West African' (source says hungry migrants); Bronx depth no longer says 'men'; Temple Emanu-El depth dropped an unrelated attack reference.
+
