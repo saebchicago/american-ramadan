@@ -82,7 +82,7 @@ export default function HomePage() {
           </ul>
           <p className="mt-4 text-sm text-[hsl(var(--muted-foreground))]">{t.home.nearFar.note}</p>
           <p className="mt-3 flex flex-wrap gap-x-5 gap-y-2 text-sm">
-            <Link href={`${R("/map")}?region=world`} className="link-u" data-testid="link-home-traditions">{t.home.nearFar.moreTraditions}</Link>
+            <Link href={R("/atlas")} className="link-u" data-testid="link-home-traditions">{t.home.nearFar.moreTraditions}</Link>
             <Link href={R("/roots")} className="link-u" data-testid="link-home-roots">{t.home.nearFar.roots}</Link>
           </p>
         </Page>

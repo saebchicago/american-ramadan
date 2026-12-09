@@ -53,6 +53,11 @@ const REGIONS = {
 } as const;
 type RegionKey = keyof typeof REGIONS;
 
+function pinFromUrl(): string | null {
+  const id = new URLSearchParams(window.location.search).get("pin");
+  return id && /^[a-z0-9-]{1,120}$/.test(id) ? id : null;
+}
+
 function regionFromUrl(): RegionKey | null {
   const key = new URLSearchParams(window.location.search).get("region");
   return key && Object.prototype.hasOwnProperty.call(REGIONS, key) ? (key as RegionKey) : null;
@@ -99,8 +104,9 @@ function milestonePopup(m: Milestone, nearby: Nearby[]): string {
   const near = nearbyHtml(nearby);
   return `<div class="map-popup"><p class="map-popup-kicker">${m.interfaith ? `${escapeHtml(t.map.interfaith)} · ` : ""}${m.year} · ${escapeHtml(m.place)}${m.approximate ? ` · ${escapeHtml(t.map.approximate)}` : ""}</p>
     <p class="map-popup-title">${escapeHtml(m.title)}</p>
-    <p>${escapeHtml(m.caption)}</p>${m.whyItMatters ? `<p><em>${escapeHtml(m.whyItMatters)}</em></p>` : ""}
-    <p><a href="${escapeHtml(m.sourceUrl)}" target="_blank" rel="noopener noreferrer">${escapeHtml(t.map.source)}: ${escapeHtml(m.sourceTitle)}</a></p>${near}</div>`;
+    <p>${escapeHtml(m.caption)}</p>
+    <details class="map-popup-more"><summary>${escapeHtml(t.map.goDeeper)}</summary>${m.whyItMatters ? `<p><em>${escapeHtml(m.whyItMatters)}</em></p>` : ""}
+    <p><a href="${escapeHtml(m.sourceUrl)}" target="_blank" rel="noopener noreferrer">${escapeHtml(t.map.source)}: ${escapeHtml(m.sourceTitle)}</a></p></details>${near}</div>`;
 }
 
 function hostOf(url: string): string {
@@ -118,8 +124,9 @@ function traditionPopup(tr: Tradition, nearby: Nearby[]): string {
   const kicker = [tr.beforeRamadan ? t.map.beforeRamadan : null, tr.place, tr.approximate ? t.map.approximate : null].filter(Boolean).join(" · ");
   return `<div class="map-popup"><p class="map-popup-kicker">${escapeHtml(kicker)}</p>
     <p class="map-popup-title">${escapeHtml(tr.name)}</p>
-    <p>${escapeHtml(tr.line)}</p><p>${escapeHtml(tr.depth)}</p>${scholar}
-    <p><a href="${escapeHtml(tr.readUrl)}" target="_blank" rel="noopener noreferrer">${escapeHtml(t.map.readMore)}: ${escapeHtml(hostOf(tr.readUrl))}</a></p>${nearbyHtml(nearby)}</div>`;
+    <p>${escapeHtml(tr.line)}</p>
+    <details class="map-popup-more"><summary>${escapeHtml(t.map.goDeeper)}</summary><p>${escapeHtml(tr.depth)}</p>${scholar}
+    <p><a href="${escapeHtml(tr.readUrl)}" target="_blank" rel="noopener noreferrer">${escapeHtml(t.map.readMore)}: ${escapeHtml(hostOf(tr.readUrl))}</a></p></details>${nearbyHtml(nearby)}</div>`;
 }
 
 export default function MapPage() {
@@ -150,6 +157,7 @@ export default function MapPage() {
   const layersRef = useRef<Partial<Record<LayerKey, LeafletApi>>>({});
   const fittedRef = useRef(false);
   const [region, setRegion] = useState<RegionKey | null>(() => regionFromUrl());
+  const [pin] = useState<string | null>(() => pinFromUrl());
 
   const goToRegion = (key: RegionKey) => {
     setRegion(key);
@@ -201,29 +209,41 @@ export default function MapPage() {
         .sort((a, b) => Number(b.upcoming) - Number(a.upcoming) || a.miles - b.miles)
         .slice(0, 3);
     const historyPoints = new Set(MILESTONES.map((m) => `${m.lat},${m.lon}`));
+    const pinMarkers = new Map<string, LeafletApi>();
     const groups: Record<LayerKey, LeafletApi> = {
       upcoming: L.layerGroup(upcoming.map((c) => marker(c.lat as number, c.lon as number, "upcoming").bindPopup(cardPopup(c, "upcoming")))),
       past: L.layerGroup(past.map((c) => marker(c.lat as number, c.lon as number, "past").bindPopup(cardPopup(c, "past")))),
       history: L.layerGroup(
-        MILESTONES.map((m) =>
-          marker(m.lat, m.lon, "history").bindPopup(milestonePopup(m, nearbyTo(m.lat, m.lon)), { maxWidth: 300 }),
-        ),
+        MILESTONES.map((m) => {
+          const mk = marker(m.lat, m.lon, "history").bindPopup(milestonePopup(m, nearbyTo(m.lat, m.lon)), { maxWidth: 300 });
+          pinMarkers.set(m.id, mk);
+          return mk;
+        }),
       ),
       traditions: L.layerGroup(
-        TRADITIONS.map((tr) =>
+        TRADITIONS.map((tr) => {
           // An approximate city point that sits exactly on a history pin is drawn about 2 km north,
           // so both stay clickable. Stored coordinates are unchanged.
-          marker(tr.approximate && historyPoints.has(`${tr.lat},${tr.lon}`) ? tr.lat + 0.02 : tr.lat, tr.lon, "traditions").bindPopup(
+          const mk = marker(tr.approximate && historyPoints.has(`${tr.lat},${tr.lon}`) ? tr.lat + 0.02 : tr.lat, tr.lon, "traditions").bindPopup(
             traditionPopup(tr, nearbyTo(tr.lat, tr.lon)),
             { maxWidth: 300 },
-          ),
-        ),
+          );
+          pinMarkers.set(tr.id, mk);
+          return mk;
+        }),
       ),
     };
     (Object.keys(groups) as LayerKey[]).forEach((key) => {
       if (show[key]) groups[key].addTo(map);
     });
     layersRef.current = groups;
+    // A ?pin=<id> link from the Atlas opens that pin's popup.
+    const pinned = !fittedRef.current && pin ? pinMarkers.get(pin) : undefined;
+    if (pinned) {
+      map.setView(pinned.getLatLng(), 9);
+      pinned.openPopup();
+      fittedRef.current = true;
+    }
     // Frame the pins once, preferring upcoming gatherings so the first view shows what you can attend.
     if (!fittedRef.current && region) {
       map.fitBounds(REGIONS[region], { padding: [16, 16] });

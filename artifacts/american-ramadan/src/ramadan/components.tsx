@@ -74,6 +74,7 @@ export function Kicker({ children, className = "" }: { children: ReactNode; clas
 /* ---------- Shell ---------- */
 const NAV = [
   { href: R("/map"), label: t.nav.map },
+  { href: R("/atlas"), label: t.nav.atlas },
   { href: R("/find"), label: t.nav.find },
   { href: R("/create"), label: t.nav.create },
   { href: R("/host"), label: t.nav.host },
@@ -105,12 +106,12 @@ export function Shell({ children }: { children: ReactNode }) {
               </ul>
             </nav>
           </div>
-          <nav aria-label={t.nav.menu} className="sm:hidden -mx-4 px-4 pb-2 min-w-0">
-            <ul className="flex flex-wrap gap-1">
+          <nav aria-label={t.nav.menu} className="sm:hidden -mx-4 px-4 pb-2 min-w-0 overflow-x-auto">
+            <ul className="flex flex-nowrap gap-1 w-max">
               {NAV.map((n) => (
                 <li key={n.href}>
                   <Link href={n.href} aria-current={loc.startsWith(n.href) ? "page" : undefined}
-                    className={`inline-block px-3 py-1.5 rounded-full text-sm border ${loc.startsWith(n.href) ? "bg-[hsl(var(--ink))] text-[hsl(var(--ivory))] border-transparent" : "border-[hsl(var(--rule))]"}`}>{n.label}</Link>
+                    className={`inline-block whitespace-nowrap px-3 py-1.5 rounded-full text-sm border ${loc.startsWith(n.href) ? "bg-[hsl(var(--ink))] text-[hsl(var(--ivory))] border-transparent" : "border-[hsl(var(--rule))]"}`}>{n.label}</Link>
                 </li>
               ))}
             </ul>
@@ -126,6 +127,7 @@ export function Shell({ children }: { children: ReactNode }) {
 export function Footer() {
   const links = [
     { href: R("/history"), l: "History" },
+    { href: R("/atlas"), l: t.atlas.navLabel },
     { href: R("/roots"), l: t.roots.navLabel },
     { href: R("/guides"), l: "Guides" },
     { href: R("/methods"), l: "Methods" },
