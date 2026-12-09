@@ -146,3 +146,11 @@ Verified 13 of 13 after re-pointing two coordinates (Mic Mac Mall to Dartmouth, 
 | Dropped | Reason |
 |---|---|
 | (none) | |
+
+## Batch O: US round 3
+
+Verified 10 of 10. Columbus and Boston text trimmed to what the claims state. Agent rejected Monroe WA and Rosedale MD items as Ahmadiyya; Brooklyn Eagle and WTTW returned 403.
+
+| Dropped | Reason |
+|---|---|
+| (none) | |
