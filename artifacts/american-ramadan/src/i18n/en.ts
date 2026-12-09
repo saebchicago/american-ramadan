@@ -43,6 +43,7 @@ export const en = {
     loadError: "The map could not load. Every gathering is also listed on Find.",
     note: "Pins show public venues only. Prefer a list?",
     listLink: "Open Find",
+    hostLink: "No gathering near you? Make a Welcome Card",
     regionsLabel: "Jump to",
     regions: {
       "north-america": "North America",
@@ -141,6 +142,8 @@ export const en = {
       kicker: "One month, many tables",
       title: "Ramadan, near and far",
       note: "Customs vary by family and city. Each line links to its source.",
+      moreTraditions: "See 24 customs on the map",
+      roots: "Read how fasting runs through Judaism, Christianity and Islam",
       items: [
         {
           place: "United States",
