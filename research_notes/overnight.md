@@ -54,5 +54,13 @@ Stacked on #31.
 | Maryland Government House iftar, 2022 (goci.maryland.gov) | Proxy refused the host on first try; not opened |
 | Paterson first Hilal lighting, 2023 (CBS New York) | Opened and confirmed; held back because it overlaps the City Hall pin |
 
-### Still thin
-CO, FL, HI and MD have only a public record. No source has been opened and quoted for them yet.
+### Batch D shipped: PR #33, CO, FL, HI, MD (4 pins, 25 claims verified)
+Stacked on #32. Every claim passed on the first full pass. Miami failed one earlier pass on a Wikidata connection reset, and the Maryland coordinate hit a rate limit, so it was re-fetched alone and matched.
+
+| Item | Reason |
+|---|---|
+| Orlando city Interfaith Iftar, 2026 (orlando.gov) | Page returned 404 |
+| Maryland Government House iftar via goci.maryland.gov | Proxy refuses the host even after it was added; News India Times used instead |
+
+### Status
+All 12 US states that had only a public record now have at least one custom or history pin, pending merge of #31 to #33. All four zero countries (DE, NL, FI, IT) are covered by #30. Next-thinnest: about 40 countries with a single entry (MX, BR, IE, AT, BE and others).
