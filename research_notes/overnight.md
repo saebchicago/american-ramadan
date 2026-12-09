@@ -288,3 +288,6 @@ Reviewed all 370 pins added since main. 135 findings: 5 BLOCK, 73 FIX, 57 NIT.
 - Not applied: the Guantanamo trim, since the owner asked for the innocence and detention-incentive context.
 - spring-branch-ramadan-display-removed-2026: interfaith flag removed (not an interfaith moment).
 - NITs left for owner: three Mamdani pins may read as promotional; a named 16-year-old in the Des Moines pin; date and spelling consistency (9 p.m., Mecca/Makkah).
+
+## US metro depth round 6
+14 pins added, 0 dropped in verification. Held for neutrality: MIT 2024 iftars (Gaza framing), Paterson 2026 AP piece (political framing), Clara Muhammad Square Eid (shooting coverage), Charlotte 2016 interfaith iftar (attack framing), Louisville fairgrounds Eid (Gaza-centered, no printed date). Rejected: Ahmadiyya sources (Bensalem, WUNC 2022, Rosedale, Niagara Falls, Charlotte), no Ramadan content (Durham marker, Germantown academy, Las Vegas PBS, Eat With Muslims), Eid al-Adha only (Cambridge 2011), passing mention (Milwaukee coffee), out of scope (Foodhini DC), 20 duplicates of existing pins. Blocked hosts: Star Tribune, MPR, Inquirer, nj.com, Tennessean, WBFO.
