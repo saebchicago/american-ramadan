@@ -241,3 +241,21 @@ Verified 13 of 13. Waterdown caption trimmed to claims. St. Thomas Islamic Centr
 ## Batch AG: Malaysia round 5
 17 pins verified, 0 dropped. Exact-site coordinates applied: Istana Negara (Wikidata Q6088543), TTDI, Sungai Pelek. Review edit: Jalan TAR line no longer cites '10pm' or 'raya songs' (not in quoted text).
 
+
+## Batch HIST: place-anchored history (US round 1 and 2, world)
+38 pins verified, 0 dropped in final run. Exact-site coordinates: White House, Federal Correctional Complex Terre Haute, Fordson High School, Islamic Center of Murfreesboro, Dar Al-Hijrah, California State Capitol, Islamic Society of Baltimore, Jabal al-Nour, Jannat al-Mu'alla, Kaaba, Great Mosque of Kufa, Mosque of Ibn Tulun, Jamkaran, Al-Hakim Mosque, Green Mosque Bursa, Topkapi Palace, Hirka-i Serif Mosque, Dhanmondi Shahi Eidgah, Great Mosque of Aleppo. City-level fallbacks stated in pin text where no site article has coordinates (Quincy ICNE, Boise mosque, Masjid At-Taqwa, sports teams, Sholakia, Karachi, Tunis).
+Re-pointed: Minnesota Vikings to Minneapolis; Detroit Lions to Allen Park, Michigan; 2019 NBA playoffs to Portland, Oregon (claim 'Trail Blazers (2019)'); Park51 (no coordinates) to the White House, where the remarks were given.
+HELD for the user's editorial call (sourced, not shipped): nabra-hassanen-adams-ramadan-2017 (2017 murder near ADAMS Center); guantanamo-communal-ramadan-2010 (detainee opinion piece; Cuba); Battle of Marj al-Saffar 1303; Cave of the Patriarchs massacre 1994; Siege of Hama 2011; Ramadan Revolution Baghdad 1963; Quds Day 1979. Earlier holds remain: Ain Jalut 1260; 1973 crossing.
+Review edits: Carter whyItMatters softened to the article's wording; Husain Abdullah source named as Huffington Post (not AP); Biden 2024 caption rephrased neutrally.
+
+
+## Neutrality hold (user direction: hold the most controversial political events)
+Removed before merge, held for editorial call, not deleted from research files:
+- white-house-state-dept-skip-iftar-2017, trump-white-house-iftar-resumes-2018, obama-iftar-remarks-park51-2010, biden-white-house-iftar-cancelled-2024: partisan presidential politics.
+- hagia-sophia-tarawih-resumes-2022: source frames the 2020 reconversion as politically contested.
+- terre-haute-cmu-ramadan-prayer-suit-2010: terrorism-unit litigation, hard to frame neutrally.
+- al-aqsa-second-friday-ramadan-2026: Israeli-Palestinian access dispute.
+Kept as civic or heritage, non-partisan: Bush 2001 iftar, Murfreesboro court ruling, Aleppo restoration, Washington prison meal accommodation.
+
+## Sacred and burial site rule fix
+milestones.ts requires burial, archaeological and sacred sites to use the city point. Moved to Wikidata city coordinates, approximate=true, with a note in text: cave-of-hira-first-revelation-ramadan-610, khadija-dies-ramadan-619-jannat-al-mualla, conquest-of-mecca-kaaba-ramadan-8-ah (Mecca); mashhad-imam-reza-shrine-iftar-332-years (Mashhad); brunei-royal-mausoleum-ramadan-pilgrimage (Bandar Seri Begawan).
