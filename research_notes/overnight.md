@@ -259,3 +259,10 @@ Scanned all 595 pins for approximate coordinates whose text names a specific sit
 - johor-pasir-pelangi-raya-open-house: Istana Pasir Pelangi (Q15228895), 1.4781, 103.7817
 - jackson-heights-chaand-raat-henna: Jackson Heights–Roosevelt Avenue/74th Street station (Q2396800), 40.7467, -73.8911
 Not moved: Liverpool (the source's pedestrian mall is not Westfield Liverpool); Dripstone Cliffs (only the surrounding reserve has coordinates).
+## Neutrality hold (user direction: hold the most controversial political events)
+Removed before merge, held for editorial call, not deleted from research files:
+- white-house-state-dept-skip-iftar-2017, trump-white-house-iftar-resumes-2018, obama-iftar-remarks-park51-2010, biden-white-house-iftar-cancelled-2024: partisan presidential politics.
+- hagia-sophia-tarawih-resumes-2022: source frames the 2020 reconversion as politically contested.
+- terre-haute-cmu-ramadan-prayer-suit-2010: terrorism-unit litigation, hard to frame neutrally.
+- al-aqsa-second-friday-ramadan-2026: Israeli-Palestinian access dispute.
+Kept as civic or heritage, non-partisan: Bush 2001 iftar, Murfreesboro court ruling, Aleppo restoration, Washington prison meal accommodation.
