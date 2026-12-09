@@ -259,3 +259,6 @@ Removed before merge, held for editorial call, not deleted from research files:
 - terre-haute-cmu-ramadan-prayer-suit-2010: terrorism-unit litigation, hard to frame neutrally.
 - al-aqsa-second-friday-ramadan-2026: Israeli-Palestinian access dispute.
 Kept as civic or heritage, non-partisan: Bush 2001 iftar, Murfreesboro court ruling, Aleppo restoration, Washington prison meal accommodation.
+
+## Sacred and burial site rule fix
+milestones.ts requires burial, archaeological and sacred sites to use the city point. Moved to Wikidata city coordinates, approximate=true, with a note in text: cave-of-hira-first-revelation-ramadan-610, khadija-dies-ramadan-619-jannat-al-mualla, conquest-of-mecca-kaaba-ramadan-8-ah (Mecca); mashhad-imam-reza-shrine-iftar-332-years (Mashhad); brunei-royal-mausoleum-ramadan-pilgrimage (Bandar Seri Begawan).
