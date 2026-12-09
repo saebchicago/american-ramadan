@@ -49,7 +49,7 @@ const REGIONS = {
   "south-southeast-asia": [[-11, 60], [36, 141]],
   africa: [[-35, -18], [15, 52]],
   "australia-nz": [[-47, 112], [-10, 179]],
-  world: [[-50, -160], [65, 165]],
+  world: [[-50, -160], [72, 165]],
 } as const;
 type RegionKey = keyof typeof REGIONS;
 
