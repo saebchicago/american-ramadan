@@ -142,7 +142,7 @@ export const en = {
       kicker: "One month, many tables",
       title: "Ramadan, near and far",
       note: "Customs vary by family and city. Each line links to its source.",
-      moreTraditions: "See 33 customs on the map",
+      moreTraditions: "See 40 customs on the map",
       roots: "Read how fasting runs through Judaism, Christianity and Islam",
       items: [
         {
