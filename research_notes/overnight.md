@@ -252,3 +252,10 @@ Review edits: Carter whyItMatters softened to the article's wording; Husain Abdu
 ## Batch AH: iconic and hidden, Muslim-majority countries and India
 20 pins verified, 0 dropped. Regions normalized to the Atlas set; Al-Aqsa pin has no country field (Jerusalem grouping). Souq Waqif moved to its exact Wikidata coordinates (Q4117959). City or district fallbacks (Sayeda Zeinab, Matareya, Deira, Old Delhi, Lucknow, Tashkent, Tehran, Dhaka) stated in pin text where applicable.
 
+## Neutrality hold (user direction: hold the most controversial political events)
+Removed before merge, held for editorial call, not deleted from research files:
+- white-house-state-dept-skip-iftar-2017, trump-white-house-iftar-resumes-2018, obama-iftar-remarks-park51-2010, biden-white-house-iftar-cancelled-2024: partisan presidential politics.
+- hagia-sophia-tarawih-resumes-2022: source frames the 2020 reconversion as politically contested.
+- terre-haute-cmu-ramadan-prayer-suit-2010: terrorism-unit litigation, hard to frame neutrally.
+- al-aqsa-second-friday-ramadan-2026: Israeli-Palestinian access dispute.
+Kept as civic or heritage, non-partisan: Bush 2001 iftar, Murfreesboro court ruling, Aleppo restoration, Washington prison meal accommodation.
