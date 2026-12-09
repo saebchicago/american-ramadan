@@ -120,3 +120,11 @@ Verified 14 of 15 by fresh re-fetch plus Wikidata P625. Copy edits before insert
 | Dropped | Reason |
 |---|---|
 | harper-24-sussex-iftar-2015 | CTV page re-fetch did not contain the quoted claims |
+
+## Batch K: US additions (day run)
+
+Verified 7 of 8.
+
+| Dropped | Reason |
+|---|---|
+| nyc-schools-add-eid-holidays-2015 | Re-fetched page did not contain the quoted claim |
