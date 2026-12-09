@@ -189,3 +189,11 @@ Verified 25 of 27. Coordinates re-pointed for Charlotte, Abiquiu and Des Moines 
 | paterson-al-basha-eid-weekend-rush | Weak: a single restaurant segment, little place-specific custom |
 
 No usable sources on allowed hosts for Oregon, Alaska, Hawaii, Oklahoma, Louisiana, Alabama, Florida, Tennessee, Kentucky, West Virginia, New Hampshire, Vermont, Rhode Island or Maine (empty pages, Cloudflare blocks, or existing pins).
+
+## Batch U: Malaysia, Brunei, Singapore
+
+Verified 21 of 21. Satok (dropped in batch L for coordinates) now covered via Kuching pins.
+
+| Dropped | Reason |
+|---|---|
+| (none) | |
