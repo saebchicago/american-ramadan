@@ -126,6 +126,7 @@ export function Shell({ children }: { children: ReactNode }) {
 export function Footer() {
   const links = [
     { href: R("/history"), l: "History" },
+    { href: R("/roots"), l: t.roots.navLabel },
     { href: R("/guides"), l: "Guides" },
     { href: R("/methods"), l: "Methods" },
     { href: R("/privacy"), l: t.footer.privacy },

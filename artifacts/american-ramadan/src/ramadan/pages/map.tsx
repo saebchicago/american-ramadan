@@ -5,6 +5,7 @@ import { t } from "@/i18n";
 import { R, fmtShortDate, fmtTime, typeLabel } from "../lib";
 import { Shell, Page, PageHead } from "../components";
 import { MILESTONES, type Milestone } from "../milestones";
+import { TRADITIONS, type Tradition } from "../traditions";
 
 // Leaflet is vendored in public/vendor/leaflet (BSD-2-Clause) and loaded only on this page,
 // so a map failure can never break Find or the cards. Tiles: OpenStreetMap, with attribution.
@@ -38,7 +39,24 @@ function loadLeaflet(): Promise<LeafletApi> {
   return leafletPromise;
 }
 
-const COLORS = { upcoming: "#9b2f1f", past: "#3a4a55", history: "#2d5b52" } as const;
+const COLORS = { upcoming: "#9b2f1f", past: "#3a4a55", history: "#2d5b52", traditions: "#a2681a" } as const;
+
+// Region views: south-west and north-east corners. Shareable as /map?region=<key>.
+const REGIONS = {
+  "north-america": [[14, -130], [60, -52]],
+  "uk-europe": [[35, -11], [61, 30]],
+  "middle-east-north-africa": [[12, -18], [42, 62]],
+  "south-southeast-asia": [[-11, 60], [36, 141]],
+  africa: [[-35, -18], [15, 52]],
+  "australia-nz": [[-47, 112], [-10, 179]],
+  world: [[-50, -160], [65, 165]],
+} as const;
+type RegionKey = keyof typeof REGIONS;
+
+function regionFromUrl(): RegionKey | null {
+  const key = new URLSearchParams(window.location.search).get("region");
+  return key && Object.prototype.hasOwnProperty.call(REGIONS, key) ? (key as RegionKey) : null;
+}
 type LayerKey = keyof typeof COLORS;
 
 function escapeHtml(value: string): string {
@@ -73,10 +91,29 @@ function milestonePopup(m: Milestone, nearby: { card: WelcomeCard; miles: number
         )
         .join("")}</ul>`
     : "";
-  return `<div class="map-popup"><p class="map-popup-kicker">${m.year} · ${escapeHtml(m.place)}${m.approximate ? ` · ${escapeHtml(t.map.approximate)}` : ""}</p>
+  return `<div class="map-popup"><p class="map-popup-kicker">${m.interfaith ? `${escapeHtml(t.map.interfaith)} · ` : ""}${m.year} · ${escapeHtml(m.place)}${m.approximate ? ` · ${escapeHtml(t.map.approximate)}` : ""}</p>
     <p class="map-popup-title">${escapeHtml(m.title)}</p>
     <p>${escapeHtml(m.caption)}</p>${m.whyItMatters ? `<p><em>${escapeHtml(m.whyItMatters)}</em></p>` : ""}
     <p><a href="${escapeHtml(m.sourceUrl)}" target="_blank" rel="noopener noreferrer">${escapeHtml(t.map.source)}: ${escapeHtml(m.sourceTitle)}</a></p>${near}</div>`;
+}
+
+function hostOf(url: string): string {
+  try {
+    return new URL(url).hostname.replace(/^www\./, "");
+  } catch {
+    return url;
+  }
+}
+
+function traditionPopup(tr: Tradition): string {
+  const scholar = tr.scholarUrl
+    ? `<p><a href="${escapeHtml(tr.scholarUrl)}" target="_blank" rel="noopener noreferrer">${escapeHtml(t.map.reference)}: ${escapeHtml(tr.scholarCitation ?? hostOf(tr.scholarUrl))}</a></p>`
+    : "";
+  const kicker = [tr.beforeRamadan ? t.map.beforeRamadan : null, tr.place, tr.approximate ? t.map.approximate : null].filter(Boolean).join(" · ");
+  return `<div class="map-popup"><p class="map-popup-kicker">${escapeHtml(kicker)}</p>
+    <p class="map-popup-title">${escapeHtml(tr.name)}</p>
+    <p>${escapeHtml(tr.line)}</p><p>${escapeHtml(tr.depth)}</p>${scholar}
+    <p><a href="${escapeHtml(tr.readUrl)}" target="_blank" rel="noopener noreferrer">${escapeHtml(t.map.readMore)}: ${escapeHtml(hostOf(tr.readUrl))}</a></p></div>`;
 }
 
 export default function MapPage() {
@@ -100,12 +137,21 @@ export default function MapPage() {
   );
   const past = useMemo(() => (pastQ.data?.cards ?? []).filter((c) => c.lat != null && c.lon != null), [pastQ.data]);
 
-  const [show, setShow] = useState<Record<LayerKey, boolean>>({ upcoming: true, past: true, history: true });
+  const [show, setShow] = useState<Record<LayerKey, boolean>>({ upcoming: true, past: true, history: true, traditions: true });
   const [status, setStatus] = useState<"loading" | "ready" | "error">("loading");
   const mapEl = useRef<HTMLDivElement | null>(null);
   const mapRef = useRef<LeafletApi>(null);
   const layersRef = useRef<Partial<Record<LayerKey, LeafletApi>>>({});
   const fittedRef = useRef(false);
+  const [region, setRegion] = useState<RegionKey | null>(() => regionFromUrl());
+
+  const goToRegion = (key: RegionKey) => {
+    setRegion(key);
+    const url = new URL(window.location.href);
+    url.searchParams.set("region", key);
+    window.history.replaceState(null, "", url.toString());
+    if (window.L && mapRef.current) mapRef.current.fitBounds(REGIONS[key], { padding: [16, 16] });
+  };
 
   useEffect(() => {
     let cancelled = false;
@@ -157,12 +203,19 @@ export default function MapPage() {
           return marker(m.lat, m.lon, "history").bindPopup(milestonePopup(m, nearby), { maxWidth: 300 });
         }),
       ),
+      traditions: L.layerGroup(
+        TRADITIONS.map((tr) => marker(tr.lat, tr.lon, "traditions").bindPopup(traditionPopup(tr), { maxWidth: 300 })),
+      ),
     };
     (Object.keys(groups) as LayerKey[]).forEach((key) => {
       if (show[key]) groups[key].addTo(map);
     });
     layersRef.current = groups;
     // Frame the pins once, preferring upcoming gatherings so the first view shows what you can attend.
+    if (!fittedRef.current && region) {
+      map.fitBounds(REGIONS[region], { padding: [16, 16] });
+      fittedRef.current = true;
+    }
     if (!fittedRef.current) {
       const points: [number, number][] = (upcoming.length ? upcoming : past).map((c) => [c.lat as number, c.lon as number]);
       if (points.length) {
@@ -172,8 +225,8 @@ export default function MapPage() {
     }
   }, [status, upcoming, past, show]);
 
-  const counts: Record<LayerKey, number> = { upcoming: upcoming.length, past: past.length, history: MILESTONES.length };
-  const layerLabels: Record<LayerKey, string> = { upcoming: t.map.layerUpcoming, past: t.map.layerPast, history: t.map.layerHistory };
+  const counts: Record<LayerKey, number> = { upcoming: upcoming.length, past: past.length, history: MILESTONES.length, traditions: TRADITIONS.length };
+  const layerLabels: Record<LayerKey, string> = { upcoming: t.map.layerUpcoming, past: t.map.layerPast, history: t.map.layerHistory, traditions: t.map.layerTraditions };
 
   return (
     <Shell>
@@ -181,7 +234,7 @@ export default function MapPage() {
         <PageHead kicker={t.map.kicker} title={t.map.title} lede={t.map.lede} />
         <fieldset className="flex flex-wrap gap-2" aria-label={t.map.layersLabel}>
           {(Object.keys(COLORS) as LayerKey[])
-            .filter((key) => key !== "history" || MILESTONES.length > 0)
+            .filter((key) => counts[key] > 0 || key === "upcoming" || key === "past")
             .map((key) => (
               <label
                 key={key}
@@ -199,6 +252,21 @@ export default function MapPage() {
               </label>
             ))}
         </fieldset>
+        <nav className="mt-3 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm" aria-label={t.map.regionsLabel}>
+          <span className="text-[hsl(var(--muted-foreground))]">{t.map.regionsLabel}:</span>
+          {(Object.keys(REGIONS) as RegionKey[]).map((key) => (
+            <button
+              key={key}
+              type="button"
+              className={`link-u ${region === key ? "font-semibold" : ""}`}
+              aria-pressed={region === key}
+              onClick={() => goToRegion(key)}
+              data-testid={`button-map-region-${key}`}
+            >
+              {t.map.regions[key]}
+            </button>
+          ))}
+        </nav>
         <div
           ref={mapEl}
           className="relative z-0 isolate mt-4 h-[62vh] min-h-[360px] w-full rounded border border-[hsl(var(--rule))] bg-[hsl(var(--paper))]"
@@ -218,7 +286,8 @@ export default function MapPage() {
         {status === "error" && <p role="alert" className="mt-3 text-sm">{t.map.loadError}</p>}
         <p className="mt-3 text-sm text-[hsl(var(--muted-foreground))]">
           {t.map.note}{" "}
-          <Link href={R("/find")} className="link-u" data-testid="link-map-to-find">{t.map.listLink}</Link>
+          <Link href={R("/find")} className="link-u" data-testid="link-map-to-find">{t.map.listLink}</Link>{" · "}
+          <Link href={R("/roots")} className="link-u" data-testid="link-map-to-roots">{t.roots.navLabel}</Link>
         </p>
       </Page>
     </Shell>

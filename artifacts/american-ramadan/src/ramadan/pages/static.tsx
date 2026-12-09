@@ -261,8 +261,9 @@ export function JudgesPage() {
     { label: "3. Open Printable Flyer", href: R(`/c/${firstSampleSlug}/flyer`), detail: "One-page letter print sheet with QR code and trust legend." },
     { label: "4. Open QR Door Sign", href: R(`/c/${firstSampleSlug}/door-sign`), detail: "Print-ready entrance sign linking first-timers straight to the card." },
     { label: "5. Open the map, then Find by city (Seattle, Chicago, or London)", href: R("/map"), detail: "Search Welcome Cards, last Ramadan's real programs, unconfirmed OpenStreetMap places, and nearby historical records." },
-    { label: "6. Browse Near You in History", href: R("/history"), detail: "Sourced US mosque and Islamic center records from Wikidata grouped by state." },
-    { label: "7. Read Methods & Trust Rules", href: R("/methods"), detail: "Trust labels, data licenses, privacy boundaries, and known limits." },
+    { label: "6. Turn on the Traditions and History layers", href: `${R("/map")}?region=middle-east-north-africa`, detail: "24 place-specific customs and 31 sourced moments, including 11 across faiths. Every pin links its source." },
+    { label: "7. Read Roots of the fast", href: R("/roots"), detail: "Fasting in Judaism, Christianity and Islam, one line each, with the text and a source." },
+    { label: "8. Read Methods & Trust Rules", href: R("/methods"), detail: "Trust labels, data licenses, privacy boundaries, and known limits." },
   ];
 
   return (
@@ -333,11 +334,32 @@ export function JudgesPage() {
               </ul>
             )}
           </section>
+
+          <section className="paper-card p-6" data-testid="section-built-by">
+            <h2 className="font-display text-2xl font-semibold">{t.judges.builtTitle}</h2>
+            <p className="text-sm mt-2">{t.judges.builtBody}</p>
+            <p className="text-sm text-[hsl(var(--muted-foreground))] mt-3">
+              {t.judges.otherTools}{" "}
+              {OTHER_TOOLS.map((tool, i) => (
+                <span key={tool.href}>
+                  <a href={tool.href} target="_blank" rel="noopener noreferrer" className="link-u">{tool.name}</a>
+                  {i < OTHER_TOOLS.length - 1 ? ", " : "."}
+                </span>
+              ))}
+            </p>
+          </section>
         </div>
       </div>
     </Page></Shell>
   );
 }
+
+const OTHER_TOOLS = [
+  { name: "ConditionMap", href: "https://conditionmap.com" },
+  { name: "Values in Care", href: "https://valuesincare.com" },
+  { name: "DecisionPlay", href: "https://decisionplay.app" },
+  { name: "AccessMI", href: "https://accessmi.org" },
+];
 
 export function NotFoundPage() {
   return (

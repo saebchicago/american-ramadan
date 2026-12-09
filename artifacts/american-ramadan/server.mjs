@@ -16,6 +16,7 @@ const legacyPaths = new Set([
   "/plan",
   "/guides",
   "/history",
+  "/roots",
   "/methods",
   "/privacy",
   "/limitations",
