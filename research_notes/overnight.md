@@ -345,3 +345,6 @@ Added on owner approval (previously held, re-verified): ain-jalut-battle-26-rama
 
 ## India round 23 (re-shipped)
 PR #83 merged into claude/africa-22 instead of main; re-shipped to main from a fresh branch. Same 13 pins and review notes as above.
+
+## UK and Ireland round 21
+6 pins added. Dropped in review: 11 Ramadan Tent Project 2026 venue pins (Banqueting House, Silverstone, Brighton Dome, Shoreditch, Battersea, National Gallery, Tottenham, Guildhall, Plough Lane, 22 Bishopsgate, Soho Theatre Walthamstow): sourced only to the organizer's own announcements, not independent reporting. One more dropped by verify. Copy fixes: UK date order to US. Rejected in research: Baitul Futuh (Ahmadiyya), UKIM Newham (politician-centered), MWL Goodge Street (asylum framing), Manchester Central Mosque (contradictory Wikipedia text), RTE Cork (Sudan conflict framing). Blocked: bbc.co.uk, theguardian.com, irishtimes.com, heraldscotland.com, walesonline, birminghammail, manchestereveningnews.
