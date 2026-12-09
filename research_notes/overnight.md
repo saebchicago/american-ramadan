@@ -213,3 +213,7 @@ Verified 13 of 13. Waterdown caption trimmed to claims. St. Thomas Islamic Centr
 | Dropped | Reason |
 |---|---|
 | (none) | |
+
+## Batch Y: Chicago neighborhoods
+19 pins verified, 0 dropped by verification. Edits on review: Lincolnwood depth dropped an ambiguous 'her son' detail; Morton Grove line softened to match 'Soon, Spanish could also be heard.'
+
