@@ -315,3 +315,6 @@ Added on owner approval (previously held, re-verified): ain-jalut-battle-26-rama
 
 ## Asia and Africa round 14
 15 pins added, 0 dropped in verification. Review edit: Kowloon pin reframed on the iftar itself. Rejected: Moro-Christian Palestine iftar (Gaza framing), Xinjiang and Ningxia fasting bans (ban framing), Vattaloor mosque (communal tension framing), Cambodia national iftar (prime minister focus). Held: Colombo unity iftar and Kampong Glam bazaar (sites already pinned). Gaps: Nepal, Myanmar beyond Yangon, Lamu, Mombasa street iftars, Durban, Ahmedabad, Bhopal, Lombok, Sulawesi (no usable page on reachable hosts).
+
+## US thin metros round 12
+6 pins added, 0 dropped. Rejected: Tampa mosque fire and Dayton mosque article (attack framing), KPBS 2026 war and shooting coverage, KUT 2017 Ahmadiyya source, three duplicates. Held: Pembroke Pines Darul Uloom 2014, Columbus Eid 2003 and Hilliard Eid holiday, Fort Collins 2021, Manchester NH. Gaps: most thin metros; public radio search mostly returns syndicated NPR, and loc.gov, smithsonianmag (Cloudflare), alaskapublic and thepublicsradio are unreachable.
