@@ -80,8 +80,10 @@ function cardPopup(c: WelcomeCard, layer: LayerKey): string {
     <a href="${BASE}${R(`/c/${c.slug}`)}" data-internal="1">${escapeHtml(t.map.openCard)}</a></div>`;
 }
 
-function milestonePopup(m: Milestone, nearby: { card: WelcomeCard; miles: number; upcoming: boolean }[]): string {
-  const near = nearby.length
+type Nearby = { card: WelcomeCard; miles: number; upcoming: boolean };
+
+function nearbyHtml(nearby: Nearby[]): string {
+  return nearby.length
     ? `<p class="map-popup-kicker" style="margin-top:8px">${escapeHtml(t.map.nearHere)}</p><ul>${nearby
         .map(
           (n) =>
@@ -91,6 +93,10 @@ function milestonePopup(m: Milestone, nearby: { card: WelcomeCard; miles: number
         )
         .join("")}</ul>`
     : "";
+}
+
+function milestonePopup(m: Milestone, nearby: Nearby[]): string {
+  const near = nearbyHtml(nearby);
   return `<div class="map-popup"><p class="map-popup-kicker">${m.interfaith ? `${escapeHtml(t.map.interfaith)} · ` : ""}${m.year} · ${escapeHtml(m.place)}${m.approximate ? ` · ${escapeHtml(t.map.approximate)}` : ""}</p>
     <p class="map-popup-title">${escapeHtml(m.title)}</p>
     <p>${escapeHtml(m.caption)}</p>${m.whyItMatters ? `<p><em>${escapeHtml(m.whyItMatters)}</em></p>` : ""}
@@ -105,7 +111,7 @@ function hostOf(url: string): string {
   }
 }
 
-function traditionPopup(tr: Tradition): string {
+function traditionPopup(tr: Tradition, nearby: Nearby[]): string {
   const scholar = tr.scholarUrl
     ? `<p><a href="${escapeHtml(tr.scholarUrl)}" target="_blank" rel="noopener noreferrer">${escapeHtml(t.map.reference)}: ${escapeHtml(tr.scholarCitation ?? hostOf(tr.scholarUrl))}</a></p>`
     : "";
@@ -113,7 +119,7 @@ function traditionPopup(tr: Tradition): string {
   return `<div class="map-popup"><p class="map-popup-kicker">${escapeHtml(kicker)}</p>
     <p class="map-popup-title">${escapeHtml(tr.name)}</p>
     <p>${escapeHtml(tr.line)}</p><p>${escapeHtml(tr.depth)}</p>${scholar}
-    <p><a href="${escapeHtml(tr.readUrl)}" target="_blank" rel="noopener noreferrer">${escapeHtml(t.map.readMore)}: ${escapeHtml(hostOf(tr.readUrl))}</a></p></div>`;
+    <p><a href="${escapeHtml(tr.readUrl)}" target="_blank" rel="noopener noreferrer">${escapeHtml(t.map.readMore)}: ${escapeHtml(hostOf(tr.readUrl))}</a></p>${nearbyHtml(nearby)}</div>`;
 }
 
 export default function MapPage() {
@@ -187,24 +193,25 @@ export default function MapPage() {
         fillColor: COLORS[layer],
         fillOpacity: layer === "past" ? 0.75 : 0.95,
       });
+    // Up to three gatherings within 100 miles, upcoming first, for history and tradition pins.
+    const nearbyTo = (lat: number, lon: number): Nearby[] =>
+      [...upcoming.map((c) => ({ card: c, upcoming: true })), ...past.map((c) => ({ card: c, upcoming: false }))]
+        .map((n) => ({ ...n, miles: milesBetween(lat, lon, n.card.lat as number, n.card.lon as number) }))
+        .filter((n) => n.miles <= 100)
+        .sort((a, b) => Number(b.upcoming) - Number(a.upcoming) || a.miles - b.miles)
+        .slice(0, 3);
     const groups: Record<LayerKey, LeafletApi> = {
       upcoming: L.layerGroup(upcoming.map((c) => marker(c.lat as number, c.lon as number, "upcoming").bindPopup(cardPopup(c, "upcoming")))),
       past: L.layerGroup(past.map((c) => marker(c.lat as number, c.lon as number, "past").bindPopup(cardPopup(c, "past")))),
       history: L.layerGroup(
-        MILESTONES.map((m) => {
-          const nearby = [
-            ...upcoming.map((c) => ({ card: c, upcoming: true })),
-            ...past.map((c) => ({ card: c, upcoming: false })),
-          ]
-            .map((n) => ({ ...n, miles: milesBetween(m.lat, m.lon, n.card.lat as number, n.card.lon as number) }))
-            .filter((n) => n.miles <= 100)
-            .sort((a, b) => Number(b.upcoming) - Number(a.upcoming) || a.miles - b.miles)
-            .slice(0, 3);
-          return marker(m.lat, m.lon, "history").bindPopup(milestonePopup(m, nearby), { maxWidth: 300 });
-        }),
+        MILESTONES.map((m) =>
+          marker(m.lat, m.lon, "history").bindPopup(milestonePopup(m, nearbyTo(m.lat, m.lon)), { maxWidth: 300 }),
+        ),
       ),
       traditions: L.layerGroup(
-        TRADITIONS.map((tr) => marker(tr.lat, tr.lon, "traditions").bindPopup(traditionPopup(tr), { maxWidth: 300 })),
+        TRADITIONS.map((tr) =>
+          marker(tr.lat, tr.lon, "traditions").bindPopup(traditionPopup(tr, nearbyTo(tr.lat, tr.lon)), { maxWidth: 300 }),
+        ),
       ),
     };
     (Object.keys(groups) as LayerKey[]).forEach((key) => {
@@ -287,7 +294,8 @@ export default function MapPage() {
         <p className="mt-3 text-sm text-[hsl(var(--muted-foreground))]">
           {t.map.note}{" "}
           <Link href={R("/find")} className="link-u" data-testid="link-map-to-find">{t.map.listLink}</Link>{" · "}
-          <Link href={R("/roots")} className="link-u" data-testid="link-map-to-roots">{t.roots.navLabel}</Link>
+          <Link href={R("/roots")} className="link-u" data-testid="link-map-to-roots">{t.roots.navLabel}</Link>{" · "}
+          <Link href={R("/create")} className="link-u" data-testid="link-map-to-create">{t.map.hostLink}</Link>
         </p>
       </Page>
     </Shell>
