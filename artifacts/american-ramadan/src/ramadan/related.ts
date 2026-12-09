@@ -1,0 +1,106 @@
+// Connections between Atlas pins, derived at runtime from the sourced data. Nothing here adds
+// facts: it groups existing pins by distance, by country and by shared themes found in their
+// own titles and summaries.
+import { MILESTONES } from "./milestones";
+import { TRADITIONS } from "./traditions";
+
+export type PinKind = "history" | "traditions";
+
+export type AtlasPin = {
+  id: string;
+  title: string;
+  place: string;
+  lat: number;
+  lon: number;
+  kind: PinKind;
+  country: string | undefined;
+  text: string;
+};
+
+export const ATLAS_PINS: AtlasPin[] = [
+  ...MILESTONES.map((m): AtlasPin => ({
+    id: m.id,
+    title: m.title,
+    place: m.place,
+    lat: m.lat,
+    lon: m.lon,
+    kind: "history",
+    country: m.country,
+    text: `${m.title} ${m.caption}`.toLowerCase(),
+  })),
+  ...TRADITIONS.map((tr): AtlasPin => ({
+    id: tr.id,
+    title: tr.name,
+    place: tr.place,
+    lat: tr.lat,
+    lon: tr.lon,
+    kind: "traditions",
+    country: tr.country,
+    text: `${tr.name} ${tr.line}`.toLowerCase(),
+  })),
+];
+
+const BY_ID = new Map(ATLAS_PINS.map((p) => [p.id, p]));
+
+export function milesBetween(aLat: number, aLon: number, bLat: number, bLon: number): number {
+  const toRad = (d: number) => (d * Math.PI) / 180;
+  const dLat = toRad(bLat - aLat);
+  const dLon = toRad(bLon - aLon);
+  const h = Math.sin(dLat / 2) ** 2 + Math.cos(toRad(aLat)) * Math.cos(toRad(bLat)) * Math.sin(dLon / 2) ** 2;
+  return 3958.8 * 2 * Math.asin(Math.sqrt(h));
+}
+
+/** Themes that recur across places. Matched against each pin's own title and summary. */
+export const THEMES = {
+  cannons: /cannon/,
+  callers: /pre-dawn (caller|drummer|trumpeter|song)|suhoor caller|sehri caller|sehriwala|mesaharati|musaharati|davul|nafar|drummer/,
+  lanterns: /lantern|fanous|fanoos|pelita|panjut|lampu colok/,
+  childrensNights: /garangao|gargee|haq al-laila|qarqee|children's night/,
+  markets: /night market|ramadan bazaar|pasar ramadan|bazaar ramadan|ramadan market/,
+  porridge: /porridge|bubur|kanji|congee/,
+  openIftars: /open iftar|street iftar|community iftar|public iftar/,
+  eidPrayers: /eid prayer|eid al-fitr prayer|eidgah|eid congregation/,
+  sports: /football|basketball|\bnba\b|\bnfl\b|stadium|soccer|cricket/,
+} as const;
+
+export type ThemeKey = keyof typeof THEMES;
+
+export function themesOf(p: AtlasPin): ThemeKey[] {
+  return (Object.keys(THEMES) as ThemeKey[]).filter((k) => THEMES[k].test(p.text));
+}
+
+export function pinsWithTheme(key: ThemeKey): AtlasPin[] {
+  return ATLAS_PINS.filter((p) => THEMES[key].test(p.text));
+}
+
+/** Other Atlas pins within `radius` miles, nearest first. */
+export function nearbyPins(id: string, max = 4, radius = 25): { pin: AtlasPin; miles: number }[] {
+  const self = BY_ID.get(id);
+  if (!self) return [];
+  return ATLAS_PINS.filter((p) => p.id !== id)
+    .map((p) => ({ pin: p, miles: milesBetween(self.lat, self.lon, p.lat, p.lon) }))
+    .filter((n) => n.miles <= radius)
+    .sort((a, b) => a.miles - b.miles)
+    .slice(0, max);
+}
+
+/** Pins sharing a theme, in other places (more than 25 miles away), one per country, nearest first. */
+export function sameThemeElsewhere(id: string, key: ThemeKey, max = 3): AtlasPin[] {
+  const self = BY_ID.get(id);
+  if (!self) return [];
+  const seen = new Set<string | undefined>();
+  return pinsWithTheme(key)
+    .filter((p) => p.id !== id && milesBetween(self.lat, self.lon, p.lat, p.lon) > 25)
+    .sort((a, b) => milesBetween(self.lat, self.lon, a.lat, a.lon) - milesBetween(self.lat, self.lon, b.lat, b.lon))
+    .filter((p) => {
+      const k = p.country ?? "JER";
+      if (seen.has(k)) return false;
+      seen.add(k);
+      return true;
+    })
+    .slice(0, max);
+}
+
+export function countryPinCount(country: string | undefined): number {
+  return ATLAS_PINS.filter((p) => p.country === country).length;
+}
