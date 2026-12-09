@@ -138,3 +138,11 @@ APAC verified 14 of 14 that resolved. UK verified 3 of 4. Copy edits: Darra line
 | satok-ramadan-bazaar-kuching | No Wikidata or Wikipedia coordinates for Satok |
 | kampong-glam-sultan-mosque-ramadan-bazaar | No coordinates resolved for Kampong Glam title |
 | uk-new-crescent-society-moonsighting | Saudi-announcement claim not found on re-fetch |
+
+## Batch N: Canada round 2
+
+Verified 13 of 13 after re-pointing two coordinates (Mic Mac Mall to Dartmouth, Canada Post to Ottawa). Fort McMurray text trimmed to claims (no donor named). Agent rejected two Montreal and Saskatoon candidates as Ahmadiyya-linked.
+
+| Dropped | Reason |
+|---|---|
+| (none) | |
