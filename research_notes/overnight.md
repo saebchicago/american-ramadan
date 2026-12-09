@@ -321,3 +321,6 @@ Added on owner approval (previously held, re-verified): ain-jalut-battle-26-rama
 
 ## Newly allowed hosts round 11
 19 pins added. Dropped in review: sultan-of-sokoto-ramadan-moonsighting, herat-ramazan-khwani, iran-family-iftar-small-first-course (sources flagged as possibly LLM-generated); muar-johor-pelita-hari-raya-eve, johor-kedah-malacca-first-day-ramadan-holiday (thin text, filler claim); banda-aceh-baiturrahman-buffalo-blessing-ramadan-end (undated, not shown as living custom). Skipped: kensington-eid-suite-2019 (no Wikidata coordinates). Rejected: Coon Rapids Eid (Ahmadiyya, immigration and governor framing), Parkside Eid shooting, 2013 City Hall iftar (politician hosts). Hosts still unreadable: ich.unesco.org (captcha), aramcoworld (bot challenge), startribune, wpln, malaymail, nst, wbfo/btpm, kjzz.
+
+## US institutions round 20
+9 pins added, 0 dropped. Review edit: NRG Center rename noted. Rejected: 20+ duplicates of existing pins; MIT iftars (Gaza framing), Tufts detention, Rutgers vandalism, Philadelphia Eid shooting, Texas House resolution (partisan); Baitus Samee Houston (Ahmadiyya); White House archive pages. Blocked: army.mil, georgetown.edu, princeton.edu, si.edu, smithsonianmag, news.mit.edu, news.harvard.edu, npr.org.
