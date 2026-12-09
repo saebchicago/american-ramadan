@@ -267,5 +267,7 @@ Removed before merge, held for editorial call, not deleted from research files:
 - al-aqsa-second-friday-ramadan-2026: Israeli-Palestinian access dispute.
 Kept as civic or heritage, non-partisan: Bush 2001 iftar, Murfreesboro court ruling, Aleppo restoration, Washington prison meal accommodation.
 
+## Batch AK: Commonwealth site-anchored history
+Shipped 15. Held for neutrality: Downing Street Eid 2024 (Gaza boycott), Trafalgar Square prayer dispute 2026, Victorian Premier's iftar cancellation 2024. Excluded: Woking 1922 (Ahmadiyya-linked mission). Dropped: Albert Park 1884, Holland Park, Dublin 1959 (Eid not specified as Eid al-Fitr); Commons first iftar 2025 (sources conflict); Platt Fields, NSW Parliament 2017 (too thin). Finsbury Park: attack framing removed.
 ## Sacred and burial site rule fix
 milestones.ts requires burial, archaeological and sacred sites to use the city point. Moved to Wikidata city coordinates, approximate=true, with a note in text: cave-of-hira-first-revelation-ramadan-610, khadija-dies-ramadan-619-jannat-al-mualla, conquest-of-mecca-kaaba-ramadan-8-ah (Mecca); mashhad-imam-reza-shrine-iftar-332-years (Mashhad); brunei-royal-mausoleum-ramadan-pilgrimage (Bandar Seri Begawan).
