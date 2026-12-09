@@ -5,6 +5,7 @@ import { R } from "../lib";
 import { MILESTONES } from "../milestones";
 import { TRADITIONS } from "../traditions";
 import { ATLAS_REGIONS, COUNTRIES, JERUSALEM, type AtlasRegion } from "../atlasMeta";
+import { THEMES, pinsWithTheme, type ThemeKey } from "../related";
 import { t } from "@/i18n";
 
 type Filter = "all" | "customs" | "history" | "interfaith";
@@ -95,6 +96,24 @@ function matches(e: Entry, filter: Filter, q: string): boolean {
     .every((w) => hay.includes(w));
 }
 
+type Scope = { label: string; ids: Set<string> } | null;
+
+// ?theme=<key> or ?country=<ISO code> (JER for Jerusalem) narrows the Atlas; map popups link here.
+function scopeFromUrl(): Scope {
+  const params = new URLSearchParams(window.location.search);
+  const theme = params.get("theme");
+  if (theme && Object.prototype.hasOwnProperty.call(THEMES, theme)) {
+    const key = theme as ThemeKey;
+    return { label: t.map.themes[key], ids: new Set(pinsWithTheme(key).map((p) => p.id)) };
+  }
+  const code = params.get("country");
+  if (code) {
+    const name = code === "JER" ? JERUSALEM.name : COUNTRIES[code]?.name;
+    if (name) return { label: name, ids: new Set(ENTRIES.filter((e) => e.country === name).map((e) => e.id)) };
+  }
+  return null;
+}
+
 function EntryItem({ e, open }: { e: Entry; open: boolean | undefined }) {
   const tag = e.kind === "history" ? String(e.year) : e.beforeRamadan ? t.map.beforeRamadan : t.atlas.custom;
   return (
@@ -135,8 +154,19 @@ export default function AtlasPage() {
   const [openAll, setOpenAll] = useState<boolean | undefined>(undefined);
   const [openKey, setOpenKey] = useState(0);
   const [spot, setSpot] = useState(() => Math.floor(Math.random() * ENTRIES.length));
+  const [scope, setScope] = useState<Scope>(() => scopeFromUrl());
+  const clearScope = () => {
+    setScope(null);
+    const url = new URL(window.location.href);
+    url.searchParams.delete("theme");
+    url.searchParams.delete("country");
+    window.history.replaceState(null, "", url.toString());
+  };
 
-  const visible = useMemo(() => ENTRIES.filter((e) => matches(e, filter, q.trim())), [filter, q]);
+  const visible = useMemo(
+    () => ENTRIES.filter((e) => (!scope || scope.ids.has(e.id)) && matches(e, filter, q.trim())),
+    [filter, q, scope],
+  );
   const byRegion = useMemo(() => {
     const out = new Map<AtlasRegion, Map<string, Entry[]>>();
     for (const r of ATLAS_REGIONS) out.set(r, new Map());
@@ -216,6 +246,16 @@ export default function AtlasPage() {
             <button type="button" className="btn btn-outline btn-sm" onClick={() => setAll(true)}>{t.atlas.expandAll}</button>
             <button type="button" className="btn btn-outline btn-sm" onClick={() => setAll(false)}>{t.atlas.collapseAll}</button>
           </div>
+          {scope ? (
+            <p className="flex flex-wrap items-center gap-2 text-sm" data-testid="atlas-scope">
+              <span className="chip py-1 px-3">
+                {t.atlas.filteredBy}: {scope.label}
+              </span>
+              <button type="button" className="link-u" onClick={clearScope} data-testid="atlas-scope-clear">
+                {t.atlas.clearFilter}
+              </button>
+            </p>
+          ) : null}
           <p className="text-sm text-[hsl(var(--muted-foreground))]" aria-live="polite">{t.atlas.showing(visible.length)}</p>
         </div>
 

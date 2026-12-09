@@ -6,6 +6,8 @@ import { R, fmtShortDate, fmtTime, typeLabel } from "../lib";
 import { Shell, Page, PageHead } from "../components";
 import { MILESTONES, type Milestone } from "../milestones";
 import { TRADITIONS, type Tradition } from "../traditions";
+import { COUNTRIES, JERUSALEM } from "../atlasMeta";
+import { ATLAS_PINS, countryPinCount, milesBetween, nearbyPins, pinsWithTheme, sameThemeElsewhere, themesOf } from "../related";
 
 // Leaflet is vendored in public/vendor/leaflet (BSD-2-Clause) and loaded only on this page,
 // so a map failure can never break Find or the cards. Tiles: OpenStreetMap, with attribution.
@@ -68,14 +70,6 @@ function escapeHtml(value: string): string {
   return value.replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c] as string);
 }
 
-function milesBetween(aLat: number, aLon: number, bLat: number, bLon: number): number {
-  const toRad = (d: number) => (d * Math.PI) / 180;
-  const dLat = toRad(bLat - aLat);
-  const dLon = toRad(bLon - aLon);
-  const h = Math.sin(dLat / 2) ** 2 + Math.cos(toRad(aLat)) * Math.cos(toRad(bLat)) * Math.sin(dLon / 2) ** 2;
-  return 3958.8 * 2 * Math.asin(Math.sqrt(h));
-}
-
 function cardPopup(c: WelcomeCard, layer: LayerKey): string {
   const when = `${fmtShortDate(c.startsAt, c.timezone)} ${fmtTime(c.startsAt, c.timezone)}`;
   const label = layer === "upcoming" ? t.map.upcomingLabel : t.map.pastLabel;
@@ -100,13 +94,63 @@ function nearbyHtml(nearby: Nearby[]): string {
     : "";
 }
 
+const PIN_BY_ID = new Map(ATLAS_PINS.map((p) => [p.id, p]));
+
+function pinLink(id: string, label: string): string {
+  return `<a href="${BASE}${R("/map")}?pin=${encodeURIComponent(id)}" data-pin="${escapeHtml(id)}">${escapeHtml(label)}</a>`;
+}
+
+// Links each pin to its neighbors, to the same custom or theme in other places, and to its country in the Atlas.
+// Connections depend only on the static pin data, so each pin's HTML is built once and cached.
+const connectionsCache = new Map<string, string>();
+
+function connectionsHtml(id: string): string {
+  const cached = connectionsCache.get(id);
+  if (cached !== undefined) return cached;
+  const html = buildConnectionsHtml(id);
+  connectionsCache.set(id, html);
+  return html;
+}
+
+function buildConnectionsHtml(id: string): string {
+  const self = PIN_BY_ID.get(id);
+  if (!self) return "";
+  const parts: string[] = [];
+  const near = nearbyPins(id, 3);
+  if (near.length)
+    parts.push(
+      `<p class="map-popup-kicker" style="margin-top:8px">${escapeHtml(t.map.alsoNearby)}</p><ul>${near
+        .map((n) => `<li>${pinLink(n.pin.id, n.pin.title)} <span>(${n.miles < 1 ? "<1" : Math.round(n.miles)} mi)</span></li>`)
+        .join("")}</ul>`,
+    );
+  for (const key of themesOf(self).slice(0, 2)) {
+    const others = sameThemeElsewhere(id, key, 3);
+    if (!others.length) continue;
+    const label = t.map.themes[key];
+    parts.push(
+      `<p class="map-popup-kicker" style="margin-top:8px">${escapeHtml(t.map.sameThemeElsewhere(label))}</p><ul>${others
+        .map((o) => `<li>${pinLink(o.id, o.place)}</li>`)
+        .join("")}</ul><p><a href="${BASE}${R("/atlas")}?theme=${key}" data-internal="1">${escapeHtml(t.map.seeAllTheme(pinsWithTheme(key).length))}</a></p>`,
+    );
+  }
+  const country = self.country ? COUNTRIES[self.country]?.name : JERUSALEM.name;
+  const n = countryPinCount(self.country);
+  if (country && n > 1)
+    parts.push(
+      `<p style="margin-top:8px"><a href="${BASE}${R("/atlas")}?country=${encodeURIComponent(self.country ?? "JER")}" data-internal="1">${escapeHtml(
+        t.map.moreFromCountry(country, n),
+      )}</a></p>`,
+    );
+  return parts.join("");
+}
+
 function milestonePopup(m: Milestone, nearby: Nearby[]): string {
   const near = nearbyHtml(nearby);
   return `<div class="map-popup"><p class="map-popup-kicker">${m.interfaith ? `${escapeHtml(t.map.interfaith)} · ` : ""}${m.year} · ${escapeHtml(m.place)}${m.approximate ? ` · ${escapeHtml(t.map.approximate)}` : ""}</p>
     <p class="map-popup-title">${escapeHtml(m.title)}</p>
     <p>${escapeHtml(m.caption)}</p>
     <details class="map-popup-more"><summary>${escapeHtml(t.map.goDeeper)}</summary>${m.whyItMatters ? `<p><em>${escapeHtml(m.whyItMatters)}</em></p>` : ""}
-    <p><a href="${escapeHtml(m.sourceUrl)}" target="_blank" rel="noopener noreferrer">${escapeHtml(t.map.source)}: ${escapeHtml(m.sourceTitle)}</a></p></details>${near}</div>`;
+    <p><a href="${escapeHtml(m.sourceUrl)}" target="_blank" rel="noopener noreferrer">${escapeHtml(t.map.source)}: ${escapeHtml(m.sourceTitle)}</a></p></details>${connectionsHtml(m.id)}${near}</div>`;
 }
 
 function hostOf(url: string): string {
@@ -126,7 +170,7 @@ function traditionPopup(tr: Tradition, nearby: Nearby[]): string {
     <p class="map-popup-title">${escapeHtml(tr.name)}</p>
     <p>${escapeHtml(tr.line)}</p>
     <details class="map-popup-more"><summary>${escapeHtml(t.map.goDeeper)}</summary><p>${escapeHtml(tr.depth)}</p>${scholar}
-    <p><a href="${escapeHtml(tr.readUrl)}" target="_blank" rel="noopener noreferrer">${escapeHtml(t.map.readMore)}: ${escapeHtml(hostOf(tr.readUrl))}</a></p></details>${nearbyHtml(nearby)}</div>`;
+    <p><a href="${escapeHtml(tr.readUrl)}" target="_blank" rel="noopener noreferrer">${escapeHtml(t.map.readMore)}: ${escapeHtml(hostOf(tr.readUrl))}</a></p></details>${connectionsHtml(tr.id)}${nearbyHtml(nearby)}</div>`;
 }
 
 export default function MapPage() {
@@ -159,6 +203,8 @@ export default function MapPage() {
   const [region, setRegion] = useState<RegionKey | null>(() => regionFromUrl());
   const [pin] = useState<string | null>(() => pinFromUrl());
   const pinRef = useRef({ viewed: false, done: false });
+  const markersRef = useRef<Map<string, LeafletApi>>(new Map());
+  const pendingPinRef = useRef<string | null>(null);
   const dataSettled = !upcomingQ.isLoading && !pastQ.isLoading;
 
   const goToRegion = (key: RegionKey) => {
@@ -217,7 +263,7 @@ export default function MapPage() {
       past: L.layerGroup(past.map((c) => marker(c.lat as number, c.lon as number, "past").bindPopup(cardPopup(c, "past")))),
       history: L.layerGroup(
         MILESTONES.map((m) => {
-          const mk = marker(m.lat, m.lon, "history").bindPopup(milestonePopup(m, nearbyTo(m.lat, m.lon)), { maxWidth: 300 });
+          const mk = marker(m.lat, m.lon, "history").bindPopup(milestonePopup(m, nearbyTo(m.lat, m.lon)), { maxWidth: 300, maxHeight: 420 });
           pinMarkers.set(m.id, mk);
           return mk;
         }),
@@ -228,7 +274,7 @@ export default function MapPage() {
           // so both stay clickable. Stored coordinates are unchanged.
           const mk = marker(tr.approximate && historyPoints.has(`${tr.lat},${tr.lon}`) ? tr.lat + 0.02 : tr.lat, tr.lon, "traditions").bindPopup(
             traditionPopup(tr, nearbyTo(tr.lat, tr.lon)),
-            { maxWidth: 300 },
+            { maxWidth: 300, maxHeight: 420 },
           );
           pinMarkers.set(tr.id, mk);
           return mk;
@@ -239,6 +285,16 @@ export default function MapPage() {
       if (show[key]) groups[key].addTo(map);
     });
     layersRef.current = groups;
+    markersRef.current = pinMarkers;
+    // A connection link to a pin on a hidden layer turns the layer on; open it once markers rebuild.
+    if (pendingPinRef.current) {
+      const pending = pinMarkers.get(pendingPinRef.current);
+      pendingPinRef.current = null;
+      if (pending) {
+        map.setView(pending.getLatLng(), Math.max(map.getZoom(), 9));
+        pending.openPopup();
+      }
+    }
     // A ?pin=<id> link from the Atlas opens that pin's popup. Markers rebuild when gathering data
     // arrives, which closes popups, so reopen it on each rebuild until both queries settle.
     // The view is set only once.
@@ -316,6 +372,24 @@ export default function MapPage() {
           data-testid="map-canvas"
           onClick={(e) => {
             const target = e.target as HTMLElement;
+            const pinLinkEl = target.closest("a[data-pin]") as HTMLAnchorElement | null;
+            if (pinLinkEl) {
+              e.preventDefault();
+              const id = pinLinkEl.getAttribute("data-pin") ?? "";
+              const kind = PIN_BY_ID.get(id)?.kind;
+              const mk = markersRef.current.get(id);
+              const url = new URL(window.location.href);
+              url.searchParams.set("pin", id);
+              window.history.replaceState(null, "", url.toString());
+              if (kind && !show[kind]) {
+                pendingPinRef.current = id;
+                setShow((s) => ({ ...s, [kind]: true }));
+              } else if (mk && mapRef.current) {
+                mapRef.current.setView(mk.getLatLng(), Math.max(mapRef.current.getZoom(), 9));
+                mk.openPopup();
+              }
+              return;
+            }
             const link = target.closest("a[data-internal]") as HTMLAnchorElement | null;
             if (link) {
               e.preventDefault();
