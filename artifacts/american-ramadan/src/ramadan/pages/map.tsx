@@ -101,7 +101,18 @@ function pinLink(id: string, label: string): string {
 }
 
 // Links each pin to its neighbors, to the same custom or theme in other places, and to its country in the Atlas.
+// Connections depend only on the static pin data, so each pin's HTML is built once and cached.
+const connectionsCache = new Map<string, string>();
+
 function connectionsHtml(id: string): string {
+  const cached = connectionsCache.get(id);
+  if (cached !== undefined) return cached;
+  const html = buildConnectionsHtml(id);
+  connectionsCache.set(id, html);
+  return html;
+}
+
+function buildConnectionsHtml(id: string): string {
   const self = PIN_BY_ID.get(id);
   if (!self) return "";
   const parts: string[] = [];
