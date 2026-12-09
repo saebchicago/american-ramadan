@@ -272,3 +272,5 @@ Shipped 15. Held for neutrality: Downing Street Eid 2024 (Gaza boycott), Trafalg
 
 ## Batch AM: approved held history
 Shipped 3 previously held pins on owner approval: hama-ramadan-eve-siege-2011, baghdad-ramadan-revolution-14-ramadan-1963, guantanamo-communal-ramadan-2010 (rewritten with held-without-charge and bounty context from Wikipedia). Still held: Ain Jalut, 1973 crossing, Nabra Hassanen 2017, Marj al-Saffar, Cave of the Patriarchs 1994, Quds Day 1979, plus the neutrality holds.
+## Sacred and burial site rule fix
+milestones.ts requires burial, archaeological and sacred sites to use the city point. Moved to Wikidata city coordinates, approximate=true, with a note in text: cave-of-hira-first-revelation-ramadan-610, khadija-dies-ramadan-619-jannat-al-mualla, conquest-of-mecca-kaaba-ramadan-8-ah (Mecca); mashhad-imam-reza-shrine-iftar-332-years (Mashhad); brunei-royal-mausoleum-ramadan-pilgrimage (Bandar Seri Begawan).
