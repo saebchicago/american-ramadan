@@ -178,3 +178,14 @@ Verified 16 of 16. First pass dropped hyderabadi-haleem-iftar (Wikidata 429) and
 | Dropped | Reason |
 |---|---|
 | (none) | |
+
+## Batch S: thin US states
+
+Verified 25 of 27. Coordinates re-pointed for Charlotte, Abiquiu and Des Moines (Wikidata Q39709).
+
+| Dropped | Reason |
+|---|---|
+| overland-park-halal-markets-ramadan-rush | Same KCUR article and custom as kansas-city-halal-markets-ramadan-rush |
+| paterson-al-basha-eid-weekend-rush | Weak: a single restaurant segment, little place-specific custom |
+
+No usable sources on allowed hosts for Oregon, Alaska, Hawaii, Oklahoma, Louisiana, Alabama, Florida, Tennessee, Kentucky, West Virginia, New Hampshire, Vermont, Rhode Island or Maine (empty pages, Cloudflare blocks, or existing pins).
