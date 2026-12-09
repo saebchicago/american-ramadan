@@ -324,3 +324,6 @@ Added on owner approval (previously held, re-verified): ain-jalut-battle-26-rama
 
 ## US institutions round 20
 9 pins added, 0 dropped. Review edit: NRG Center rename noted. Rejected: 20+ duplicates of existing pins; MIT iftars (Gaza framing), Tufts detention, Rutgers vandalism, Philadelphia Eid shooting, Texas House resolution (partisan); Baitus Samee Houston (Ahmadiyya); White House archive pages. Blocked: army.mil, georgetown.edu, princeton.edu, si.edu, smithsonianmag, news.mit.edu, news.harvard.edu, npr.org.
+
+## US neighborhoods round 16
+14 pins added. Dropped in review: houston-eid-al-fitr-reliant-center (duplicates houston-eid-reliant-center-crowds from round 20). Rejected: Gaza-framed pieces (Houston Landing, BridgeDetroit, Michigan Public), politician-led iftars (Mamdani, Queens borough president, Lander), NYPD vendor removals, Sterling Heights lawsuit, Hamtramck and Dearborn adhan disputes, Gulen-linked Dallas dinner, Block Club Bronzeville (Ahmadiyya-linked). Held: IMAN Ramadan drive (no printed date), Kensington Chester Avenue (passing mention). Blocked: arabamericannews, documentedny, thecity.nyc, wttw, wabe, metrotimes, wdet, michiganpublic, wnyc, amny, brooklynpaper, bronxtimes, brooklyneagle, borderlessmag, kcrw, kalw, roughdraftatlanta.
