@@ -272,3 +272,6 @@ Shipped 15. Held for neutrality: Downing Street Eid 2024 (Gaza boycott), Trafalg
 
 ## Batch AM: approved held history
 Shipped 3 previously held pins on owner approval: hama-ramadan-eve-siege-2011, baghdad-ramadan-revolution-14-ramadan-1963, guantanamo-communal-ramadan-2010 (rewritten with held-without-charge and bounty context from Wikipedia). Still held: Ain Jalut, 1973 crossing, Nabra Hassanen 2017, Marj al-Saffar, Cave of the Patriarchs 1994, Quds Day 1979, plus the neutrality holds.
+
+## Batch AL: Asia site-anchored history
+Shipped 17. Held for neutrality: Tak Bai 2004, Ajmer Sharif 2007 bombing, Srinagar Jamia Masjid, Jama Masjid iftar (BJP framing), southern Thailand ceasefire 2016, Pattani/Krue Se, Mecca Masjid 2007. Rejected: already-pinned bubur lambuk and Raya sites; nationwide rukyah 1972 (no site); Nazrul Eid song (no site); arabnews.pk redirects (blocked); weak Ramadan ties (Palayam, Masjid Habib, Istiqlal tunnel, Jami Ul-Alfar). Malacca pin notes the museum is a modern replica.
