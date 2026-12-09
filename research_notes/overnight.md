@@ -128,3 +128,13 @@ Verified 7 of 8.
 | Dropped | Reason |
 |---|---|
 | nyc-schools-add-eid-holidays-2015 | Re-fetched page did not contain the quoted claim |
+
+## Batches L and M: Australia, New Zealand, Malaysia, UK (day run)
+
+APAC verified 14 of 14 that resolved. UK verified 3 of 4. Copy edits: Darra line tied to the report's 100-year wording; East London Mosque broadcasting line limited to 2001 to 2013; Bradford caption names the BBC as the source sentence does. UK research was limited to Wikipedia because BBC, Guardian and several UK regional domains could not be allowed in this environment.
+
+| Dropped | Reason |
+|---|---|
+| satok-ramadan-bazaar-kuching | No Wikidata or Wikipedia coordinates for Satok |
+| kampong-glam-sultan-mosque-ramadan-bazaar | No coordinates resolved for Kampong Glam title |
+| uk-new-crescent-society-moonsighting | Saudi-announcement claim not found on re-fetch |
