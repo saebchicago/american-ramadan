@@ -256,13 +256,13 @@ export function JudgesPage() {
   const firstSampleSlug = records[0]?.slug ?? "2026-downtown-islamic-center-iftar";
 
   const pathSteps = [
-    { label: "1. Make a Welcome Card (60 seconds)", href: R("/create"), detail: "Draft as a guest or pick a neutral workplace, campus, or civic template." },
-    { label: "2. View a Welcome Card and its share image", href: R(`/c/${firstSampleSlug}`), detail: "See the three first-timer questions, the share images, and the Bring someone invite." },
-    { label: "3. Open Printable Flyer", href: R(`/c/${firstSampleSlug}/flyer`), detail: "One-page letter print sheet with QR code and trust legend." },
-    { label: "4. Open QR Door Sign", href: R(`/c/${firstSampleSlug}/door-sign`), detail: "Print-ready entrance sign linking first-timers straight to the card." },
-    { label: "5. Open the map, then Find by city (Seattle, Chicago, or London)", href: R("/map"), detail: "Search Welcome Cards, last Ramadan's real programs, unconfirmed OpenStreetMap places, and nearby historical records." },
-    { label: "6. Turn on the Traditions and History layers", href: `${R("/map")}?region=middle-east-north-africa`, detail: "24 place-specific customs and 31 sourced moments, including 11 across faiths. Every pin links its source." },
-    { label: "7. Read Roots of the fast", href: R("/roots"), detail: "Fasting in Judaism, Christianity and Islam, one line each, with the text and a source." },
+    { label: "1. Learn: turn on the Traditions and History layers", href: `${R("/map")}?region=world`, detail: "33 place-specific customs and 34 sourced moments, 11 of them across faiths. Every pin links its source." },
+    { label: "2. Then go: tap \"Gatherings near here\" on any pin", href: `${R("/map")}?region=north-america`, detail: "Each tradition or history pin lists up to three real gatherings within 100 miles." },
+    { label: "3. View a Welcome Card and its share image", href: R(`/c/${firstSampleSlug}`), detail: "See the three first-timer questions, the share images, and the Bring someone invite." },
+    { label: "4. Make a Welcome Card (60 seconds)", href: R("/create"), detail: "Draft as a guest or pick a neutral workplace, campus, or civic template." },
+    { label: "5. Open Printable Flyer and QR Door Sign", href: R(`/c/${firstSampleSlug}/flyer`), detail: "One-page print sheet and entrance sign, each with a QR code to the card." },
+    { label: "6. Find by city (Seattle, Chicago, or London)", href: R("/map"), detail: "Welcome Cards, last Ramadan's real programs, and unconfirmed OpenStreetMap places." },
+    { label: "7. Read Roots of the fast", href: R("/roots"), detail: "Fasting in Judaism, Christianity and Islam, plus taraweeh and Laylat al-Qadr, each with its text and a source." },
     { label: "8. Read Methods & Trust Rules", href: R("/methods"), detail: "Trust labels, data licenses, privacy boundaries, and known limits." },
   ];
 
@@ -271,7 +271,7 @@ export function JudgesPage() {
       <PageHead
         kicker="Judge guide"
         title="Evaluate Ramadan Map in 60 seconds."
-        lede="One screen with the walkthrough path, a demo host login, and the real Ramadan 2026 programs the cards are built from."
+        lede="Learn how the world keeps the fast, then find a table. One screen with the review path, a demo host login, and the real programs the cards are built from."
       />
       <div className="grid lg:grid-cols-[1.25fr_1fr] gap-6 items-start">
         <section className="paper-card p-6">
