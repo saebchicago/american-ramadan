@@ -275,3 +275,5 @@ Shipped 3 previously held pins on owner approval: hama-ramadan-eve-siege-2011, b
 
 ## Batch AL: Asia site-anchored history
 Shipped 17. Held for neutrality: Tak Bai 2004, Ajmer Sharif 2007 bombing, Srinagar Jamia Masjid, Jama Masjid iftar (BJP framing), southern Thailand ceasefire 2016, Pattani/Krue Se, Mecca Masjid 2007. Rejected: already-pinned bubur lambuk and Raya sites; nationwide rukyah 1972 (no site); Nazrul Eid song (no site); arabnews.pk redirects (blocked); weak Ramadan ties (Palayam, Masjid Habib, Istiqlal tunnel, Jami Ul-Alfar). Malacca pin notes the museum is a modern replica.
+## Sacred and burial site rule fix
+milestones.ts requires burial, archaeological and sacred sites to use the city point. Moved to Wikidata city coordinates, approximate=true, with a note in text: cave-of-hira-first-revelation-ramadan-610, khadija-dies-ramadan-619-jannat-al-mualla, conquest-of-mecca-kaaba-ramadan-8-ah (Mecca); mashhad-imam-reza-shrine-iftar-332-years (Mashhad); brunei-royal-mausoleum-ramadan-pilgrimage (Bandar Seri Begawan).
