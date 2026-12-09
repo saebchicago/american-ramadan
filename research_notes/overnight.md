@@ -233,3 +233,7 @@ Verified 13 of 13. Waterdown caption trimmed to claims. St. Thomas Islamic Centr
 ## Batch Z + AE: big-state metros and Atlanta
 21 pins verified. Dropped: atlanta-al-islam-iftar-eid (Atlanta Magazine page returned no text on re-fetch; 5 claims NOTFOUND). Review edits: Austin depth punctuation; Georgia legislature caption 'House members' to 'lawmakers' (source wording); Orlando whyItMatters limited to the imam's quoted statement; Atlanta Mayor's Eid 'performances' removed.
 
+
+## Batch AB + AC: Los Angeles, Houston, Dallas
+24 pins verified. Dropped: houston-isd-first-eid-holiday-2023 (Houston Independent School District has no Wikidata P625; to be re-pointed and re-verified in a later batch). Coordinates re-pointed: Little India, Artesia to Artesia, California; Islam in Houston to Houston (both approximate).
+
