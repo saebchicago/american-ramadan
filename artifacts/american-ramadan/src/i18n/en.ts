@@ -10,6 +10,7 @@ export const en = {
   },
   nav: {
     map: "Map",
+    atlas: "Atlas",
     find: "Find",
     create: "Make a card",
     guides: "First-time guides",
@@ -38,6 +39,7 @@ export const en = {
     beforeRamadan: "Before Ramadan",
     reference: "Reference",
     readMore: "Read more",
+    goDeeper: "Go deeper",
     source: "Source",
     mapLabel: "Map of Ramadan gatherings and history",
     loadError: "The map could not load. Every gathering is also listed on Find.",
@@ -54,6 +56,26 @@ export const en = {
       "australia-nz": "Australia and New Zealand",
       world: "Whole world",
     },
+  },
+  atlas: {
+    kicker: "Ramadan Atlas",
+    title: "How the world keeps the fast.",
+    lede: (customs: number, moments: number, countries: number) =>
+      `${customs} customs and ${moments} moments across ${countries} countries and places. One line each. Tap any line for depth and sources.`,
+    spotlight: "Spotlight",
+    another: "Show another",
+    showOnMap: "Show on map",
+    custom: "Custom",
+    filterLabel: "Show",
+    filters: { all: "Everything", customs: "Customs", history: "History", interfaith: "Across faiths" },
+    searchLabel: "Search the Atlas",
+    searchPlaceholder: "Try Ottoman, Arctic, porridge, 1835, Kenya",
+    expandAll: "Expand all",
+    collapseAll: "Collapse all",
+    showing: (n: number) => `Showing ${n}.`,
+    none: "Nothing matches. Try a place, a year or a food.",
+    note: "Customs vary by family and city. Every line links its source. See also:",
+    navLabel: "Ramadan Atlas",
   },
   roots: {
     navLabel: "Roots of the fast",
@@ -142,7 +164,7 @@ export const en = {
       kicker: "One month, many tables",
       title: "Ramadan, near and far",
       note: "Customs vary by family and city. Each line links to its source.",
-      moreTraditions: "See 88 customs on the map",
+      moreTraditions: "Browse the Ramadan Atlas: 88 customs and 82 moments",
       roots: "Read how fasting runs through Judaism, Christianity and Islam",
       items: [
         {

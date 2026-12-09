@@ -1,0 +1,256 @@
+import { useMemo, useState } from "react";
+import { Link } from "wouter";
+import { Shell, Page, PageHead } from "../components";
+import { R } from "../lib";
+import { MILESTONES } from "../milestones";
+import { TRADITIONS } from "../traditions";
+import { ATLAS_REGIONS, COUNTRIES, JERUSALEM, type AtlasRegion } from "../atlasMeta";
+import { t } from "@/i18n";
+
+type Filter = "all" | "customs" | "history" | "interfaith";
+
+type Entry = {
+  id: string;
+  kind: "custom" | "history";
+  title: string;
+  place: string;
+  year: number | null;
+  line: string;
+  depth: string | null;
+  interfaith: boolean;
+  beforeRamadan: boolean;
+  approximate: boolean;
+  links: { label: string; url: string }[];
+  country: string;
+  region: AtlasRegion;
+};
+
+function hostOf(url: string): string {
+  try {
+    return new URL(url).hostname.replace(/^www\./, "");
+  } catch {
+    return url;
+  }
+}
+
+function where(code: string | undefined) {
+  if (code && COUNTRIES[code]) return COUNTRIES[code];
+  return code ? { name: code, region: "Americas" as AtlasRegion } : JERUSALEM;
+}
+
+const ENTRIES: Entry[] = [
+  ...TRADITIONS.map((tr): Entry => {
+    const w = where(tr.country);
+    return {
+      id: tr.id,
+      kind: "custom",
+      title: tr.name,
+      place: tr.place,
+      year: null,
+      line: tr.line,
+      depth: tr.depth,
+      interfaith: false,
+      beforeRamadan: !!tr.beforeRamadan,
+      approximate: tr.approximate,
+      links: [
+        ...(tr.scholarUrl ? [{ label: `${t.map.reference}: ${tr.scholarCitation ?? hostOf(tr.scholarUrl)}`, url: tr.scholarUrl }] : []),
+        { label: `${t.map.readMore}: ${hostOf(tr.readUrl)}`, url: tr.readUrl },
+      ],
+      country: w.name,
+      region: w.region,
+    };
+  }),
+  ...MILESTONES.map((m): Entry => {
+    const w = where(m.country);
+    return {
+      id: m.id,
+      kind: "history",
+      title: m.title,
+      place: m.place,
+      year: m.year,
+      line: m.caption,
+      depth: m.whyItMatters,
+      interfaith: !!m.interfaith,
+      beforeRamadan: false,
+      approximate: m.approximate,
+      links: [{ label: `${t.map.source}: ${m.sourceTitle}`, url: m.sourceUrl }],
+      country: w.name,
+      region: w.region,
+    };
+  }),
+];
+
+const COUNTRY_COUNT = new Set(ENTRIES.map((e) => e.country)).size;
+
+function matches(e: Entry, filter: Filter, q: string): boolean {
+  if (filter === "customs" && e.kind !== "custom") return false;
+  if (filter === "history" && e.kind !== "history") return false;
+  if (filter === "interfaith" && !e.interfaith) return false;
+  if (!q) return true;
+  const hay = `${e.title} ${e.place} ${e.country} ${e.line} ${e.depth ?? ""} ${e.year ?? ""}`.toLowerCase();
+  return q
+    .toLowerCase()
+    .split(/\s+/)
+    .filter(Boolean)
+    .every((w) => hay.includes(w));
+}
+
+function EntryItem({ e, open }: { e: Entry; open: boolean | undefined }) {
+  const tag = e.kind === "history" ? String(e.year) : e.beforeRamadan ? t.map.beforeRamadan : t.atlas.custom;
+  return (
+    <li className="border-l-2 border-[hsl(var(--rule))] pl-4" data-testid={`atlas-${e.id}`}>
+      <details open={open}>
+        <summary className="cursor-pointer leading-6">
+          <span className="text-xs uppercase tracking-wide text-[hsl(var(--muted-foreground))]">
+            {tag}
+            {e.interfaith ? ` · ${t.map.interfaith}` : ""} · {e.place}
+          </span>
+          <br />
+          <span className="font-semibold">{e.title}.</span> {e.line}
+        </summary>
+        <div className="mt-2 space-y-1 text-sm leading-6">
+          {e.depth ? <p>{e.depth}</p> : null}
+          {e.links.map((l) => (
+            <p key={l.url}>
+              <a href={l.url} target="_blank" rel="noopener noreferrer" className="link-u">
+                {l.label}
+              </a>
+            </p>
+          ))}
+          <p>
+            <Link href={`${R("/map")}?pin=${e.id}`} className="link-u">
+              {t.atlas.showOnMap}
+            </Link>
+            {e.approximate ? <span className="text-[hsl(var(--muted-foreground))]"> ({t.map.approximate})</span> : null}
+          </p>
+        </div>
+      </details>
+    </li>
+  );
+}
+
+export default function AtlasPage() {
+  const [filter, setFilter] = useState<Filter>("all");
+  const [q, setQ] = useState("");
+  const [openAll, setOpenAll] = useState<boolean | undefined>(undefined);
+  const [openKey, setOpenKey] = useState(0);
+  const [spot, setSpot] = useState(() => Math.floor(Math.random() * ENTRIES.length));
+
+  const visible = useMemo(() => ENTRIES.filter((e) => matches(e, filter, q.trim())), [filter, q]);
+  const byRegion = useMemo(() => {
+    const out = new Map<AtlasRegion, Map<string, Entry[]>>();
+    for (const r of ATLAS_REGIONS) out.set(r, new Map());
+    for (const e of visible) {
+      const countries = out.get(e.region)!;
+      if (!countries.has(e.country)) countries.set(e.country, []);
+      countries.get(e.country)!.push(e);
+    }
+    for (const countries of out.values())
+      for (const list of countries.values()) list.sort((a, b) => (a.year ?? 0) - (b.year ?? 0) || a.title.localeCompare(b.title));
+    return out;
+  }, [visible]);
+
+  const s = ENTRIES[spot];
+  const setAll = (v: boolean) => {
+    setOpenAll(v);
+    setOpenKey((k) => k + 1);
+  };
+  const filters: { key: Filter; label: string }[] = [
+    { key: "all", label: t.atlas.filters.all },
+    { key: "customs", label: t.atlas.filters.customs },
+    { key: "history", label: t.atlas.filters.history },
+    { key: "interfaith", label: t.atlas.filters.interfaith },
+  ];
+
+  return (
+    <Shell>
+      <Page>
+        <PageHead
+          kicker={t.atlas.kicker}
+          title={t.atlas.title}
+          lede={t.atlas.lede(TRADITIONS.length, MILESTONES.length, COUNTRY_COUNT)}
+        />
+
+        <section className="paper-card p-5 mt-2" aria-label={t.atlas.spotlight}>
+          <p className="text-xs uppercase tracking-wide text-[hsl(var(--muted-foreground))]">
+            {t.atlas.spotlight} · {s.kind === "history" ? s.year : t.atlas.custom} · {s.place}
+          </p>
+          <p className="mt-1 font-display text-lg font-semibold">{s.title}</p>
+          <p className="mt-1 leading-7">{s.line}</p>
+          <div className="mt-3 flex flex-wrap gap-2">
+            <button type="button" className="btn btn-outline btn-sm" onClick={() => setSpot((i) => (i + 1 + Math.floor(Math.random() * (ENTRIES.length - 1))) % ENTRIES.length)} data-testid="atlas-another">
+              {t.atlas.another}
+            </button>
+            <Link href={`${R("/map")}?pin=${s.id}`} className="btn btn-outline btn-sm">
+              {t.atlas.showOnMap}
+            </Link>
+          </div>
+        </section>
+
+        <div className="mt-6 flex flex-col gap-3">
+          <div className="flex flex-wrap gap-2" role="group" aria-label={t.atlas.filterLabel}>
+            {filters.map((f) => (
+              <button
+                key={f.key}
+                type="button"
+                aria-pressed={filter === f.key}
+                className={`btn btn-sm ${filter === f.key ? "btn-ink" : "btn-outline"}`}
+                onClick={() => setFilter(f.key)}
+                data-testid={`atlas-filter-${f.key}`}
+              >
+                {f.label}
+              </button>
+            ))}
+          </div>
+          <div className="flex flex-wrap items-center gap-2">
+            <label className="sr-only" htmlFor="atlas-search">{t.atlas.searchLabel}</label>
+            <input
+              id="atlas-search"
+              type="search"
+              value={q}
+              onChange={(e) => setQ(e.target.value)}
+              placeholder={t.atlas.searchPlaceholder}
+              className="field flex-1 min-w-[12rem]"
+              data-testid="atlas-search"
+            />
+            <button type="button" className="btn btn-outline btn-sm" onClick={() => setAll(true)}>{t.atlas.expandAll}</button>
+            <button type="button" className="btn btn-outline btn-sm" onClick={() => setAll(false)}>{t.atlas.collapseAll}</button>
+          </div>
+          <p className="text-sm text-[hsl(var(--muted-foreground))]" aria-live="polite">{t.atlas.showing(visible.length)}</p>
+        </div>
+
+        {ATLAS_REGIONS.map((region) => {
+          const countries = byRegion.get(region)!;
+          if (!countries.size) return null;
+          const n = [...countries.values()].reduce((a, l) => a + l.length, 0);
+          return (
+            <details key={`${region}-${openKey}`} open className="mt-8" data-testid={`atlas-region-${region}`}>
+              <summary className="cursor-pointer font-display text-xl">
+                {region} <span className="text-sm text-[hsl(var(--muted-foreground))]">({n})</span>
+              </summary>
+              {[...countries.keys()].sort((a, b) => a.localeCompare(b)).map((country) => (
+                <section key={country} className="mt-4" aria-label={country}>
+                  <h3 className="text-sm font-semibold uppercase tracking-wide">{country}</h3>
+                  <ul className="mt-2 space-y-3">
+                    {countries.get(country)!.map((e) => (
+                      <EntryItem key={`${e.id}-${openKey}`} e={e} open={openAll} />
+                    ))}
+                  </ul>
+                </section>
+              ))}
+            </details>
+          );
+        })}
+
+        {visible.length === 0 ? <p className="mt-8">{t.atlas.none}</p> : null}
+
+        <p className="mt-10 text-sm text-[hsl(var(--muted-foreground))]">
+          {t.atlas.note}{" "}
+          <Link href={R("/roots")} className="link-u">{t.roots.navLabel}</Link>
+          {" · "}
+          <Link href={`${R("/map")}?region=world`} className="link-u">{t.roots.mapLink}</Link>
+        </p>
+      </Page>
+    </Shell>
+  );
+}
