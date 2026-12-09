@@ -225,3 +225,7 @@ Verified 13 of 13. Waterdown caption trimmed to claims. St. Thomas Islamic Centr
 ## Batch AF: Bay Area neighborhoods
 16 pins verified, 0 dropped. Review edits: Waritheen founder attribution removed (subject not in quoted sentence); Tenderloin 'first Muslim American supervisor' removed; Los Gatos 'yearslong' and 'two Ramadans of delays' removed; SFUSD 'legal threat' reworded to the attorney letter; Maya Halal 'first in the Bay Area' softened to 'first of its kind in the area'.
 
+
+## Batch X: metro Detroit neighborhoods
+23 pins verified, 0 dropped. Coordinates re-pointed to city level (approximate): Woodward Avenue and DPSCD to Detroit; Dearborn Public Schools and Arab American National Museum to Dearborn, Michigan. Woodward depth text updated to match.
+
