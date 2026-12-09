@@ -248,3 +248,7 @@ Re-pointed: Minnesota Vikings to Minneapolis; Detroit Lions to Allen Park, Michi
 HELD for the user's editorial call (sourced, not shipped): nabra-hassanen-adams-ramadan-2017 (2017 murder near ADAMS Center); guantanamo-communal-ramadan-2010 (detainee opinion piece; Cuba); Battle of Marj al-Saffar 1303; Cave of the Patriarchs massacre 1994; Siege of Hama 2011; Ramadan Revolution Baghdad 1963; Quds Day 1979. Earlier holds remain: Ain Jalut 1260; 1973 crossing.
 Review edits: Carter whyItMatters softened to the article's wording; Husain Abdullah source named as Huffington Post (not AP); Biden 2024 caption rephrased neutrally.
 
+
+## Batch AH: iconic and hidden, Muslim-majority countries and India
+20 pins verified, 0 dropped. Regions normalized to the Atlas set; Al-Aqsa pin has no country field (Jerusalem grouping). Souq Waqif moved to its exact Wikidata coordinates (Q4117959). City or district fallbacks (Sayeda Zeinab, Matareya, Deira, Old Delhi, Lucknow, Tashkent, Tehran, Dhaka) stated in pin text where applicable.
+
