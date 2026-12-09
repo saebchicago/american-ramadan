@@ -158,6 +158,8 @@ export default function MapPage() {
   const fittedRef = useRef(false);
   const [region, setRegion] = useState<RegionKey | null>(() => regionFromUrl());
   const [pin] = useState<string | null>(() => pinFromUrl());
+  const pinRef = useRef({ viewed: false, done: false });
+  const dataSettled = !upcomingQ.isLoading && !pastQ.isLoading;
 
   const goToRegion = (key: RegionKey) => {
     setRegion(key);
@@ -237,12 +239,18 @@ export default function MapPage() {
       if (show[key]) groups[key].addTo(map);
     });
     layersRef.current = groups;
-    // A ?pin=<id> link from the Atlas opens that pin's popup.
-    const pinned = !fittedRef.current && pin ? pinMarkers.get(pin) : undefined;
+    // A ?pin=<id> link from the Atlas opens that pin's popup. Markers rebuild when gathering data
+    // arrives, which closes popups, so reopen it on each rebuild until both queries settle.
+    // The view is set only once.
+    const pinned = pin && !pinRef.current.done ? pinMarkers.get(pin) : undefined;
     if (pinned) {
-      map.setView(pinned.getLatLng(), 9);
+      if (!pinRef.current.viewed) {
+        map.setView(pinned.getLatLng(), 9);
+        pinRef.current.viewed = true;
+        fittedRef.current = true;
+      }
       pinned.openPopup();
-      fittedRef.current = true;
+      if (dataSettled) pinRef.current.done = true;
     }
     // Frame the pins once, preferring upcoming gatherings so the first view shows what you can attend.
     if (!fittedRef.current && region) {
@@ -256,7 +264,7 @@ export default function MapPage() {
         fittedRef.current = true;
       }
     }
-  }, [status, upcoming, past, show]);
+  }, [status, upcoming, past, show, dataSettled]);
 
   const counts: Record<LayerKey, number> = { upcoming: upcoming.length, past: past.length, history: MILESTONES.length, traditions: TRADITIONS.length };
   const layerLabels: Record<LayerKey, string> = { upcoming: t.map.layerUpcoming, past: t.map.layerPast, history: t.map.layerHistory, traditions: t.map.layerTraditions };
