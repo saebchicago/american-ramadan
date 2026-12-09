@@ -103,3 +103,12 @@ All claims and coordinates passed on the first verification pass. Counts are now
 | Sarajevo Yellow Bastion cannon, Bohoniki and Kruszyniany, Tromsø fasting hours, Church of Sweden iftar call | Already in the Atlas; not duplicated |
 | Besan's International Market, San Bruno (KQED, 2025) | A grocery profile rather than a Ramadan custom; not used |
 | Oakland corner-store dates (KQED, 2025) | The article is about a produce nonprofit; the Ramadan link is thin |
+
+### Batch I: Dhaka, Kuala Lumpur, Abu Dhabi, Lahore (4 customs, 24 claims verified)
+At the user's request, PRs #35 and #36 were merged into main. This batch targets countries with a single custom. The first pass dropped Kampung Baru on a date taken from the URL. The claim was corrected to the page's printed date, and a full re-run passed all 4. The Abu Dhabi line was narrowed to what the 2022 source states.
+
+| Item | Reason |
+|---|---|
+| Chaand Raat (Wikipedia) | Not tied to a specific place; Dawn's Lahore account used instead |
+| Sheikh Zayed Grand Mosque daily meal counts (Gulf News, Khaleej Times) | Figures conflict across years and outlets; only The National's dated 2022 figures used |
+| Chawkbazar age claims (Daily Star, "several hundred" vs "100-plus" years) | Conflicting; Wikipedia's dated 1676 and 1702 facts used instead |

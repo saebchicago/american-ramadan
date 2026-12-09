@@ -256,7 +256,7 @@ export function JudgesPage() {
   const firstSampleSlug = records[0]?.slug ?? "2026-downtown-islamic-center-iftar";
 
   const pathSteps = [
-    { label: "1. Learn: browse the Ramadan Atlas", href: R("/atlas"), detail: "121 place-specific customs and 93 sourced moments, 38 of them across faiths. Every pin links its source. Filter, search, tap a line for depth, then Show on map." },
+    { label: "1. Learn: browse the Ramadan Atlas", href: R("/atlas"), detail: "125 place-specific customs and 93 sourced moments, 38 of them across faiths. Every pin links its source. Filter, search, tap a line for depth, then Show on map." },
     { label: "2. Then go: tap \"Gatherings near here\" on any pin", href: `${R("/map")}?region=north-america`, detail: "Each tradition or history pin lists up to three real gatherings within 100 miles." },
     { label: "3. View a Welcome Card and its share image", href: R(`/c/${firstSampleSlug}`), detail: "See the three first-timer questions, the share images, and the Bring someone invite." },
     { label: "4. Make a Welcome Card (60 seconds)", href: R("/create"), detail: "Draft as a guest or pick a neutral workplace, campus, or civic template." },
