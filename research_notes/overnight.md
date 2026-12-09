@@ -294,3 +294,6 @@ Reviewed all 370 pins added since main. 135 findings: 5 BLOCK, 73 FIX, 57 NIT.
 
 ## Muslim-majority breadth round 7
 31 pins added. Dropped: sokoto-sultan-moon-announcement and herat-ramazan-khwani (their Wikipedia source articles carry a possible-LLM-generated warning); kazakhstan-zharapazan-aitu-eid-rhymes (no Wikidata coordinates for the country item). Neutrality: Sudan, Yemen and Libya pins use only custom text; Arab News war-framed pieces and Al Jazeera's Algiers cost criticism excluded. Gaps: Iran 0, and no usable named-site sources for NE, ML, SN, SO, AZ, TJ, GN, BF, TM, KG; ich.unesco.org and aramcoworld.com blocked.
+
+## Europe depth round 8
+16 pins added. Dropped in re-verification (claims not found on re-fetch): traiskirchen-free-ramadan-kitchen, tirana-skanderbeg-square-eid-prayers, penzberg-first-live-eid-broadcast-2015, berlin-martha-church-hosts-muslim-prayers-2020, barcelona-santa-anna-church-ramadan-diners-2021. Dropped in review: paris-grand-mosque-inaugurated-1926 (inauguration not in Ramadan). Rejected by researcher: Swiss results were Ahmadiyya only; Copenhagen mosque opening (political coverage); North Macedonia Eid al-Adha only. Gaps: Belgium, Denmark, Switzerland, North Macedonia, Bulgaria, Poland, Lithuania (euronews, thelocal, dw, balkaninsight fetches empty).
