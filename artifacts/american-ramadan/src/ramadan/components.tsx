@@ -74,7 +74,7 @@ export function Kicker({ children, className = "" }: { children: ReactNode; clas
 /* ---------- Shell ---------- */
 const NAV = [
   { href: R("/map"), label: t.nav.map },
-  { href: R("/atlas"), label: t.nav.atlas },
+  { href: R("/field-guide"), label: t.nav.atlas },
   { href: R("/find"), label: t.nav.find },
   { href: R("/create"), label: t.nav.create },
   { href: R("/host"), label: t.nav.host },
@@ -127,7 +127,7 @@ export function Shell({ children }: { children: ReactNode }) {
 export function Footer() {
   const links = [
     { href: R("/history"), l: "History" },
-    { href: R("/atlas"), l: t.atlas.navLabel },
+    { href: R("/field-guide"), l: t.atlas.navLabel },
     { href: R("/roots"), l: t.roots.navLabel },
     { href: R("/guides"), l: "Guides" },
     { href: R("/methods"), l: "Methods" },

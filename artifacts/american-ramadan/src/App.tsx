@@ -47,6 +47,7 @@ function Router() {
         <Route path="/ramadan/developers" component={DevelopersPage} />
         <Route path="/ramadan/history" component={HistoryPage} />
         <Route path="/ramadan/roots" component={RootsPage} />
+        <Route path="/ramadan/field-guide" component={AtlasPage} />
         <Route path="/ramadan/atlas" component={AtlasPage} />
         <Route path="/ramadan/methods" component={MethodsPage} />
         <Route path="/ramadan/privacy" component={PrivacyPage} />
