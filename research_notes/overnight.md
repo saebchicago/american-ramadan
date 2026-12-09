@@ -339,3 +339,6 @@ Added on owner approval (previously held, re-verified): ain-jalut-battle-26-rama
 
 ## English-speaking Africa round 22
 14 pins added. Dropped in review: kano-ramadan-2020-lockdown-durbar (3 claims, below minimum), jamia-mosque-nairobi-ramadan-quran-2022 (2 claims), masjid-as-salaam-nairobi-eid-prayers-2022 and korogocho-stadium-eid-prayers-2023 (photo captions, not milestones), ilorin-emir-durbar-sallah (Eid al-Adha centered). Coordinate fix: Uganda National Mosque uses the Wikipedia point (Wikidata is coarse). Rejected in research: Sokoto (strike framing), Eastleigh (terrorism framing), Kibuli Mosque (Wikipedia LLM flag), Gambia music ban, Somaliland market fire, Mogadishu 2026 war galleries, Nairobi Gaza passage. Blocked: BBC, The East African, Nation, Standard, Citizen, GroundUp, SABC, TRT Africa, Africanews, Kenyans.co.ke.
+
+## India round 23
+13 pins added. Copy fixes: metric spellings to US. Held: Jama Masjid Delhi iftar (site already pinned), Malerkotla interfaith iftar (tension framing), Dawoodi Bohra salt iftar (no site), Mumbai Minara Masjid (stub, area covered). Rejected: Ahmedabad, Aurangabad, Rampur, Bhopal (no Ramadan content on allowed pages), political iftars piece, Hazratbal caption (thin). Blocked: thehindu, deccanherald, tribuneindia, freepressjournal, siasat, thequint, onmanorama, npr.org and others.
