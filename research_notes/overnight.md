@@ -342,3 +342,6 @@ Added on owner approval (previously held, re-verified): ain-jalut-battle-26-rama
 
 ## US thin states round 24
 2 pins added. Dropped in review: las-vegas-masjid-as-sabur-oldest-mosque-1975 (Wikipedia page flagged as relying on primary sources). Copy fix: removed 'showing a diverse community' inference. Held as duplicates: Anchorage, Manoa Hawaii, Ross ND. Rejected: Manchester NH (zoning and vandalism framing), Louisville PBS (Gaza framing), VTDigger (enforcement framing), Garden City KS (bomb plot). Blocked: alaskapublic, ktoo, apr, lpm, vermontpublic, sevendaysvt, ypradio. Most US states with 1-2 pins lack any Wikipedia Ramadan content; more depth needs state public radio hosts allowed.
+
+## India round 23 (re-shipped)
+PR #83 merged into claude/africa-22 instead of main; re-shipped to main from a fresh branch. Same 13 pins and review notes as above.
