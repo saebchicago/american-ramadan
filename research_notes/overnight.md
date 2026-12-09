@@ -37,13 +37,22 @@ The verification pass re-fetched every source and string-matched all 55 quoted c
 | Berlin Leopoldplatz fast-breaking, March 12 2026 | Press release is an announcement; no source confirms it took place. Mentioned only as announced support |
 | House of One iftar at Rathaus Tiergarten, 2025, as its own history pin | Would share coordinates with the sign pin; folded into that pin's depth |
 
-### Not shipped (stopped at the 7 AM ET limit)
+## Run 3 (after 8:15 ET, user asked to keep going)
 
-Batch B (MN, NJ, CA, PA: 4 pins) was drafted with sources opened, but not run through verification, so it is not in any PR. The drafts are below for the next run; nothing here is verified.
+### Batch B shipped: PR #31, MN, NJ, CA, PA (4 pins, 27 claims verified)
+Stacked on #30. All the drafts from run 2 passed verification. The Paterson Hilal lighting (2023) was held back because it would sit on the Paterson City Hall pin.
 
-- MN: Minneapolis council allows the adhan five times a day, during Ramadan 2023 (AP via PBS)
-- NJ: Paterson mayor's annual City Hall iftar (News 12 NJ). Paterson's first Hilal lighting, 2023 (CBS New York), held back because it overlaps the City Hall pin
-- CA: SoCal Suhoor Fest, Anaheim Little Arabia, 2025 (LAist)
-- PA: Philadelphia's annual city-sponsored Interfaith Iftar (phila.gov, 2025)
+### Batch C shipped: PR #32, AZ, WA, TN, NE (4 pins, 32 claims verified)
+Stacked on #31.
 
-Batch C candidates (search results only, no page opened): AZ Tempe "A" Mountain Ramadan crescent (ASU State Press); MD Government House iftar, 2022 (goci.maryland.gov); TN Nashville grocer's 25-year free iftar (WPLN); WA Lynnwood Jewish-Muslim iftar (HeraldNet); NE Lincoln Eid (Nebraska Public Media); CO Colorado Springs Ramadan feast (CPR). HI and FL: no usable source found yet.
+### Dropped or not used, runs 2 and 3
+
+| Item | Reason |
+|---|---|
+| Lynnwood, WA Jewish-Muslim fast-breaking (HeraldNet, 2013) | Hosted by the Ahmadiyya Muslim Community at its center; Ahmadiyya sources are excluded |
+| Colorado Springs Ramadan feast (CPR, 2025) | Page returned 403 |
+| Maryland Government House iftar, 2022 (goci.maryland.gov) | Proxy refused the host on first try; not opened |
+| Paterson first Hilal lighting, 2023 (CBS New York) | Opened and confirmed; held back because it overlaps the City Hall pin |
+
+### Still thin
+CO, FL, HI and MD have only a public record. No source has been opened and quoted for them yet.
