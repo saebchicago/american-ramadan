@@ -164,7 +164,7 @@ export const en = {
       kicker: "One month, many tables",
       title: "Ramadan, near and far",
       note: "Customs vary by family and city. Each line links to its source.",
-      moreTraditions: "Browse the Ramadan Atlas: 239 customs and 156 moments",
+      moreTraditions: "Browse the Ramadan Atlas: 254 customs and 160 moments",
       roots: "Read how fasting runs through Judaism, Christianity and Islam",
       items: [
         {
