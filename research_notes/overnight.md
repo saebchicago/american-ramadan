@@ -112,3 +112,11 @@ At the user's request, PRs #35 and #36 were merged into main. This batch targets
 | Chaand Raat (Wikipedia) | Not tied to a specific place; Dawn's Lahore account used instead |
 | Sheikh Zayed Grand Mosque daily meal counts (Gulf News, Khaleej Times) | Figures conflict across years and outlets; only The National's dated 2022 figures used |
 | Chawkbazar age claims (Daily Star, "several hundred" vs "100-plus" years) | Conflicting; Wikipedia's dated 1676 and 1702 facts used instead |
+
+## Batch J: Canada (day run)
+
+Verified 14 of 15 by fresh re-fetch plus Wikidata P625. Copy edits before insert: Prince Albert and Sudbury lines trimmed to sourced facts.
+
+| Dropped | Reason |
+|---|---|
+| harper-24-sussex-iftar-2015 | CTV page re-fetch did not contain the quoted claims |
