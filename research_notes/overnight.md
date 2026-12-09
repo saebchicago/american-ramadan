@@ -170,3 +170,11 @@ Verified 17 of 17 after re-pointing coordinates (Barbes to Goutte d'Or, al-Nuri 
 | Dropped | Reason |
 |---|---|
 | (none) | |
+
+## Batch R: South and Southeast Asia, Uzbekistan
+
+Verified 16 of 16. First pass dropped hyderabadi-haleem-iftar (Wikidata 429) and dugderan-semarang (page fetch returned no text); both passed a clean re-run. Uzbekistan text fixed.
+
+| Dropped | Reason |
+|---|---|
+| (none) | |
