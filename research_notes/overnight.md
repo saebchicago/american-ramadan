@@ -84,3 +84,13 @@ At the user's request, PRs #29 to #34 were merged into main with merge commits. 
 | Altadena mosque nightly iftars after the Eaton Fire (NPR transcript) | Page returned 403 |
 | Houston city iftar dinner (FOX 26, 2023) | Headline says 24th annual and body says 25th; conflicting, not used |
 | Southern California Ramadan reconnection story (LAist, 2022) | Region-wide, not place-specific |
+
+### Batch G: Bay Ridge, metro Atlanta, Traiskirchen (4 customs, 29 claims verified)
+Stacked on #35. All claims and coordinates passed on the first verification pass. The two Bay Ridge pins share the Wikidata point for the neighborhood. The lights pin is worded for 2021 only, because the only source that opened does not establish later years.
+
+| Item | Reason |
+|---|---|
+| Bay Ridge lights 2021 and 2023 (brooklynreporter.com) | Host did not resolve (DNS failure) |
+| Fort Worth Al-Hedayah interfaith iftar, 2025 (keranews.org) | Proxy still refused the host after it was added |
+| Dallas Ahmadiyya interfaith iftar (NBC DFW) | Ahmadiyya sources are excluded |
+| Molenbeek church iftar, Innsbruck Landhaus iftar, Paris Nuit du doute | Already in the Atlas; not duplicated |
