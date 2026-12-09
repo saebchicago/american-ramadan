@@ -162,3 +162,11 @@ Verified 11 of 11. Ireland caption trimmed to claims.
 | Dropped | Reason |
 |---|---|
 | (none) | |
+
+## Batch Q: Middle East, Africa, France, Belgium
+
+Verified 17 of 17 after re-pointing coordinates (Barbes to Goutte d'Or, al-Nuri to its Wikipedia title). Regions normalized to the Atlas set; the Jerusalem pin has no country, matching the existing convention. Held for editorial review, not dropped for sourcing: ain-jalut-battle-26-ramadan-1260, ramadan-war-crossing-10-ramadan-1973.
+
+| Dropped | Reason |
+|---|---|
+| (none) | |
