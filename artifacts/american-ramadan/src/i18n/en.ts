@@ -130,9 +130,9 @@ export const en = {
     iftarTitle: "Iftar (sunset)",
   },
   home: {
-    headline: "Find an open iftar near you.",
-    lede: "Every Welcome Card tells first-timers whether they can come, what happens when they arrive, and who will help them.",
-    globalLine: "Ramadan is a month of open tables. Live in the United States, and built to open in more countries.",
+    headline: "See how the world keeps the fast. Find a table near you.",
+    lede: "A sourced map of Ramadan traditions, history and open gatherings. Every Welcome Card tells first-timers whether they can come, what happens when they arrive, and who will help them.",
+    globalLine: "Ramadan is a month of open tables. Traditions and history span the world; gatherings are listed in eight countries, and any host can add one.",
     ctaCreate: "Make a Welcome Card",
     ctaFind: "Open the map",
     ctaSearch: "Search by city",
