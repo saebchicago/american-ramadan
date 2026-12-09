@@ -94,3 +94,12 @@ Stacked on #35. All claims and coordinates passed on the first verification pass
 | Fort Worth Al-Hedayah interfaith iftar, 2025 (keranews.org) | Proxy still refused the host after it was added |
 | Dallas Ahmadiyya interfaith iftar (NBC DFW) | Ahmadiyya sources are excluded |
 | Molenbeek church iftar, Innsbruck Landhaus iftar, Paris Nuit du doute | Already in the Atlas; not duplicated |
+
+### Batch H: Bay Area Suhoor Fest, Kiruna (2 customs, 16 claims verified), added to PR #36
+All claims and coordinates passed on the first verification pass. Counts are now 121 customs and 93 moments.
+
+| Item | Reason |
+|---|---|
+| Sarajevo Yellow Bastion cannon, Bohoniki and Kruszyniany, Tromsø fasting hours, Church of Sweden iftar call | Already in the Atlas; not duplicated |
+| Besan's International Market, San Bruno (KQED, 2025) | A grocery profile rather than a Ramadan custom; not used |
+| Oakland corner-store dates (KQED, 2025) | The article is about a produce nonprofit; the Ramadan link is thin |
