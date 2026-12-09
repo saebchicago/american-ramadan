@@ -252,6 +252,13 @@ Review edits: Carter whyItMatters softened to the article's wording; Husain Abdu
 ## Batch AH: iconic and hidden, Muslim-majority countries and India
 20 pins verified, 0 dropped. Regions normalized to the Atlas set; Al-Aqsa pin has no country field (Jerusalem grouping). Souq Waqif moved to its exact Wikidata coordinates (Q4117959). City or district fallbacks (Sayeda Zeinab, Matareya, Deira, Old Delhi, Lucknow, Tashkent, Tehran, Dhaka) stated in pin text where applicable.
 
+
+## Precision pass 1: exact-site coordinates
+Scanned all 595 pins for approximate coordinates whose text names a specific site (68 candidates). Looked up each named site on Wikipedia/Wikidata; most mosques, restaurants and shops have no article with coordinates. Moved 3 pins to the exact site and removed their "Coordinates mark ..." sentence:
+- isbcc-eid-prayer-carnival-roxbury: Islamic Society of Boston Cultural Center (Wikidata Q14715618), 42.3309, -71.0934
+- johor-pasir-pelangi-raya-open-house: Istana Pasir Pelangi (Q15228895), 1.4781, 103.7817
+- jackson-heights-chaand-raat-henna: Jackson Heights–Roosevelt Avenue/74th Street station (Q2396800), 40.7467, -73.8911
+Not moved: Liverpool (the source's pedestrian mall is not Westfield Liverpool); Dripstone Cliffs (only the surrounding reserve has coordinates).
 ## Neutrality hold (user direction: hold the most controversial political events)
 Removed before merge, held for editorial call, not deleted from research files:
 - white-house-state-dept-skip-iftar-2017, trump-white-house-iftar-resumes-2018, obama-iftar-remarks-park51-2010, biden-white-house-iftar-cancelled-2024: partisan presidential politics.
