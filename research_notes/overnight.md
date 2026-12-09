@@ -275,3 +275,6 @@ Shipped 3 previously held pins on owner approval: hama-ramadan-eve-siege-2011, b
 
 ## Batch AL: Asia site-anchored history
 Shipped 17. Held for neutrality: Tak Bai 2004, Ajmer Sharif 2007 bombing, Srinagar Jamia Masjid, Jama Masjid iftar (BJP framing), southern Thailand ceasefire 2016, Pattani/Krue Se, Mecca Masjid 2007. Rejected: already-pinned bubur lambuk and Raya sites; nationwide rukyah 1972 (no site); Nazrul Eid song (no site); arabnews.pk redirects (blocked); weak Ramadan ties (Palayam, Masjid Habib, Istiqlal tunnel, Jami Ul-Alfar). Malacca pin notes the museum is a modern replica.
+
+## Batch AN: neutral civic items (owner request)
+Shipped 3 previously held: downing-street-eid-reception-boycott-2024, victoria-premiers-iftar-cancelled-2024, trafalgar-square-open-iftar-prayer-debate-2026. Each presents both sides from one source. Omitted from Victoria pin: ICV president's separate October 7 remarks (not about the iftar).
