@@ -306,3 +306,6 @@ Reviewed all 370 pins added since main. 135 findings: 5 BLOCK, 73 FIX, 57 NIT.
 
 ## Owner decisions, round 11
 Added on owner approval (previously held, re-verified): ain-jalut-battle-26-ramadan-1260, ramadan-war-crossing-10-ramadan-1973 (coordinates mark 10th of Ramadan City, the Egyptian city named for the date), abu-muslim-open-revolt-merv-25-ramadan-747, nizam-al-mulk-killed-10-ramadan-1092, ibn-tumart-declares-mahdi-ramadan-1121, urfa-siege-during-ramadan-1480, shah-abbas-ride-to-qazvin-ramadan-1586. Not added: Marj al-Saffar 1303 (no sourced pin text yet; Kiswah lacks coordinates). Removed on owner decision: astoria-2026-mayor-iftar-bosnian-mosque, prospect-park-2026-eid-prayer-mayor (promotional reading); nyc-2026-first-ramadan-muslim-mayor-gracie-mansion kept.
+
+## Commonwealth cities round 13
+14 pins added. Dropped in review: five SBS Eid 2025 guide pins (Adelaide, Hobart, Rocklea, Perth Beckenham, Karawatha; listing with no printed date), glasgow-university-muslim-students-iftar (Wikipedia page carries unsourced and notability banners). Rejected by researcher: Quebec City and Victoria (attack coverage only), Brisbane Logan (Ahmadiyya), Montreal Global 2022 (Ahmadiyya source), Mississauga 2024 (Gaza framing), Lakemba 2026 (partisan dispute). Gaps: Cardiff, Liverpool, Newcastle, Luton, Dewsbury, Auckland, Christchurch (RNZ and NZ Herald blocked).
