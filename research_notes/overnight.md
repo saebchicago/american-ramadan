@@ -205,3 +205,11 @@ Verified 14 of 14; one dropped on review.
 | Dropped | Reason |
 |---|---|
 | adelaide-indonesian-kajian-ramadan | Weak: claims show only that the group is active in Ramadan |
+
+## Batch W: Canada round 3
+
+Verified 13 of 13. Waterdown caption trimmed to claims. St. Thomas Islamic Centre excluded by agent: denomination unconfirmed.
+
+| Dropped | Reason |
+|---|---|
+| (none) | |
