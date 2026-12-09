@@ -197,3 +197,11 @@ Verified 21 of 21. Satok (dropped in batch L for coordinates) now covered via Ku
 | Dropped | Reason |
 |---|---|
 | (none) | |
+
+## Batch V: Australia round 4
+
+Verified 14 of 14; one dropped on review.
+
+| Dropped | Reason |
+|---|---|
+| adelaide-indonesian-kajian-ramadan | Weak: claims show only that the group is active in Ramadan |
