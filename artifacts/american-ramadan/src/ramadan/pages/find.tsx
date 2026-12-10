@@ -205,7 +205,7 @@ export default function FindPage() {
             <>
               <p className="kicker mb-4" data-testid="text-result-count">{t.find.results(q.data?.total ?? 0)}{center ? ` ${t.find.near} ${center}` : ""}</p>
               {!q.data?.cards.length ? (
-                <EmptyState title={t.find.emptyTitle} body={t.find.emptyBody}><Link href={R("/create")} className="btn btn-primary">{t.home.ctaCreate}</Link></EmptyState>
+                <EmptyState title={t.find.emptyTitle} body={t.find.emptyBody}><Link href={R("/create")} className="btn btn-primary" data-testid="link-empty-create">{t.home.ctaCreate}</Link><Link href={R("/map")} className="btn btn-outline" data-testid="link-empty-map">{t.find.emptyMap}</Link></EmptyState>
               ) : <ul className="grid md:grid-cols-2 gap-4">{q.data.cards.map((c) => <ResultCard key={c.id} c={c} />)}</ul>}
             </>
           )}
