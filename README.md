@@ -19,7 +19,7 @@ Ramadan Map is a mobile-first civic hospitality web app where mosques, Muslim st
 ## How to run
 
 1. Set `DATABASE_URL` (PostgreSQL) and `SESSION_SECRET`.
-   - Optional secrets: `ADMIN_EMAIL`, `ADMIN_PASSWORD` (creates the admin account at startup without displaying credentials), `LAUNCHGOOD_CLIENT_ID`, `LAUNCHGOOD_CLIENT_SECRET` (enables the optional LaunchGood nearby causes panel), `ENABLE_INTAKE_ASSIST` (default `false`).
+   - Optional secrets: `ADMIN_EMAILS` (comma-separated, case-insensitive; signed-in hosts with these emails can open the private pin suggestion review page at `/ramadan/host/suggestions`), `ADMIN_EMAIL`, `ADMIN_PASSWORD` (creates the admin account at startup without displaying credentials), `LAUNCHGOOD_CLIENT_ID`, `LAUNCHGOOD_CLIENT_SECRET` (enables the optional LaunchGood nearby causes panel), `ENABLE_INTAKE_ASSIST` (default `false`).
    - Sign-in (optional; each method appears only when set): `RESEND_API_KEY` and `MAIL_FROM` (for example `Ramadan Map <signin@yourdomain.org>`, a domain verified in Resend) turn on 6-digit email codes. `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET` turn on Google sign-in; add `PUBLIC_APP_URL` + `/api/auth/google/callback` as an authorized redirect URI in Google Cloud, or set `GOOGLE_REDIRECT_URI`. Without these, hosts sign in with email and password, and in development codes are written to the server log.
 2. Push the database schema:
    ```bash

@@ -19,6 +19,7 @@ const GuidesPage = lazy(() => import('@/ramadan/pages/guides').then((m) => ({ de
 const GuidePage = lazy(() => import('@/ramadan/pages/guides').then((m) => ({ default: m.GuidePage })));
 const HostPage = lazy(() => import('@/ramadan/pages/host').then((m) => ({ default: m.HostPage })));
 const DashboardPage = lazy(() => import('@/ramadan/pages/host').then((m) => ({ default: m.DashboardPage })));
+const SuggestionsPage = lazy(() => import('@/ramadan/pages/suggestions'));
 const EmbedPage = lazy(() => import('@/ramadan/pages/embed'));
 const HistoryPage = lazy(() => import('@/ramadan/pages/history'));
 const RootsPage = lazy(() => import('@/ramadan/pages/roots'));
@@ -54,6 +55,7 @@ function Router() {
         <Route path="/ramadan/guides/:slug" component={GuidePage} />
         <Route path="/ramadan/host" component={HostPage} />
         <Route path="/ramadan/host/dashboard" component={DashboardPage} />
+        <Route path="/ramadan/host/suggestions" component={SuggestionsPage} />
         <Route path="/ramadan/host/cards/:id/edit" component={EditPage} />
         <Route path="/ramadan/embed/host/:hostSlug" component={EmbedPage} />
         <Route path="/ramadan/developers" component={DevelopersPage} />

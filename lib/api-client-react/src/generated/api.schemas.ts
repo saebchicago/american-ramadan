@@ -101,6 +101,43 @@ export interface PinSuggestionAccepted {
   ok: boolean;
 }
 
+export type AdminPinSuggestionStatus = typeof AdminPinSuggestionStatus[keyof typeof AdminPinSuggestionStatus];
+
+
+export const AdminPinSuggestionStatus = {
+  pending: 'pending',
+  kept: 'kept',
+  dropped: 'dropped',
+} as const;
+
+export interface AdminPinSuggestionUpdate {
+  status: AdminPinSuggestionStatus;
+}
+
+export interface AdminPinSuggestion {
+  id: string;
+  place: string;
+  /** @nullable */
+  city: string | null;
+  /** @nullable */
+  region: string | null;
+  /** @nullable */
+  country: string | null;
+  /** @nullable */
+  year: number | null;
+  summary: string;
+  sourceUrl: string;
+  quote: string;
+  /** @nullable */
+  contactEmail: string | null;
+  status: AdminPinSuggestionStatus;
+  createdAt: string;
+}
+
+export interface AdminPinSuggestionList {
+  items: AdminPinSuggestion[];
+}
+
 export interface BelongingResponseAccepted {
   accepted: boolean;
 }
@@ -849,6 +886,7 @@ export interface OrganizationInput {
 
 export interface AuthMeResponse {
   user: AuthUser | null;
+  isAdmin: boolean;
   intakeAssistEnabled: boolean;
 }
 
@@ -940,6 +978,19 @@ export type ListCardsTrustStatus = typeof ListCardsTrustStatus[keyof typeof List
 export const ListCardsTrustStatus = {
   public_source: 'public_source',
   previous_ramadan: 'previous_ramadan',
+} as const;
+
+export type ListAdminPinSuggestionsParams = {
+  status?: ListAdminPinSuggestionsStatus;
+};
+
+export type ListAdminPinSuggestionsStatus = typeof ListAdminPinSuggestionsStatus[keyof typeof ListAdminPinSuggestionsStatus];
+
+
+export const ListAdminPinSuggestionsStatus = {
+  pending: 'pending',
+  kept: 'kept',
+  dropped: 'dropped',
 } as const;
 
 export type ListOsmPlacesParams = {

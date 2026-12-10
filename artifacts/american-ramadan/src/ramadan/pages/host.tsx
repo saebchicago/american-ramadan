@@ -359,8 +359,9 @@ export function DashboardPage() {
           <PageHead kicker={t.dash.kicker} title={user.hostName} lede={`${t.host.welcome} ${user.email}`} />
           <div className="flex gap-2">
             <Link href={R("/create")} className="btn btn-primary" data-testid="link-new-card"><Plus size={16} aria-hidden />{t.dash.newCard}</Link>
+            {me.data?.isAdmin === true && <Link href={R("/host/suggestions")} className="btn btn-ghost" data-testid="link-review-suggestions"><Inbox size={16} aria-hidden />{t.dash.reviewLink}</Link>}
             <button className="btn btn-ghost" disabled={logout.isPending} data-testid="button-logout"
-              onClick={() => logout.mutate(undefined, { onSuccess: () => { qc.setQueryData(getGetCurrentUserQueryKey(), { user: null, intakeAssistEnabled: false }); qc.removeQueries({ queryKey: getListHostCardsQueryKey() }); navigate(R("/host")); } })}>
+              onClick={() => logout.mutate(undefined, { onSuccess: () => { qc.setQueryData(getGetCurrentUserQueryKey(), { user: null, isAdmin: false, intakeAssistEnabled: false }); qc.removeQueries({ queryKey: getListHostCardsQueryKey() }); navigate(R("/host")); } })}>
               <LogOut size={16} aria-hidden />{t.host.logout}
             </button>
           </div>

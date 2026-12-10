@@ -233,6 +233,87 @@ paths:
               schema:
                 $ref: "#/components/schemas/ErrorResponse"
 
+  /admin/pin-suggestions:
+    get:
+      operationId: listAdminPinSuggestions
+      tags: [admin]
+      summary: List pin suggestions for review (admins only)
+      parameters:
+        - name: status
+          in: query
+          required: false
+          schema:
+            type: string
+            enum: [pending, kept, dropped]
+            default: pending
+      responses:
+        "200":
+          description: Newest first, up to 200
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AdminPinSuggestionList"
+        "401":
+          description: Not signed in
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "403":
+          description: Not an admin
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /admin/pin-suggestions/{id}:
+    patch:
+      operationId: updateAdminPinSuggestion
+      tags: [admin]
+      summary: Set a pin suggestion status (admins only)
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/AdminPinSuggestionUpdate"
+      responses:
+        "200":
+          description: Updated suggestion
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AdminPinSuggestion"
+        "400":
+          description: Invalid status or id
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "401":
+          description: Not signed in
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "403":
+          description: Not an admin
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "404":
+          description: Not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
   /cards/{id}/invites:
     post:
       operationId: createInvite
@@ -1006,6 +1087,41 @@ components:
       properties:
         ok: { type: boolean }
 
+    AdminPinSuggestionStatus:
+      type: string
+      enum: [pending, kept, dropped]
+
+    AdminPinSuggestionUpdate:
+      type: object
+      required: [status]
+      properties:
+        status: { $ref: "#/components/schemas/AdminPinSuggestionStatus" }
+
+    AdminPinSuggestion:
+      type: object
+      required: [id, place, city, region, country, year, summary, sourceUrl, quote, contactEmail, status, createdAt]
+      properties:
+        id: { type: string }
+        place: { type: string }
+        city: { type: [string, "null"] }
+        region: { type: [string, "null"] }
+        country: { type: [string, "null"] }
+        year: { type: [integer, "null"] }
+        summary: { type: string }
+        sourceUrl: { type: string }
+        quote: { type: string }
+        contactEmail: { type: [string, "null"] }
+        status: { $ref: "#/components/schemas/AdminPinSuggestionStatus" }
+        createdAt: { type: string, format: date-time }
+
+    AdminPinSuggestionList:
+      type: object
+      required: [items]
+      properties:
+        items:
+          type: array
+          items: { $ref: "#/components/schemas/AdminPinSuggestion" }
+
     BelongingResponseAccepted:
       type: object
       required: [accepted]
@@ -1553,12 +1669,13 @@ components:
 
     AuthMeResponse:
       type: object
-      required: [user, intakeAssistEnabled]
+      required: [user, isAdmin, intakeAssistEnabled]
       properties:
         user:
           oneOf:
             - $ref: "#/components/schemas/AuthUser"
             - type: "null"
+        isAdmin: { type: boolean }
         intakeAssistEnabled: { type: boolean }
 
     CardSeries:

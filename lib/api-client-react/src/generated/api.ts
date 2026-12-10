@@ -25,6 +25,9 @@ import type {
 } from '@tanstack/react-query';
 
 import type {
+  AdminPinSuggestion,
+  AdminPinSuggestionList,
+  AdminPinSuggestionUpdate,
   AuthMeResponse,
   AuthProviders,
   AuthUser,
@@ -56,6 +59,7 @@ import type {
   Invite,
   InviteDetail,
   InviteInput,
+  ListAdminPinSuggestionsParams,
   ListCardsParams,
   ListNearbyCausesParams,
   ListOsmPlacesParams,
@@ -722,6 +726,187 @@ export const useSubmitPinSuggestion = <TError = ErrorType<ErrorResponse>,
         TContext
       > => {
       return useMutation(getSubmitPinSuggestionMutationOptions(options), queryClient);
+    }
+
+export const getListAdminPinSuggestionsUrl = (params?: ListAdminPinSuggestionsParams,) => {
+  const normalizedParams = new URLSearchParams();
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? 'null' : String(value))
+    }
+  });
+
+  const stringifiedParams = normalizedParams.toString();
+
+  return stringifiedParams.length > 0 ? `/api/admin/pin-suggestions?${stringifiedParams}` : `/api/admin/pin-suggestions`
+}
+
+/**
+ * @summary List pin suggestions for review (admins only)
+ */
+export const listAdminPinSuggestions = async (params?: ListAdminPinSuggestionsParams, options?: Parameters<typeof customFetch>[1]): Promise<AdminPinSuggestionList> => {
+
+  return customFetch<AdminPinSuggestionList>(getListAdminPinSuggestionsUrl(params),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getListAdminPinSuggestionsQueryKey = (params?: ListAdminPinSuggestionsParams,) => {
+    return [
+    `/api/admin/pin-suggestions`, ...(params ? [params] : [])
+    ] as const;
+    }
+
+
+export const getListAdminPinSuggestionsQueryOptions = <TData = Awaited<ReturnType<typeof listAdminPinSuggestions>>, TError = ErrorType<ErrorResponse>>(params?: ListAdminPinSuggestionsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listAdminPinSuggestions>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getListAdminPinSuggestionsQueryKey(params);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof listAdminPinSuggestions>>> = ({ signal }) => listAdminPinSuggestions(params, { signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof listAdminPinSuggestions>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type ListAdminPinSuggestionsQueryResult = NonNullable<Awaited<ReturnType<typeof listAdminPinSuggestions>>>
+export type ListAdminPinSuggestionsQueryError = ErrorType<ErrorResponse>
+
+
+/** @summary List pin suggestions for review (admins only) */
+export function useListAdminPinSuggestions<TData = Awaited<ReturnType<typeof listAdminPinSuggestions>>, TError = ErrorType<ErrorResponse>>(
+ params: undefined |  ListAdminPinSuggestionsParams, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof listAdminPinSuggestions>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof listAdminPinSuggestions>>,
+          TError,
+          Awaited<ReturnType<typeof listAdminPinSuggestions>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** @summary List pin suggestions for review (admins only) */
+export function useListAdminPinSuggestions<TData = Awaited<ReturnType<typeof listAdminPinSuggestions>>, TError = ErrorType<ErrorResponse>>(
+ params?: ListAdminPinSuggestionsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listAdminPinSuggestions>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof listAdminPinSuggestions>>,
+          TError,
+          Awaited<ReturnType<typeof listAdminPinSuggestions>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** @summary List pin suggestions for review (admins only) */
+export function useListAdminPinSuggestions<TData = Awaited<ReturnType<typeof listAdminPinSuggestions>>, TError = ErrorType<ErrorResponse>>(
+ params?: ListAdminPinSuggestionsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listAdminPinSuggestions>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** @summary List pin suggestions for review (admins only) */
+export function useListAdminPinSuggestions<TData = Awaited<ReturnType<typeof listAdminPinSuggestions>>, TError = ErrorType<ErrorResponse>>(
+ params?: ListAdminPinSuggestionsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listAdminPinSuggestions>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getListAdminPinSuggestionsQueryOptions(params,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const getUpdateAdminPinSuggestionUrl = (id: string,) => {
+
+
+
+
+  return `/api/admin/pin-suggestions/${id}`
+}
+
+/**
+ * @summary Set a pin suggestion status (admins only)
+ */
+export const updateAdminPinSuggestion = async (id: string,
+    adminPinSuggestionUpdate: AdminPinSuggestionUpdate, options?: Parameters<typeof customFetch>[1]): Promise<AdminPinSuggestion> => {
+
+  return customFetch<AdminPinSuggestion>(getUpdateAdminPinSuggestionUrl(id),
+  {
+    ...options,
+    method: 'PATCH',
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
+    body: JSON.stringify(adminPinSuggestionUpdate)
+  }
+);}
+
+
+
+
+
+export const getUpdateAdminPinSuggestionMutationKey = () => ['updateAdminPinSuggestion'] as const;
+
+export const getUpdateAdminPinSuggestionMutationOptions = <TError = ErrorType<ErrorResponse>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof updateAdminPinSuggestion>>, TError,UpdateAdminPinSuggestionMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof updateAdminPinSuggestion>>, TError,UpdateAdminPinSuggestionMutationVariables, TContext> => {
+
+const mutationKey = getUpdateAdminPinSuggestionMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof updateAdminPinSuggestion>>, UpdateAdminPinSuggestionMutationVariables> = (props) => {
+          const {id,data} = props ?? {};
+
+          return  updateAdminPinSuggestion(id,data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type UpdateAdminPinSuggestionMutationResult = NonNullable<Awaited<ReturnType<typeof updateAdminPinSuggestion>>>
+    export type UpdateAdminPinSuggestionMutationBody = BodyType<AdminPinSuggestionUpdate>
+    export type UpdateAdminPinSuggestionMutationError = ErrorType<ErrorResponse>
+    export type UpdateAdminPinSuggestionMutationVariables = {id: string;data: BodyType<AdminPinSuggestionUpdate>}
+
+    /** @summary Set a pin suggestion status (admins only) */
+export const useUpdateAdminPinSuggestion = <TError = ErrorType<ErrorResponse>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof updateAdminPinSuggestion>>, TError,UpdateAdminPinSuggestionMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof updateAdminPinSuggestion>>,
+        TError,
+        UpdateAdminPinSuggestionMutationVariables,
+        TContext
+      > => {
+      return useMutation(getUpdateAdminPinSuggestionMutationOptions(options), queryClient);
     }
 
 export const getCreateInviteUrl = (id: string,) => {

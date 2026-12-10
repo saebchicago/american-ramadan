@@ -9,5 +9,6 @@ import type { AuthUser } from './authUser';
 
 export interface AuthMeResponse {
   user: AuthUser | null;
+  isAdmin: boolean;
   intakeAssistEnabled: boolean;
 }
