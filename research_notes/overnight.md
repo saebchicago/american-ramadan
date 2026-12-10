@@ -360,3 +360,4 @@ PR #83 merged into claude/africa-22 instead of main; re-shipped to main from a f
 
 ## Cleanup round 29
 Removed duplicate milestone sprague-ramadan-talk-los-angeles-no-mosque-1952 (same 1952 Los Angeles talk as farah-sprague-ramadan-talk-1952). Rewrote 2 Arab News source URLs from the bare host (now blocked) to www.arabnews.com.
+Review drops: Columbus Eid al-Adha 2021 (Eid al-Adha centered), Bronx Park East Eid (thin photo-caption claim). Agent rejected items logged: politics, attacks, Gaza framing, duplicates; NJ, MD, Tampa, Orlando, Cleveland, Buffalo, Milwaukee, Pittsburgh lacked reachable local coverage.
