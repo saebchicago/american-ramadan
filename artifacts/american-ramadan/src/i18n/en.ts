@@ -66,6 +66,7 @@ export const en = {
     themeLabel: "Highlight",
     themeAll: "Everything",
     ringLegend: "Gold ring: across faiths",
+    skipMap: "Skip map",
     suggest: {
       button: "Suggest a pin",
       title: "Suggest a pin",

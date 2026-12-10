@@ -447,6 +447,7 @@ export default function MapPage() {
             </button>
           ))}
         </nav>
+        <a href="#after-map" className="sr-only focus:not-sr-only focus:inline-block focus:mt-3 btn btn-outline" data-testid="link-skip-map">{t.map.skipMap}</a>
         <div
           ref={mapEl}
           className="map-canvas relative z-0 isolate mt-4 h-[68vh] min-h-[360px] w-full rounded border border-[hsl(var(--rule))] bg-[hsl(var(--paper))]"
@@ -482,7 +483,7 @@ export default function MapPage() {
           }}
         />
         {status === "error" && <p role="alert" className="mt-3 text-sm">{t.map.loadError}</p>}
-        <p className="mt-3 text-sm text-[hsl(var(--muted-foreground))]">
+        <p id="after-map" tabIndex={-1} className="mt-3 text-sm text-[hsl(var(--muted-foreground))]">
           {t.map.note}{" "}
           <Link href={R("/find")} className="link-u" data-testid="link-map-to-find">{t.map.listLink}</Link>{" · "}
           <Link href={R("/roots")} className="link-u" data-testid="link-map-to-roots">{t.roots.navLabel}</Link>{" · "}
