@@ -7,7 +7,7 @@ import { Shell, Page, PageHead } from "../components";
 import { MILESTONES, type Milestone } from "../milestones";
 import { TRADITIONS, type Tradition } from "../traditions";
 import { COUNTRIES, JERUSALEM } from "../atlasMeta";
-import { ATLAS_PINS, countryPinCount, milesBetween, nearbyPins, pinsWithTheme, sameThemeElsewhere, themesOf } from "../related";
+import { ATLAS_PINS, THEMES, countryPinCount, milesBetween, nearbyPins, pinsWithTheme, sameThemeElsewhere, themesOf, type ThemeKey } from "../related";
 
 // Leaflet is vendored in public/vendor/leaflet (BSD-2-Clause) and loaded only on this page,
 // so a map failure can never break Find or the cards. Tiles: OpenStreetMap, with attribution.
@@ -42,6 +42,16 @@ function loadLeaflet(): Promise<LeafletApi> {
 }
 
 const COLORS = { upcoming: "#9b2f1f", past: "#3a4a55", history: "#2d5b52", traditions: "#a2681a" } as const;
+// Interfaith history pins get a gold ring instead of the white one.
+const RING = "#d4a62a";
+const THEME_KEYS = Object.keys(THEMES) as ThemeKey[];
+// Pins shrink at world zoom so dense regions read as a field of points, then grow as you zoom in.
+const zoomScale = (z: number) => (z <= 2 ? 0.5 : z <= 4 ? 0.65 : z <= 6 ? 0.85 : 1);
+
+function themeFromUrl(): ThemeKey | null {
+  const key = new URLSearchParams(window.location.search).get("theme");
+  return key && (THEME_KEYS as string[]).includes(key) ? (key as ThemeKey) : null;
+}
 
 // Region views: south-west and north-east corners. Shareable as /map?region=<key>.
 const REGIONS = {
@@ -195,6 +205,7 @@ export default function MapPage() {
   const past = useMemo(() => (pastQ.data?.cards ?? []).filter((c) => c.lat != null && c.lon != null), [pastQ.data]);
 
   const [show, setShow] = useState<Record<LayerKey, boolean>>({ upcoming: true, past: true, history: true, traditions: true });
+  const [theme, setTheme] = useState<ThemeKey | null>(() => themeFromUrl());
   const [status, setStatus] = useState<"loading" | "ready" | "error">("loading");
   const mapEl = useRef<HTMLDivElement | null>(null);
   const mapRef = useRef<LeafletApi>(null);
@@ -204,8 +215,17 @@ export default function MapPage() {
   const [pin] = useState<string | null>(() => pinFromUrl());
   const pinRef = useRef({ viewed: false, done: false });
   const markersRef = useRef<Map<string, LeafletApi>>(new Map());
+  const allMarkersRef = useRef<LeafletApi[]>([]);
   const pendingPinRef = useRef<string | null>(null);
   const dataSettled = !upcomingQ.isLoading && !pastQ.isLoading;
+
+  const pickTheme = (key: ThemeKey | null) => {
+    setTheme(key);
+    const url = new URL(window.location.href);
+    if (key) url.searchParams.set("theme", key);
+    else url.searchParams.delete("theme");
+    window.history.replaceState(null, "", url.toString());
+  };
 
   const goToRegion = (key: RegionKey) => {
     setRegion(key);
@@ -225,6 +245,11 @@ export default function MapPage() {
           maxZoom: 18,
           attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors',
         }).addTo(map);
+        map.on("zoomend", () => {
+          const k = zoomScale(map.getZoom());
+          markersRef.current.forEach((mk) => mk.setRadius(mk.options.baseRadius * k));
+          allMarkersRef.current.forEach((mk) => mk.setRadius(mk.options.baseRadius * k));
+        });
         mapRef.current = map;
         setStatus("ready");
       })
@@ -241,14 +266,28 @@ export default function MapPage() {
     const map = mapRef.current;
     if (status !== "ready" || !L || !map) return;
     Object.values(layersRef.current).forEach((layer) => layer && map.removeLayer(layer));
-    const marker = (lat: number, lon: number, layer: LayerKey) =>
-      L.circleMarker([lat, lon], {
-        radius: layer === "upcoming" ? 9 : 7,
-        color: "#ffffff",
-        weight: 2,
+    const k = zoomScale(map.getZoom());
+    const cardMarkers: LeafletApi[] = [];
+    // With a theme picked, matching pins grow and everything else fades back.
+    const marker = (lat: number, lon: number, layer: LayerKey, opts: { id?: string; title?: string; interfaith?: boolean } = {}) => {
+      const pinned = opts.id ? PIN_BY_ID.get(opts.id) : undefined;
+      const match = !theme || (pinned ? themesOf(pinned).includes(theme) : false);
+      const baseRadius = (layer === "upcoming" ? 9 : 7) + (theme && match ? 4 : 0);
+      const mk = L.circleMarker([lat, lon], {
+        radius: baseRadius * k,
+        baseRadius,
+        color: opts.interfaith ? RING : "#ffffff",
+        weight: opts.interfaith ? 3 : theme && match ? 2.5 : 1.5,
+        opacity: match ? 1 : 0.1,
         fillColor: COLORS[layer],
-        fillOpacity: layer === "past" ? 0.75 : 0.95,
+        fillOpacity: !match ? 0.1 : layer === "past" ? 0.75 : 0.92,
+        className: "map-pin",
       });
+      if (opts.title) mk.bindTooltip(escapeHtml(opts.title), { direction: "top", offset: [0, -6], className: "map-tip" });
+      if (!opts.id) cardMarkers.push(mk);
+      else if (theme && match) mk.on("add", () => mk.bringToFront());
+      return mk;
+    };
     // Up to three gatherings within 100 miles, upcoming first, for history and tradition pins.
     const nearbyTo = (lat: number, lon: number): Nearby[] =>
       [...upcoming.map((c) => ({ card: c, upcoming: true })), ...past.map((c) => ({ card: c, upcoming: false }))]
@@ -259,11 +298,11 @@ export default function MapPage() {
     const historyPoints = new Set(MILESTONES.map((m) => `${m.lat},${m.lon}`));
     const pinMarkers = new Map<string, LeafletApi>();
     const groups: Record<LayerKey, LeafletApi> = {
-      upcoming: L.layerGroup(upcoming.map((c) => marker(c.lat as number, c.lon as number, "upcoming").bindPopup(cardPopup(c, "upcoming")))),
-      past: L.layerGroup(past.map((c) => marker(c.lat as number, c.lon as number, "past").bindPopup(cardPopup(c, "past")))),
+      upcoming: L.layerGroup(upcoming.map((c) => marker(c.lat as number, c.lon as number, "upcoming", { title: c.title }).bindPopup(cardPopup(c, "upcoming")))),
+      past: L.layerGroup(past.map((c) => marker(c.lat as number, c.lon as number, "past", { title: c.title }).bindPopup(cardPopup(c, "past")))),
       history: L.layerGroup(
         MILESTONES.map((m) => {
-          const mk = marker(m.lat, m.lon, "history").bindPopup(milestonePopup(m, nearbyTo(m.lat, m.lon)), { maxWidth: 300, maxHeight: 420 });
+          const mk = marker(m.lat, m.lon, "history", { id: m.id, title: m.title, interfaith: !!m.interfaith }).bindPopup(milestonePopup(m, nearbyTo(m.lat, m.lon)), { maxWidth: 300, maxHeight: 420 });
           pinMarkers.set(m.id, mk);
           return mk;
         }),
@@ -272,7 +311,7 @@ export default function MapPage() {
         TRADITIONS.map((tr) => {
           // An approximate city point that sits exactly on a history pin is drawn about 2 km north,
           // so both stay clickable. Stored coordinates are unchanged.
-          const mk = marker(tr.approximate && historyPoints.has(`${tr.lat},${tr.lon}`) ? tr.lat + 0.02 : tr.lat, tr.lon, "traditions").bindPopup(
+          const mk = marker(tr.approximate && historyPoints.has(`${tr.lat},${tr.lon}`) ? tr.lat + 0.02 : tr.lat, tr.lon, "traditions", { id: tr.id, title: tr.name }).bindPopup(
             traditionPopup(tr, nearbyTo(tr.lat, tr.lon)),
             { maxWidth: 300, maxHeight: 420 },
           );
@@ -286,6 +325,7 @@ export default function MapPage() {
     });
     layersRef.current = groups;
     markersRef.current = pinMarkers;
+    allMarkersRef.current = cardMarkers;
     // A connection link to a pin on a hidden layer turns the layer on; open it once markers rebuild.
     if (pendingPinRef.current) {
       const pending = pinMarkers.get(pendingPinRef.current);
@@ -320,7 +360,7 @@ export default function MapPage() {
         fittedRef.current = true;
       }
     }
-  }, [status, upcoming, past, show, dataSettled]);
+  }, [status, upcoming, past, show, dataSettled, theme]);
 
   const counts: Record<LayerKey, number> = { upcoming: upcoming.length, past: past.length, history: MILESTONES.length, traditions: TRADITIONS.length };
   const layerLabels: Record<LayerKey, string> = { upcoming: t.map.layerUpcoming, past: t.map.layerPast, history: t.map.layerHistory, traditions: t.map.layerTraditions };
@@ -348,8 +388,30 @@ export default function MapPage() {
                 {layerLabels[key]} ({counts[key]})
               </label>
             ))}
+          <span className="flex items-center gap-2 px-1 text-sm text-[hsl(var(--muted-foreground))]">
+            <span aria-hidden className="inline-block h-3 w-3 rounded-full" style={{ background: COLORS.history, boxShadow: `0 0 0 2px ${RING}` }} />
+            {t.map.ringLegend}
+          </span>
         </fieldset>
-        <nav className="mt-3 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm" aria-label={t.map.regionsLabel}>
+        <nav className="mt-3 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm" aria-label={t.map.themeLabel} data-testid="map-themes">
+          <span className="text-[hsl(var(--muted-foreground))]">{t.map.themeLabel}:</span>
+          <button type="button" className={`link-u ${theme === null ? "font-semibold" : ""}`} aria-pressed={theme === null} onClick={() => pickTheme(null)} data-testid="button-map-theme-all">
+            {t.map.themeAll}
+          </button>
+          {THEME_KEYS.map((key) => (
+            <button
+              key={key}
+              type="button"
+              className={`link-u ${theme === key ? "font-semibold" : ""}`}
+              aria-pressed={theme === key}
+              onClick={() => pickTheme(theme === key ? null : key)}
+              data-testid={`button-map-theme-${key}`}
+            >
+              {t.map.themes[key]} ({pinsWithTheme(key).length})
+            </button>
+          ))}
+        </nav>
+        <nav className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm" aria-label={t.map.regionsLabel}>
           <span className="text-[hsl(var(--muted-foreground))]">{t.map.regionsLabel}:</span>
           {(Object.keys(REGIONS) as RegionKey[]).map((key) => (
             <button
@@ -366,7 +428,7 @@ export default function MapPage() {
         </nav>
         <div
           ref={mapEl}
-          className="relative z-0 isolate mt-4 h-[62vh] min-h-[360px] w-full rounded border border-[hsl(var(--rule))] bg-[hsl(var(--paper))]"
+          className="map-canvas relative z-0 isolate mt-4 h-[68vh] min-h-[360px] w-full rounded border border-[hsl(var(--rule))] bg-[hsl(var(--paper))]"
           role="region"
           aria-label={t.map.mapLabel}
           data-testid="map-canvas"

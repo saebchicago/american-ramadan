@@ -62,6 +62,9 @@ export const en = {
     listLink: "Open Find",
     hostLink: "No gathering near you? Make a Welcome Card",
     regionsLabel: "Jump to",
+    themeLabel: "Highlight",
+    themeAll: "Everything",
+    ringLegend: "Gold ring: across faiths",
     regions: {
       "north-america": "North America",
       "uk-europe": "UK and Europe",
