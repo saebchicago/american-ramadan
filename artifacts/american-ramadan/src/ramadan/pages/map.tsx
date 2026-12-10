@@ -283,6 +283,21 @@ export default function MapPage() {
         fillOpacity: !match ? 0.1 : layer === "past" ? 0.75 : 0.92,
         className: "map-pin",
       });
+      // SVG pins are not focusable by default; make them keyboard operable.
+      mk.on("add", () => {
+        const el = (mk as unknown as { getElement?: () => SVGElement | undefined }).getElement?.();
+        if (!el) return;
+        el.setAttribute("tabindex", "0");
+        el.setAttribute("role", "button");
+        el.setAttribute("aria-label", opts.title ?? "Map pin");
+        el.addEventListener("keydown", (ev) => {
+          const k = (ev as KeyboardEvent).key;
+          if (k === "Enter" || k === " ") {
+            ev.preventDefault();
+            mk.openPopup();
+          }
+        });
+      });
       if (opts.title) mk.bindTooltip(escapeHtml(opts.title), { direction: "top", offset: [0, -6], className: "map-tip" });
       if (!opts.id) cardMarkers.push(mk);
       else if (theme && match) mk.on("add", () => mk.bringToFront());

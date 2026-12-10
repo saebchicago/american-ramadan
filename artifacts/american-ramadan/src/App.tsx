@@ -1,32 +1,43 @@
-import { type ReactNode } from 'react';
+import { lazy, Suspense, type ReactNode } from 'react';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { ErrorBoundary } from '@/components/error-boundary';
 import { Toaster } from '@/components/ui/toaster';
 import { TooltipProvider } from '@/components/ui/tooltip';
 import { Redirect, Route, Switch, useLocation, Router as WouterRouter } from 'wouter';
 import HomePage from '@/ramadan/pages/home';
-import CreatePage from '@/ramadan/pages/create';
-import EditPage from '@/ramadan/pages/edit';
-import CardPage from '@/ramadan/pages/card';
-import { FlyerPage, DoorSignPage } from '@/ramadan/pages/print';
-import InvitePage from '@/ramadan/pages/invite';
-import FindPage from '@/ramadan/pages/find';
-import MapPage from '@/ramadan/pages/map';
-import PlanPage from '@/ramadan/pages/plan';
-import { GuidesPage, GuidePage } from '@/ramadan/pages/guides';
-import { HostPage, DashboardPage } from '@/ramadan/pages/host';
-import EmbedPage from '@/ramadan/pages/embed';
-import HistoryPage from '@/ramadan/pages/history';
-import RootsPage from '@/ramadan/pages/roots';
-import AtlasPage from '@/ramadan/pages/atlas';
-import LearnPage from '@/ramadan/pages/learn';
-import { PrivacyPage, LimitationsPage, DataSourcesPage, DevelopersPage, MethodsPage, JudgesPage, NotFoundPage } from '@/ramadan/pages/static';
+
+const CreatePage = lazy(() => import('@/ramadan/pages/create'));
+const EditPage = lazy(() => import('@/ramadan/pages/edit'));
+const CardPage = lazy(() => import('@/ramadan/pages/card'));
+const FlyerPage = lazy(() => import('@/ramadan/pages/print').then((m) => ({ default: m.FlyerPage })));
+const DoorSignPage = lazy(() => import('@/ramadan/pages/print').then((m) => ({ default: m.DoorSignPage })));
+const InvitePage = lazy(() => import('@/ramadan/pages/invite'));
+const FindPage = lazy(() => import('@/ramadan/pages/find'));
+const MapPage = lazy(() => import('@/ramadan/pages/map'));
+const PlanPage = lazy(() => import('@/ramadan/pages/plan'));
+const GuidesPage = lazy(() => import('@/ramadan/pages/guides').then((m) => ({ default: m.GuidesPage })));
+const GuidePage = lazy(() => import('@/ramadan/pages/guides').then((m) => ({ default: m.GuidePage })));
+const HostPage = lazy(() => import('@/ramadan/pages/host').then((m) => ({ default: m.HostPage })));
+const DashboardPage = lazy(() => import('@/ramadan/pages/host').then((m) => ({ default: m.DashboardPage })));
+const EmbedPage = lazy(() => import('@/ramadan/pages/embed'));
+const HistoryPage = lazy(() => import('@/ramadan/pages/history'));
+const RootsPage = lazy(() => import('@/ramadan/pages/roots'));
+const AtlasPage = lazy(() => import('@/ramadan/pages/atlas'));
+const LearnPage = lazy(() => import('@/ramadan/pages/learn'));
+const PrivacyPage = lazy(() => import('@/ramadan/pages/static').then((m) => ({ default: m.PrivacyPage })));
+const LimitationsPage = lazy(() => import('@/ramadan/pages/static').then((m) => ({ default: m.LimitationsPage })));
+const DataSourcesPage = lazy(() => import('@/ramadan/pages/static').then((m) => ({ default: m.DataSourcesPage })));
+const DevelopersPage = lazy(() => import('@/ramadan/pages/static').then((m) => ({ default: m.DevelopersPage })));
+const MethodsPage = lazy(() => import('@/ramadan/pages/static').then((m) => ({ default: m.MethodsPage })));
+const JudgesPage = lazy(() => import('@/ramadan/pages/static').then((m) => ({ default: m.JudgesPage })));
+const NotFoundPage = lazy(() => import('@/ramadan/pages/static').then((m) => ({ default: m.NotFoundPage })));
 
 const queryClient = new QueryClient({ defaultOptions: { queries: { retry: 1, refetchOnWindowFocus: false } } });
 
 function Router() {
   return (
     <RoutedErrorBoundary>
+      <Suspense fallback={<div role="status" aria-live="polite" className="min-h-screen"><span className="sr-only">Loading</span></div>}>
       <Switch>
         <Route path="/"><Redirect to="/ramadan" /></Route>
         <Route path="/judges" component={JudgesPage} />
@@ -57,6 +68,7 @@ function Router() {
         <Route path="/ramadan/data-sources" component={DataSourcesPage} />
         <Route component={NotFoundPage} />
       </Switch>
+      </Suspense>
     </RoutedErrorBoundary>
   );
 }
