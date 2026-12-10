@@ -22,6 +22,8 @@ export function PrivacyPage() {
         <p>If a host enables requests, your name, contact, party size, and optional note go only to that host so they can reply. Requests are scheduled for deletion after the gathering.</p>
         <h2>Bring Someone invites</h2>
         <p>An invite stores the sender's first name and optional note so the recipient can see who invited them. Invites expire.</p>
+        <h2>Pin suggestions</h2>
+        <p>A pin suggestion stores what you send. Your email is optional and used only to ask about the source.</p>
         <h2>Location</h2>
         <p>"Use my location" runs only when tapped. Coordinates are rounded and sent to search; they are not stored.</p>
         <h2>Counts</h2>
