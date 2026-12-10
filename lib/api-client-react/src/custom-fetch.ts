@@ -367,5 +367,12 @@ export async function customFetch<T = unknown>(
     throw new ApiError(response, errorData, requestInfo);
   }
 
+  // A dev or preview server can answer a missing API route with the app's HTML shell.
+  // Treat that as a failed request so pages show their error state instead of crashing.
+  if (responseType === "auto" && getMediaType(response.headers) === "text/html") {
+    const raw = await response.text();
+    throw new ResponseParseError(response, raw, new Error("Expected JSON but received HTML"), requestInfo);
+  }
+
   return (await parseSuccessBody(response, responseType, requestInfo)) as T;
 }

@@ -280,22 +280,24 @@ export function RamadanPreviewControl({
 }
 
 /* ---------- States ---------- */
-export function ErrorState({ onRetry, title = t.common.errorTitle, body = t.common.errorBody }: { onRetry?: () => void; title?: string; body?: string }) {
+export function ErrorState({ onRetry, title = t.common.errorTitle, body = t.common.errorBody, asHeading = false }: { onRetry?: () => void; title?: string; body?: string; asHeading?: boolean }) {
+  const Title = asHeading ? "h1" : "p";
   return (
     <div role="alert" className="paper-card p-6 flex gap-4 items-start">
       <AlertCircle className="text-[hsl(var(--madder))] shrink-0" aria-hidden />
       <div>
-        <p className="font-display text-xl">{title}</p>
+        <Title className="font-display text-xl">{title}</Title>
         <p className="text-sm text-[hsl(var(--muted-foreground))] mt-1">{body}</p>
         {onRetry && <button className="btn btn-outline btn-sm mt-4" onClick={onRetry} data-testid="button-retry">{t.common.retry}</button>}
       </div>
     </div>
   );
 }
-export function EmptyState({ title, body, children }: { title: string; body?: string; children?: ReactNode }) {
+export function EmptyState({ title, body, children, asHeading = false }: { title: string; body?: string; children?: ReactNode; asHeading?: boolean }) {
+  const Title = asHeading ? "h1" : "p";
   return (
     <div className="paper-card p-8 text-center">
-        <p className="font-display text-2xl mt-3">{title}</p>
+        <Title className="font-display text-2xl mt-3">{title}</Title>
         {body && <p className="text-[hsl(var(--muted-foreground))] mt-2 max-w-md mx-auto">{body}</p>}
         {children && <div className="mt-5 flex flex-wrap gap-3 justify-center">{children}</div>}
     </div>

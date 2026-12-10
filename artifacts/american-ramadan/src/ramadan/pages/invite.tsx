@@ -12,7 +12,7 @@ export default function InvitePage() {
     <Shell>
       <Page>
         {q.isLoading ? <CardSkeleton /> : q.isError || !q.data ? (
-          <EmptyState title={t.invite.expired} body={t.common.notFoundBody}><Link href={R("/find")} className="btn btn-primary">{t.nav.find}</Link></EmptyState>
+          <EmptyState asHeading title={t.invite.expired} body={t.common.notFoundBody}><Link href={R("/find")} className="btn btn-primary">{t.nav.find}</Link></EmptyState>
         ) : (
           <>
             <header className="max-w-3xl reveal">
