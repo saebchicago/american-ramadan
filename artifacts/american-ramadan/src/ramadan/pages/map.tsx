@@ -285,6 +285,21 @@ export default function MapPage() {
         fillOpacity: !match ? 0.1 : layer === "past" ? 0.75 : 0.92,
         className: "map-pin",
       });
+      // SVG pins are not focusable by default; make them keyboard operable.
+      mk.on("add", () => {
+        const el = (mk as unknown as { getElement?: () => SVGElement | undefined }).getElement?.();
+        if (!el) return;
+        el.setAttribute("tabindex", "0");
+        el.setAttribute("role", "button");
+        el.setAttribute("aria-label", opts.title ?? "Map pin");
+        el.addEventListener("keydown", (ev) => {
+          const k = (ev as KeyboardEvent).key;
+          if (k === "Enter" || k === " ") {
+            ev.preventDefault();
+            mk.openPopup();
+          }
+        });
+      });
       if (opts.title) mk.bindTooltip(escapeHtml(opts.title), { direction: "top", offset: [0, -6], className: "map-tip" });
       if (!opts.id) cardMarkers.push(mk);
       else if (theme && match) mk.on("add", () => mk.bringToFront());
@@ -432,6 +447,7 @@ export default function MapPage() {
             </button>
           ))}
         </nav>
+        <a href="#after-map" className="sr-only focus:not-sr-only focus:inline-block focus:mt-3 btn btn-outline" data-testid="link-skip-map">{t.map.skipMap}</a>
         <div
           ref={mapEl}
           className="map-canvas relative z-0 isolate mt-4 h-[68vh] min-h-[360px] w-full rounded border border-[hsl(var(--rule))] bg-[hsl(var(--paper))]"
@@ -467,7 +483,7 @@ export default function MapPage() {
           }}
         />
         {status === "error" && <p role="alert" className="mt-3 text-sm">{t.map.loadError}</p>}
-        <p className="mt-3 text-sm text-[hsl(var(--muted-foreground))]">
+        <p id="after-map" tabIndex={-1} className="mt-3 text-sm text-[hsl(var(--muted-foreground))]">
           {t.map.note}{" "}
           <Link href={R("/find")} className="link-u" data-testid="link-map-to-find">{t.map.listLink}</Link>{" · "}
           <Link href={R("/roots")} className="link-u" data-testid="link-map-to-roots">{t.roots.navLabel}</Link>{" · "}

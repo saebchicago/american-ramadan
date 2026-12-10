@@ -270,7 +270,7 @@ export default function AtlasPage() {
               </summary>
               {[...countries.keys()].sort((a, b) => a.localeCompare(b)).map((country) => (
                 <section key={country} className="mt-4" aria-label={country}>
-                  <h3 className="text-sm font-semibold uppercase tracking-wide">{country}</h3>
+                  <h2 className="text-sm font-semibold uppercase tracking-wide font-sans">{country}</h2>
                   <ul className="mt-2 space-y-3">
                     {countries.get(country)!.map((e) => (
                       <EntryItem key={`${e.id}-${openKey}`} e={e} open={openAll} />
