@@ -76,13 +76,15 @@ export function Kicker({ children, className = "" }: { children: ReactNode; clas
 }
 
 /* ---------- Shell ---------- */
+// Two jobs up front (find a table, make a card); everything to read lives under Learn.
+const LEARN_PATHS = ["/learn", "/map", "/field-guide", "/atlas", "/history", "/roots", "/guides", "/methods"].map((p) => R(p));
 const NAV = [
-  { href: R("/map"), label: t.nav.map },
-  { href: R("/field-guide"), label: t.nav.atlas },
-  { href: R("/find"), label: t.nav.find },
-  { href: R("/create"), label: t.nav.create },
-  { href: R("/host"), label: t.nav.host },
+  { href: R("/find"), label: t.nav.find, match: [R("/find")] },
+  { href: R("/create"), label: t.nav.create, match: [R("/create")] },
+  { href: R("/learn"), label: t.nav.learn, match: LEARN_PATHS },
+  { href: R("/host"), label: t.nav.host, match: [R("/host")] },
 ];
+const isActive = (loc: string, match: string[]) => match.some((m) => loc === m || loc.startsWith(`${m}/`));
 
 export function Shell({ children }: { children: ReactNode }) {
   const [loc] = useLocation();
@@ -102,8 +104,8 @@ export function Shell({ children }: { children: ReactNode }) {
               <ul className="flex items-center gap-1">
                 {NAV.map((n) => (
                   <li key={n.href}>
-                    <Link href={n.href} aria-current={loc.startsWith(n.href) ? "page" : undefined}
-                      className={`px-3 py-2 rounded text-sm font-medium transition-colors ${loc.startsWith(n.href) ? "text-[hsl(var(--madder))] underline underline-offset-8 decoration-2" : "hover:bg-[hsl(var(--muted))]"}`}
+                    <Link href={n.href} aria-current={isActive(loc, n.match) ? "page" : undefined}
+                      className={`px-3 py-2 rounded text-sm font-medium transition-colors ${isActive(loc, n.match) ? "text-[hsl(var(--madder))] underline underline-offset-8 decoration-2" : "hover:bg-[hsl(var(--muted))]"}`}
                       data-testid={`link-nav-${n.href.split("/").pop()}`}>{n.label}</Link>
                   </li>
                 ))}
@@ -114,8 +116,8 @@ export function Shell({ children }: { children: ReactNode }) {
             <ul className="flex flex-nowrap gap-1 w-max">
               {NAV.map((n) => (
                 <li key={n.href}>
-                  <Link href={n.href} aria-current={loc.startsWith(n.href) ? "page" : undefined}
-                    className={`inline-block whitespace-nowrap px-3 py-1.5 rounded-full text-sm border ${loc.startsWith(n.href) ? "bg-[hsl(var(--ink))] text-[hsl(var(--ivory))] border-transparent" : "border-[hsl(var(--rule))]"}`}>{n.label}</Link>
+                  <Link href={n.href} aria-current={isActive(loc, n.match) ? "page" : undefined}
+                    className={`inline-block whitespace-nowrap px-3 py-1.5 rounded-full text-sm border ${isActive(loc, n.match) ? "bg-[hsl(var(--ink))] text-[hsl(var(--ivory))] border-transparent" : "border-[hsl(var(--rule))]"}`}>{n.label}</Link>
                 </li>
               ))}
             </ul>

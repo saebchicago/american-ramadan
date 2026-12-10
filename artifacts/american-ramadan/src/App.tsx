@@ -19,6 +19,7 @@ import EmbedPage from '@/ramadan/pages/embed';
 import HistoryPage from '@/ramadan/pages/history';
 import RootsPage from '@/ramadan/pages/roots';
 import AtlasPage from '@/ramadan/pages/atlas';
+import LearnPage from '@/ramadan/pages/learn';
 import { PrivacyPage, LimitationsPage, DataSourcesPage, DevelopersPage, MethodsPage, JudgesPage, NotFoundPage } from '@/ramadan/pages/static';
 
 const queryClient = new QueryClient({ defaultOptions: { queries: { retry: 1, refetchOnWindowFocus: false } } });
@@ -45,6 +46,7 @@ function Router() {
         <Route path="/ramadan/host/cards/:id/edit" component={EditPage} />
         <Route path="/ramadan/embed/host/:hostSlug" component={EmbedPage} />
         <Route path="/ramadan/developers" component={DevelopersPage} />
+        <Route path="/ramadan/learn" component={LearnPage} />
         <Route path="/ramadan/history" component={HistoryPage} />
         <Route path="/ramadan/roots" component={RootsPage} />
         <Route path="/ramadan/field-guide" component={AtlasPage} />
