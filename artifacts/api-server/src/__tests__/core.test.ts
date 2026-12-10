@@ -382,3 +382,62 @@ test("sign-in methods appear only when configured", async () => {
   assert.equal(createCodeMailer({}).configured, false);
   assert.equal(createCodeMailer({ RESEND_API_KEY: "k", MAIL_FROM: "Ramadan Map <signin@example.org>" }).configured, true);
 });
+
+test("pin suggestion validation accepts a complete suggestion and trims fields", async () => {
+  const { parsePinSuggestion } = await import("../lib/pin-suggestion");
+  const r = parsePinSuggestion({
+    place: "  Masjid Example ",
+    city: "Chicago",
+    region: "",
+    year: 1995,
+    summary: "Held an open iftar.",
+    sourceUrl: "https://example.org/story",
+    quote: "We opened our doors to everyone.",
+    contactEmail: "",
+  });
+  assert.ok(r.ok);
+  if (r.ok) {
+    assert.equal(r.values.place, "Masjid Example");
+    assert.equal(r.values.region, null);
+    assert.equal(r.values.contactEmail, null);
+    assert.equal(r.values.year, 1995);
+  }
+});
+
+test("pin suggestion validation enforces required fields and length limits", async () => {
+  const { parsePinSuggestion } = await import("../lib/pin-suggestion");
+  const base: Record<string, string> = { place: "P", summary: "S", sourceUrl: "https://example.org/a", quote: "Q" };
+  assert.ok(parsePinSuggestion(base).ok);
+  for (const missing of ["place", "summary", "sourceUrl", "quote"]) {
+    const rest = { ...base };
+    delete rest[missing];
+    assert.equal(parsePinSuggestion(rest).ok, false, missing);
+  }
+  assert.equal(parsePinSuggestion({ ...base, summary: "x".repeat(501) }).ok, false);
+  assert.ok(parsePinSuggestion({ ...base, summary: "x".repeat(500) }).ok);
+  assert.equal(parsePinSuggestion({ ...base, quote: "x".repeat(401) }).ok, false);
+  assert.ok(parsePinSuggestion({ ...base, quote: "x".repeat(400) }).ok);
+  assert.equal(parsePinSuggestion({ ...base, year: "abc" }).ok, false);
+  assert.equal(parsePinSuggestion(null).ok, false);
+});
+
+test("pin suggestion source must be http or https and never Eventbrite", async () => {
+  const { parsePinSuggestion } = await import("../lib/pin-suggestion");
+  const base = { place: "P", summary: "S", quote: "Q" };
+  assert.equal(parsePinSuggestion({ ...base, sourceUrl: "javascript:alert(1)" }).ok, false);
+  assert.equal(parsePinSuggestion({ ...base, sourceUrl: "ftp://example.org/a" }).ok, false);
+  assert.equal(parsePinSuggestion({ ...base, sourceUrl: "not a url" }).ok, false);
+  for (const u of ["https://www.eventbrite.com/e/123", "http://eventbrite.com/e/1", "https://EVENTBRITE.com/x"]) {
+    const r = parsePinSuggestion({ ...base, sourceUrl: u });
+    assert.equal(r.ok, false, u);
+    if (!r.ok) assert.match(r.error, /Eventbrite/);
+  }
+  assert.ok(parsePinSuggestion({ ...base, sourceUrl: "https://noteventbrite.com/x" }).ok);
+});
+
+test("pin suggestion rejects a malformed contact email", async () => {
+  const { parsePinSuggestion } = await import("../lib/pin-suggestion");
+  const base = { place: "P", summary: "S", quote: "Q", sourceUrl: "https://example.org/a" };
+  assert.equal(parsePinSuggestion({ ...base, contactEmail: "nope" }).ok, false);
+  assert.ok(parsePinSuggestion({ ...base, contactEmail: "a@b.org" }).ok);
+});

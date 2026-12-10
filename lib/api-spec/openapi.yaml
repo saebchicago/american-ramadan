@@ -208,6 +208,31 @@ paths:
               schema:
                 $ref: "#/components/schemas/ErrorResponse"
 
+  /pin-suggestions:
+    post:
+      operationId: submitPinSuggestion
+      tags: [pins]
+      summary: Suggest a map pin for private review (never shown publicly)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/PinSuggestionInput"
+      responses:
+        "201":
+          description: Suggestion queued for review
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PinSuggestionAccepted"
+        "400":
+          description: Invalid suggestion
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
   /cards/{id}/invites:
     post:
       operationId: createInvite
@@ -960,6 +985,26 @@ components:
         deviceTokenHash: { type: string, pattern: "^[a-f0-9]{64}$" }
         answerWelcome: { type: integer, minimum: 1, maximum: 5 }
         answerBelonging: { type: integer, minimum: 1, maximum: 5 }
+
+    PinSuggestionInput:
+      type: object
+      required: [place, summary, sourceUrl, quote]
+      properties:
+        place: { type: string, minLength: 1, maxLength: 200 }
+        city: { type: string, maxLength: 120 }
+        region: { type: string, maxLength: 120 }
+        country: { type: string, maxLength: 120 }
+        year: { type: integer, minimum: 1, maximum: 2100 }
+        summary: { type: string, minLength: 1, maxLength: 500 }
+        sourceUrl: { type: string, minLength: 1, maxLength: 2000 }
+        quote: { type: string, minLength: 1, maxLength: 400 }
+        contactEmail: { type: string, maxLength: 200 }
+
+    PinSuggestionAccepted:
+      type: object
+      required: [ok]
+      properties:
+        ok: { type: boolean }
 
     BelongingResponseAccepted:
       type: object

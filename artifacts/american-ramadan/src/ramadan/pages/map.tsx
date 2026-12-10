@@ -4,6 +4,7 @@ import { useListCards, getListCardsQueryKey, type ListCardsParams, type WelcomeC
 import { t } from "@/i18n";
 import { R, fmtShortDate, fmtTime, typeLabel } from "../lib";
 import { Shell, Page, PageHead } from "../components";
+import { SuggestPinDialog } from "../suggest-pin";
 import { MILESTONES, type Milestone } from "../milestones";
 import { TRADITIONS, type Tradition } from "../traditions";
 import { COUNTRIES, JERUSALEM } from "../atlasMeta";
@@ -204,6 +205,7 @@ export default function MapPage() {
   );
   const past = useMemo(() => (pastQ.data?.cards ?? []).filter((c) => c.lat != null && c.lon != null), [pastQ.data]);
 
+  const [suggestOpen, setSuggestOpen] = useState(false);
   const [show, setShow] = useState<Record<LayerKey, boolean>>({ upcoming: true, past: true, history: true, traditions: true });
   const [theme, setTheme] = useState<ThemeKey | null>(() => themeFromUrl());
   const [status, setStatus] = useState<"loading" | "ready" | "error">("loading");
@@ -392,7 +394,11 @@ export default function MapPage() {
             <span aria-hidden className="inline-block h-3 w-3 rounded-full" style={{ background: COLORS.history, boxShadow: `0 0 0 2px ${RING}` }} />
             {t.map.ringLegend}
           </span>
+          <button type="button" className="link-u px-1 text-sm" onClick={() => setSuggestOpen(true)} data-testid="button-suggest-pin">
+            {t.map.suggest.button}
+          </button>
         </fieldset>
+        <SuggestPinDialog open={suggestOpen} onOpenChange={setSuggestOpen} />
         <nav className="mt-3 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm" aria-label={t.map.themeLabel} data-testid="map-themes">
           <span className="text-[hsl(var(--muted-foreground))]">{t.map.themeLabel}:</span>
           <button type="button" className={`link-u ${theme === null ? "font-semibold" : ""}`} aria-pressed={theme === null} onClick={() => pickTheme(null)} data-testid="button-map-theme-all">
