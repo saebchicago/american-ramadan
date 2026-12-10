@@ -751,6 +751,29 @@ export interface MagicLinkResponse {
   message: string;
 }
 
+export interface AuthProviders {
+  emailCode: boolean;
+  emailDelivery: boolean;
+  google: boolean;
+  password: boolean;
+}
+
+export interface CodeVerifyInput {
+  email: string;
+  /** @pattern ^[0-9]{6}$ */
+  code: string;
+  /** @minLength 2 */
+  organizationName?: string;
+}
+
+export type CodeVerifyResponseStatus = typeof CodeVerifyResponseStatus[keyof typeof CodeVerifyResponseStatus];
+
+
+export const CodeVerifyResponseStatus = {
+  signed_in: 'signed_in',
+  needs_organization: 'needs_organization',
+} as const;
+
 export type AuthUserRole = typeof AuthUserRole[keyof typeof AuthUserRole];
 
 
@@ -767,6 +790,21 @@ export interface AuthUser {
   hostName: string;
   hostSlug: string;
   isDemo: boolean;
+}
+
+export interface CodeVerifyResponse {
+  status: CodeVerifyResponseStatus;
+  user: AuthUser | null;
+}
+
+export interface GooglePendingResponse {
+  /** @nullable */
+  email: string | null;
+}
+
+export interface OrganizationInput {
+  /** @minLength 2 */
+  organizationName: string;
 }
 
 export interface AuthMeResponse {

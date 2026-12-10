@@ -26,6 +26,7 @@ import type {
 
 import type {
   AuthMeResponse,
+  AuthProviders,
   AuthUser,
   BelongingResponseAccepted,
   BelongingResponseInput,
@@ -36,11 +37,14 @@ import type {
   CardSeries,
   CardUpdate,
   CausesResponse,
+  CodeVerifyInput,
+  CodeVerifyResponse,
   ErrorResponse,
   FirstTimeGuide,
   GeocodeLocationParams,
   GeocodeResult,
   GetIftarTimeParams,
+  GooglePendingResponse,
   GuideStatusUpdate,
   HealthStatus,
   HostDashboardResponse,
@@ -59,6 +63,7 @@ import type {
   MagicLinkInput,
   MagicLinkResponse,
   OkResponse,
+  OrganizationInput,
   OsmPlaceListResponse,
   PlaceRequestInput,
   PlaceRequestReceipt,
@@ -2043,6 +2048,424 @@ export const useRequestMagicLink = <TError = ErrorType<unknown>,
         TContext
       > => {
       return useMutation(getRequestMagicLinkMutationOptions(options), queryClient);
+    }
+
+export const getGetAuthProvidersUrl = () => {
+
+
+
+
+  return `/api/auth/providers`
+}
+
+/**
+ * @summary Which sign-in methods are configured
+ */
+export const getAuthProviders = async ( options?: Parameters<typeof customFetch>[1]): Promise<AuthProviders> => {
+
+  return customFetch<AuthProviders>(getGetAuthProvidersUrl(),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getGetAuthProvidersQueryKey = () => {
+    return [
+    `/api/auth/providers`
+    ] as const;
+    }
+
+
+export const getGetAuthProvidersQueryOptions = <TData = Awaited<ReturnType<typeof getAuthProviders>>, TError = ErrorType<unknown>>( options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getAuthProviders>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetAuthProvidersQueryKey();
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getAuthProviders>>> = ({ signal }) => getAuthProviders({ signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getAuthProviders>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type GetAuthProvidersQueryResult = NonNullable<Awaited<ReturnType<typeof getAuthProviders>>>
+export type GetAuthProvidersQueryError = ErrorType<unknown>
+
+
+/** @summary Which sign-in methods are configured */
+export function useGetAuthProviders<TData = Awaited<ReturnType<typeof getAuthProviders>>, TError = ErrorType<unknown>>(
+  options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof getAuthProviders>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getAuthProviders>>,
+          TError,
+          Awaited<ReturnType<typeof getAuthProviders>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** @summary Which sign-in methods are configured */
+export function useGetAuthProviders<TData = Awaited<ReturnType<typeof getAuthProviders>>, TError = ErrorType<unknown>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getAuthProviders>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getAuthProviders>>,
+          TError,
+          Awaited<ReturnType<typeof getAuthProviders>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** @summary Which sign-in methods are configured */
+export function useGetAuthProviders<TData = Awaited<ReturnType<typeof getAuthProviders>>, TError = ErrorType<unknown>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getAuthProviders>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** @summary Which sign-in methods are configured */
+export function useGetAuthProviders<TData = Awaited<ReturnType<typeof getAuthProviders>>, TError = ErrorType<unknown>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getAuthProviders>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getGetAuthProvidersQueryOptions(options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const getRequestSignInCodeUrl = () => {
+
+
+
+
+  return `/api/auth/code`
+}
+
+/**
+ * @summary Email a 6-digit sign-in code
+ */
+export const requestSignInCode = async (magicLinkInput: MagicLinkInput, options?: Parameters<typeof customFetch>[1]): Promise<MagicLinkResponse> => {
+
+  return customFetch<MagicLinkResponse>(getRequestSignInCodeUrl(),
+  {
+    ...options,
+    method: 'POST',
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
+    body: JSON.stringify(magicLinkInput)
+  }
+);}
+
+
+
+
+
+export const getRequestSignInCodeMutationKey = () => ['requestSignInCode'] as const;
+
+export const getRequestSignInCodeMutationOptions = <TError = ErrorType<ErrorResponse>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof requestSignInCode>>, TError,RequestSignInCodeMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof requestSignInCode>>, TError,RequestSignInCodeMutationVariables, TContext> => {
+
+const mutationKey = getRequestSignInCodeMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof requestSignInCode>>, RequestSignInCodeMutationVariables> = (props) => {
+          const {data} = props ?? {};
+
+          return  requestSignInCode(data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type RequestSignInCodeMutationResult = NonNullable<Awaited<ReturnType<typeof requestSignInCode>>>
+    export type RequestSignInCodeMutationBody = BodyType<MagicLinkInput>
+    export type RequestSignInCodeMutationError = ErrorType<ErrorResponse>
+    export type RequestSignInCodeMutationVariables = {data: BodyType<MagicLinkInput>}
+
+    /** @summary Email a 6-digit sign-in code */
+export const useRequestSignInCode = <TError = ErrorType<ErrorResponse>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof requestSignInCode>>, TError,RequestSignInCodeMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof requestSignInCode>>,
+        TError,
+        RequestSignInCodeMutationVariables,
+        TContext
+      > => {
+      return useMutation(getRequestSignInCodeMutationOptions(options), queryClient);
+    }
+
+export const getVerifySignInCodeUrl = () => {
+
+
+
+
+  return `/api/auth/code/verify`
+}
+
+/**
+ * @summary Sign in or create an account with a 6-digit code
+ */
+export const verifySignInCode = async (codeVerifyInput: CodeVerifyInput, options?: Parameters<typeof customFetch>[1]): Promise<CodeVerifyResponse> => {
+
+  return customFetch<CodeVerifyResponse>(getVerifySignInCodeUrl(),
+  {
+    ...options,
+    method: 'POST',
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
+    body: JSON.stringify(codeVerifyInput)
+  }
+);}
+
+
+
+
+
+export const getVerifySignInCodeMutationKey = () => ['verifySignInCode'] as const;
+
+export const getVerifySignInCodeMutationOptions = <TError = ErrorType<ErrorResponse>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof verifySignInCode>>, TError,VerifySignInCodeMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof verifySignInCode>>, TError,VerifySignInCodeMutationVariables, TContext> => {
+
+const mutationKey = getVerifySignInCodeMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof verifySignInCode>>, VerifySignInCodeMutationVariables> = (props) => {
+          const {data} = props ?? {};
+
+          return  verifySignInCode(data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type VerifySignInCodeMutationResult = NonNullable<Awaited<ReturnType<typeof verifySignInCode>>>
+    export type VerifySignInCodeMutationBody = BodyType<CodeVerifyInput>
+    export type VerifySignInCodeMutationError = ErrorType<ErrorResponse>
+    export type VerifySignInCodeMutationVariables = {data: BodyType<CodeVerifyInput>}
+
+    /** @summary Sign in or create an account with a 6-digit code */
+export const useVerifySignInCode = <TError = ErrorType<ErrorResponse>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof verifySignInCode>>, TError,VerifySignInCodeMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof verifySignInCode>>,
+        TError,
+        VerifySignInCodeMutationVariables,
+        TContext
+      > => {
+      return useMutation(getVerifySignInCodeMutationOptions(options), queryClient);
+    }
+
+export const getGetGooglePendingUrl = () => {
+
+
+
+
+  return `/api/auth/google/pending`
+}
+
+/**
+ * @summary Email of a first-time Google sign-in waiting for an organization name
+ */
+export const getGooglePending = async ( options?: Parameters<typeof customFetch>[1]): Promise<GooglePendingResponse> => {
+
+  return customFetch<GooglePendingResponse>(getGetGooglePendingUrl(),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getGetGooglePendingQueryKey = () => {
+    return [
+    `/api/auth/google/pending`
+    ] as const;
+    }
+
+
+export const getGetGooglePendingQueryOptions = <TData = Awaited<ReturnType<typeof getGooglePending>>, TError = ErrorType<unknown>>( options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getGooglePending>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetGooglePendingQueryKey();
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getGooglePending>>> = ({ signal }) => getGooglePending({ signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getGooglePending>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type GetGooglePendingQueryResult = NonNullable<Awaited<ReturnType<typeof getGooglePending>>>
+export type GetGooglePendingQueryError = ErrorType<unknown>
+
+
+/** @summary Email of a first-time Google sign-in waiting for an organization name */
+export function useGetGooglePending<TData = Awaited<ReturnType<typeof getGooglePending>>, TError = ErrorType<unknown>>(
+  options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof getGooglePending>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getGooglePending>>,
+          TError,
+          Awaited<ReturnType<typeof getGooglePending>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** @summary Email of a first-time Google sign-in waiting for an organization name */
+export function useGetGooglePending<TData = Awaited<ReturnType<typeof getGooglePending>>, TError = ErrorType<unknown>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getGooglePending>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getGooglePending>>,
+          TError,
+          Awaited<ReturnType<typeof getGooglePending>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** @summary Email of a first-time Google sign-in waiting for an organization name */
+export function useGetGooglePending<TData = Awaited<ReturnType<typeof getGooglePending>>, TError = ErrorType<unknown>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getGooglePending>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** @summary Email of a first-time Google sign-in waiting for an organization name */
+export function useGetGooglePending<TData = Awaited<ReturnType<typeof getGooglePending>>, TError = ErrorType<unknown>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getGooglePending>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getGetGooglePendingQueryOptions(options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const getFinishGoogleSignUpUrl = () => {
+
+
+
+
+  return `/api/auth/google/finish`
+}
+
+/**
+ * @summary Create the account for a first-time Google sign-in
+ */
+export const finishGoogleSignUp = async (organizationInput: OrganizationInput, options?: Parameters<typeof customFetch>[1]): Promise<AuthUser> => {
+
+  return customFetch<AuthUser>(getFinishGoogleSignUpUrl(),
+  {
+    ...options,
+    method: 'POST',
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
+    body: JSON.stringify(organizationInput)
+  }
+);}
+
+
+
+
+
+export const getFinishGoogleSignUpMutationKey = () => ['finishGoogleSignUp'] as const;
+
+export const getFinishGoogleSignUpMutationOptions = <TError = ErrorType<ErrorResponse>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof finishGoogleSignUp>>, TError,FinishGoogleSignUpMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof finishGoogleSignUp>>, TError,FinishGoogleSignUpMutationVariables, TContext> => {
+
+const mutationKey = getFinishGoogleSignUpMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof finishGoogleSignUp>>, FinishGoogleSignUpMutationVariables> = (props) => {
+          const {data} = props ?? {};
+
+          return  finishGoogleSignUp(data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type FinishGoogleSignUpMutationResult = NonNullable<Awaited<ReturnType<typeof finishGoogleSignUp>>>
+    export type FinishGoogleSignUpMutationBody = BodyType<OrganizationInput>
+    export type FinishGoogleSignUpMutationError = ErrorType<ErrorResponse>
+    export type FinishGoogleSignUpMutationVariables = {data: BodyType<OrganizationInput>}
+
+    /** @summary Create the account for a first-time Google sign-in */
+export const useFinishGoogleSignUp = <TError = ErrorType<ErrorResponse>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof finishGoogleSignUp>>, TError,FinishGoogleSignUpMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof finishGoogleSignUp>>,
+        TError,
+        FinishGoogleSignUpMutationVariables,
+        TContext
+      > => {
+      return useMutation(getFinishGoogleSignUpMutationOptions(options), queryClient);
     }
 
 export const getLogoutHostUrl = () => {

@@ -979,6 +979,88 @@ export const RequestMagicLinkResponse = zod.object({
 
 
 /**
+ * @summary Which sign-in methods are configured
+ */
+export const GetAuthProvidersResponse = zod.object({
+  "emailCode": zod.boolean(),
+  "emailDelivery": zod.boolean(),
+  "google": zod.boolean(),
+  "password": zod.boolean()
+})
+
+
+/**
+ * @summary Email a 6-digit sign-in code
+ */
+export const RequestSignInCodeBody = zod.object({
+  "email": zod.email()
+})
+
+export const RequestSignInCodeResponse = zod.object({
+  "ok": zod.boolean(),
+  "message": zod.string()
+})
+
+
+/**
+ * @summary Sign in or create an account with a 6-digit code
+ */
+export const verifySignInCodeBodyCodeRegExp = new RegExp('^[0-9]{6}$');
+export const verifySignInCodeBodyOrganizationNameMin = 2;
+
+
+
+export const VerifySignInCodeBody = zod.object({
+  "email": zod.email(),
+  "code": zod.string().regex(verifySignInCodeBodyCodeRegExp),
+  "organizationName": zod.string().min(verifySignInCodeBodyOrganizationNameMin).optional()
+})
+
+export const VerifySignInCodeResponse = zod.object({
+  "status": zod.enum(['signed_in', 'needs_organization']),
+  "user": zod.union([zod.object({
+  "id": zod.string(),
+  "email": zod.string(),
+  "role": zod.enum(['host', 'admin']),
+  "hostId": zod.string(),
+  "hostName": zod.string(),
+  "hostSlug": zod.string(),
+  "isDemo": zod.boolean()
+}),zod.null()])
+})
+
+
+/**
+ * @summary Email of a first-time Google sign-in waiting for an organization name
+ */
+export const GetGooglePendingResponse = zod.object({
+  "email": zod.string().nullable()
+})
+
+
+/**
+ * @summary Create the account for a first-time Google sign-in
+ */
+export const finishGoogleSignUpBodyOrganizationNameMin = 2;
+
+
+
+export const FinishGoogleSignUpBody = zod.object({
+  "organizationName": zod.string().min(finishGoogleSignUpBodyOrganizationNameMin)
+})
+
+export const FinishGoogleSignUpResponse = zod.object({
+  "id": zod.string(),
+  "email": zod.string(),
+  "role": zod.enum(['host', 'admin']),
+  "hostId": zod.string(),
+  "hostName": zod.string(),
+  "hostSlug": zod.string(),
+  "isDemo": zod.boolean()
+})
+
+
+/**
  * @summary Sign out the current host session
  */
 export const LogoutHostResponse = zod.object({

@@ -347,3 +347,38 @@ test("roundCellKey rounds coordinates to 2 decimal places", () => {
   assert.equal(roundedLat, 42.35);
   assert.equal(roundedLon, -83.06);
 });
+
+test("sign-in codes are six digits and hashed per email", async () => {
+  const { generateCode, hashCode, codesMatch, isSixDigits } = await import("../lib/login");
+  for (let i = 0; i < 200; i++) assert.ok(isSixDigits(generateCode()));
+  const h = hashCode("Host@Example.org ", "012345");
+  assert.equal(h, hashCode("host@example.org", "012345"));
+  assert.notEqual(h, hashCode("other@example.org", "012345"));
+  assert.ok(codesMatch("host@example.org", "012345", h));
+  assert.ok(!codesMatch("host@example.org", "012346", h));
+  assert.ok(!isSixDigits("12345") && !isSixDigits("1234567") && !isSixDigits("12a456"));
+});
+
+test("Google ID token checks audience, issuer, expiry and verified email", async () => {
+  const { emailFromIdToken } = await import("../lib/login");
+  const tok = (c: object) => `x.${Buffer.from(JSON.stringify(c)).toString("base64url")}.y`;
+  const good = { aud: "cid", iss: "https://accounts.google.com", exp: 2000, email: "A@B.org", email_verified: true };
+  assert.equal(emailFromIdToken(tok(good), "cid", 1000), "a@b.org");
+  assert.equal(emailFromIdToken(tok({ ...good, aud: "other" }), "cid", 1000), null);
+  assert.equal(emailFromIdToken(tok({ ...good, iss: "https://evil.example" }), "cid", 1000), null);
+  assert.equal(emailFromIdToken(tok({ ...good, exp: 999 }), "cid", 1000), null);
+  assert.equal(emailFromIdToken(tok({ ...good, email_verified: false }), "cid", 1000), null);
+  assert.equal(emailFromIdToken(undefined, "cid", 1000), null);
+});
+
+test("sign-in methods appear only when configured", async () => {
+  const { googleConfig, createCodeMailer } = await import("../lib/login");
+  assert.equal(googleConfig({}), null);
+  assert.deepEqual(googleConfig({ GOOGLE_CLIENT_ID: "i", GOOGLE_CLIENT_SECRET: "s", PUBLIC_APP_URL: "https://x.app/" }), {
+    clientId: "i",
+    clientSecret: "s",
+    redirectUri: "https://x.app/api/auth/google/callback",
+  });
+  assert.equal(createCodeMailer({}).configured, false);
+  assert.equal(createCodeMailer({ RESEND_API_KEY: "k", MAIL_FROM: "Ramadan Map <signin@example.org>" }).configured, true);
+});

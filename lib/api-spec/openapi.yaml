@@ -560,6 +560,107 @@ paths:
               schema:
                 $ref: "#/components/schemas/MagicLinkResponse"
 
+  /auth/providers:
+    get:
+      operationId: getAuthProviders
+      tags: [auth]
+      summary: Which sign-in methods are configured
+      responses:
+        "200":
+          description: Available sign-in methods
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AuthProviders"
+
+  /auth/code:
+    post:
+      operationId: requestSignInCode
+      tags: [auth]
+      summary: Email a 6-digit sign-in code
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/MagicLinkInput"
+      responses:
+        "200":
+          description: Code requested
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/MagicLinkResponse"
+        "429":
+          description: Too many codes for this email
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /auth/code/verify:
+    post:
+      operationId: verifySignInCode
+      tags: [auth]
+      summary: Sign in or create an account with a 6-digit code
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CodeVerifyInput"
+      responses:
+        "200":
+          description: Signed in, or an organization name is needed for a new account
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CodeVerifyResponse"
+        "400":
+          description: Wrong, expired or locked code
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /auth/google/pending:
+    get:
+      operationId: getGooglePending
+      tags: [auth]
+      summary: Email of a first-time Google sign-in waiting for an organization name
+      responses:
+        "200":
+          description: Pending email or null
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/GooglePendingResponse"
+
+  /auth/google/finish:
+    post:
+      operationId: finishGoogleSignUp
+      tags: [auth]
+      summary: Create the account for a first-time Google sign-in
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/OrganizationInput"
+      responses:
+        "201":
+          description: Authenticated host user
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AuthUser"
+        "400":
+          description: Missing or expired Google sign-in
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
   /auth/logout:
     post:
       operationId: logoutHost
@@ -1349,6 +1450,47 @@ components:
       properties:
         ok: { type: boolean }
         message: { type: string }
+
+    AuthProviders:
+      type: object
+      required: [emailCode, emailDelivery, google, password]
+      properties:
+        emailCode: { type: boolean }
+        emailDelivery: { type: boolean }
+        google: { type: boolean }
+        password: { type: boolean }
+
+    CodeVerifyInput:
+      type: object
+      required: [email, code]
+      properties:
+        email: { type: string, format: email }
+        code: { type: string, pattern: "^[0-9]{6}$" }
+        organizationName: { type: string, minLength: 2 }
+
+    CodeVerifyResponse:
+      type: object
+      required: [status, user]
+      properties:
+        status:
+          type: string
+          enum: [signed_in, needs_organization]
+        user:
+          oneOf:
+            - $ref: "#/components/schemas/AuthUser"
+            - type: "null"
+
+    GooglePendingResponse:
+      type: object
+      required: [email]
+      properties:
+        email: { type: ["string", "null"] }
+
+    OrganizationInput:
+      type: object
+      required: [organizationName]
+      properties:
+        organizationName: { type: string, minLength: 2 }
 
     AuthUser:
       type: object
