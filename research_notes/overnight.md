@@ -385,3 +385,24 @@ Gap batch 59 (Europe, Latin America, Caribbean lane): 4 shipped. Agent found nea
 Gap batch 60 (Iran, Turkey, Central Asia lane): 3 shipped of 9. Dropped: Kabul children fasting (imam duty framing, minors in source); Herat Ramazan Khwani (Wikipedia-only, underlying Amu TV unopened); Qom Ehya night (thin calendar entry); Tashkent nisholda (no printed date); Babur 1494 (ruler accession); Tashkent mosque 2004 (source framed around jailed Muslims). Konya '18-day' detail removed (not in source).
 Thin states: 7 radio pins
 Thin countries: 7 pins
+
+## December 10, 2026: thin-country and thin-state round
+
+Added: 7 radio pins (PR #136), 7 thin-country pins (PR #138).
+
+Held:
+- Yevpatoria Juma-Jami Eid prayers (RFE/RL): Crimea's country label is contested.
+- 16 leads from an outside model (Abuja, Kano, Tehran, Dakar, Nouakchott, Bamako, Niamey, N'Djamena, Astana, Bishkek, Dushanbe, Samarkand, Morgantown, Hoover, Sioux Falls, Las Vegas): source hosts blocked by network settings; not checked.
+
+Dropped:
+- Karachi New Memon, Mashhad Imam Reza, Billings Islamic Center: duplicates.
+- Laramie prayer timetable, Ashgabat restaurant ad, Jackson mosque donation page: no dated event.
+- Simferopol iftar 2015: too few claims; annexation framing.
+- Crimean Tatar Ramadan (The World), Kyiv iftars (Al Jazeera), Bulgaria (The World), Novi Pazar: war, attack or political framing.
+- Mali and Niger Eid 2026, Nairobi henna 2021, Latin America Ramadan (Arab News): Gaza or war framing.
+- Saudi iftar programs in Kenya, Senegal, Argentina, Thailand; Emirates Red Crescent Mauritania: official framing.
+- KUNM Islamic Center of New Mexico, Pocatello, KCUR mosque security, KGOU politician and "Iftar in the Streets" pieces: ban, security or political framing.
+- WFAE special-needs mothers, HPR foster youth iftar: minors.
+- KUNM "Reflections on Ramadan": possible Ahmadiyya sources.
+- Poland and Romania pieces (Al Jazeera, RFE/RL): no Ramadan content.
+- Maldives maqluba (Arab News): recipe, not a custom.
