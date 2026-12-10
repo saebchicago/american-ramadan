@@ -28,7 +28,7 @@ function Wrap({ slug, render }: { slug: string; render: (c: WelcomeCard) => Reac
     <div className="min-h-[100dvh] bg-[hsl(var(--muted))] pb-10 print:bg-white print:p-0">
       <Toolbar slug={slug} />
       <div className="px-4">
-        {q.isLoading ? <div className="max-w-[8.5in] mx-auto"><CardSkeleton /></div> : q.isError || !q.data ? <div className="max-w-[8.5in] mx-auto"><ErrorState onRetry={() => q.refetch()} /></div> : render(q.data)}
+        {q.isLoading ? <div className="max-w-[8.5in] mx-auto"><CardSkeleton /></div> : q.isError || !q.data ? <div className="max-w-[8.5in] mx-auto"><ErrorState asHeading onRetry={() => q.refetch()} /></div> : render(q.data)}
       </div>
     </div>
   );
