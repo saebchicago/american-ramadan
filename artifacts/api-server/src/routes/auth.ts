@@ -1,10 +1,14 @@
 import { Router, type IRouter } from "express";
 import { and, eq, gt, isNull } from "drizzle-orm";
 import { db, authTokensTable, hostsTable, hostUsersTable } from "@workspace/db";
+import crypto from "crypto";
 import {
   RegisterHostBody,
   LoginHostBody,
   RequestMagicLinkBody,
+  RequestSignInCodeBody,
+  VerifySignInCodeBody,
+  FinishGoogleSignUpBody,
 } from "@workspace/api-zod";
 import {
   clearSession,
@@ -19,6 +23,22 @@ import {
 import { slugify } from "../lib/trust";
 import { isIntakeAssistEnabled } from "../lib/intake-assist";
 import { authRateLimiter } from "../lib/rate-limit";
+import {
+  authUserJson,
+  checkEmailCode,
+  codeMailer,
+  createGooglePending,
+  createHostAccount,
+  findUserByEmail,
+  googleAuthUrl,
+  googleConfig,
+  googleEmailFromCode,
+  issueEmailCode,
+  markCodeUsed,
+  normalizeEmail,
+  peekGooglePending,
+  takeGooglePending,
+} from "../lib/login";
 
 const router: IRouter = Router();
 
@@ -194,6 +214,149 @@ router.get("/auth/magic-link/verify", async (req, res) => {
 
   await createSession(tokenRow.hostUserId, res);
   res.redirect("/ramadan/host/dashboard");
+});
+
+// ---------- 6-digit email codes: one flow for sign-in and sign-up ----------
+
+const CODE_SENT_MESSAGE = "If that address can receive email, a 6-digit code is on its way. It works for 10 minutes.";
+
+router.get("/auth/providers", (_req, res) => {
+  res.json({ emailCode: true, emailDelivery: codeMailer.configured, google: googleConfig() !== null, password: true });
+});
+
+router.post("/auth/code", authRateLimiter, async (req, res) => {
+  const parsed = RequestSignInCodeBody.safeParse(req.body);
+  if (!parsed.success) {
+    res.status(400).json({ error: "Please provide a valid email address." });
+    return;
+  }
+  const email = normalizeEmail(parsed.data.email);
+  const code = await issueEmailCode(email);
+  if (!code) {
+    res.status(429).json({ error: "Too many codes for this email. Please wait 15 minutes and try again." });
+    return;
+  }
+  await codeMailer.sendCode(email, code);
+  res.json({ ok: true, message: CODE_SENT_MESSAGE });
+});
+
+router.post("/auth/code/verify", authRateLimiter, async (req, res) => {
+  const parsed = VerifySignInCodeBody.safeParse(req.body);
+  if (!parsed.success) {
+    res.status(400).json({ error: "Enter the 6-digit code from your email." });
+    return;
+  }
+  const email = normalizeEmail(parsed.data.email);
+  const check = await checkEmailCode(email, parsed.data.code);
+  if (!check.ok) {
+    const error =
+      check.reason === "locked"
+        ? "Too many wrong tries. Ask for a new code."
+        : check.reason === "expired"
+          ? "That code has expired or was already used. Ask for a new one."
+          : "That code does not match. Check the latest email and try again.";
+    res.status(400).json({ error });
+    return;
+  }
+
+  const existing = await findUserByEmail(email);
+  if (existing) {
+    await markCodeUsed(check.id);
+    await db.update(hostUsersTable).set({ lastLoginAt: new Date() }).where(eq(hostUsersTable.id, existing.user.id));
+    await createSession(existing.user.id, res);
+    res.json({ status: "signed_in", user: authUserJson(existing.user, existing.host) });
+    return;
+  }
+
+  const orgName = parsed.data.organizationName?.trim();
+  if (!orgName || orgName.length < 2) {
+    // The code stays valid so the new host can add an organization name and send it again.
+    res.json({ status: "needs_organization", user: null });
+    return;
+  }
+  await markCodeUsed(check.id);
+  const { user, host } = await createHostAccount(email, orgName, null);
+  await createSession(user.id, res);
+  res.json({ status: "signed_in", user: authUserJson(user, host) });
+});
+
+// ---------- Google sign-in (shown only when GOOGLE_CLIENT_ID and GOOGLE_CLIENT_SECRET are set) ----------
+
+const GOOGLE_STATE_COOKIE = "ar_g_state";
+const GOOGLE_PENDING_COOKIE = "ar_g_pending";
+const cookieOpts = (maxAgeMs: number) => ({
+  httpOnly: true,
+  sameSite: "lax" as const,
+  secure: process.env.NODE_ENV === "production",
+  maxAge: maxAgeMs,
+  path: "/api/auth",
+});
+
+router.get("/auth/google/start", authRateLimiter, (_req, res) => {
+  const cfg = googleConfig();
+  if (!cfg) {
+    res.redirect("/ramadan/host?signin=google-off");
+    return;
+  }
+  const state = crypto.randomBytes(16).toString("hex");
+  res.cookie(GOOGLE_STATE_COOKIE, state, cookieOpts(10 * 60 * 1000));
+  res.redirect(googleAuthUrl(cfg, state));
+});
+
+router.get("/auth/google/callback", authRateLimiter, async (req, res) => {
+  const cfg = googleConfig();
+  const state = typeof req.query.state === "string" ? req.query.state : "";
+  const code = typeof req.query.code === "string" ? req.query.code : "";
+  const expected = req.cookies?.[GOOGLE_STATE_COOKIE];
+  res.clearCookie(GOOGLE_STATE_COOKIE, { path: "/api/auth" });
+  const stateOk =
+    typeof expected === "string" &&
+    expected.length === state.length &&
+    state.length > 0 &&
+    crypto.timingSafeEqual(Buffer.from(expected), Buffer.from(state));
+  if (!cfg || !code || !stateOk) {
+    res.redirect("/ramadan/host?signin=google-error");
+    return;
+  }
+  const email = await googleEmailFromCode(cfg, code).catch(() => null);
+  if (!email) {
+    res.redirect("/ramadan/host?signin=google-error");
+    return;
+  }
+  const existing = await findUserByEmail(email);
+  if (existing) {
+    await db.update(hostUsersTable).set({ lastLoginAt: new Date() }).where(eq(hostUsersTable.id, existing.user.id));
+    await createSession(existing.user.id, res);
+    res.redirect("/ramadan/host/dashboard");
+    return;
+  }
+  const pending = await createGooglePending(email);
+  res.cookie(GOOGLE_PENDING_COOKIE, pending, cookieOpts(30 * 60 * 1000));
+  res.redirect("/ramadan/host?signin=google-finish");
+});
+
+router.get("/auth/google/pending", async (req, res) => {
+  const raw = req.cookies?.[GOOGLE_PENDING_COOKIE];
+  res.json({ email: typeof raw === "string" && raw ? await peekGooglePending(raw) : null });
+});
+
+router.post("/auth/google/finish", authRateLimiter, async (req, res) => {
+  const parsed = FinishGoogleSignUpBody.safeParse(req.body);
+  const raw = req.cookies?.[GOOGLE_PENDING_COOKIE];
+  if (!parsed.success || typeof raw !== "string" || !raw) {
+    res.status(400).json({ error: "Please enter your organization name." });
+    return;
+  }
+  const email = await takeGooglePending(raw);
+  res.clearCookie(GOOGLE_PENDING_COOKIE, { path: "/api/auth" });
+  if (!email) {
+    res.status(400).json({ error: "That Google sign-in expired. Please continue with Google again." });
+    return;
+  }
+  const already = await findUserByEmail(email);
+  const { user, host } = already ?? (await createHostAccount(email, parsed.data.organizationName, null));
+  await createSession(user.id, res);
+  res.status(201).json(authUserJson(user, host));
 });
 
 router.post("/auth/logout", async (req, res) => {

@@ -1,4 +1,4 @@
-import { pgTable, text, boolean, timestamp, uuid } from "drizzle-orm/pg-core";
+import { pgTable, text, boolean, timestamp, uuid, integer, index } from "drizzle-orm/pg-core";
 
 export const hostsTable = pgTable("hosts", {
   id: uuid("id").defaultRandom().primaryKey(),
@@ -36,6 +36,23 @@ export const authTokensTable = pgTable("auth_tokens", {
   usedAt: timestamp("used_at", { withTimezone: true }),
   createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
 });
+
+// One-time sign-in codes and pending Google sign-ups, keyed by email so a first-time host
+// has no account yet. Only hashes are stored.
+export const loginCodesTable = pgTable(
+  "login_codes",
+  {
+    id: uuid("id").defaultRandom().primaryKey(),
+    email: text("email").notNull(),
+    kind: text("kind").notNull(), // "email_code" | "google_pending"
+    codeHash: text("code_hash").notNull(),
+    attempts: integer("attempts").notNull().default(0),
+    expiresAt: timestamp("expires_at", { withTimezone: true }).notNull(),
+    usedAt: timestamp("used_at", { withTimezone: true }),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [index("login_codes_email_idx").on(t.email)],
+);
 
 export type Host = typeof hostsTable.$inferSelect;
 export type HostUser = typeof hostUsersTable.$inferSelect;

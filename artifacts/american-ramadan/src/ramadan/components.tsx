@@ -5,7 +5,11 @@ import { AlertCircle, Check, Copy, Info, MapPin, Clock } from "lucide-react";
 import {
   useLoginHost,
   useRegisterHost,
-  useRequestMagicLink,
+  useGetAuthProviders,
+  useRequestSignInCode,
+  useVerifySignInCode,
+  useGetGooglePending,
+  useFinishGoogleSignUp,
   getGetCurrentUserQueryKey,
   type WelcomeCard,
   type TrustStatus,
@@ -478,31 +482,64 @@ export function WelcomeCardView({ card, compact = false, preview = false }: { ca
 }
 
 /* ---------- Auth panel ---------- */
-export function AuthPanel({ onDone }: { onDone?: () => void }) {
-  const qc = useQueryClient();
+function GoogleMark() {
+  return (
+    <svg aria-hidden width="18" height="18" viewBox="0 0 48 48" className="shrink-0">
+      <path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9.1 3.6l6.8-6.8C35.8 2.4 30.3 0 24 0 14.6 0 6.6 5.4 2.6 13.3l7.9 6.1C12.4 13.6 17.7 9.5 24 9.5z" />
+      <path fill="#4285F4" d="M46.1 24.5c0-1.6-.1-3.1-.4-4.5H24v9h12.4c-.5 2.9-2.2 5.3-4.6 6.9l7.4 5.7c4.3-4 6.9-9.9 6.9-17.1z" />
+      <path fill="#FBBC05" d="M10.5 28.6c-.5-1.4-.8-3-.8-4.6s.3-3.2.8-4.6l-7.9-6.1C.9 16.6 0 20.2 0 24s.9 7.4 2.6 10.7l7.9-6.1z" />
+      <path fill="#34A853" d="M24 48c6.5 0 11.9-2.1 15.9-5.8l-7.4-5.7c-2.1 1.4-4.8 2.3-8.5 2.3-6.3 0-11.6-4.1-13.5-9.8l-7.9 6.1C6.6 42.6 14.6 48 24 48z" />
+    </svg>
+  );
+}
+
+/** Finishes a first-time Google sign-in by asking for the organization name. */
+function GoogleFinish({ onDone }: { onDone: () => void }) {
+  const pending = useGetGooglePending();
+  const finish = useFinishGoogleSignUp();
+  const [org, setOrg] = useState("");
+  if (pending.isLoading || !pending.data?.email) return null;
+  return (
+    <form
+      className="space-y-4"
+      onSubmit={(e) => {
+        e.preventDefault();
+        finish.mutate({ data: { organizationName: org } }, { onSuccess: onDone });
+      }}
+    >
+      <p className="text-sm">{t.host.googleFinish(pending.data.email)}</p>
+      <div>
+        <label className="field-label" htmlFor="g-org">{t.host.org}</label>
+        <input id="g-org" type="text" autoComplete="organization" className="field" required minLength={2} value={org} onChange={(e) => setOrg(e.target.value)} data-testid="input-google-org" />
+      </div>
+      {finish.error && <p role="alert" className="text-sm text-[hsl(var(--destructive))]">{apiErrorMessage(finish.error, t.common.errorTitle)}</p>}
+      <button className="btn btn-primary w-full" disabled={finish.isPending || org.trim().length < 2} data-testid="button-google-finish">
+        {finish.isPending ? t.common.loading : t.host.createAccount}
+      </button>
+    </form>
+  );
+}
+
+/** Email and password, kept for hosts who already use them. */
+function PasswordForm({ onDone }: { onDone: () => void }) {
   const [mode, setMode] = useState<"login" | "register">("login");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [org, setOrg] = useState("");
-  const [magicEmail, setMagicEmail] = useState("");
   const login = useLoginHost();
   const register = useRegisterHost();
-  const magic = useRequestMagicLink();
   const busy = login.isPending || register.isPending;
   const err = login.error || register.error;
-
   const submit = (e: FormEvent) => {
     e.preventDefault();
-    const done = { onSuccess: () => { qc.invalidateQueries({ queryKey: getGetCurrentUserQueryKey() }); onDone?.(); } };
-    if (mode === "login") login.mutate({ data: { email, password } }, done);
-    else register.mutate({ data: { email, password, organizationName: org } }, done);
+    if (mode === "login") login.mutate({ data: { email, password } }, { onSuccess: onDone });
+    else register.mutate({ data: { email, password, organizationName: org } }, { onSuccess: onDone });
   };
-
   return (
-    <div className="space-y-6">
+    <div className="space-y-5">
       <div role="tablist" className="inline-flex rounded border border-[hsl(var(--rule))] p-1 bg-[hsl(var(--paper))]">
         {(["login", "register"] as const).map((m) => (
-          <button key={m} role="tab" aria-selected={mode === m} onClick={() => setMode(m)} data-testid={`tab-${m}`}
+          <button key={m} type="button" role="tab" aria-selected={mode === m} onClick={() => setMode(m)} data-testid={`tab-${m}`}
             className={`px-4 py-2 rounded text-sm font-semibold transition-colors ${mode === m ? "bg-[hsl(var(--ink))] text-[hsl(var(--ivory))]" : ""}`}>
             {m === "login" ? t.host.login : t.host.register}
           </button>
@@ -521,15 +558,115 @@ export function AuthPanel({ onDone }: { onDone?: () => void }) {
         {err && <p role="alert" className="text-sm text-[hsl(var(--destructive))]">{apiErrorMessage(err, t.host.authError)}</p>}
         <button className="btn btn-primary w-full" disabled={busy} data-testid="button-auth-submit">{busy ? t.common.loading : mode === "login" ? t.host.login : t.host.register}</button>
       </form>
-      <form className="rule pt-5 space-y-3" onSubmit={(e) => { e.preventDefault(); magic.mutate({ data: { email: magicEmail } }); }}>
-        <label className="field-label" htmlFor="magic">{t.host.magicTitle}</label>
-        <div className="flex gap-2">
-          <input id="magic" type="email" inputMode="email" autoComplete="email" className="field" required value={magicEmail} onChange={(e) => setMagicEmail(e.target.value)} data-testid="input-magic-email" />
-          <button className="btn btn-outline shrink-0" disabled={magic.isPending} data-testid="button-magic">{t.host.magicSend}</button>
-        </div>
-        {magic.data && <p role="status" className="text-sm text-[hsl(var(--verdigris))]">{magic.data.message}</p>}
-        {magic.isError && <p role="alert" className="text-sm text-[hsl(var(--destructive))]">{t.common.errorTitle}</p>}
-      </form>
+    </div>
+  );
+}
+
+/**
+ * One sign-in for new and returning hosts: Google, or a 6-digit code by email, with no password to make.
+ * Each method appears only when the server has it configured; email and password is the fallback.
+ */
+export function AuthPanel({ onDone }: { onDone?: () => void }) {
+  const qc = useQueryClient();
+  const providers = useGetAuthProviders();
+  const [step, setStep] = useState<"email" | "code">("email");
+  const [email, setEmail] = useState("");
+  const [code, setCode] = useState("");
+  const [org, setOrg] = useState("");
+  const [needsOrg, setNeedsOrg] = useState(false);
+  const [usePassword, setUsePassword] = useState(false);
+  const request = useRequestSignInCode();
+  const verify = useVerifySignInCode();
+  const signin = typeof window !== "undefined" ? new URLSearchParams(window.location.search).get("signin") : null;
+  const done = () => {
+    qc.invalidateQueries({ queryKey: getGetCurrentUserQueryKey() });
+    onDone?.();
+  };
+
+  if (providers.isLoading) return <div className="space-y-3"><Bone className="h-10" /><Bone className="h-10" /></div>;
+  const google = !!providers.data?.google;
+  const codes = !!providers.data?.emailDelivery;
+
+  if (signin === "google-finish") return <GoogleFinish onDone={done} />;
+
+  const sendCode = (e?: FormEvent) => {
+    e?.preventDefault();
+    request.mutate({ data: { email } }, { onSuccess: () => { setStep("code"); setCode(""); setNeedsOrg(false); } });
+  };
+  const submitCode = (e: FormEvent) => {
+    e.preventDefault();
+    verify.mutate(
+      { data: { email, code, ...(needsOrg && org.trim() ? { organizationName: org.trim() } : {}) } },
+      { onSuccess: (r) => (r.status === "needs_organization" ? setNeedsOrg(true) : done()) },
+    );
+  };
+
+  return (
+    <div className="space-y-6">
+      {signin === "google-error" && <p role="alert" className="text-sm text-[hsl(var(--destructive))]">{t.host.googleError}</p>}
+      {google && (
+        <a href="/api/auth/google/start" className="btn btn-outline w-full gap-3" data-testid="button-google">
+          <GoogleMark /> {t.host.google}
+        </a>
+      )}
+      {codes && !usePassword && (
+        <>
+          {google && <p className="text-center text-xs uppercase tracking-wider text-[hsl(var(--muted-foreground))]">{t.host.or}</p>}
+          {step === "email" ? (
+            <form onSubmit={sendCode} className="space-y-4" noValidate>
+              <div>
+                <label className="field-label" htmlFor="code-email">{t.host.email}</label>
+                <input id="code-email" type="email" inputMode="email" autoComplete="email" className="field" required value={email} onChange={(e) => setEmail(e.target.value)} data-testid="input-code-email" />
+                <p className="field-hint">{t.host.codeHint}</p>
+              </div>
+              {request.error && <p role="alert" className="text-sm text-[hsl(var(--destructive))]">{apiErrorMessage(request.error, t.common.errorTitle)}</p>}
+              <button className="btn btn-primary w-full" disabled={request.isPending || !email.includes("@")} data-testid="button-send-code">
+                {request.isPending ? t.common.loading : t.host.sendCode}
+              </button>
+            </form>
+          ) : (
+            <form onSubmit={submitCode} className="space-y-4" noValidate>
+              <p role="status" className="text-sm">{t.host.codeSent(email)}</p>
+              <div>
+                <label className="field-label" htmlFor="code">{t.host.codeLabel}</label>
+                <input id="code" type="text" inputMode="numeric" autoComplete="one-time-code" pattern="[0-9]{6}" maxLength={6} autoFocus
+                  className="field text-center text-2xl tracking-[0.5em] font-semibold tabular-nums" value={code}
+                  onChange={(e) => setCode(e.target.value.replace(/\D/g, "").slice(0, 6))} data-testid="input-code" />
+              </div>
+              {needsOrg && (
+                <div>
+                  <p className="text-sm mb-2">{t.host.newHere}</p>
+                  <label className="field-label" htmlFor="code-org">{t.host.org}</label>
+                  <input id="code-org" type="text" autoComplete="organization" className="field" required minLength={2} autoFocus value={org} onChange={(e) => setOrg(e.target.value)} data-testid="input-code-org" />
+                </div>
+              )}
+              {verify.error && <p role="alert" className="text-sm text-[hsl(var(--destructive))]">{apiErrorMessage(verify.error, t.common.errorTitle)}</p>}
+              <button className="btn btn-primary w-full" disabled={verify.isPending || code.length !== 6 || (needsOrg && org.trim().length < 2)} data-testid="button-verify-code">
+                {verify.isPending ? t.common.loading : needsOrg ? t.host.createAccount : t.host.login}
+              </button>
+              <div className="flex justify-between text-sm">
+                <button type="button" className="link-u" onClick={() => { setStep("email"); verify.reset(); }} data-testid="button-change-email">{t.host.changeEmail}</button>
+                <button type="button" className="link-u" onClick={() => sendCode()} disabled={request.isPending} data-testid="button-resend-code">{t.host.resendCode}</button>
+              </div>
+            </form>
+          )}
+        </>
+      )}
+      {codes ? (
+        usePassword ? (
+          <div className="space-y-4">
+            <PasswordForm onDone={done} />
+            <button type="button" className="link-u text-sm" onClick={() => setUsePassword(false)} data-testid="button-use-code">{t.host.useCode}</button>
+          </div>
+        ) : (
+          <button type="button" className="link-u text-sm" onClick={() => setUsePassword(true)} data-testid="button-use-password">{t.host.usePassword}</button>
+        )
+      ) : (
+        <>
+          {google && <p className="text-center text-xs uppercase tracking-wider text-[hsl(var(--muted-foreground))]">{t.host.or}</p>}
+          <PasswordForm onDone={done} />
+        </>
+      )}
     </div>
   );
 }
