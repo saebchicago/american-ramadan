@@ -21,7 +21,7 @@ import {
   verifyPassword,
 } from "../lib/auth";
 import { slugify } from "../lib/trust";
-import { isAdminEmail } from "../lib/admin";
+import { isAdmin } from "../lib/admin";
 import { isIntakeAssistEnabled } from "../lib/intake-assist";
 import { authRateLimiter } from "../lib/rate-limit";
 import {
@@ -369,7 +369,7 @@ router.get("/auth/me", async (req, res) => {
   const user = await getSessionUser(req);
   res.json({
     user,
-    isAdmin: !!user && isAdminEmail(user.email),
+    isAdmin: isAdmin(user),
     intakeAssistEnabled: isIntakeAssistEnabled(),
   });
 });

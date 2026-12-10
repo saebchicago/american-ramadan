@@ -435,16 +435,12 @@ test("pin suggestion source must be http or https and never Eventbrite", async (
   assert.ok(parsePinSuggestion({ ...base, sourceUrl: "https://noteventbrite.com/x" }).ok);
 });
 
-test("admin email check reads ADMIN_EMAILS, comma-separated and case-insensitive", async () => {
-  const { isAdminEmail } = await import("../lib/admin");
-  const env = { ADMIN_EMAILS: " Alice@Example.org , bob@example.org,," } as NodeJS.ProcessEnv;
-  assert.equal(isAdminEmail("alice@example.org", env), true);
-  assert.equal(isAdminEmail("BOB@EXAMPLE.ORG ", env), true);
-  assert.equal(isAdminEmail("carol@example.org", env), false);
-  assert.equal(isAdminEmail("", env), false);
-  assert.equal(isAdminEmail(null, env), false);
-  assert.equal(isAdminEmail("alice@example.org", {} as NodeJS.ProcessEnv), false);
-  assert.equal(isAdminEmail("", { ADMIN_EMAILS: "," } as NodeJS.ProcessEnv), false);
+test("only role admin counts as an admin", async () => {
+  const { isAdmin } = await import("../lib/admin");
+  assert.equal(isAdmin({ role: "admin" }), true);
+  assert.equal(isAdmin({ role: "host" }), false);
+  assert.equal(isAdmin(null), false);
+  assert.equal(isAdmin(undefined), false);
 });
 
 test("pin suggestion rejects a malformed contact email", async () => {
