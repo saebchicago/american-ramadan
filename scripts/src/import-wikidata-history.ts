@@ -1,6 +1,5 @@
-import { db, historyPlacesTable, pool } from "@workspace/db";
-
-const WIKIDATA_SPARQL_ENDPOINT = "https://query-next.wikidata.org/sparql";
+import { getHistoryCenters, hasFlag, parseCountryArg } from "./lib/countries";
+import { buildHistoryQuery, WIKIDATA_SPARQL_ENDPOINT } from "./lib/place-queries";
 
 function getWikimediaUserAgent(): string {
   const publicAppUrl = (process.env.PUBLIC_APP_URL || "https://Ramadanmap.replit.app").trim();
@@ -65,37 +64,29 @@ function parseInceptionYear(raw?: string): number | null {
   return yr >= 1600 && yr <= 2030 ? yr : null;
 }
 
-const SAMPLE_CENTERS: Array<{ label: string; region: string; lat: number; lon: number }> = [
-  { label: "Detroit MI", region: "MI", lat: 42.33, lon: -83.05 },
-  { label: "Chicago IL", region: "IL", lat: 41.88, lon: -87.63 },
-  { label: "Houston TX", region: "TX", lat: 29.76, lon: -95.36 },
-  { label: "San Jose CA", region: "CA", lat: 37.34, lon: -121.89 },
-];
-
 async function main() {
-  console.log(`Querying ${WIKIDATA_SPARQL_ENDPOINT} using geof:distance (25 km radius)...`);
+  const args = process.argv.slice(2);
+  const country = parseCountryArg(args);
+  const dryRun = hasFlag(args, "--dry-run");
+  const centers = getHistoryCenters(country);
+
+  if (dryRun) {
+    console.log(`[dry-run] Wikidata history import for ${country.code} (${country.name}, ${country.qid}). No network, no DB writes.`);
+    console.log(`[dry-run] Endpoint: ${WIKIDATA_SPARQL_ENDPOINT}`);
+    console.log(`[dry-run] Timezones: ${country.timezones.join(", ")}`);
+    console.log(`[dry-run] Planned grid (${centers.length} anchors, 25 km radius each):`);
+    for (const c of centers) console.log(`  ${c.label}${c.qid ? ` (${c.qid})` : ""}: ${c.lat}, ${c.lon}`);
+    console.log(`[dry-run] Query for the first anchor (${centers[0].label}); the other anchors differ only in the point:`);
+    console.log(buildHistoryQuery(country, centers[0]));
+    return;
+  }
+
+  const { db, historyPlacesTable, pool } = await import("@workspace/db");
+  console.log(`Querying ${WIKIDATA_SPARQL_ENDPOINT} for ${country.code} using geof:distance (25 km radius)...`);
   let totalUpserted = 0;
 
-  for (const center of SAMPLE_CENTERS) {
-    const sparql = `
-PREFIX geof: <http://www.opengis.net/def/function/geosparql/>
-PREFIX geo: <http://www.opengis.net/ont/geosparql#>
-SELECT DISTINCT ?item ?itemLabel ?coord ?inception ?article WHERE {
-  VALUES ?type { wd:Q32815 wd:Q1370598 }
-  ?item wdt:P31 ?type ;
-        wdt:P17 wd:Q30 ;
-        wdt:P625 ?coord .
-  BIND(geof:distance(?coord, "Point(${center.lon} ${center.lat})"^^geo:wktLiteral) AS ?distKm)
-  FILTER(?distKm <= 25)
-  OPTIONAL { ?item wdt:P571 ?inception . }
-  OPTIONAL {
-    ?article schema:about ?item ;
-             schema:isPartOf <https://en.wikipedia.org/> .
-  }
-  SERVICE wikibase:label { bd:serviceParam wikibase:language "en". }
-}
-LIMIT 100
-`;
+  for (const center of centers) {
+    const sparql = buildHistoryQuery(country, center);
     const bindings = await sparqlQuery(sparql);
     const now = new Date();
     let count = 0;
@@ -120,7 +111,8 @@ LIMIT 100
           lat: pt.lat,
           lon: pt.lon,
           city: null,
-          region: center.region,
+          region: center.region ?? country.code,
+          country: country.code,
           wikipediaUrl: row.article?.value || null,
           sourceUrl: `https://www.wikidata.org/wiki/${qid}`,
           fetchedAt: now,
@@ -132,7 +124,8 @@ LIMIT 100
             inceptionYear: parseInceptionYear(row.inception?.value),
             lat: pt.lat,
             lon: pt.lon,
-            region: center.region,
+            region: center.region ?? country.code,
+            country: country.code,
             wikipediaUrl: row.article?.value || null,
             fetchedAt: now,
           },
@@ -145,12 +138,11 @@ LIMIT 100
     await sleep(1100);
   }
 
-  console.log(`Wikidata query-next import complete (${totalUpserted} rows).`);
+  console.log(`Wikidata query-next import complete for ${country.code} (${totalUpserted} rows).`);
   await pool.end();
 }
 
-main().catch(async (err) => {
+main().catch((err) => {
   console.error("Wikidata import failed:", err);
-  await pool.end();
   process.exit(1);
 });

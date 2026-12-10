@@ -148,7 +148,7 @@ export function MethodsPage() {
       url: "https://mapservices.nps.gov/arcgis/rest/services/cultural_resources/nrhp_locations/MapServer",
     },
     {
-      name: "OpenStreetMap (via Geofabrik US state extracts)",
+      name: "OpenStreetMap (via Geofabrik state and country extracts)",
       license: "ODbL-1.0 · Vintage: 2026-12-08",
       detail: "Community institutions, libraries, parks, schools, town halls, museums, historic sites, and places of worship, stored separately and never merged with other datasets or ranked by religion.",
       url: "https://www.openstreetmap.org/copyright",
@@ -227,6 +227,9 @@ export function MethodsPage() {
               </li>
             ))}
           </ul>
+          <p className="mt-4 text-sm text-[hsl(var(--muted-foreground))]">
+            International coverage: the Wikidata and OpenStreetMap imports also support Canada, the United Kingdom, Australia, Germany, France, the Netherlands, Italy, Finland, and New Zealand. The National Register and GNIS are US only.
+          </p>
         </section>
 
         <section>

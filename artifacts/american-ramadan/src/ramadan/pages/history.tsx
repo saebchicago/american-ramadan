@@ -397,7 +397,7 @@ export default function HistoryPage() {
         <PageHead
           kicker="Public records"
           title="Near you in history and place"
-          lede="Community places and historic properties from the National Register of Historic Places (NPS), Wikidata, and USGS GNIS. From public records. Verify before citing."
+          lede="Community places and historic properties from Wikidata and, in the US, the National Register of Historic Places (NPS) and USGS GNIS. From public records. Verify before citing."
         />
 
         <div className="mb-6 flex flex-wrap gap-4 text-xs">

@@ -28,18 +28,36 @@ Ramadan Map is a mobile-first civic hospitality web app where mosques, Muslim st
 3. Run typecheck and unit tests:
    ```bash
    pnpm run typecheck
-   pnpm --filter @workspace/scripts exec tsx --test ../artifacts/api-server/src/__tests__/core.test.ts
+   pnpm --filter @workspace/scripts exec tsx --test ../artifacts/api-server/src/__tests__/core.test.ts src/__tests__/countries.test.ts
    ```
 4. Import public place and history data:
    ```bash
    pnpm --filter @workspace/scripts exec tsx src/import-osm-national.ts
    pnpm --filter @workspace/scripts exec tsx src/import-wikidata-history.ts
    ```
+   Other countries: see [International imports](#international-imports).
 5. Start the API server and web app:
    ```bash
    pnpm --filter @workspace/api-server run dev
    pnpm --filter @workspace/american-ramadan run dev
    ```
+
+## International imports
+
+The Wikidata history, Wikidata community, and OpenStreetMap importers take `--country=<ISO code>` (default `US`, so existing commands are unchanged) and `--dry-run` (prints the plan and query, no network, no database). Supported: US, CA, GB, AU, DE, FR, NL, IT, FI, NZ. To add a country, add one entry to `scripts/src/lib/countries.ts` (code, Wikidata QID, timezones, Geofabrik path, anchor cities with coordinates from Wikidata).
+
+```bash
+# Preview, then import (example: United Kingdom)
+pnpm --filter @workspace/scripts exec tsx src/import-wikidata-history.ts --country=GB --dry-run
+pnpm --filter @workspace/scripts exec tsx src/import-wikidata-history.ts --country=GB
+pnpm --filter @workspace/scripts exec tsx src/import-wikidata-community.ts --country=GB
+pnpm --filter @workspace/scripts exec tsx src/import-osm-national.ts --country=GB
+```
+
+- Run `pnpm --filter @workspace/db run push` first. It adds a `country` column (default `US`) to `place_items` and `history_places`.
+- Wikidata imports need the `CONTACT_EMAIL` secret and run one query per anchor city (25 km radius, about one per second).
+- OpenStreetMap data comes from the Geofabrik country extract (never Overpass), needs `osmium` and `curl`, and replaces only that country's rows in `osm_places`. Row timezones come from the nearest anchor city. Great Britain excludes Northern Ireland, which Geofabrik publishes separately.
+- The National Register (`import-nrhp.ts`), GNIS, and ZIP imports stay US only.
 
 ## Data sources and licenses
 

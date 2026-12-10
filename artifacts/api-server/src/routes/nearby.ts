@@ -4,6 +4,7 @@ import { db, itemReportsTable, pool, zctaCentroidsTable } from "@workspace/db";
 import { fetchNearbyWikipediaArticles, roundCellKey } from "../lib/wikipedia";
 import { interactionRateLimiter } from "../lib/rate-limit";
 import { logger } from "../lib/logger";
+import { placeSourceName } from "../lib/place-source";
 
 const router: IRouter = Router();
 
@@ -151,12 +152,7 @@ router.get("/nearby", async (req, res) => {
         name: r.name,
         kind: r.kind,
         distance_km: Number(r.distance_km),
-        source_name:
-          r.source === "nrhp" || r.source === "nps"
-            ? "National Register (NPS)"
-            : r.source === "wikidata"
-              ? "Wikidata"
-              : "USGS GNIS",
+        source_name: placeSourceName(r.source),
         source_url: r.source_url,
         license: r.license,
         attribution: r.attribution,
