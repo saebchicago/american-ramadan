@@ -17,7 +17,8 @@ import { geocodeAddressWithCensus, lookupCityCentroid, lookupZipCentroid } from 
 import { generateHostIcs } from "../lib/ics";
 import { getCachedIftarTime } from "../lib/iftar";
 import { dateInTimeZone } from "../lib/local-date";
-import { fetchLaunchGoodCauses } from "../lib/launchgood";
+import { fetchLaunchGoodCampaignsForMap, fetchLaunchGoodCauses, isLaunchGoodConfigured } from "../lib/launchgood";
+import { interactionRateLimiter } from "../lib/rate-limit";
 import { OSM_ATTRIBUTION, OSM_TRUST_LABEL } from "../lib/osm";
 import { haversineMiles } from "../lib/trust";
 import { WELCOME_CARD_JSON_SCHEMA } from "../lib/welcome-card-schema";
@@ -221,6 +222,30 @@ router.get("/causes", async (req, res) => {
       ? "Ramadan causes via LaunchGood"
       : "LaunchGood (optional integration, not configured)",
   });
+});
+
+// Map layer: campaigns near a point, with coordinates (exact when LaunchGood provides them, city level otherwise).
+router.get("/causes/map", interactionRateLimiter, async (req, res) => {
+  const attribution = "Ramadan causes via LaunchGood";
+  res.set("Cache-Control", "public, max-age=600");
+  if (!isLaunchGoodConfigured()) {
+    res.json({ configured: false, campaigns: [], attribution });
+    return;
+  }
+  const lat = Number(req.query.lat);
+  const lon = Number(req.query.lon);
+  const km = req.query.distanceKm !== undefined ? Number(req.query.distanceKm) : 100;
+  if (req.query.lat === undefined || req.query.lon === undefined || !Number.isFinite(lat) || !Number.isFinite(lon) || Math.abs(lat) > 90 || Math.abs(lon) > 180) {
+    res.json({ configured: true, campaigns: [], attribution });
+    return;
+  }
+  const { configured, campaigns } = await fetchLaunchGoodCampaignsForMap({
+    lat,
+    lon,
+    distanceKm: Number.isFinite(km) ? Math.min(Math.max(km, 1), 500) : 100,
+    limit: 25,
+  });
+  res.json({ configured, campaigns, attribution });
 });
 
 router.get("/guides", async (req, res) => {

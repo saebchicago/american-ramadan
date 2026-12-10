@@ -61,11 +61,13 @@ import type {
   InviteInput,
   ListAdminPinSuggestionsParams,
   ListCardsParams,
+  ListMapCausesParams,
   ListNearbyCausesParams,
   ListOsmPlacesParams,
   LoginInput,
   MagicLinkInput,
   MagicLinkResponse,
+  MapCausesResponse,
   OkResponse,
   OrganizationInput,
   OsmPlaceListResponse,
@@ -1778,6 +1780,114 @@ export function useListNearbyCauses<TData = Awaited<ReturnType<typeof listNearby
  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
 
   const queryOptions = getListNearbyCausesQueryOptions(params,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const getListMapCausesUrl = (params?: ListMapCausesParams,) => {
+  const normalizedParams = new URLSearchParams();
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? 'null' : String(value))
+    }
+  });
+
+  const stringifiedParams = normalizedParams.toString();
+
+  return stringifiedParams.length > 0 ? `/api/causes/map?${stringifiedParams}` : `/api/causes/map`
+}
+
+/**
+ * @summary Optional LaunchGood campaigns near a point, with coordinates for the map layer
+ */
+export const listMapCauses = async (params?: ListMapCausesParams, options?: Parameters<typeof customFetch>[1]): Promise<MapCausesResponse> => {
+
+  return customFetch<MapCausesResponse>(getListMapCausesUrl(params),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getListMapCausesQueryKey = (params?: ListMapCausesParams,) => {
+    return [
+    `/api/causes/map`, ...(params ? [params] : [])
+    ] as const;
+    }
+
+
+export const getListMapCausesQueryOptions = <TData = Awaited<ReturnType<typeof listMapCauses>>, TError = ErrorType<unknown>>(params?: ListMapCausesParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listMapCauses>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getListMapCausesQueryKey(params);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof listMapCauses>>> = ({ signal }) => listMapCauses(params, { signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof listMapCauses>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type ListMapCausesQueryResult = NonNullable<Awaited<ReturnType<typeof listMapCauses>>>
+export type ListMapCausesQueryError = ErrorType<unknown>
+
+
+/** @summary Optional LaunchGood campaigns near a point, with coordinates for the map layer */
+export function useListMapCauses<TData = Awaited<ReturnType<typeof listMapCauses>>, TError = ErrorType<unknown>>(
+ params: undefined |  ListMapCausesParams, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof listMapCauses>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof listMapCauses>>,
+          TError,
+          Awaited<ReturnType<typeof listMapCauses>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** @summary Optional LaunchGood campaigns near a point, with coordinates for the map layer */
+export function useListMapCauses<TData = Awaited<ReturnType<typeof listMapCauses>>, TError = ErrorType<unknown>>(
+ params?: ListMapCausesParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listMapCauses>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof listMapCauses>>,
+          TError,
+          Awaited<ReturnType<typeof listMapCauses>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** @summary Optional LaunchGood campaigns near a point, with coordinates for the map layer */
+export function useListMapCauses<TData = Awaited<ReturnType<typeof listMapCauses>>, TError = ErrorType<unknown>>(
+ params?: ListMapCausesParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listMapCauses>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** @summary Optional LaunchGood campaigns near a point, with coordinates for the map layer */
+export function useListMapCauses<TData = Awaited<ReturnType<typeof listMapCauses>>, TError = ErrorType<unknown>>(
+ params?: ListMapCausesParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listMapCauses>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getListMapCausesQueryOptions(params,options)
 
   const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
 

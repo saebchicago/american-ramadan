@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Link } from "wouter";
-import { useListCards, getListCardsQueryKey, type ListCardsParams, type WelcomeCard } from "@workspace/api-client-react";
+import { useListCards, getListCardsQueryKey, listMapCauses, type ListCardsParams, type MapCause, type WelcomeCard } from "@workspace/api-client-react";
 import { t } from "@/i18n";
 import { R, fmtShortDate, fmtTime, typeLabel } from "../lib";
 import { Shell, Page, PageHead } from "../components";
@@ -42,7 +42,7 @@ function loadLeaflet(): Promise<LeafletApi> {
   return leafletPromise;
 }
 
-const COLORS = { upcoming: "#9b2f1f", past: "#3a4a55", history: "#2d5b52", traditions: "#a2681a" } as const;
+const COLORS = { upcoming: "#9b2f1f", past: "#3a4a55", history: "#2d5b52", traditions: "#a2681a", causes: "#6b3fa0" } as const;
 // Interfaith history pins get a gold ring instead of the white one.
 const RING = "#d4a62a";
 const THEME_KEYS = Object.keys(THEMES) as ThemeKey[];
@@ -88,6 +88,20 @@ function cardPopup(c: WelcomeCard, layer: LayerKey): string {
     <p class="map-popup-title">${escapeHtml(c.title)}</p>
     <p>${escapeHtml(when)}<br/>${escapeHtml(c.venueName)}${c.city ? `, ${escapeHtml(c.city)}` : ""}</p>
     <a href="${BASE}${R(`/c/${c.slug}`)}" data-internal="1">${escapeHtml(t.map.openCard)}</a></div>`;
+}
+
+function causePopup(c: MapCause): string {
+  const kicker = [t.map.causesKicker, c.location, c.approximate ? t.map.cityLevel : null].filter(Boolean).join(" · ");
+  return `<div class="map-popup"><p class="map-popup-kicker">${escapeHtml(kicker)}</p>
+    <p class="map-popup-title">${escapeHtml(c.title)}</p>
+    ${c.tagline ? `<p>${escapeHtml(c.tagline)}</p>` : ""}
+    <p><a href="${escapeHtml(c.url)}" target="_blank" rel="noopener noreferrer">${escapeHtml(t.map.viewOnLaunchGood)}</a></p></div>`;
+}
+
+// Fetch radius follows the visible area: center to the north-east corner, clamped to 25 to 500 km.
+function radiusKmFor(map: LeafletApi): number {
+  const km = map.distance(map.getCenter(), map.getBounds().getNorthEast()) / 1000;
+  return Math.min(500, Math.max(25, Math.round(km)));
 }
 
 type Nearby = { card: WelcomeCard; miles: number; upcoming: boolean };
@@ -206,7 +220,11 @@ export default function MapPage() {
   const past = useMemo(() => (pastQ.data?.cards ?? []).filter((c) => c.lat != null && c.lon != null), [pastQ.data]);
 
   const [suggestOpen, setSuggestOpen] = useState(false);
-  const [show, setShow] = useState<Record<LayerKey, boolean>>({ upcoming: true, past: true, history: true, traditions: true });
+  const [show, setShow] = useState<Record<LayerKey, boolean>>({ upcoming: true, past: true, history: true, traditions: true, causes: false });
+  const [causesConfigured, setCausesConfigured] = useState(false);
+  const [causeCount, setCauseCount] = useState(0);
+  const causesGroupRef = useRef<LeafletApi>(null);
+  const causeMarkersRef = useRef<Map<string, LeafletApi>>(new Map());
   const [theme, setTheme] = useState<ThemeKey | null>(() => themeFromUrl());
   const [status, setStatus] = useState<"loading" | "ready" | "error">("loading");
   const mapEl = useRef<HTMLDivElement | null>(null);
@@ -263,6 +281,67 @@ export default function MapPage() {
     };
   }, []);
 
+  // Ask once whether LaunchGood is configured; the layer toggle stays hidden otherwise.
+  useEffect(() => {
+    let cancelled = false;
+    listMapCauses({ lat: 39.5, lon: -98.35, distanceKm: 25 })
+      .then((r) => !cancelled && setCausesConfigured(r.configured === true))
+      .catch(() => {});
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
+  // While the layer is on, load campaigns for the current view, debounced on moveend.
+  useEffect(() => {
+    const L = window.L;
+    const map = mapRef.current;
+    if (status !== "ready" || !L || !map || !causesConfigured || !show.causes) return;
+    causesGroupRef.current ??= L.layerGroup();
+    const group = causesGroupRef.current;
+    let cancelled = false;
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    let seq = 0;
+    const load = () => {
+      const mine = ++seq;
+      const c = map.getCenter();
+      listMapCauses({ lat: c.lat, lon: c.lng, distanceKm: radiusKmFor(map) })
+        .then((r) => {
+          if (cancelled || mine !== seq) return;
+          const next = new Map<string, MapCause>(r.campaigns.map((x) => [x.id, x]));
+          causeMarkersRef.current.forEach((mk, id) => {
+            if (!next.has(id) && !mk.isPopupOpen()) {
+              group.removeLayer(mk);
+              causeMarkersRef.current.delete(id);
+            }
+          });
+          next.forEach((cause, id) => {
+            if (causeMarkersRef.current.has(id)) return;
+            const mk = L.marker([cause.lat, cause.lon], {
+              title: cause.title,
+              alt: cause.title,
+              icon: L.divIcon({ className: "map-cause-pin", html: `<span style="display:block;width:14px;height:14px;background:${COLORS.causes};border:2px solid #fff;box-shadow:0 0 0 1px rgba(0,0,0,.35)"></span>`, iconSize: [18, 18], iconAnchor: [9, 9], popupAnchor: [0, -9] }),
+            }).bindPopup(causePopup(cause), { maxWidth: 280 });
+            group.addLayer(mk);
+            causeMarkersRef.current.set(id, mk);
+          });
+          setCauseCount(causeMarkersRef.current.size);
+        })
+        .catch(() => {});
+    };
+    const onMove = () => {
+      clearTimeout(timer);
+      timer = setTimeout(load, 700);
+    };
+    map.on("moveend", onMove);
+    load();
+    return () => {
+      cancelled = true;
+      clearTimeout(timer);
+      map.off("moveend", onMove);
+    };
+  }, [status, causesConfigured, show.causes]);
+
   useEffect(() => {
     const L = window.L;
     const map = mapRef.current;
@@ -314,7 +393,10 @@ export default function MapPage() {
         .slice(0, 3);
     const historyPoints = new Set(MILESTONES.map((m) => `${m.lat},${m.lon}`));
     const pinMarkers = new Map<string, LeafletApi>();
+    // The causes group is created once and kept across rebuilds so its markers survive.
+    causesGroupRef.current ??= L.layerGroup();
     const groups: Record<LayerKey, LeafletApi> = {
+      causes: causesGroupRef.current,
       upcoming: L.layerGroup(upcoming.map((c) => marker(c.lat as number, c.lon as number, "upcoming", { title: c.title }).bindPopup(cardPopup(c, "upcoming")))),
       past: L.layerGroup(past.map((c) => marker(c.lat as number, c.lon as number, "past", { title: c.title }).bindPopup(cardPopup(c, "past")))),
       history: L.layerGroup(
@@ -379,8 +461,8 @@ export default function MapPage() {
     }
   }, [status, upcoming, past, show, dataSettled, theme]);
 
-  const counts: Record<LayerKey, number> = { upcoming: upcoming.length, past: past.length, history: MILESTONES.length, traditions: TRADITIONS.length };
-  const layerLabels: Record<LayerKey, string> = { upcoming: t.map.layerUpcoming, past: t.map.layerPast, history: t.map.layerHistory, traditions: t.map.layerTraditions };
+  const counts: Record<LayerKey, number> = { upcoming: upcoming.length, past: past.length, history: MILESTONES.length, traditions: TRADITIONS.length, causes: causeCount };
+  const layerLabels: Record<LayerKey, string> = { upcoming: t.map.layerUpcoming, past: t.map.layerPast, history: t.map.layerHistory, traditions: t.map.layerTraditions, causes: t.map.layerCauses };
 
   return (
     <Shell>
@@ -388,7 +470,7 @@ export default function MapPage() {
         <PageHead kicker={t.map.kicker} title={t.map.title} lede={t.map.lede} />
         <fieldset className="flex flex-wrap gap-2" aria-label={t.map.layersLabel}>
           {(Object.keys(COLORS) as LayerKey[])
-            .filter((key) => counts[key] > 0 || key === "upcoming" || key === "past")
+            .filter((key) => (key === "causes" ? causesConfigured : counts[key] > 0 || key === "upcoming" || key === "past"))
             .map((key) => (
               <label
                 key={key}
@@ -401,14 +483,20 @@ export default function MapPage() {
                   onChange={(e) => setShow((s) => ({ ...s, [key]: e.target.checked }))}
                   data-testid={`checkbox-map-layer-${key}`}
                 />
-                <span aria-hidden className="inline-block h-3 w-3 rounded-full mr-2 border-2 border-white" style={{ background: COLORS[key] }} />
-                {layerLabels[key]} ({counts[key]})
+                <span aria-hidden className={`inline-block h-3 w-3 mr-2 border-2 border-white ${key === "causes" ? "" : "rounded-full"}`} style={{ background: COLORS[key] }} />
+                {layerLabels[key]}{key === "causes" ? "" : ` (${counts[key]})`}
               </label>
             ))}
           <span className="flex items-center gap-2 px-1 text-sm text-[hsl(var(--muted-foreground))]">
             <span aria-hidden className="inline-block h-3 w-3 rounded-full" style={{ background: COLORS.history, boxShadow: `0 0 0 2px ${RING}` }} />
             {t.map.ringLegend}
           </span>
+          {causesConfigured && show.causes && (
+            <span className="flex items-center gap-2 px-1 text-sm text-[hsl(var(--muted-foreground))]" data-testid="legend-map-causes">
+              <span aria-hidden className="inline-block h-3 w-3 border-2 border-white" style={{ background: COLORS.causes, boxShadow: "0 0 0 1px rgba(0,0,0,.35)" }} />
+              {t.map.causesLegend}
+            </span>
+          )}
           <button type="button" className="link-u px-1 text-sm" onClick={() => setSuggestOpen(true)} data-testid="button-suggest-pin">
             {t.map.suggest.button}
           </button>
