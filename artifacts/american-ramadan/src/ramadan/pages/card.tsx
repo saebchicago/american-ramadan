@@ -421,7 +421,7 @@ export default function CardPage() {
         <div className="max-w-4xl min-w-0 mx-auto">
           {justPublished && <h1 className="font-display text-3xl sm:text-4xl font-semibold mb-5" data-testid="heading-card-ready">Your Welcome Card is ready</h1>}
           <div className={justPublished ? "ready-card-in" : "reveal"}>
-            <WelcomeCardView card={full} compact />
+            <WelcomeCardView card={full} compact titleAs="h1" />
           </div>
 
           {(card.trustStatus === "public_source" || card.trustStatus === "previous_ramadan") && <ConfirmThisCard card={card} />}

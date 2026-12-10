@@ -387,7 +387,8 @@ export function regText(card: Pick<WelcomeCard, "registrationType">) {
   return card.registrationType ? t.card.regTypes[card.registrationType] ?? card.registrationType : null;
 }
 
-export function WelcomeCardView({ card, compact = false, preview = false }: { card: WelcomeCard; compact?: boolean; preview?: boolean }) {
+export function WelcomeCardView({ card, compact = false, preview = false, titleAs = "h2" }: { card: WelcomeCard; compact?: boolean; preview?: boolean; titleAs?: "h1" | "h2" }) {
+  const Title = titleAs;
   const tz = card.timezone;
   const bi = useApprovedBilingualPack((card as WelcomeCard & { secondaryLanguage?: string | null }).secondaryLanguage);
   const cityRegion = [card.city, card.region].filter(Boolean).join(", ");
@@ -411,9 +412,9 @@ export function WelcomeCardView({ card, compact = false, preview = false }: { ca
       <div className="welcome-card-content min-w-0 p-5 sm:p-8 relative">
         <CapacityBand status={card.capacityStatus} className="mt-4" />
         <CardSeal className="mt-6 text-[hsl(var(--verdigris))]" />
-        <h2 className={`font-display mt-4 text-3xl sm:text-[2.6rem] max-[320px]:text-2xl font-semibold leading-[1.05] text-balance ${preview && isBlank(card.title) ? "text-[hsl(var(--muted-foreground))] font-normal" : ""}`} data-testid="text-card-title">
+        <Title className={`font-display mt-4 text-3xl sm:text-[2.6rem] max-[320px]:text-2xl font-semibold leading-[1.05] text-balance ${preview && isBlank(card.title) ? "text-[hsl(var(--muted-foreground))] font-normal" : ""}`} data-testid="text-card-title">
           {isBlank(card.title) ? (preview ? "Your gathering's name" : t.common.notYetConfirmed) : card.title}
-        </h2>
+        </Title>
         <p className="mt-2 text-[hsl(var(--muted-foreground))]">{t.card.hostedBy} <span className={`font-semibold ${preview && isBlank(card.hostOrganization) ? "text-[hsl(var(--muted-foreground))] font-normal" : "text-[hsl(var(--ink))]"}`} data-testid="text-card-host">{preview && isBlank(card.hostOrganization) ? "Your organization" : orNYC(card.hostOrganization)}</span></p>
 
         <div className="mt-6 grid sm:grid-cols-2 gap-4 rule-double pt-5">
