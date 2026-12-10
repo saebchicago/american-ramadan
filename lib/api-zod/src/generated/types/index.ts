@@ -67,6 +67,8 @@ export * from './okResponse';
 export * from './organizationInput';
 export * from './osmPlace';
 export * from './osmPlaceListResponse';
+export * from './pinSuggestionAccepted';
+export * from './pinSuggestionInput';
 export * from './placeRequestInput';
 export * from './placeRequestReceipt';
 export * from './placeRequestReceiptStatus';

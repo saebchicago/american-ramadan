@@ -203,6 +203,11 @@ export function MethodsPage() {
           </dl>
         </section>
 
+        <section id="suggestions">
+          <h2 className="font-display text-3xl font-semibold">Suggested pins</h2>
+          <p className="mt-3">Public suggestions go to a private review queue. A pin is added only after we check its source.</p>
+        </section>
+
         <section id="credits">
           <h2 className="font-display text-3xl font-semibold">Data sources and licenses</h2>
           <ul className="mt-4 divide-y divide-[hsl(var(--rule))] border-y border-[hsl(var(--rule))]">

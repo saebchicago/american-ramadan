@@ -61,6 +61,46 @@ export interface BelongingResponseInput {
   answerBelonging: number;
 }
 
+export interface PinSuggestionInput {
+  /**
+     * @minLength 1
+     * @maxLength 200
+     */
+  place: string;
+  /** @maxLength 120 */
+  city?: string;
+  /** @maxLength 120 */
+  region?: string;
+  /** @maxLength 120 */
+  country?: string;
+  /**
+     * @minimum 1
+     * @maximum 2100
+     */
+  year?: number;
+  /**
+     * @minLength 1
+     * @maxLength 500
+     */
+  summary: string;
+  /**
+     * @minLength 1
+     * @maxLength 2000
+     */
+  sourceUrl: string;
+  /**
+     * @minLength 1
+     * @maxLength 400
+     */
+  quote: string;
+  /** @maxLength 200 */
+  contactEmail?: string;
+}
+
+export interface PinSuggestionAccepted {
+  ok: boolean;
+}
+
 export interface BelongingResponseAccepted {
   accepted: boolean;
 }
