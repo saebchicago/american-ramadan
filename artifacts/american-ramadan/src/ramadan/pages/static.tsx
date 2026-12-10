@@ -228,7 +228,7 @@ export function MethodsPage() {
             ))}
           </ul>
           <p className="mt-4 text-sm text-[hsl(var(--muted-foreground))]">
-            International coverage: Wikidata and OpenStreetMap records can also be imported for Canada, the United Kingdom, Australia, Germany, France, the Netherlands, Italy, Finland, and New Zealand. The National Register and GNIS are US only.
+            International coverage: the Wikidata and OpenStreetMap imports also support Canada, the United Kingdom, Australia, Germany, France, the Netherlands, Italy, Finland, and New Zealand. The National Register and GNIS are US only.
           </p>
         </section>
 
