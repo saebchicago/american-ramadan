@@ -1,5 +1,5 @@
 import { Link } from "wouter";
-import { ArrowRight, Calendar, ExternalLink } from "lucide-react";
+import { ArrowRight, Calendar, ExternalLink, Plus } from "lucide-react";
 import { t } from "@/i18n";
 import { R } from "../lib";
 import { Shell, Page, Kicker } from "../components";
@@ -30,26 +30,19 @@ export default function HomePage() {
             <p className="mt-2 text-[13px] leading-5 text-[hsl(var(--muted-foreground))] max-w-2xl reveal reveal-3">
               {t.home.globalLine}
             </p>
-            <div className="mt-5 flex flex-col items-start gap-3 reveal reveal-4">
-              <Link
-                href={R("/map")}
-                className="btn btn-primary min-h-14 w-full sm:w-auto px-6 text-base"
-                data-testid="link-cta-find"
-              >
-                {t.home.ctaFind}
-                <ArrowRight size={18} aria-hidden />
+            <div className="mt-6 grid gap-3 sm:grid-cols-2 reveal reveal-4">
+              <Link href={R("/find")} className="btn btn-primary min-h-16 w-full flex-col !items-start gap-0.5 px-5 py-3 text-left" data-testid="link-cta-find">
+                <span className="flex items-center gap-2 text-base">{t.home.ctaFind} <ArrowRight size={18} aria-hidden /></span>
+                <span className="text-[13px] font-normal opacity-90">{t.home.ctaFindSub}</span>
               </Link>
-              <Link href={R("/find")} className="link-u text-sm font-medium" data-testid="link-cta-search">
-                {t.home.ctaSearch}
-              </Link>
-              <Link
-                href={R("/create")}
-                className="link-u text-sm font-medium"
-                data-testid="link-cta-create"
-              >
-                {t.home.ctaHost}
+              <Link href={R("/create")} className="btn btn-outline min-h-16 w-full flex-col !items-start gap-0.5 px-5 py-3 text-left" data-testid="link-cta-create">
+                <span className="flex items-center gap-2 text-base"><Plus size={18} aria-hidden /> {t.home.ctaCreate}</span>
+                <span className="text-[13px] font-normal text-[hsl(var(--muted-foreground))]">{t.home.ctaCreateSub}</span>
               </Link>
             </div>
+            <p className="mt-3 text-sm reveal reveal-4">
+              <Link href={R("/map")} className="link-u font-medium" data-testid="link-cta-map">{t.home.ctaMap}</Link>
+            </p>
             <p className="mt-5 flex items-center gap-2 text-xs text-[hsl(var(--muted-foreground))]" data-testid="text-ramadan-2027">
               <Calendar size={14} className="shrink-0" aria-hidden />
               <span><span className="font-semibold">{t.home.countdown(daysUntilRamadan())}</span> {t.ramadan.notice2027}</span>
