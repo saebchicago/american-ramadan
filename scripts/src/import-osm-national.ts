@@ -3,18 +3,35 @@ import path from "node:path";
 import readline from "node:readline";
 import { execFile } from "node:child_process";
 import { promisify } from "node:util";
-import { pool } from "@workspace/db";
+import {
+  hasFlag,
+  nearestAnchorTimezone,
+  parseCountryArg,
+  type CountryConfig,
+} from "./lib/countries";
+import { geofabrikCountryUrl } from "./lib/place-queries";
 
 const execFileAsync = promisify(execFile);
+
+type DbPool = (typeof import("@workspace/db"))["pool"];
+let pool: DbPool;
 
 interface StateEntry {
   name: string;
   code: string;
   slug: string;
   tz: string;
+  /** ISO 3166-1 alpha-2 country the rows belong to. */
+  country: string;
+  /** Geofabrik extract URL. */
+  url: string;
+  /** Rows carry a state code (US) or only a country code (everything else). */
+  isCountryExtract: boolean;
+  /** Set for whole-country extracts; used to pick a timezone per row from the nearest anchor city. */
+  config?: CountryConfig;
 }
 
-const US_STATES: StateEntry[] = [
+const US_STATE_LIST: Array<Pick<StateEntry, "name" | "code" | "slug" | "tz">> = [
   { name: "Alabama", code: "AL", slug: "alabama", tz: "America/Chicago" },
   { name: "Alaska", code: "AK", slug: "alaska", tz: "America/Anchorage" },
   { name: "Arizona", code: "AZ", slug: "arizona", tz: "America/Phoenix" },
@@ -66,6 +83,39 @@ const US_STATES: StateEntry[] = [
   { name: "West Virginia", code: "WV", slug: "west-virginia", tz: "America/New_York" },
   { name: "Wisconsin", code: "WI", slug: "wisconsin", tz: "America/Chicago" },
   { name: "Wyoming", code: "WY", slug: "wyoming", tz: "America/Denver" },
+];
+
+const US_STATES: StateEntry[] = US_STATE_LIST.map((s) => ({
+  ...s,
+  country: "US",
+  url: `https://download.geofabrik.de/north-america/us/${s.slug}-latest.osm.pbf`,
+  isCountryExtract: false,
+}));
+
+function countryTarget(country: CountryConfig): StateEntry {
+  return {
+    name: country.name,
+    code: country.code,
+    slug: country.code.toLowerCase(),
+    tz: country.timezones[0],
+    country: country.code,
+    url: geofabrikCountryUrl(country),
+    isCountryExtract: true,
+    config: country,
+  };
+}
+
+/** Progress and replace keys. US states keep their bare code; other countries never collide with them. */
+function progressKey(t: StateEntry): string {
+  return t.isCountryExtract ? `country:${t.code}` : t.code;
+}
+
+const OSMIUM_FILTERS = [
+  "nwr/historic",
+  "nwr/heritage",
+  "nwr/tourism=museum",
+  "nwr/amenity=library,community_centre,townhall,place_of_worship,school",
+  "nwr/leisure=park",
 ];
 
 const DROPPED_HISTORIC = new Set([
@@ -191,7 +241,7 @@ function extractTags(props: Record<string, unknown>): Record<string, string> {
 
 async function importState(state: StateEntry): Promise<{ sourceUrl: string; extractDate: string; rows: number }> {
   fs.mkdirSync(WORK_DIR, { recursive: true });
-  const sourceUrl = `https://download.geofabrik.de/north-america/us/${state.slug}-latest.osm.pbf`;
+  const sourceUrl = state.url;
   const pbfPath = path.join(WORK_DIR, `${state.slug}.osm.pbf`);
   const filteredPath = path.join(WORK_DIR, `${state.slug}-filtered.osm.pbf`);
   const geojsonPath = path.join(WORK_DIR, `${state.slug}.geojsonseq`);
@@ -212,11 +262,7 @@ async function importState(state: StateEntry): Promise<{ sourceUrl: string; extr
       [
         "tags-filter",
         pbfPath,
-        "nwr/historic",
-        "nwr/heritage",
-        "nwr/tourism=museum",
-        "nwr/amenity=library,community_centre,townhall,place_of_worship,school",
-        "nwr/leisure=park",
+        ...OSMIUM_FILTERS,
         "-o",
         filteredPath,
         "--overwrite",
@@ -254,7 +300,7 @@ async function importState(state: StateEntry): Promise<{ sourceUrl: string; extr
         tags: Record<string, string>;
         address: string | null;
         city: string | null;
-        region: string;
+        region: string | null;
         postalCode: string | null;
         timezone: string;
       }
@@ -314,7 +360,10 @@ async function importState(state: StateEntry): Promise<{ sourceUrl: string; extr
       const streetParts = [tagsAll["addr:housenumber"], tagsAll["addr:street"]].filter(Boolean).join(" ");
       const city = tagsAll["addr:city"] || null;
       const postalCode = tagsAll["addr:postcode"] || null;
-      const address = [streetParts, city, state.code, postalCode].filter(Boolean).join(", ") || null;
+      // US rows carry the state code. Other countries use the OSM addr:state/addr:province value when present.
+      const region = state.isCountryExtract ? tagsAll["addr:state"] || tagsAll["addr:province"] || null : state.code;
+      const timezone = state.config ? nearestAnchorTimezone(state.config, centroid.lat, centroid.lon) : state.tz;
+      const address = [streetParts, city, region, postalCode].filter(Boolean).join(", ") || null;
 
       rowsMap.set(osmId, {
         osmId,
@@ -326,9 +375,9 @@ async function importState(state: StateEntry): Promise<{ sourceUrl: string; extr
         tags: keptTags,
         address,
         city,
-        region: state.code,
+        region,
         postalCode,
-        timezone: state.tz,
+        timezone,
       });
     }
 
@@ -339,7 +388,11 @@ async function importState(state: StateEntry): Promise<{ sourceUrl: string; extr
     const client = await pool.connect();
     try {
       await client.query("BEGIN");
-      await client.query("DELETE FROM osm_places WHERE region = $1", [state.code]);
+      if (state.isCountryExtract) {
+        await client.query("DELETE FROM osm_places WHERE country = $1", [state.country]);
+      } else {
+        await client.query("DELETE FROM osm_places WHERE region = $1 AND country = $2", [state.code, state.country]);
+      }
 
       const BATCH_SIZE = 500;
       for (let i = 0; i < rows.length; i += BATCH_SIZE) {
@@ -363,7 +416,7 @@ async function importState(state: StateEntry): Promise<{ sourceUrl: string; extr
             r.city,
             r.region,
             r.postalCode,
-            "US",
+            state.country,
             r.timezone,
             now,
           );
@@ -385,6 +438,7 @@ async function importState(state: StateEntry): Promise<{ sourceUrl: string; extr
             region = EXCLUDED.region,
             postal_code = EXCLUDED.postal_code,
             timezone = EXCLUDED.timezone,
+            country = EXCLUDED.country,
             retrieved_at = EXCLUDED.retrieved_at,
             last_imported_at = EXCLUDED.retrieved_at`,
           values,
@@ -414,8 +468,13 @@ async function main() {
   const args = process.argv.slice(2);
   const stateArg = args.find((a) => a.startsWith("--state="))?.slice("--state=".length);
   const force = args.includes("--force");
+  const dryRun = hasFlag(args, "--dry-run");
+  const country = parseCountryArg(args);
 
-  let targets = US_STATES;
+  let targets: StateEntry[] = country.code === "US" ? US_STATES : [countryTarget(country)];
+  if (stateArg && country.code !== "US") {
+    throw new Error("--state only applies to --country=US. Other countries import as one national extract.");
+  }
   if (stateArg) {
     const requestedList = stateArg.split(",").map((s) => s.trim().toUpperCase());
     targets = requestedList
@@ -423,21 +482,32 @@ async function main() {
       .filter((s): s is StateEntry => Boolean(s));
   }
 
+  if (dryRun) {
+    console.log(`[dry-run] Geofabrik OSM import for ${country.code} (${country.name}). No network, no DB writes.`);
+    console.log(`[dry-run] Source is a Geofabrik extract (never Overpass). Rows get country=${country.code}.`);
+    console.log(`[dry-run] Timezones: ${country.timezones.join(", ")}${country.code === "US" ? " (per state)" : " (per row, nearest anchor city)"}`);
+    console.log(`[dry-run] osmium tags-filter: ${OSMIUM_FILTERS.join(" ")}`);
+    console.log(`[dry-run] Planned downloads (${targets.length}):`);
+    for (const t of targets) console.log(`  ${progressKey(t)} (${t.name}): ${t.url} -> replaces osm_places rows ${t.isCountryExtract ? `where country = ${t.country}` : `where region = ${t.code} and country = ${t.country}`}`);
+    return;
+  }
+
+  ({ pool } = await import("@workspace/db"));
   const progress = loadProgress();
-  console.log(`Geofabrik OSM importer starting for ${targets.length} state(s)...`);
+  console.log(`Geofabrik OSM importer starting for ${targets.length} ${country.code === "US" ? "state(s)" : "country extract(s)"}...`);
 
   let totalRows = 0;
   for (let i = 0; i < targets.length; i++) {
     const st = targets[i];
-    if (!force && progress[st.code]) {
-      console.log(`[${i + 1}/${targets.length}] ${st.code} (${st.name}): already imported (${progress[st.code].rows} rows, extract ${progress[st.code].extractDate}), skipping`);
-      totalRows += progress[st.code].rows;
+    if (!force && progress[progressKey(st)]) {
+      console.log(`[${i + 1}/${targets.length}] ${st.code} (${st.name}): already imported (${progress[progressKey(st)].rows} rows, extract ${progress[progressKey(st)].extractDate}), skipping`);
+      totalRows += progress[progressKey(st)].rows;
       continue;
     }
 
     try {
       const res = await importState(st);
-      progress[st.code] = {
+      progress[progressKey(st)] = {
         extractDate: res.extractDate,
         rows: res.rows,
         sourceUrl: res.sourceUrl,
@@ -459,6 +529,6 @@ async function main() {
 
 main().catch(async (err) => {
   console.error("Geofabrik OSM importer fatal error:", err);
-  await pool.end();
+  await pool?.end();
   process.exit(1);
 });

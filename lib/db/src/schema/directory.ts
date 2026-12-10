@@ -80,6 +80,7 @@ export const historyPlacesTable = pgTable("history_places", {
   lon: doublePrecision("lon").notNull(),
   city: text("city"),
   region: text("region"),
+  country: text("country").notNull().default("US"), // ISO 3166-1 alpha-2
   wikipediaUrl: text("wikipedia_url"),
   sourceUrl: text("source_url").notNull(),
   fetchedAt: timestamp("fetched_at", { withTimezone: true }).notNull().defaultNow(),
@@ -106,6 +107,7 @@ export const placeItemsTable = pgTable(
     lon: doublePrecision("lon").notNull(),
     inception: text("inception"),
     designation: text("designation"),
+    country: text("country").notNull().default("US"), // ISO 3166-1 alpha-2
     sourceUrl: text("source_url").notNull(),
     license: text("license").notNull(),
     attribution: text("attribution").notNull(),

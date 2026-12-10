@@ -13,6 +13,7 @@ import { parseCampaignsPayload } from "../lib/launchgood";
 import { buildPlaceQuery, normalizePlaceKey, pickPoint, sparqlLiteral } from "../lib/wikidata-geo";
 import { mapViewKey } from "../lib/launchgood";
 import { roundCellKey } from "../lib/wikipedia";
+import { placeSourceName } from "../lib/place-source";
 import { dateInTimeZone } from "../lib/local-date";
 import { hashDeviceToken, isDeviceTokenHash } from "../lib/belonging";
 import { getShareImageVenueText } from "../lib/share-image";
@@ -582,4 +583,12 @@ test("curated Canada and UK centroids carry Wikidata QIDs and resolve city-level
   assert.equal(lookupCuratedPostal(parsePostal("L5B 1M2")!)?.city, "Mississauga");
   assert.equal(lookupCuratedPostal(parsePostal("H2Y 1C6")!)?.city, "Montreal");
   assert.equal(lookupCuratedPostal(parsePostal("48120")!), null);
+});
+
+test("place source labels follow the row's source, not a US default", () => {
+  assert.equal(placeSourceName("nrhp"), "National Register (NPS)");
+  assert.equal(placeSourceName("nps"), "National Register (NPS)");
+  assert.equal(placeSourceName("wikidata"), "Wikidata");
+  assert.equal(placeSourceName("gnis"), "USGS GNIS");
+  assert.equal(placeSourceName("some_other_source"), "some_other_source");
 });

@@ -1,4 +1,5 @@
 import { Router, type IRouter } from "express";
+import { placeSourceName } from "../lib/place-source";
 import { asc, eq } from "drizzle-orm";
 import {
   db,
@@ -358,12 +359,7 @@ router.get("/history", async (req, res) => {
       lat: p.lat,
       lon: p.lon,
       city: null,
-      region:
-        p.source === "nrhp" || p.source === "nps"
-          ? "National Register (NPS)"
-          : p.source === "wikidata"
-            ? "Wikidata"
-            : "USGS GNIS",
+      region: placeSourceName(p.source),
       wikipediaUrl: null,
       sourceUrl: p.source_url,
       sourceLabel: `${p.attribution} (${p.license})`,
