@@ -36,12 +36,24 @@ type LiveCountryConfig = {
   dataCredits: readonly DataCredit[];
 };
 
-type DisabledCountryConfig = {
-  code: string;
-  enabled: false;
+const ADDRESS_VISIBILITY: LiveCountryConfig["addressVisibility"] = {
+  publicVenue: {
+    card: "full_address",
+    shareImage: "full_address",
+    linkPreview: "city_region_only",
+    printHeader: "full_address",
+    hostDashboard: "full_address",
+  },
+  privateHome: {
+    card: "city_region_only",
+    shareImage: "city_region_only",
+    linkPreview: "city_region_only",
+    printHeader: "city_region_only",
+    hostDashboard: "host_only_full_address",
+  },
 };
 
-export const COUNTRIES: { US: LiveCountryConfig; CA: DisabledCountryConfig } = {
+export const COUNTRIES: { US: LiveCountryConfig; CA: LiveCountryConfig; GB: LiveCountryConfig } = {
   US: {
     code: "US",
     enabled: true,
@@ -92,7 +104,33 @@ export const COUNTRIES: { US: LiveCountryConfig; CA: DisabledCountryConfig } = {
   },
   CA: {
     code: "CA",
-    enabled: false,
+    enabled: true,
+    locale: "en-CA",
+    prayerMethod: 2,
+    prayerMethodLabel: "ISNA",
+    ramadanStartBasis: "national_or_host",
+    addressVisibility: ADDRESS_VISIBILITY,
+    dataCredits: [
+      { name: "OpenStreetMap", url: "https://www.openstreetmap.org/copyright" },
+      { name: "Aladhan", url: "https://aladhan.com/prayer-times-api" },
+      { name: "LaunchGood", url: "https://www.launchgood.com/" },
+      { name: "Wikidata", url: "https://www.wikidata.org/" },
+    ],
+  },
+  GB: {
+    code: "GB",
+    enabled: true,
+    locale: "en-GB",
+    prayerMethod: 15,
+    prayerMethodLabel: "Moonsighting Committee Worldwide",
+    ramadanStartBasis: "national_or_host",
+    addressVisibility: ADDRESS_VISIBILITY,
+    dataCredits: [
+      { name: "OpenStreetMap", url: "https://www.openstreetmap.org/copyright" },
+      { name: "Aladhan", url: "https://aladhan.com/prayer-times-api" },
+      { name: "LaunchGood", url: "https://www.launchgood.com/" },
+      { name: "Wikidata", url: "https://www.wikidata.org/" },
+    ],
   },
 };
 
