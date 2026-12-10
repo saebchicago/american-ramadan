@@ -380,8 +380,8 @@ export default function CardPage() {
   const iftar = useGetIftarTime(iftarParams, { query: { enabled: needIftar, queryKey: getGetIftarTimeQueryKey(iftarParams) } });
 
   if (q.isLoading) return <Shell><Page><CardSkeleton /></Page></Shell>;
-  if (q.isError && (q.error as { status?: number })?.status !== 404) return <Shell><Page><ErrorState onRetry={() => q.refetch()} /></Page></Shell>;
-  if (!card) return <Shell><Page><EmptyState title={t.card.notFound} body={t.common.notFoundBody}><Link href={R("/find")} className="btn btn-primary">{t.nav.find}</Link></EmptyState></Page></Shell>;
+  if (q.isError && (q.error as { status?: number })?.status !== 404) return <Shell><Page><ErrorState asHeading onRetry={() => q.refetch()} /></Page></Shell>;
+  if (!card) return <Shell><Page><EmptyState asHeading title={t.card.notFound} body={t.common.notFoundBody}><Link href={R("/find")} className="btn btn-primary">{t.nav.find}</Link></EmptyState></Page></Shell>;
 
   const full = { ...card, iftarTime: card.iftarTime ?? iftar.data ?? null };
   const saved = plan.get(card.slug)?.savedAt;
