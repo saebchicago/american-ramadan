@@ -48,7 +48,7 @@ Ramadan Map is a mobile-first civic hospitality web app where mosques, Muslim st
 - **Aladhan API**: Calculated Maghrib (sunset) times using ISNA method 2, cached server-side and always labeled as calculated estimates.
 - **US Census Geocoder and ZCTA Gazetteer** (Public domain): Address geocoding and ZIP code centroids for distance search.
 - **LaunchGood API** (Optional): Nearby causes shown only when configured via `LAUNCHGOOD_CLIENT_ID` and `LAUNCHGOOD_CLIENT_SECRET`. No payments are processed in this app.
-  - Map layer: when configured, the map at `/ramadan/map` offers a "Causes (LaunchGood)" layer, hidden otherwise. It calls `GET /api/causes/map?lat&lon&distanceKm` (cached 10 minutes, up to 25 campaigns). Coordinates come from the LaunchGood payload when present. Otherwise the "city, country" text is resolved through Wikidata (cached in memory for 24 hours) and the point is marked city level. Popups link out to LaunchGood only.
+  - Map layer: when configured, the map at `/ramadan/map` offers a "Causes (LaunchGood)" layer, hidden otherwise. It calls `GET /api/causes/map?lat&lon&distanceKm` (cached 10 minutes per rounded view, up to 25 campaigns, 200 requests per 15 minutes per address). Coordinates come from the LaunchGood payload when present. Otherwise the "city, country" text is resolved through Wikidata on query-next.wikidata.org (exact English label, human settlement, matching country; cached in memory for 24 hours) and the point is marked city level. Popups link out to LaunchGood only.
 
 ## Limitations
 

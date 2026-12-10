@@ -10,7 +10,8 @@ import { generateCardIcs } from "../lib/ics";
 import { authRateLimiter, cardCreateRateLimiter, interactionRateLimiter } from "../lib/rate-limit";
 import { getWikimediaUserAgent, wikimediaFetch } from "../lib/wikimedia";
 import { parseCampaignsPayload } from "../lib/launchgood";
-import { normalizePlaceKey } from "../lib/wikidata-geo";
+import { buildPlaceQuery, normalizePlaceKey, pickPoint, sparqlLiteral } from "../lib/wikidata-geo";
+import { mapViewKey } from "../lib/launchgood";
 import { roundCellKey } from "../lib/wikipedia";
 import { dateInTimeZone } from "../lib/local-date";
 import { hashDeviceToken, isDeviceTokenHash } from "../lib/belonging";
@@ -503,4 +504,28 @@ test("LaunchGood map payload honors the limit", () => {
 
 test("Wikidata place keys are normalized for the cache", () => {
   assert.equal(normalizePlaceKey("  Dearborn,   United States "), "dearborn, united states");
+});
+
+test("Wikidata place query escapes the label and filters to settlements", () => {
+  assert.equal(sparqlLiteral('a"b\\c'), '"a\\"b\\\\c"');
+  const q = buildPlaceQuery('Bad" } DROP');
+  assert.ok(q.includes('rdfs:label "Bad\\" } DROP"@en'));
+  assert.ok(q.includes("wd:Q486972"));
+});
+
+test("Wikidata place pick honors the country and prefers the larger settlement", () => {
+  const rows = [
+    { coord: { value: "Point(-81.2 42.98)" }, countryLabel: { value: "Canada" }, iso: { value: "CA" }, pop: { value: "422324" } },
+    { coord: { value: "Point(-0.1 51.5)" }, countryLabel: { value: "United Kingdom" }, iso: { value: "GB" }, pop: { value: "8000000" } },
+    { coord: { value: "Point(-79.0 43.0)" }, countryLabel: { value: "Canada" }, iso: { value: "CA" }, pop: { value: "1000" } },
+  ];
+  assert.deepEqual(pickPoint(rows, "Canada"), { lat: 42.98, lon: -81.2 });
+  assert.deepEqual(pickPoint(rows, "UK"), { lat: 51.5, lon: -0.1 });
+  assert.equal(pickPoint(rows, "France"), null);
+  assert.deepEqual(pickPoint(rows, ""), { lat: 51.5, lon: -0.1 });
+});
+
+test("LaunchGood map views round so nearby pans share a cache entry", () => {
+  assert.equal(mapViewKey(42.31, -83.21, 110, 25), mapViewKey(42.4, -83.1, 105, 25));
+  assert.notEqual(mapViewKey(42.31, -83.21, 110, 25), mapViewKey(43.4, -83.1, 110, 25));
 });

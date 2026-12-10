@@ -18,7 +18,7 @@ import { generateHostIcs } from "../lib/ics";
 import { getCachedIftarTime } from "../lib/iftar";
 import { dateInTimeZone } from "../lib/local-date";
 import { fetchLaunchGoodCampaignsForMap, fetchLaunchGoodCauses, isLaunchGoodConfigured } from "../lib/launchgood";
-import { interactionRateLimiter } from "../lib/rate-limit";
+import { mapLayerRateLimiter } from "../lib/rate-limit";
 import { OSM_ATTRIBUTION, OSM_TRUST_LABEL } from "../lib/osm";
 import { haversineMiles } from "../lib/trust";
 import { WELCOME_CARD_JSON_SCHEMA } from "../lib/welcome-card-schema";
@@ -225,7 +225,7 @@ router.get("/causes", async (req, res) => {
 });
 
 // Map layer: campaigns near a point, with coordinates (exact when LaunchGood provides them, city level otherwise).
-router.get("/causes/map", interactionRateLimiter, async (req, res) => {
+router.get("/causes/map", mapLayerRateLimiter, async (req, res) => {
   const attribution = "Ramadan causes via LaunchGood";
   res.set("Cache-Control", "public, max-age=600");
   if (!isLaunchGoodConfigured()) {

@@ -279,6 +279,17 @@ export function parseCampaignsPayload(items: unknown[], limit = 25): ParsedCampa
   return out;
 }
 
+const mapViewCache = new Map<string, { campaigns: LaunchGoodMapCampaign[]; expiresAt: number }>();
+
+export function mapViewKey(lat: number, lon: number, km: number, limit: number): string {
+  const r = (v: number) => (Math.round(v * 2) / 2).toFixed(1);
+  return `${r(lat)},${r(lon)},${Math.max(25, Math.round(km / 25) * 25)},${limit}`;
+}
+
+export function clearLaunchGoodMapCache(): void {
+  mapViewCache.clear();
+}
+
 export async function fetchLaunchGoodCampaignsForMap(opts: {
   lat: number;
   lon: number;
@@ -287,6 +298,10 @@ export async function fetchLaunchGoodCampaignsForMap(opts: {
 }): Promise<{ configured: boolean; campaigns: LaunchGoodMapCampaign[] }> {
   if (!isLaunchGoodConfigured()) return { configured: false, campaigns: [] };
   const limit = Math.min(Math.max(Math.round(opts.limit ?? 25), 1), 25);
+  // Nearby views share one upstream call: center rounded to 0.5 degrees, radius to 25 km steps.
+  const viewKey = mapViewKey(opts.lat, opts.lon, opts.distanceKm, limit);
+  const cached = mapViewCache.get(viewKey);
+  if (cached && cached.expiresAt > Date.now()) return { configured: true, campaigns: cached.campaigns };
 
   try {
     const params = new URLSearchParams();
@@ -306,6 +321,11 @@ export async function fetchLaunchGoodCampaignsForMap(opts: {
       }),
     );
     const campaigns = resolved.filter((c): c is LaunchGoodMapCampaign => c !== null);
+    if (mapViewCache.size >= 500) {
+      const oldest = mapViewCache.keys().next().value;
+      if (oldest !== undefined) mapViewCache.delete(oldest);
+    }
+    mapViewCache.set(viewKey, { campaigns, expiresAt: Date.now() + 10 * 60 * 1000 });
     return { configured: true, campaigns };
   } catch (err) {
     logger.warn({ err }, "LaunchGood map campaigns fetch failed quietly");

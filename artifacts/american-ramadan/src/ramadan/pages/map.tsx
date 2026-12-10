@@ -281,10 +281,10 @@ export default function MapPage() {
     };
   }, []);
 
-  // Ask once whether LaunchGood is configured; the layer toggle stays hidden otherwise.
+  // Ask once whether LaunchGood is configured (no upstream call without lat/lon); the toggle stays hidden otherwise.
   useEffect(() => {
     let cancelled = false;
-    listMapCauses({ lat: 39.5, lon: -98.35, distanceKm: 25 })
+    listMapCauses()
       .then((r) => !cancelled && setCausesConfigured(r.configured === true))
       .catch(() => {});
     return () => {

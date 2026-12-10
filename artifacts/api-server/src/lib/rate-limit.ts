@@ -31,3 +31,10 @@ export const interactionRateLimiter = createIpRateLimiter({
   limit: 30,
   message: "Too many requests from this address. Please wait a few minutes and try again.",
 });
+
+// Map panning fetches often; responses are also cached server-side per rounded view.
+export const mapLayerRateLimiter = createIpRateLimiter({
+  windowMs: 15 * 60 * 1000,
+  limit: 200,
+  message: "Too many map requests from this address. Please wait a few minutes and try again.",
+});
