@@ -7,6 +7,10 @@
  */
 
 export * from './accessibilityValue';
+export * from './adminPinSuggestion';
+export * from './adminPinSuggestionList';
+export * from './adminPinSuggestionStatus';
+export * from './adminPinSuggestionUpdate';
 export * from './authMeResponse';
 export * from './authProviders';
 export * from './authUser';
@@ -56,6 +60,8 @@ export * from './intakeAssistResultProposed';
 export * from './invite';
 export * from './inviteDetail';
 export * from './inviteInput';
+export * from './listAdminPinSuggestionsParams';
+export * from './listAdminPinSuggestionsStatus';
 export * from './listCardsParams';
 export * from './listCardsTrustStatus';
 export * from './listNearbyCausesParams';

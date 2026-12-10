@@ -435,6 +435,14 @@ test("pin suggestion source must be http or https and never Eventbrite", async (
   assert.ok(parsePinSuggestion({ ...base, sourceUrl: "https://noteventbrite.com/x" }).ok);
 });
 
+test("only role admin counts as an admin", async () => {
+  const { isAdmin } = await import("../lib/admin");
+  assert.equal(isAdmin({ role: "admin" }), true);
+  assert.equal(isAdmin({ role: "host" }), false);
+  assert.equal(isAdmin(null), false);
+  assert.equal(isAdmin(undefined), false);
+});
+
 test("pin suggestion rejects a malformed contact email", async () => {
   const { parsePinSuggestion } = await import("../lib/pin-suggestion");
   const base = { place: "P", summary: "S", quote: "Q", sourceUrl: "https://example.org/a" };

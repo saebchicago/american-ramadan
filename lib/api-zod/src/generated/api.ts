@@ -502,6 +502,60 @@ export const SubmitPinSuggestionResponse = zod.object({
 
 
 /**
+ * @summary List pin suggestions for review (admins only)
+ */
+export const listAdminPinSuggestionsQueryStatusDefault = `pending`;
+
+export const ListAdminPinSuggestionsQueryParams = zod.object({
+  "status": zod.enum(['pending', 'kept', 'dropped']).default(listAdminPinSuggestionsQueryStatusDefault)
+})
+
+export const ListAdminPinSuggestionsResponse = zod.object({
+  "items": zod.array(zod.object({
+  "id": zod.string(),
+  "place": zod.string(),
+  "city": zod.string().nullable(),
+  "region": zod.string().nullable(),
+  "country": zod.string().nullable(),
+  "year": zod.int().nullable(),
+  "summary": zod.string(),
+  "sourceUrl": zod.string(),
+  "quote": zod.string(),
+  "contactEmail": zod.string().nullable(),
+  "status": zod.enum(['pending', 'kept', 'dropped']),
+  "createdAt": zod.coerce.date()
+}))
+})
+
+
+/**
+ * @summary Set a pin suggestion status (admins only)
+ */
+export const UpdateAdminPinSuggestionParams = zod.object({
+  "id": zod.coerce.string()
+})
+
+export const UpdateAdminPinSuggestionBody = zod.object({
+  "status": zod.enum(['pending', 'kept', 'dropped'])
+})
+
+export const UpdateAdminPinSuggestionResponse = zod.object({
+  "id": zod.string(),
+  "place": zod.string(),
+  "city": zod.string().nullable(),
+  "region": zod.string().nullable(),
+  "country": zod.string().nullable(),
+  "year": zod.int().nullable(),
+  "summary": zod.string(),
+  "sourceUrl": zod.string(),
+  "quote": zod.string(),
+  "contactEmail": zod.string().nullable(),
+  "status": zod.enum(['pending', 'kept', 'dropped']),
+  "createdAt": zod.coerce.date()
+})
+
+
+/**
  * @summary Create a Bring Someone personal invite link
  */
 export const CreateInviteParams = zod.object({
@@ -1126,6 +1180,7 @@ export const GetCurrentUserResponse = zod.object({
   "hostSlug": zod.string(),
   "isDemo": zod.boolean()
 }),zod.null()]),
+  "isAdmin": zod.boolean(),
   "intakeAssistEnabled": zod.boolean()
 })
 
