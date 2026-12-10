@@ -65,6 +65,8 @@ import type {
   OkResponse,
   OrganizationInput,
   OsmPlaceListResponse,
+  PinSuggestionAccepted,
+  PinSuggestionInput,
   PlaceRequestInput,
   PlaceRequestReceipt,
   RamadanInAmericaEntry,
@@ -648,6 +650,78 @@ export const useSubmitBelongingResponse = <TError = ErrorType<ErrorResponse>,
         TContext
       > => {
       return useMutation(getSubmitBelongingResponseMutationOptions(options), queryClient);
+    }
+
+export const getSubmitPinSuggestionUrl = () => {
+
+
+
+
+  return `/api/pin-suggestions`
+}
+
+/**
+ * @summary Suggest a map pin for private review (never shown publicly)
+ */
+export const submitPinSuggestion = async (pinSuggestionInput: PinSuggestionInput, options?: Parameters<typeof customFetch>[1]): Promise<PinSuggestionAccepted> => {
+
+  return customFetch<PinSuggestionAccepted>(getSubmitPinSuggestionUrl(),
+  {
+    ...options,
+    method: 'POST',
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
+    body: JSON.stringify(pinSuggestionInput)
+  }
+);}
+
+
+
+
+
+export const getSubmitPinSuggestionMutationKey = () => ['submitPinSuggestion'] as const;
+
+export const getSubmitPinSuggestionMutationOptions = <TError = ErrorType<ErrorResponse>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof submitPinSuggestion>>, TError,SubmitPinSuggestionMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof submitPinSuggestion>>, TError,SubmitPinSuggestionMutationVariables, TContext> => {
+
+const mutationKey = getSubmitPinSuggestionMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof submitPinSuggestion>>, SubmitPinSuggestionMutationVariables> = (props) => {
+          const {data} = props ?? {};
+
+          return  submitPinSuggestion(data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type SubmitPinSuggestionMutationResult = NonNullable<Awaited<ReturnType<typeof submitPinSuggestion>>>
+    export type SubmitPinSuggestionMutationBody = BodyType<PinSuggestionInput>
+    export type SubmitPinSuggestionMutationError = ErrorType<ErrorResponse>
+    export type SubmitPinSuggestionMutationVariables = {data: BodyType<PinSuggestionInput>}
+
+    /** @summary Suggest a map pin for private review (never shown publicly) */
+export const useSubmitPinSuggestion = <TError = ErrorType<ErrorResponse>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof submitPinSuggestion>>, TError,SubmitPinSuggestionMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof submitPinSuggestion>>,
+        TError,
+        SubmitPinSuggestionMutationVariables,
+        TContext
+      > => {
+      return useMutation(getSubmitPinSuggestionMutationOptions(options), queryClient);
     }
 
 export const getCreateInviteUrl = (id: string,) => {

@@ -6,6 +6,7 @@ import interactionsRouter from "./interactions";
 import directoryRouter from "./directory";
 import hostRouter from "./host";
 import nearbyRouter from "./nearby";
+import pinSuggestionsRouter from "./pin-suggestions";
 
 const router: IRouter = Router();
 
@@ -16,5 +17,6 @@ router.use(interactionsRouter);
 router.use(directoryRouter);
 router.use(hostRouter);
 router.use(nearbyRouter);
+router.use(pinSuggestionsRouter);
 
 export default router;

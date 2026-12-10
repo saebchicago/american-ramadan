@@ -457,6 +457,51 @@ export const SubmitBelongingResponseResponse = zod.object({
 
 
 /**
+ * @summary Suggest a map pin for private review (never shown publicly)
+ */
+export const submitPinSuggestionBodyPlaceMin = 1;
+export const submitPinSuggestionBodyPlaceMax = 200;
+
+export const submitPinSuggestionBodyCityMax = 120;
+
+export const submitPinSuggestionBodyRegionMax = 120;
+
+export const submitPinSuggestionBodyCountryMax = 120;
+
+export const submitPinSuggestionBodyYearMin = 1;
+export const submitPinSuggestionBodyYearMax = 2100;
+
+export const submitPinSuggestionBodySummaryMin = 1;
+export const submitPinSuggestionBodySummaryMax = 500;
+
+export const submitPinSuggestionBodySourceUrlMin = 1;
+export const submitPinSuggestionBodySourceUrlMax = 2000;
+
+export const submitPinSuggestionBodyQuoteMin = 1;
+export const submitPinSuggestionBodyQuoteMax = 400;
+
+export const submitPinSuggestionBodyContactEmailMax = 200;
+
+
+
+export const SubmitPinSuggestionBody = zod.object({
+  "place": zod.string().min(submitPinSuggestionBodyPlaceMin).max(submitPinSuggestionBodyPlaceMax),
+  "city": zod.string().max(submitPinSuggestionBodyCityMax).optional(),
+  "region": zod.string().max(submitPinSuggestionBodyRegionMax).optional(),
+  "country": zod.string().max(submitPinSuggestionBodyCountryMax).optional(),
+  "year": zod.int().min(submitPinSuggestionBodyYearMin).max(submitPinSuggestionBodyYearMax).optional(),
+  "summary": zod.string().min(submitPinSuggestionBodySummaryMin).max(submitPinSuggestionBodySummaryMax),
+  "sourceUrl": zod.string().min(submitPinSuggestionBodySourceUrlMin).max(submitPinSuggestionBodySourceUrlMax),
+  "quote": zod.string().min(submitPinSuggestionBodyQuoteMin).max(submitPinSuggestionBodyQuoteMax),
+  "contactEmail": zod.string().max(submitPinSuggestionBodyContactEmailMax).optional()
+})
+
+export const SubmitPinSuggestionResponse = zod.object({
+  "ok": zod.boolean()
+})
+
+
+/**
  * @summary Create a Bring Someone personal invite link
  */
 export const CreateInviteParams = zod.object({
