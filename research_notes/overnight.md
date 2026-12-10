@@ -357,3 +357,6 @@ PR #83 merged into claude/africa-22 instead of main; re-shipped to main from a f
 
 ## US history round 28
 13 milestones added. Dropped in review: mount-vernon-enslaved-muslims-18th-century (no printed year; placeholder not allowed), fort-wayne-masjid-noor-ul-islam-2015 (single table row, 3 claims), windsor-islamic-center-of-connecticut-1993 (category line only). Held: Las Vegas Masjid As-Sabur 1975 (primary-sources banner). Not used: 1809 Monticello iftar (conflicts with 1805 White House pin). Skipped sentences: Phoenix vandalism and protest, ADAMS Gaza paragraph, Freedom Hall foreign head of state, Mount Vernon presidential quote. Coordinate fix: Phoenix uses the Wikipedia page point; Wikidata's point is miles off the stated address.
+
+## Cleanup round 29
+Removed duplicate milestone sprague-ramadan-talk-los-angeles-no-mosque-1952 (same 1952 Los Angeles talk as farah-sprague-ramadan-talk-1952). Rewrote 2 Arab News source URLs from the bare host (now blocked) to www.arabnews.com.
