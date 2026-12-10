@@ -1,4 +1,7 @@
 import { logger } from "./logger";
+import { extractPostal, normalizeCountryCode, parsePostal, type PostalCountry } from "./postal";
+import { lookupCuratedIntlCity, lookupCuratedPostal, type CuratedPlace } from "./intl-places";
+import { resolvePlaceViaWikidata } from "./wikidata-geo";
 
 export interface GeocodeResult {
   lat: number;
@@ -123,9 +126,72 @@ export function lookupCityCentroid(cityQuery: string): GeocodeResult | null {
   };
 }
 
-export async function geocodeAddressWithCensus(address: string): Promise<GeocodeResult | null> {
+function curatedResult(p: CuratedPlace, postalCode: string | null): GeocodeResult {
+  return {
+    lat: p.lat,
+    lon: p.lon,
+    label: postalCode ? `${postalCode}, ${p.city}, ${p.region}` : `${p.city}, ${p.region}`,
+    city: p.city,
+    region: p.region,
+    postalCode,
+    source: "Curated",
+  };
+}
+
+const COUNTRY_NAME: Record<Exclude<PostalCountry, "US">, string> = { CA: "Canada", GB: "United Kingdom" };
+const intlCache = new Map<string, GeocodeResult | null>();
+
+// Canada and United Kingdom: city or district level only. Order: postal code (curated area
+// table), curated city table, then Wikidata (human settlements, with a country hint).
+export async function geocodeIntl(query: string, hint: PostalCountry | null): Promise<GeocodeResult | null> {
+  const text = query.trim();
+  if (!text) return null;
+  const key = `${hint ?? "-"}|${text.toLowerCase()}`;
+  if (intlCache.has(key)) return intlCache.get(key) ?? null;
+
+  const found = await (async (): Promise<GeocodeResult | null> => {
+    const postal = parsePostal(text, hint && hint !== "US" ? hint : null) ?? extractPostal(text, hint && hint !== "US" ? hint : null);
+    if (postal && postal.country !== "US") {
+      const area = lookupCuratedPostal(postal);
+      if (area) return curatedResult(area, postal.precision === "full" ? postal.normalized : postal.district);
+    }
+    const city = lookupCuratedIntlCity(text, hint && hint !== "US" ? hint : null);
+    if (city) return curatedResult(city, null);
+
+    // Wikidata fallback for cities and towns. Needs a country: the hint, or a trailing country name.
+    let country: Exclude<PostalCountry, "US"> | null = hint && hint !== "US" ? hint : null;
+    const parts = text.split(",").map((s) => s.trim()).filter(Boolean);
+    const last = parts.length > 1 ? normalizeCountryCode(parts[parts.length - 1]) ?? (/^(canada)$/i.test(parts[parts.length - 1]!) ? "CA" : /^united kingdom$/i.test(parts[parts.length - 1]!) ? "GB" : null) : null;
+    if (last && last !== "US") country = last;
+    if (!country || /\d/.test(parts[0] ?? "")) return null;
+    const point = await resolvePlaceViaWikidata(`${parts[0]}, ${COUNTRY_NAME[country]}`);
+    if (!point) return null;
+    const name = parts[0]!;
+    return { lat: point.lat, lon: point.lon, label: `${name}, ${COUNTRY_NAME[country]}`, city: name, region: null, postalCode: null, source: "Wikidata" };
+  })().catch((err) => {
+    logger.warn({ err }, "International geocode failed quietly");
+    return null;
+  });
+  if (found) intlCache.set(key, found);
+  return found;
+}
+
+export async function geocodeAddressWithCensus(address: string, countryHint?: string | null): Promise<GeocodeResult | null> {
   const key = address.trim().toLowerCase();
   if (!key) return null;
+
+  // Canada and UK: explicit country, or a Canadian or UK postcode (never matches a US ZIP).
+  const hint = normalizeCountryCode(countryHint);
+  if (hint && hint !== "US") return geocodeIntl(address, hint);
+  if (!hint) {
+    const postal = parsePostal(address);
+    if (postal && postal.country !== "US") return geocodeIntl(address, postal.country);
+    const m = address.match(/,\s*(canada|united kingdom|uk)\s*$/i);
+    if (m) return geocodeIntl(address, m[1]!.toLowerCase() === "canada" ? "CA" : "GB");
+    const curated = lookupCuratedIntlCity(address);
+    if (curated) return curatedResult(curated, null);
+  }
+
   if (addressCache.has(key)) {
     return addressCache.get(key) ?? null;
   }

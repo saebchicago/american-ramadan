@@ -197,7 +197,7 @@ router.get("/geocode", async (req, res) => {
     : await geocodeAddressWithCensus(address);
 
   if (!result) {
-    res.status(404).json({ error: "Could not locate that ZIP code or address." });
+    res.status(404).json({ error: "Could not locate that ZIP code, postcode, or address." });
     return;
   }
 

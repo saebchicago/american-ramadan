@@ -231,6 +231,7 @@ export default function FindPage() {
             <div className="border-t border-[hsl(var(--rule))] px-4 py-4 sm:px-5">
               <NearYouInHistory
                 zip={loc?.zip}
+                place={loc?.city}
                 lat={q.data?.searchCenter?.lat}
                 lon={q.data?.searchCenter?.lon}
                 enabled={historyOpen}

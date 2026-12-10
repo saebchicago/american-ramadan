@@ -71,6 +71,19 @@ async function fetchNearby(params: { zip?: string; lat?: number; lon?: number; r
   return (await res.json()) as NearbyResponse;
 }
 
+// A US ZIP, Canadian postal code, UK postcode, or a city name. Non-ZIP places are resolved to
+// a city or district level point by /api/geocode (curated centroids, then Wikidata).
+export function isUsZip(value: string): boolean {
+  return /^\d{5}$/.test(value.trim());
+}
+
+async function geocodePlace(place: string): Promise<{ lat: number; lon: number }> {
+  const res = await fetch(`/api/geocode?address=${encodeURIComponent(place.trim())}`);
+  if (!res.ok) throw new Error("Could not locate that place.");
+  const g = (await res.json()) as { lat: number; lon: number };
+  return { lat: g.lat, lon: g.lon };
+}
+
 async function fetchHistory(params: { limit?: number }): Promise<HistoryResponse> {
   const qs = new URLSearchParams();
   if (params.limit) qs.set("limit", String(params.limit));
@@ -198,6 +211,7 @@ function NearbyRow({ item }: { item: NearbyItem }) {
 
 export function NearYouInHistory({
   zip,
+  place,
   lat,
   lon,
   radiusKm = 10,
@@ -205,13 +219,26 @@ export function NearYouInHistory({
   embedded = false,
 }: {
   zip?: string | null;
+  place?: string | null;
   lat?: number | null;
   lon?: number | null;
   radiusKm?: number;
   enabled?: boolean;
   embedded?: boolean;
 }) {
-  const validZip = zip && /^\d{5}$/.test(zip.trim()) ? zip.trim() : undefined;
+  const validZip = zip && isUsZip(zip) ? zip.trim() : undefined;
+  const placeText = !validZip && place && !isUsZip(place) ? place.trim() : "";
+  const passedCoords = typeof lat === "number" && typeof lon === "number" && !Number.isNaN(lat) && !Number.isNaN(lon);
+  const placeQuery = useQuery({
+    queryKey: ["nearby-place-geocode", placeText.toLowerCase()],
+    queryFn: () => geocodePlace(placeText),
+    enabled: Boolean(loadEnabled && placeText && !passedCoords),
+    staleTime: 10 * 60 * 1000,
+  });
+  if (placeQuery.data) {
+    lat = placeQuery.data.lat;
+    lon = placeQuery.data.lon;
+  }
   const hasCoords = typeof lat === "number" && typeof lon === "number" && !Number.isNaN(lat) && !Number.isNaN(lon);
   const enabled = Boolean(loadEnabled && (validZip || hasCoords));
 

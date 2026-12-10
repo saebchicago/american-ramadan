@@ -9,7 +9,8 @@ import {
 } from "@workspace/api-zod";
 import { getSessionUser } from "../lib/auth";
 import { getCardCountsMap, serializeCard } from "../lib/card-serializer";
-import { geocodeAddressWithCensus, lookupCityCentroid, lookupZipCentroid } from "../lib/geocode";
+import { geocodeAddressWithCensus, geocodeIntl, lookupCityCentroid, lookupZipCentroid } from "../lib/geocode";
+import { normalizeCountryCode } from "../lib/postal";
 import { generateCardIcs } from "../lib/ics";
 import { dateInTimeZone } from "../lib/local-date";
 import { hashDeviceToken } from "../lib/belonging";
@@ -224,9 +225,13 @@ router.post("/cards", cardCreateRateLimiter, async (req, res) => {
   let postalCode = data.postalCode ?? null;
 
   if ((lat === null || lon === null) && data.venueType !== "private_home") {
-    const geo =
-      (postalCode ? lookupZipCentroid(postalCode) : null) ||
-      (await geocodeAddressWithCensus(data.publicAddress));
+    const intlHint = countryCode === "US" ? null : normalizeCountryCode(countryCode);
+    const geo = intlHint
+      ? (postalCode ? await geocodeIntl(postalCode, intlHint) : null) ||
+        (await geocodeIntl(data.publicAddress, intlHint)) ||
+        (city ? await geocodeIntl(city, intlHint) : null)
+      : (postalCode ? lookupZipCentroid(postalCode) : null) ||
+        (await geocodeAddressWithCensus(data.publicAddress));
     if (geo) {
       lat = geo.lat;
       lon = geo.lon;

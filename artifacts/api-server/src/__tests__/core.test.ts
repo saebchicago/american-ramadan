@@ -17,6 +17,8 @@ import { dateInTimeZone } from "../lib/local-date";
 import { hashDeviceToken, isDeviceTokenHash } from "../lib/belonging";
 import { getShareImageVenueText } from "../lib/share-image";
 import { hasHelpNote, sortCardResults } from "../lib/card-list";
+import { extractPostal, normalizeCountryCode, parsePostal } from "../lib/postal";
+import { CURATED_INTL_CITIES, lookupCuratedIntlCity, lookupCuratedPostal } from "../lib/intl-places";
 import { COUNTRIES, defaultCardRamadanStartBasis, getEnabledCountryConfig, resolveCardRamadanStartBasis } from "../config/countries";
 
 test("card local date keeps a 7 PM Los Angeles event on its local day", () => {
@@ -30,7 +32,7 @@ test("belonging device identifiers are stored as hashes, not raw tokens", () => 
   assert.ok(!isDeviceTokenHash("local-device-token"));
 });
 
-test("country defaults are ready for the US while Canada remains disabled", () => {
+test("country defaults for the US, Canada, and the United Kingdom", () => {
   const us = getEnabledCountryConfig("US");
   assert.ok(us);
   assert.equal(us.locale, "en-US");
@@ -40,8 +42,20 @@ test("country defaults are ready for the US while Canada remains disabled", () =
   assert.equal(defaultCardRamadanStartBasis(us), "national_authority");
   assert.equal(resolveCardRamadanStartBasis(us), "national_authority");
   assert.equal(resolveCardRamadanStartBasis(us, "2027-02-12"), "host_date");
-  assert.equal(getEnabledCountryConfig("CA"), null);
-  assert.equal(COUNTRIES.CA.enabled, false);
+  const ca = getEnabledCountryConfig("ca");
+  assert.ok(ca);
+  assert.equal(ca.locale, "en-CA");
+  assert.equal(ca.prayerMethod, 2);
+  const gb = getEnabledCountryConfig("GB");
+  assert.ok(gb);
+  assert.equal(gb.locale, "en-GB");
+  assert.equal(gb.prayerMethod, 15);
+  assert.equal(getEnabledCountryConfig("FR"), null);
+  for (const c of [COUNTRIES.CA, COUNTRIES.GB]) {
+    assert.deepEqual(c.addressVisibility, COUNTRIES.US.addressVisibility);
+    assert.ok(c.dataCredits.some((d) => d.name === "Aladhan"));
+    assert.ok(c.dataCredits.some((d) => d.name === "Wikidata"));
+  }
   assert.equal(COUNTRIES.US.addressVisibility.privateHome.linkPreview, "city_region_only");
 });
 
@@ -528,4 +542,44 @@ test("Wikidata place pick honors the country and prefers the larger settlement",
 test("LaunchGood map views round so nearby pans share a cache entry", () => {
   assert.equal(mapViewKey(42.31, -83.21, 110, 25), mapViewKey(42.4, -83.1, 105, 25));
   assert.notEqual(mapViewKey(42.31, -83.21, 110, 25), mapViewKey(43.4, -83.1, 110, 25));
+});
+
+test("postal parsing and normalization for US, Canada, and UK", () => {
+  assert.deepEqual(parsePostal("48120-1234"), { country: "US", normalized: "48120", precision: "full", district: "48120" });
+  assert.equal(parsePostal("m5v2t6")?.normalized, "M5V 2T6");
+  assert.equal(parsePostal("M5V 2T6")?.district, "M5V");
+  assert.equal(parsePostal("M5V")?.precision, "partial");
+  assert.equal(parsePostal("D1A 1A1"), null);
+  assert.equal(parsePostal("sw1a1aa")?.normalized, "SW1A 1AA");
+  assert.equal(parsePostal("sw1a")?.normalized, "SW1A");
+  assert.equal(parsePostal("M1")?.country, "GB");
+  assert.equal(parsePostal("B11")?.district, "B11");
+  assert.equal(parsePostal("M5V")?.country, "CA");
+  assert.equal(parsePostal("M5V", "GB")?.country, "GB");
+  assert.equal(parsePostal("12345", "GB"), null);
+  assert.equal(parsePostal("Leeds"), null);
+  assert.equal(extractPostal("1 High St, Leeds LS1 4AB")?.normalized, "LS1 4AB");
+  assert.equal(normalizeCountryCode("uk"), "GB");
+  assert.equal(normalizeCountryCode("FR"), null);
+});
+
+test("curated Canada and UK centroids carry Wikidata QIDs and resolve city-level lookups", () => {
+  const names = ["toronto", "mississauga", "montreal", "ottawa", "calgary", "edmonton", "vancouver", "winnipeg",
+    "london", "birmingham", "manchester", "bradford", "leeds", "leicester", "glasgow", "cardiff", "luton", "blackburn"];
+  for (const n of names) {
+    const p = CURATED_INTL_CITIES[n];
+    assert.ok(p, n);
+    assert.match(p.qid, /^Q\d+$/);
+  }
+  assert.equal(CURATED_INTL_CITIES.toronto!.qid, "Q172");
+  assert.equal(lookupCuratedIntlCity("Toronto, ON")?.city, "Toronto");
+  assert.equal(lookupCuratedIntlCity("London, ON"), null);
+  assert.equal(lookupCuratedIntlCity("Montréal")?.city, "Montreal");
+  assert.equal(lookupCuratedIntlCity("Leeds", "CA"), null);
+  assert.equal(lookupCuratedPostal(parsePostal("SW1A 1AA")!)?.city, "London");
+  assert.equal(lookupCuratedPostal(parsePostal("M1")!)?.city, "Manchester");
+  assert.equal(lookupCuratedPostal(parsePostal("B11")!)?.city, "Birmingham");
+  assert.equal(lookupCuratedPostal(parsePostal("L5B 1M2")!)?.city, "Mississauga");
+  assert.equal(lookupCuratedPostal(parsePostal("H2Y 1C6")!)?.city, "Montreal");
+  assert.equal(lookupCuratedPostal(parsePostal("48120")!), null);
 });

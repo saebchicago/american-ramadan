@@ -3,7 +3,10 @@ import type { CardInput, WelcomeCard, AccessibilityValue } from "@workspace/api-
 import { t } from "@/i18n";
 import { useTranslations } from "@/i18n/bilingual";
 
+export type CardCountry = "US" | "CA" | "GB";
+
 export interface CardFormState {
+  country: CardCountry;
   gatheringType: string;
   title: string;
   hostOrganization: string;
@@ -49,7 +52,7 @@ const localTz = () => {
 };
 
 export const emptyForm = (): CardFormState => ({
-  gatheringType: "iftar", title: "", hostOrganization: "", startsAt: "", endsAt: "", timezone: localTz(), recurrenceOption: "one_time",
+  country: "US", gatheringType: "iftar", title: "", hostOrganization: "", startsAt: "", endsAt: "", timezone: localTz(), recurrenceOption: "one_time",
   venueType: "public_venue", venueName: "", publicAddress: "", city: "", region: "", postalCode: "", whoIsWelcome: ["everyone"], registrationType: "none", registrationUrl: "",
   requestsEnabled: false, costType: "free", costNote: "", arrivalNote: "", entranceNote: "", comingAloneNote: "", welcomeContactRole: "", helpNeeded: "", dressNote: "",
   childrenPolicy: "unknown", accessibilityStepFree: "not_yet_confirmed", accessibilityRestroom: "not_yet_confirmed", accessibilitySeating: "not_yet_confirmed",
@@ -68,6 +71,7 @@ const n = (s: string) => (s.trim() ? s.trim() : null);
 export function fromCard(c: WelcomeCard): CardFormState {
   return {
     ...emptyForm(),
+    country: ((c.countryCode ?? "US") as CardCountry) in COUNTRY_OPTIONS ? ((c.countryCode ?? "US") as CardCountry) : "US",
     gatheringType: c.gatheringType, title: c.title, hostOrganization: c.hostOrganization, startsAt: toLocalInput(c.startsAt), endsAt: toLocalInput(c.endsAt),
     timezone: c.timezone, recurrenceOption: c.recurrenceOption, venueType: c.venueType, venueName: c.venueName, publicAddress: c.publicAddress, city: c.city ?? "", region: c.region ?? "",
     postalCode: c.postalCode ?? "", whoIsWelcome: c.whoIsWelcome, registrationType: c.registrationType, registrationUrl: c.registrationUrl ?? "", requestsEnabled: c.requestsEnabled,
@@ -88,7 +92,7 @@ export function toInput(f: CardFormState): CardInput & { venueType: NonNullable<
     welcomeContactRole: n(f.welcomeContactRole), helpNeeded: n(f.helpNeeded), dressNote: n(f.dressNote), childrenPolicy: f.childrenPolicy === "unknown" ? null : f.childrenPolicy,
     accessibilityStepFree: f.accessibilityStepFree, accessibilityRestroom: f.accessibilityRestroom, accessibilitySeating: f.accessibilitySeating,
     foodDietaryNote: n(f.foodDietaryNote), foodSource: (f.foodSource || null) as CardInput["foodSource"], foodVendorName: n(f.foodVendorName), foodCertifier: n(f.foodCertifier), languages: f.languages.split(",").map((s) => s.trim()).filter(Boolean), secondaryLanguage: n(f.secondaryLanguage), parkingTransitNote: n(f.parkingTransitNote),
-    publicContactChannel: n(f.publicContactChannel), capacityStatus: f.capacityStatus || null, country: "US", locale: "en-US",
+    publicContactChannel: n(f.publicContactChannel), capacityStatus: f.capacityStatus || null, country: f.country, countryCode: f.country, locale: COUNTRY_OPTIONS[f.country].locale,
   };
 }
 
@@ -96,8 +100,8 @@ export function previewCard(f: CardFormState): WelcomeCard {
   const i = toInput(f);
   const now = new Date().toISOString();
   return {
-    ...i, id: "preview", slug: "preview", country: "US", countryCode: "US", locale: "en-US", region: i.region ?? null,
-    prayerMethod: 2, ramadanStartBasis: "national_authority", ramadanStartDate: null, recurrenceOption: f.recurrenceOption,
+    ...i, id: "preview", slug: "preview", country: f.country, countryCode: f.country, locale: COUNTRY_OPTIONS[f.country].locale, region: i.region ?? null,
+    prayerMethod: COUNTRY_OPTIONS[f.country].prayerMethod, ramadanStartBasis: "national_authority", ramadanStartDate: null, recurrenceOption: f.recurrenceOption,
     startsAt: f.startsAt ? i.startsAt : "", whoIsWelcome: i.whoIsWelcome ?? [], registrationType: f.registrationType, requestsEnabled: f.requestsEnabled,
     costType: f.costType, languages: i.languages ?? [], accessibilityStepFree: f.accessibilityStepFree, accessibilityRestroom: f.accessibilityRestroom,
     accessibilitySeating: f.accessibilitySeating, status: "draft", isDemo: false, trustStatus: "draft", publicSourceUrl: null, capacityStatus: i.capacityStatus ?? null, createdAt: now, updatedAt: now,
@@ -111,6 +115,23 @@ export function isPublishable(f: CardFormState) {
 }
 
 const TZS = ["America/New_York", "America/Chicago", "America/Denver", "America/Phoenix", "America/Los_Angeles", "America/Anchorage", "Pacific/Honolulu", "America/Puerto_Rico"];
+
+// Per-country form settings. Prayer methods match the server config (US 2, CA 2, GB 15).
+export const COUNTRY_OPTIONS: Record<CardCountry, {
+  name: string;
+  locale: string;
+  prayerMethod: number;
+  region: string;
+  postal: string;
+  postalPattern: string;
+  postalHint: string;
+  postalPlaceholder: string;
+  timezones: string[];
+}> = {
+  US: { name: "United States", locale: "en-US", prayerMethod: 2, region: "State", postal: "ZIP code", postalPattern: "\\d{5}(-\\d{4})?", postalHint: "5 digits, for example 48120", postalPlaceholder: "48120", timezones: TZS },
+  CA: { name: "Canada", locale: "en-CA", prayerMethod: 2, region: "Province", postal: "Postal code", postalPattern: "[A-Za-z]\\d[A-Za-z] ?\\d[A-Za-z]\\d", postalHint: "Format A1A 1A1", postalPlaceholder: "M5V 2T6", timezones: ["America/Toronto", "America/Vancouver", "America/Edmonton", "America/Winnipeg", "America/Halifax", "America/St_Johns", "America/Regina"] },
+  GB: { name: "United Kingdom", locale: "en-GB", prayerMethod: 15, region: "County or region", postal: "Postcode", postalPattern: "[A-Za-z]{1,2}\\d[A-Za-z\\d]? ?\\d[A-Za-z]{2}", postalHint: "For example SW1A 1AA", postalPlaceholder: "SW1A 1AA", timezones: ["Europe/London"] },
+};
 
 function Group({ title, n: num, children }: { title: string; n: string; children: ReactNode }) {
   return (
@@ -139,6 +160,11 @@ export function CardForm({ value, onChange }: { value: CardFormState; onChange: 
     const pad = (part: number) => String(part).padStart(2, "0");
     set("startsAt", `${next.getFullYear()}-${pad(next.getMonth() + 1)}-${pad(next.getDate())}T${pad(next.getHours())}:${pad(next.getMinutes())}`);
   };
+  const co = COUNTRY_OPTIONS[value.country];
+  const changeCountry = (c: CardCountry) => {
+    const zones = COUNTRY_OPTIONS[c].timezones;
+    onChange({ ...value, country: c, timezone: zones.includes(value.timezone) ? value.timezone : zones[0]!, region: "", postalCode: "" });
+  };
   const { data: translations } = useTranslations();
   const approvedLangs = (translations?.languages ?? []).filter((l) => l.status === "approved");
   const txt = (k: keyof CardFormState, label: string, opts: {
@@ -150,6 +176,9 @@ export function CardForm({ value, onChange }: { value: CardFormState; onChange: 
     inputMode?: "text" | "tel" | "url" | "email" | "numeric" | "decimal" | "search";
     autoComplete?: string;
     error?: string;
+    pattern?: string;
+    placeholder?: string;
+    title?: string;
   } = {}) => (
     <div className={opts.full || opts.area ? "sm:col-span-2" : ""}>
       <label className="field-label" htmlFor={`f-${k}`}>
@@ -160,7 +189,7 @@ export function CardForm({ value, onChange }: { value: CardFormState; onChange: 
       {opts.area ? (
         <textarea id={`f-${k}`} rows={2} className="field" required={opts.required} aria-invalid={opts.error ? true : undefined} aria-describedby={opts.error ? `error-${k}` : undefined} value={value[k] as string} onChange={(e) => set(k, e.target.value as never)} data-testid={`input-${k}`} />
       ) : (
-        <input id={`f-${k}`} type={opts.type ?? "text"} inputMode={opts.inputMode} autoComplete={opts.autoComplete} className="field" required={opts.required} aria-invalid={opts.error ? true : undefined} aria-describedby={opts.error ? `error-${k}` : undefined} value={value[k] as string} onChange={(e) => set(k, e.target.value as never)} data-testid={`input-${k}`} />
+        <input id={`f-${k}`} type={opts.type ?? "text"} inputMode={opts.inputMode} autoComplete={opts.autoComplete} className="field" required={opts.required} aria-invalid={opts.error ? true : undefined} aria-describedby={opts.error ? `error-${k}` : undefined} pattern={opts.pattern} placeholder={opts.placeholder} title={opts.title} value={value[k] as string} onChange={(e) => set(k, e.target.value as never)} data-testid={`input-${k}`} />
       )}
       {opts.error && <p id={`error-${k}`} role="alert" className="text-sm text-[hsl(var(--destructive))] mt-1">{opts.error}</p>}
       {opts.hint && <p className="field-hint">{opts.hint}</p>}
@@ -197,7 +226,7 @@ export function CardForm({ value, onChange }: { value: CardFormState; onChange: 
           <button type="button" className="btn btn-outline btn-sm" onClick={moveStartToFriday} data-testid="button-move-card-to-friday">Move to next Friday</button>
         </div>}
         {txt("endsAt", f.endsAt, { type: "datetime-local" })}
-        {sel("timezone", f.timezone, Object.fromEntries(Array.from(new Set([value.timezone, ...TZS])).map((z) => [z, z.replace(/_/g, " ")])))}
+        {sel("timezone", f.timezone, Object.fromEntries(Array.from(new Set([value.timezone, ...co.timezones])).map((z) => [z, z.replace(/_/g, " ")])))}
         {approvedLangs.length > 0 && (
           <div>
             <label className="field-label" htmlFor="f-secondaryLanguage">Second language for fixed labels <span className="text-sm font-normal text-[hsl(var(--muted-foreground))]">(Optional)</span></label>
@@ -267,13 +296,19 @@ export function CardForm({ value, onChange }: { value: CardFormState; onChange: 
         </div>
       </Group>
       <Group n="06" title={t.maker.sections.logistics}>
+        <div>
+          <label className="field-label" htmlFor="f-country">Country</label>
+          <select id="f-country" className="field" value={value.country} onChange={(e) => changeCountry(e.target.value as CardCountry)} data-testid="select-country">
+            {(Object.keys(COUNTRY_OPTIONS) as CardCountry[]).map((c) => <option key={c} value={c}>{COUNTRY_OPTIONS[c].name}</option>)}
+          </select>
+        </div>
         {sel("venueType", "Venue type", { public_venue: "Public venue", private_home: "Private home" })}
         {txt("venueName", f.venueName, { full: true, required: true })}
         {value.venueType === "public_venue" && txt("publicAddress", f.publicAddress, { full: true, required: true, autoComplete: "street-address" })}
         {value.venueType === "private_home" && <p className="sm:col-span-2 text-sm text-[hsl(var(--muted-foreground))]">Street address stays private and is not shown to guests.</p>}
         {txt("city", f.city)}
-        {txt("region", f.region)}
-        {txt("postalCode", f.postalCode)}
+        {txt("region", co.region)}
+        {txt("postalCode", co.postal, { pattern: co.postalPattern, placeholder: co.postalPlaceholder, title: co.postalHint, hint: co.postalHint, autoComplete: "postal-code" })}
         {txt("parkingTransitNote", f.parkingTransitNote, { area: true })}
       </Group>
       <p className="text-sm text-[hsl(var(--muted-foreground))]">{t.maker.privacyNote}</p>
