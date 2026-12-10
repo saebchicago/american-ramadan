@@ -22,7 +22,7 @@ export const en = {
   map: {
     kicker: "Ramadan Map",
     title: "Open tables, then and now.",
-    lede: "Gatherings coming up, last Ramadan's open iftars, the history behind them, and how places keep the month. Tap a pin to open its Welcome Card or its source.",
+    lede: "Gatherings coming up, last Ramadan's open iftars, the history behind them, and how places keep the month. Tap a pin to open it.",
     layersLabel: "Map layers",
     layerUpcoming: "Coming up",
     layerPast: "Ramadan 2026",
@@ -76,7 +76,7 @@ export const en = {
     kicker: "Ramadan Field Guide",
     title: "How the world keeps the fast.",
     lede: (customs: number, moments: number, countries: number) =>
-      `${customs} customs and ${moments} moments across ${countries} countries and places. One line each. Tap any line for depth and sources.`,
+      `${customs} customs and ${moments} moments across ${countries} countries and places. One line each. Tap a line for more.`,
     spotlight: "Spotlight",
     another: "Show another",
     showOnMap: "Show on map",
@@ -89,7 +89,7 @@ export const en = {
     collapseAll: "Collapse all",
     showing: (n: number) => `Showing ${n}.`,
     none: "Nothing matches. Try a place, a year or a food.",
-    note: "Customs vary by family and city. Every line links its source. See also:",
+    note: "Customs vary by family and city. See also:",
     navLabel: "Ramadan Field Guide",
     filteredBy: "Filtered to",
     clearFilter: "Show everything",
@@ -98,7 +98,7 @@ export const en = {
     navLabel: "Roots of the fast",
     kicker: "Roots of the fast",
     title: "Fasting before Ramadan, and alongside it.",
-    lede: "Fasting runs through Judaism, Christianity and Islam. Each line gives a tradition's own account and its text. Tap a line for more and its source.",
+    lede: "Fasting runs through Judaism, Christianity and Islam. Each line gives a tradition's own account and its text. Tap a line for more.",
     traditions: { Judaism: "Judaism", Christianity: "Christianity", Islam: "Islam", Shared: "Shared language" },
     note: "Interfaith iftars, from Medina to Hartford, are on the map's History layer.",
     mapLink: "Open the map",
@@ -170,7 +170,7 @@ export const en = {
   },
   home: {
     headline: "See how the world keeps the fast. Find a table near you.",
-    lede: "A sourced map of Ramadan traditions, history and open gatherings. Every Welcome Card tells first-timers whether they can come, what happens when they arrive, and who will help them.",
+    lede: "A map of Ramadan traditions, history and open gatherings. Every Welcome Card tells first-timers whether they can come, what happens when they arrive, and who will help them.",
     globalLine: "Ramadan is a month of open tables. Traditions and history span the world; gatherings are listed in nine countries, and any host can add one.",
     ctaCreate: "Make a Welcome Card",
     ctaFind: "Open the map",
@@ -180,7 +180,7 @@ export const en = {
     nearFar: {
       kicker: "One month, many tables",
       title: "Ramadan, near and far",
-      note: "Customs vary by family and city. Each line links to its source.",
+      note: "Customs vary by family and city.",
       moreTraditions: "Browse the Ramadan Field Guide: 640 customs and 374 moments",
       roots: "Read how fasting runs through Judaism, Christianity and Islam",
       items: [
@@ -251,7 +251,7 @@ export const en = {
     hostsBody: "No account is needed to start. Draft as a guest; sign in only when you publish.",
     raKicker: "Ramadan in America",
     raTitle: "Notes from the season",
-    raEmpty: "Nothing has been posted here yet. When editors add sourced stories, they will appear in this space with their original links.",
+    raEmpty: "Nothing posted yet.",
     raSource: "Source",
   },
   card: {
@@ -486,7 +486,7 @@ export const en = {
     emptyTitle: "No Welcome Cards match yet.",
     emptyBody: "Try fewer filters or a wider area. If you know a host nearby, send them the card maker.",
     lastRamadanTitle: "From Ramadan 2026",
-    lastRamadanBody: "Real programs from organizers' public announcements last Ramadan, in the US and abroad. History, not current invitations. Each card links to its source.",
+    lastRamadanBody: "Real programs from organizers' public announcements last Ramadan, in the US and abroad. History, not current invitations.",
     mapLink: "See everything on the map",
     osmTitle: "Places without a Welcome Card yet",
     osmEmpty: "No listed places found for this area.",
@@ -610,7 +610,7 @@ export const en = {
     openMaker: "Open the card maker",
     openDash: "Open host dashboard",
     builtTitle: "Who built this",
-    builtBody: "Built by Saeb A. Ahsan, working with AI tools: Replit Agent, Claude Code and Codex. Research was AI-assisted, and every record and map pin links the source it came from.",
+    builtBody: "Built by Saeb A. Ahsan, working with AI tools: Replit Agent, Claude Code and Codex. Research was AI-assisted; each record links where it came from.",
     otherTools: "Other civic tools by Saeb:",
   },
 };

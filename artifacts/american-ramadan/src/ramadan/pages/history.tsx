@@ -274,7 +274,7 @@ export function NearYouInHistory({
       )}
 
       <p className="text-xs text-[hsl(var(--muted-foreground))] mt-1">
-        Sourced public records within {data?.radius_km ?? radiusKm} km for all communities. Ordered by distance only. Verify before citing.
+        Public records within {data?.radius_km ?? radiusKm} km for all communities. Ordered by distance only. Verify before citing.
       </p>
 
       {isLoading && (
@@ -292,7 +292,7 @@ export function NearYouInHistory({
 
       {!isLoading && !isError && data && data.total === 0 && (
         <div className="mt-4 paper-card p-5 text-sm text-[hsl(var(--muted-foreground))]" data-testid="nearby-empty">
-          No sourced places found within {data.radius_km} km.
+          No places found within {data.radius_km} km.
         </div>
       )}
 
@@ -412,7 +412,7 @@ export default function HistoryPage() {
         {!isLoading && !isError && sections.length > 0 && (
           <div className="space-y-8">
             <p className="text-sm text-[hsl(var(--muted-foreground))]">
-              Showing {data?.total ?? 0} sample sourced records across {sections.length} datasets. Search by ZIP on{" "}
+              Showing {data?.total ?? 0} sample records across {sections.length} datasets. Search by ZIP on{" "}
               <Link href={R("/find")} className="link-u">
                 Find a gathering
               </Link>{" "}
