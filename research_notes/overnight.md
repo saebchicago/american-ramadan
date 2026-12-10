@@ -384,3 +384,4 @@ Gap batch 58: 12 shipped. Dropped: Taipei Eid x2 and Otsuka (duplicates); Macau 
 Gap batch 59 (Europe, Latin America, Caribbean lane): 4 shipped. Agent found nearly every lane site already pinned; ~80 Wikipedia mosque pages had no Ramadan text. Skipped: Hamburg (extremism dispute), Mostar (politician iftar), Oer-Erkenschwick (court dispute), Hurtigheim (Ahmadiyya), Croke Park (Eid al-Adha), Pristina Llapi (name only).
 Gap batch 60 (Iran, Turkey, Central Asia lane): 3 shipped of 9. Dropped: Kabul children fasting (imam duty framing, minors in source); Herat Ramazan Khwani (Wikipedia-only, underlying Amu TV unopened); Qom Ehya night (thin calendar entry); Tashkent nisholda (no printed date); Babur 1494 (ruler accession); Tashkent mosque 2004 (source framed around jailed Muslims). Konya '18-day' detail removed (not in source).
 Thin states: 7 radio pins
+Thin countries: 7 pins
