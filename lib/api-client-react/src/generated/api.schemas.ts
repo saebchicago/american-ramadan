@@ -783,6 +783,27 @@ export interface CausesResponse {
   attribution: string;
 }
 
+export interface MapCause {
+  id: string;
+  title: string;
+  /** @nullable */
+  tagline?: string | null;
+  url: string;
+  /** @nullable */
+  location?: string | null;
+  lat: number;
+  lon: number;
+  approximate: boolean;
+  /** @nullable */
+  imageUrl?: string | null;
+}
+
+export interface MapCausesResponse {
+  configured: boolean;
+  campaigns: MapCause[];
+  attribution: string;
+}
+
 export type GuideStatusUpdateStatus = typeof GuideStatusUpdateStatus[keyof typeof GuideStatusUpdateStatus];
 
 
@@ -1018,5 +1039,15 @@ export type ListNearbyCausesParams = {
   lat?: number;
   lon?: number;
   city?: string;
+};
+
+export type ListMapCausesParams = {
+  lat?: number;
+  lon?: number;
+  /**
+   * @minimum 1
+   * @maximum 500
+   */
+  distanceKm?: number;
 };
 

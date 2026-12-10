@@ -9,6 +9,9 @@ import { deriveTrustStatus, FOURTEEN_DAYS_MS } from "../lib/trust";
 import { generateCardIcs } from "../lib/ics";
 import { authRateLimiter, cardCreateRateLimiter, interactionRateLimiter } from "../lib/rate-limit";
 import { getWikimediaUserAgent, wikimediaFetch } from "../lib/wikimedia";
+import { parseCampaignsPayload } from "../lib/launchgood";
+import { buildPlaceQuery, normalizePlaceKey, pickPoint, sparqlLiteral } from "../lib/wikidata-geo";
+import { mapViewKey } from "../lib/launchgood";
 import { roundCellKey } from "../lib/wikipedia";
 import { dateInTimeZone } from "../lib/local-date";
 import { hashDeviceToken, isDeviceTokenHash } from "../lib/belonging";
@@ -448,4 +451,81 @@ test("pin suggestion rejects a malformed contact email", async () => {
   const base = { place: "P", summary: "S", quote: "Q", sourceUrl: "https://example.org/a" };
   assert.equal(parsePinSuggestion({ ...base, contactEmail: "nope" }).ok, false);
   assert.ok(parsePinSuggestion({ ...base, contactEmail: "a@b.org" }).ok);
+});
+
+test("LaunchGood map payload keeps coordinates in each known shape", () => {
+  const items = [
+    { id: 1, name: "A", url: "https://www.launchgood.com/a", lat: 41.88, lng: -87.63 },
+    { id: "2", name: "B", url: "https://www.launchgood.com/b", latitude: "42.3", longitude: "-83.1" },
+    { id: "3", name: "C", url: "https://www.launchgood.com/c", location: { lat: 40.7, lng: -74 } },
+    { id: "4", name: "D", url: "https://www.launchgood.com/d", location: { coordinates: [-118.2, 34.05] } },
+  ];
+  const parsed = parseCampaignsPayload(items);
+  assert.equal(parsed.length, 4);
+  assert.deepEqual([parsed[0].lat, parsed[0].lon], [41.88, -87.63]);
+  assert.deepEqual([parsed[1].lat, parsed[1].lon], [42.3, -83.1]);
+  assert.deepEqual([parsed[2].lat, parsed[2].lon], [40.7, -74]);
+  assert.deepEqual([parsed[3].lat, parsed[3].lon], [34.05, -118.2]);
+});
+
+test("LaunchGood map payload with only a location string leaves coordinates for the Wikidata step", () => {
+  const parsed = parseCampaignsPayload([
+    { id: "9", name: "Well", tagline: "Clean water", url: "https://www.launchgood.com/w", location: "Dearborn, United States", imageUrl: "https://img.example/w.png" },
+    { id: "10", name: "Food", url: "https://www.launchgood.com/f", location: { city: "Hamtramck", country: "United States" } },
+  ]);
+  assert.equal(parsed[0].lat, null);
+  assert.equal(parsed[0].location, "Dearborn, United States");
+  assert.equal(parsed[0].tagline, "Clean water");
+  assert.equal(parsed[1].location, "Hamtramck, United States");
+  assert.equal(parsed[1].lon, null);
+});
+
+test("LaunchGood map payload drops malformed items, bad coordinates, and unsafe URLs", () => {
+  const parsed = parseCampaignsPayload([
+    null,
+    "text",
+    { name: "No id", url: "https://www.launchgood.com/x" },
+    { id: "1", url: "https://www.launchgood.com/x" },
+    { id: "2", name: "No url" },
+    { id: "3", name: "Bad scheme", url: "javascript:alert(1)" },
+    { id: "4", name: "Out of range", url: "https://www.launchgood.com/o", lat: 123, lng: 500 },
+    { id: "5", name: "Zero", url: "https://www.launchgood.com/z", lat: 0, lng: 0 },
+    { id: "6", name: "Ok", url: "https://www.launchgood.com/ok" },
+    { id: "6", name: "Duplicate", url: "https://www.launchgood.com/ok" },
+  ]);
+  assert.deepEqual(parsed.map((p) => p.id), ["4", "5", "6"]);
+  assert.ok(parsed.every((p) => p.lat === null && p.lon === null));
+});
+
+test("LaunchGood map payload honors the limit", () => {
+  const items = Array.from({ length: 40 }, (_, i) => ({ id: String(i), name: `C${i}`, url: "https://www.launchgood.com/c" }));
+  assert.equal(parseCampaignsPayload(items, 25).length, 25);
+});
+
+test("Wikidata place keys are normalized for the cache", () => {
+  assert.equal(normalizePlaceKey("  Dearborn,   United States "), "dearborn, united states");
+});
+
+test("Wikidata place query escapes the label and filters to settlements", () => {
+  assert.equal(sparqlLiteral('a"b\\c'), '"a\\"b\\\\c"');
+  const q = buildPlaceQuery('Bad" } DROP');
+  assert.ok(q.includes('rdfs:label "Bad\\" } DROP"@en'));
+  assert.ok(q.includes("wd:Q486972"));
+});
+
+test("Wikidata place pick honors the country and prefers the larger settlement", () => {
+  const rows = [
+    { coord: { value: "Point(-81.2 42.98)" }, countryLabel: { value: "Canada" }, iso: { value: "CA" }, pop: { value: "422324" } },
+    { coord: { value: "Point(-0.1 51.5)" }, countryLabel: { value: "United Kingdom" }, iso: { value: "GB" }, pop: { value: "8000000" } },
+    { coord: { value: "Point(-79.0 43.0)" }, countryLabel: { value: "Canada" }, iso: { value: "CA" }, pop: { value: "1000" } },
+  ];
+  assert.deepEqual(pickPoint(rows, "Canada"), { lat: 42.98, lon: -81.2 });
+  assert.deepEqual(pickPoint(rows, "UK"), { lat: 51.5, lon: -0.1 });
+  assert.equal(pickPoint(rows, "France"), null);
+  assert.deepEqual(pickPoint(rows, ""), { lat: 51.5, lon: -0.1 });
+});
+
+test("LaunchGood map views round so nearby pans share a cache entry", () => {
+  assert.equal(mapViewKey(42.31, -83.21, 110, 25), mapViewKey(42.4, -83.1, 105, 25));
+  assert.notEqual(mapViewKey(42.31, -83.21, 110, 25), mapViewKey(43.4, -83.1, 110, 25));
 });

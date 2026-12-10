@@ -969,6 +969,37 @@ export const ListNearbyCausesResponse = zod.object({
 
 
 /**
+ * @summary Optional LaunchGood campaigns near a point, with coordinates for the map layer
+ */
+export const listMapCausesQueryDistanceKmMin = 1;
+export const listMapCausesQueryDistanceKmMax = 500;
+
+
+
+export const ListMapCausesQueryParams = zod.object({
+  "lat": zod.coerce.number().optional(),
+  "lon": zod.coerce.number().optional(),
+  "distanceKm": zod.coerce.number().min(listMapCausesQueryDistanceKmMin).max(listMapCausesQueryDistanceKmMax).optional()
+})
+
+export const ListMapCausesResponse = zod.object({
+  "configured": zod.boolean(),
+  "campaigns": zod.array(zod.object({
+  "id": zod.string(),
+  "title": zod.string(),
+  "tagline": zod.string().nullish(),
+  "url": zod.string(),
+  "location": zod.string().nullish(),
+  "lat": zod.number(),
+  "lon": zod.number(),
+  "approximate": zod.boolean(),
+  "imageUrl": zod.string().nullish()
+})),
+  "attribution": zod.string()
+})
+
+
+/**
  * @summary List first-time guides (approved only for public; all for admin)
  */
 export const ListGuidesResponseItem = zod.object({
