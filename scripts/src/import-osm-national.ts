@@ -230,6 +230,7 @@ function extractTags(props: Record<string, unknown>): Record<string, string> {
     "addr:postcode",
     "opening_hours",
     "wheelchair",
+    "religion",
   ]);
   for (const [k, v] of Object.entries(props)) {
     if (typeof v === "string" && keepKeys.has(k)) {

@@ -261,7 +261,7 @@ const MOSQUE_MAX_MILES = 100;
 async function fetchMosques(map: LeafletApi): Promise<MosquePlace[]> {
   const c = map.getCenter();
   const miles = Math.min(MOSQUE_MAX_MILES, Math.max(5, Math.round(radiusKmFor(map) * 0.621)));
-  const res = await fetch(`/api/osm-places?near=${c.lat.toFixed(4)},${c.lng.toFixed(4)}&radius=${miles}&limit=200`);
+  const res = await fetch(`/api/osm-places?near=${c.lat.toFixed(4)},${c.lng.toFixed(4)}&radius=${miles}&limit=200&religion=muslim`);
   if (!res.ok) throw new Error("osm-places failed");
   const body = (await res.json()) as { places?: (Omit<MosquePlace, "attribution"> & { lat: number; lon: number })[]; attribution?: string };
   return (body.places ?? [])

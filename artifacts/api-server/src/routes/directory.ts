@@ -1,6 +1,6 @@
 import { Router, type IRouter } from "express";
 import { placeSourceName } from "../lib/place-source";
-import { and, asc, between, eq } from "drizzle-orm";
+import { and, asc, between, eq, sql } from "drizzle-orm";
 import {
   db,
   pool,
@@ -106,17 +106,26 @@ router.get("/osm-places", async (req, res) => {
   }
 
   const limit = parsePlacesLimit(req.query.limit);
+  // religion=muslim limits results to OSM places of worship tagged religion=muslim (the map's Mosques layer).
+  const mosquesOnly = req.query.religion === "muslim";
   // With a center and a usable radius, let SQL drop everything outside a lat/lon box first.
   const box = near && center ? milesBoundingBox(center.lat, center.lon, radius) : null;
   const allPlaces = box
     ? await db
         .select()
         .from(osmPlacesTable)
-        .where(and(between(osmPlacesTable.lat, box.minLat, box.maxLat), between(osmPlacesTable.lon, box.minLon, box.maxLon)))
+        .where(
+          and(
+            between(osmPlacesTable.lat, box.minLat, box.maxLat),
+            between(osmPlacesTable.lon, box.minLon, box.maxLon),
+            ...(mosquesOnly ? [eq(osmPlacesTable.kind, "place_of_worship"), sql`${osmPlacesTable.tags}->>'religion' = 'muslim'`] : []),
+          ),
+        )
     : await db.select().from(osmPlacesTable);
 
   const mapped = allPlaces
     .filter((p) => {
+      if (mosquesOnly && (p.kind !== "place_of_worship" || (p.tags as Record<string, string> | null)?.religion !== "muslim")) return false;
       if (state && (p.region || "").toUpperCase() !== state) return false;
       if (city && !center) {
         const q = city.toLowerCase();
