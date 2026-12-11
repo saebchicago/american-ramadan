@@ -19,16 +19,13 @@ export default function HomePage() {
         <Page className="!py-5 sm:!py-8">
           <div className="max-w-3xl mx-auto">
             <h1
-              className="home-headline font-display text-[2.55rem] leading-[1.02] sm:text-6xl font-semibold text-balance reveal reveal-1"
+              className="home-headline font-display text-[2.25rem] leading-[1.05] sm:text-6xl font-semibold text-balance reveal reveal-1"
               data-testid="text-headline"
             >
               {t.home.headline}
             </h1>
             <p className="mt-3 text-[15px] leading-6 text-[hsl(var(--muted-foreground))] max-w-2xl reveal reveal-2">
               {t.home.lede}
-            </p>
-            <p className="mt-2 text-[13px] leading-5 text-[hsl(var(--muted-foreground))] max-w-2xl reveal reveal-3">
-              {t.home.globalLine}
             </p>
             <div className="mt-6 grid gap-3 sm:grid-cols-2 reveal reveal-4">
               <Link href={R("/find")} className="btn btn-primary min-h-16 w-full flex-col !items-start gap-0.5 px-5 py-3 text-start" data-testid="link-cta-find">
@@ -40,8 +37,8 @@ export default function HomePage() {
                 <span className="text-[13px] font-normal text-[hsl(var(--muted-foreground))]">{t.home.ctaCreateSub}</span>
               </Link>
             </div>
-            <p className="mt-3 text-sm reveal reveal-4">
-              <Link href={R("/map")} className="link-u font-medium" data-testid="link-cta-map">{t.home.ctaMap}</Link>
+            <p className="mt-2 text-sm reveal reveal-4">
+              <Link href={R("/map")} className="link-u !inline-flex !min-h-11 items-center font-medium" data-testid="link-cta-map">{t.home.ctaMap}</Link>
             </p>
             <p className="mt-5 flex items-center gap-2 text-xs text-[hsl(var(--muted-foreground))]" data-testid="text-ramadan-2027">
               <Calendar size={14} className="shrink-0" aria-hidden />
@@ -51,7 +48,7 @@ export default function HomePage() {
         </Page>
       </section>
       <section aria-labelledby="near-far-title">
-        <Page className="mt-16">
+        <Page className="mt-4 sm:mt-12">
           <Kicker>{t.home.nearFar.kicker}</Kicker>
           <h2 id="near-far-title" className="font-display mt-2 text-3xl sm:text-4xl font-semibold">{t.home.nearFar.title}</h2>
           <ul className="mt-5 grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -61,7 +58,7 @@ export default function HomePage() {
                 <h3 className="mt-2 font-semibold">{item.name}</h3>
                 <p className="mt-2 text-sm leading-6">{item.caption}</p>
                 <a
-                  className="link-u mt-3 inline-flex min-h-11 items-center gap-1.5 text-sm"
+                  className="link-u mt-3 !inline-flex !min-h-11 items-center gap-1.5 text-sm"
                   href={item.url}
                   target="_blank"
                   rel="noopener noreferrer"

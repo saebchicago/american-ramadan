@@ -145,7 +145,7 @@ export default function FindPage() {
               <button
                 key={city}
                 type="button"
-                className="chip cursor-pointer border-[hsl(var(--rule))] px-3 py-2 hover:bg-[hsl(var(--paper))]"
+                className="chip cursor-pointer min-h-11 border-[hsl(var(--rule))] px-3 hover:bg-[hsl(var(--paper))]"
                 onClick={() => { setText(city); setLoc({ city }); }}
                 data-testid={`button-sample-city-${city.split(",")[0].toLowerCase().replaceAll(" ", "-")}`}
               >
@@ -156,10 +156,10 @@ export default function FindPage() {
         )}
 
         <div className="mt-4">
-          <button className="btn btn-ghost btn-sm" aria-expanded={showFilters} aria-controls="filters" onClick={() => setShowFilters((s) => !s)} data-testid="button-toggle-filters">
+          <button className="btn btn-ghost btn-sm !min-h-11" aria-expanded={showFilters} aria-controls="filters" onClick={() => setShowFilters((s) => !s)} data-testid="button-toggle-filters">
             <SlidersHorizontal size={15} aria-hidden />{t.find.filters}{activeCount ? ` (${activeCount})` : ""}
           </button>
-          {activeCount > 0 && <button className="btn btn-ghost btn-sm" onClick={() => setF({ from: "", to: "", type: "", newcomers: false, all_faiths: false, free: false, no_registration: false, step_free: false, language: "", trust_status: "", help_needed: false })} data-testid="button-clear-filters">{t.find.clear}</button>}
+          {activeCount > 0 && <button className="btn btn-ghost btn-sm !min-h-11" onClick={() => setF({ from: "", to: "", type: "", newcomers: false, all_faiths: false, free: false, no_registration: false, step_free: false, language: "", trust_status: "", help_needed: false })} data-testid="button-clear-filters">{t.find.clear}</button>}
         </div>
         {showFilters && (
           <div id="filters" className="paper-card p-5 mt-2 grid gap-4 sm:grid-cols-2 lg:grid-cols-4 reveal">
@@ -179,14 +179,14 @@ export default function FindPage() {
             <fieldset className="sm:col-span-2 lg:col-span-4 flex flex-wrap gap-2">
               <legend className="sr-only">{t.find.filters}</legend>
               {toggles.map(([k, l]) => (
-                <label key={k} className={`chip cursor-pointer py-1.5 px-3 transition-colors ${f[k] ? "bg-[hsl(var(--ink))] text-[hsl(var(--ivory))] border-transparent" : "border-[hsl(var(--rule))]"}`}>
+                <label key={k} className={`chip cursor-pointer min-h-11 px-3 transition-colors ${f[k] ? "bg-[hsl(var(--ink))] text-[hsl(var(--ivory))] border-transparent" : "border-[hsl(var(--rule))]"}`}>
                   <input type="checkbox" className="sr-only" checked={!!f[k]} onChange={(e) => setF({ ...f, [k]: e.target.checked })} data-testid={`checkbox-filter-${k}`} />{l}
                 </label>
               ))}
             </fieldset>
             <fieldset className="sm:col-span-2 lg:col-span-4">
               <legend className="field-label">{t.find.whereCanIHelp}</legend>
-              <label className={`chip cursor-pointer py-2 px-3 transition-colors ${f.help_needed ? "bg-[hsl(var(--ink))] text-[hsl(var(--ivory))] border-transparent" : "border-[hsl(var(--rule))]"}`}>
+              <label className={`chip cursor-pointer min-h-11 px-3 transition-colors ${f.help_needed ? "bg-[hsl(var(--ink))] text-[hsl(var(--ivory))] border-transparent" : "border-[hsl(var(--rule))]"}`}>
                 <input
                   type="checkbox"
                   className="sr-only"
@@ -217,7 +217,7 @@ export default function FindPage() {
             <ul className="grid md:grid-cols-2 gap-4">{past.data.cards.map((c) => <ResultCard key={c.id} c={c} />)}</ul>
           </section>
         )}
-        <p className="mt-6 text-sm"><Link href={R("/methods")} className="link-u text-[hsl(var(--muted-foreground))]" data-testid="link-trust-labels">What the labels mean</Link></p>
+        <p className="mt-6 text-sm"><Link href={R("/methods")} className="link-u !inline-flex !min-h-11 items-center text-[hsl(var(--muted-foreground))]" data-testid="link-trust-labels">What the labels mean</Link></p>
         <div className="mt-8 space-y-2">
           <details
             className="paper-card group"

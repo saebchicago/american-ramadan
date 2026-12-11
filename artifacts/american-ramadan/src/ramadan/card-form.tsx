@@ -143,7 +143,7 @@ function Group({ title, n: num, children }: { title: string; n: string; children
   );
 }
 
-export function CardForm({ value, onChange }: { value: CardFormState; onChange: (v: CardFormState) => void }) {
+export function CardForm({ value, onChange, showErrors = true }: { value: CardFormState; onChange: (v: CardFormState) => void; showErrors?: boolean }) {
   const f = t.maker.fields;
   const set = <K extends keyof CardFormState>(k: K, v: CardFormState[K]) => onChange({ ...value, [k]: v });
   const fridayStartWarning =
@@ -220,7 +220,7 @@ export function CardForm({ value, onChange }: { value: CardFormState; onChange: 
         {sel("recurrenceOption", f.recurrence, t.recurrence)}
         {txt("title", f.title, { full: true, hint: f.titleHint, required: true })}
         {txt("hostOrganization", f.hostOrganization, { full: true, required: true, autoComplete: "organization" })}
-        {txt("startsAt", f.startsAt, { type: "datetime-local", required: true, error: value.startsAt ? undefined : t.maker.eventDateError })}
+        {txt("startsAt", f.startsAt, { type: "datetime-local", required: true, error: value.startsAt || !showErrors ? undefined : t.maker.eventDateError })}
         {fridayStartWarning && <div className="sm:col-span-2 flex flex-wrap items-center gap-3 text-sm" role="alert">
           <span>Start date is not a Friday. Move to next Friday?</span>
           <button type="button" className="btn btn-outline btn-sm" onClick={moveStartToFriday} data-testid="button-move-card-to-friday">Move to next Friday</button>

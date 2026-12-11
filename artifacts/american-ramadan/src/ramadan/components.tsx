@@ -119,7 +119,7 @@ export function Shell({ children }: { children: ReactNode }) {
               {NAV.map((n) => (
                 <li key={n.href}>
                   <Link href={n.href} aria-current={isActive(loc, n.match) ? "page" : undefined}
-                    className={`inline-block whitespace-nowrap px-3 py-1.5 rounded-full text-sm border ${isActive(loc, n.match) ? "bg-[hsl(var(--ink))] text-[hsl(var(--ivory))] border-transparent" : "border-[hsl(var(--rule))]"}`}>{n.label}</Link>
+                    className={`inline-flex min-h-11 items-center whitespace-nowrap px-4 rounded-full text-sm border ${isActive(loc, n.match) ? "bg-[hsl(var(--ink))] text-[hsl(var(--ivory))] border-transparent" : "border-[hsl(var(--rule))]"}`}>{n.label}</Link>
                 </li>
               ))}
             </ul>
@@ -176,9 +176,9 @@ export function Footer() {
   return (
     <footer className="no-print mt-12 border-t border-[hsl(var(--rule))]">
       <div className="mx-auto max-w-6xl px-4 sm:px-6 py-5">
-        <ul className="flex flex-wrap gap-x-5 gap-y-2 text-sm leading-6 text-[hsl(var(--muted-foreground))]">
+        <ul className="flex flex-wrap items-center gap-x-5 gap-y-0 text-sm leading-6 text-[hsl(var(--muted-foreground))]">
           {links.map((x) => (
-            <li key={`${x.l}-${x.href}`}><Link href={x.href} className="underline-offset-4 hover:underline" data-testid={`link-footer-${x.l.toLowerCase().replace(/\s/g, "-")}`}>{x.l}</Link></li>
+            <li key={`${x.l}-${x.href}`}><Link href={x.href} className="inline-flex min-h-11 items-center underline-offset-4 hover:underline" data-testid={`link-footer-${x.l.toLowerCase().replace(/\s/g, "-")}`}>{x.l}</Link></li>
           ))}
           <li><LargerTextToggle /></li>
           {switcherLocales.length > 1 && <li><LanguageSwitcher /></li>}
@@ -192,13 +192,13 @@ export function Page({ children, className = "" }: { children: ReactNode; classN
   return <div className={`page-container mx-auto max-w-6xl min-w-0 px-4 sm:px-6 py-8 sm:py-12 ${className}`}>{children}</div>;
 }
 
-export function PageHead({ kicker, title, lede }: { kicker: string; title: string; lede?: string }) {
+export function PageHead({ kicker, title, lede, compact = false }: { kicker: string; title: string; lede?: string; compact?: boolean }) {
   return (
-    <header className="mb-8 reveal">
+    <header className={`${compact ? "mb-4 sm:mb-8" : "mb-8"} reveal`}>
       <Kicker>{kicker}</Kicker>
-      <h1 className="font-display mt-3 text-4xl sm:text-5xl font-semibold leading-[1.05] max-w-3xl text-balance">{title}</h1>
-      {lede && <p className="mt-4 text-lg text-[hsl(var(--muted-foreground))] max-w-2xl">{lede}</p>}
-      <div className="rule-double mt-6" />
+      <h1 className={`font-display ${compact ? "mt-2 text-3xl" : "mt-3 text-4xl"} sm:mt-3 sm:text-5xl font-semibold leading-[1.05] max-w-3xl text-balance`}>{title}</h1>
+      {lede && <p className={`${compact ? "hidden sm:block" : ""} mt-4 text-base sm:text-lg text-[hsl(var(--muted-foreground))] max-w-2xl`}>{lede}</p>}
+      <div className={`rule-double ${compact ? "mt-4" : "mt-6"} sm:mt-6`} />
     </header>
   );
 }
@@ -320,7 +320,10 @@ export function ErrorState({ onRetry, title = t.common.errorTitle, body = t.comm
       <div>
         <Title className="font-display text-xl">{title}</Title>
         <p className="text-sm text-[hsl(var(--muted-foreground))] mt-1">{body}</p>
-        {onRetry && <button className="btn btn-outline btn-sm mt-4" onClick={onRetry} data-testid="button-retry">{t.common.retry}</button>}
+        <div className="mt-4 flex flex-wrap items-center gap-x-5 gap-y-1">
+          {onRetry && <button className="btn btn-outline" onClick={onRetry} data-testid="button-retry">{t.common.retry}</button>}
+          <Link href={R()} className="link-u !inline-flex !min-h-11 items-center text-sm" data-testid="link-error-home">{t.common.goHome}</Link>
+        </div>
       </div>
     </div>
   );

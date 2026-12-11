@@ -208,10 +208,10 @@ export default function AtlasPage() {
           <p className="mt-1 font-display text-lg font-semibold">{s.title}</p>
           <p className="mt-1 leading-7">{s.line}</p>
           <div className="mt-3 flex flex-wrap gap-2">
-            <button type="button" className="btn btn-outline btn-sm" onClick={() => setSpot((i) => (i + 1 + Math.floor(Math.random() * (ENTRIES.length - 1))) % ENTRIES.length)} data-testid="atlas-another">
+            <button type="button" className="btn btn-outline btn-sm !min-h-11" onClick={() => setSpot((i) => (i + 1 + Math.floor(Math.random() * (ENTRIES.length - 1))) % ENTRIES.length)} data-testid="atlas-another">
               {t.atlas.another}
             </button>
-            <Link href={`${R("/map")}?pin=${s.id}`} className="btn btn-outline btn-sm">
+            <Link href={`${R("/map")}?pin=${s.id}`} className="btn btn-outline btn-sm !min-h-11">
               {t.atlas.showOnMap}
             </Link>
           </div>
@@ -224,7 +224,7 @@ export default function AtlasPage() {
                 key={f.key}
                 type="button"
                 aria-pressed={filter === f.key}
-                className={`btn btn-sm ${filter === f.key ? "btn-ink" : "btn-outline"}`}
+                className={`btn btn-sm !min-h-11 ${filter === f.key ? "btn-ink" : "btn-outline"}`}
                 onClick={() => setFilter(f.key)}
                 data-testid={`atlas-filter-${f.key}`}
               >
@@ -243,8 +243,8 @@ export default function AtlasPage() {
               className="field flex-1 min-w-[12rem]"
               data-testid="atlas-search"
             />
-            <button type="button" className="btn btn-outline btn-sm" onClick={() => setAll(true)}>{t.atlas.expandAll}</button>
-            <button type="button" className="btn btn-outline btn-sm" onClick={() => setAll(false)}>{t.atlas.collapseAll}</button>
+            <button type="button" className="btn btn-outline btn-sm !min-h-11" onClick={() => setAll(true)}>{t.atlas.expandAll}</button>
+            <button type="button" className="btn btn-outline btn-sm !min-h-11" onClick={() => setAll(false)}>{t.atlas.collapseAll}</button>
           </div>
           {scope ? (
             <p className="flex flex-wrap items-center gap-2 text-sm" data-testid="atlas-scope">
