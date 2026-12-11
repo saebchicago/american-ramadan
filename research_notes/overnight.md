@@ -407,3 +407,20 @@ Dropped:
 - Poland and Romania pieces (Al Jazeera, RFE/RL): no Ramadan content.
 - Maldives maqluba (Arab News): recipe, not a custom.
 Dec 11 grow round: kept SK and SI. Dropped RW, BI, GA, LR and MZ holiday pins (country-level facts at a capital point). Held Oral Roberts 1997 Tulsa (framed around a policy dispute). Held Seychelles 2019 ([citation needed], source host blocked). Held Iceland 2011 (the page only says a documentary was planned).
+
+## Dec 11 QA round
+- Removed `idlib-camp-musaharati-saucepan`: framed around war displacement and placed at governorate level only (neutrality).
+- Chrome capture round: dropped Yaounde (government officials), Cocody 2026 (prayer for head of state), Sioux Falls (duplicate). Held Hoover (no date), Little Rock (caption only, paywall), Oklahoma City fairgrounds 2024 (pre-event article). Remaining 19 rows wait on host access for a re-fetch check.
+
+## Dec 11 Chrome round pins
+- Shipped: saigon-ba-trac-ramadan-food-market, suva-toorak-jame-masjid-eid-prayers, south-burlington-islamic-society-vermont-ramadan.
+- Dropped: Seoul Central Masjid 2010 iftar. Duplicate of existing seoul-central-mosque-iftar.
+- Dropped as source: vietcetera.com page returned unreadable compressed bytes; vietnamnet.vn used instead.
+
+## Dec 11 pre-audit round
+- Merged #153: six themes (night prayers, moon sighting, sweets, giving, schools, civic hosts). Every regex match read by hand.
+- Merged #154: removed duplicate kiruna-midnight-sun-ramadan entry (same id, same source). Arab News link to https. Data integrity tests added.
+- Merged #155: Mosques (OpenStreetMap) and Heritage places map layers, off by default. OSM importer now keeps the religion tag; re-import needed.
+- Held: "prisons and military" theme (19 pins), for neutrality.
+- Edited: Lincoln campus iftar record lists the hosts as "student groups" without the acronym list, for neutrality. Source link unchanged.
+- Still held: Yevpatoria pin (Crimea label).

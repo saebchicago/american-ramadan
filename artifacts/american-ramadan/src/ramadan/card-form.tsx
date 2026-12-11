@@ -196,14 +196,16 @@ function SectionIndex({ value }: { value: CardFormState }) {
     return () => { window.removeEventListener("scroll", onScroll); window.removeEventListener("resize", onScroll); if (raf) cancelAnimationFrame(raf); };
   }, []);
 
-  // Keep the current link in view inside the sideways-scrolling row (instant, no animation).
+  // Keep the active tab fully inside the sideways-scrolling index. Instant, so it never animates (reduce motion safe).
   useEffect(() => {
     const nav = navRef.current;
     const link = nav?.querySelector<HTMLElement>('[aria-current="location"]');
     if (!nav || !link) return;
-    if (link.offsetLeft < nav.scrollLeft || link.offsetLeft + link.offsetWidth > nav.scrollLeft + nav.clientWidth) {
-      nav.scrollLeft = Math.max(0, link.offsetLeft - 16);
-    }
+    const n = nav.getBoundingClientRect();
+    const l = link.getBoundingClientRect();
+    const pad = 16;
+    if (l.left < n.left + pad) nav.scrollLeft += l.left - n.left - pad;
+    else if (l.right > n.right - pad) nav.scrollLeft += l.right - n.right + pad;
   }, [current]);
 
   const jump = (e: MouseEvent, id: SectionId) => {
@@ -246,9 +248,23 @@ function SectionIndex({ value }: { value: CardFormState }) {
   );
 }
 
-export function CardForm({ value, onChange, showErrors = true }: { value: CardFormState; onChange: (v: CardFormState) => void; showErrors?: boolean }) {
+export function CardForm({ value, onChange, attempted = false, onTouch }: {
+  value: CardFormState;
+  onChange: (v: CardFormState) => void;
+  /** True after a publish attempt: field errors then show even for untouched fields. */
+  attempted?: boolean;
+  /** Called the first time a field is edited or left. */
+  onTouch?: (key: keyof CardFormState) => void;
+}) {
   const f = t.maker.fields;
-  const set = <K extends keyof CardFormState>(k: K, v: CardFormState[K]) => onChange({ ...value, [k]: v });
+  // Field-specific errors show only for fields the person has edited or left, or after a publish attempt.
+  const [touched, setTouched] = useState<ReadonlySet<keyof CardFormState>>(() => new Set());
+  const touch = (k: keyof CardFormState) => {
+    setTouched((prev) => (prev.has(k) ? prev : new Set(prev).add(k)));
+    onTouch?.(k);
+  };
+  const showError = (k: keyof CardFormState) => attempted || touched.has(k);
+  const set = <K extends keyof CardFormState>(k: K, v: CardFormState[K]) => { touch(k); onChange({ ...value, [k]: v }); };
   const fridayStartWarning =
     value.recurrenceOption === "every_friday_ramadan" &&
     !!value.startsAt &&
@@ -290,9 +306,9 @@ export function CardForm({ value, onChange, showErrors = true }: { value: CardFo
         {!opts.required && <span className="text-sm font-normal text-[hsl(var(--muted-foreground))]"> (Optional)</span>}
       </label>
       {opts.area ? (
-        <textarea id={`f-${k}`} rows={2} className="field" required={opts.required} aria-invalid={opts.error ? true : undefined} aria-describedby={opts.error ? `error-${k}` : undefined} value={value[k] as string} onChange={(e) => set(k, e.target.value as never)} data-testid={`input-${k}`} />
+        <textarea id={`f-${k}`} rows={2} className="field" required={opts.required} onBlur={() => touch(k)} aria-invalid={opts.error ? true : undefined} aria-describedby={opts.error ? `error-${k}` : undefined} value={value[k] as string} onChange={(e) => set(k, e.target.value as never)} data-testid={`input-${k}`} />
       ) : (
-        <input id={`f-${k}`} type={opts.type ?? "text"} inputMode={opts.inputMode} autoComplete={opts.autoComplete} className="field" required={opts.required} aria-invalid={opts.error ? true : undefined} aria-describedby={opts.error ? `error-${k}` : undefined} pattern={opts.pattern} placeholder={opts.placeholder} title={opts.title} value={value[k] as string} onChange={(e) => set(k, e.target.value as never)} data-testid={`input-${k}`} />
+        <input id={`f-${k}`} type={opts.type ?? "text"} inputMode={opts.inputMode} autoComplete={opts.autoComplete} className="field" required={opts.required} onBlur={() => touch(k)} aria-invalid={opts.error ? true : undefined} aria-describedby={opts.error ? `error-${k}` : undefined} pattern={opts.pattern} placeholder={opts.placeholder} title={opts.title} value={value[k] as string} onChange={(e) => set(k, e.target.value as never)} data-testid={`input-${k}`} />
       )}
       {opts.error && <p id={`error-${k}`} role="alert" className="text-sm text-[hsl(var(--destructive))] mt-1">{opts.error}</p>}
       {opts.hint && <p className="field-hint">{opts.hint}</p>}
@@ -333,7 +349,7 @@ export function CardForm({ value, onChange, showErrors = true }: { value: CardFo
         {sel("recurrenceOption", f.recurrence, t.recurrence)}
         {txt("title", f.title, { full: true, hint: f.titleHint, required: true })}
         {txt("hostOrganization", f.hostOrganization, { full: true, required: true, autoComplete: "organization" })}
-        {txt("startsAt", f.startsAt, { type: "datetime-local", required: true, error: value.startsAt || !showErrors ? undefined : t.maker.eventDateError })}
+        {txt("startsAt", f.startsAt, { type: "datetime-local", required: true, error: value.startsAt || !showError("startsAt") ? undefined : t.maker.eventDateError })}
         {fridayStartWarning && <div className="sm:col-span-2 flex flex-wrap items-center gap-3 text-sm" role="alert">
           <span>Start date is not a Friday. Move to next Friday?</span>
           <button type="button" className="btn btn-outline btn-sm" onClick={moveStartToFriday} data-testid="button-move-card-to-friday">Move to next Friday</button>

@@ -76,8 +76,8 @@ export function Shell({ children }: { children: ReactNode }) {
               </ul>
             </nav>
           </div>
-          <nav aria-label={t.nav.menu} className="sm:hidden -mx-4 px-4 pb-2 min-w-0 overflow-x-auto">
-            <ul className="flex flex-nowrap gap-1 w-max">
+          <nav aria-label={t.nav.menu} className="sm:hidden pb-2 min-w-0">
+            <ul className="flex flex-wrap gap-1">
               {NAV.map((n) => (
                 <li key={n.href}>
                   <Link href={n.href} aria-current={isActive(loc, n.match) ? "page" : undefined}

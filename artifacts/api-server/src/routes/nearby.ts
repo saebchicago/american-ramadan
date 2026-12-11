@@ -13,6 +13,8 @@ export interface NearbyItem {
   name: string;
   kind: string;
   distance_km: number;
+  lat?: number | null;
+  lon?: number | null;
   source_name: string;
   source_url: string;
   license: string;
@@ -83,9 +85,11 @@ router.get("/nearby", async (req, res) => {
       attribution: string;
       retrieved_at: Date;
       distance_km: number;
+      lat: number;
+      lon: number;
     }>(
       `SELECT
-        id, source, source_id, name, kind, inception, designation, source_url, license, attribution, retrieved_at,
+        id, source, source_id, name, kind, lat, lon, inception, designation, source_url, license, attribution, retrieved_at,
         ROUND((ST_Distance(
           ST_SetSRID(ST_MakePoint(lon, lat), 4326)::geography,
           ST_SetSRID(ST_MakePoint($1, $2), 4326)::geography
@@ -152,6 +156,8 @@ router.get("/nearby", async (req, res) => {
         name: r.name,
         kind: r.kind,
         distance_km: Number(r.distance_km),
+        lat: r.lat,
+        lon: r.lon,
         source_name: placeSourceName(r.source),
         source_url: r.source_url,
         license: r.license,

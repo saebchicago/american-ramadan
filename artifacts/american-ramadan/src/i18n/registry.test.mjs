@@ -2,7 +2,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { en } from "./en.ts";
-import { PACKS, buildStrings, deepMerge, publicLocales, resolveLocale } from "./registry.ts";
+import { PACKS, buildStrings, deepMerge, isPersistable, publicLocales, resolveLocale } from "./registry.ts";
 
 const approvedFake = {
   meta: { locale: "xx", label: "Fake", dir: "ltr", status: "approved", reviewedBy: "A. Reviewer", reviewedAt: "2027-01-01" },
@@ -65,4 +65,17 @@ test("pack keys exist in English and follow copy rules", () => {
     walk(pack.strings, en, code, problems);
     assert.deepEqual(problems, []);
   }
+});
+
+test("pending packs never persist and a stale saved pending pack is ignored", () => {
+  const packs = { xx: approvedFake, yy: pendingFake };
+  assert.equal(isPersistable("xx", packs), true);
+  assert.equal(isPersistable("en", packs), true);
+  assert.equal(isPersistable("yy", packs), false);
+  assert.equal(isPersistable("zz", packs), false);
+  assert.equal(isPersistable("ar"), false);
+  // Pending pack applies only while ?lang is in the URL.
+  assert.deepEqual(resolveLocale({ search: "?lang=yy" }, packs), { locale: "yy", fromQuery: true });
+  assert.deepEqual(resolveLocale({ search: "", stored: "yy" }, packs), { locale: "en", fromQuery: false });
+  assert.deepEqual(resolveLocale({ search: "", stored: "ar" }), { locale: "en", fromQuery: false });
 });

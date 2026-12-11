@@ -16,12 +16,14 @@ export default function EditPage() {
   const card = list.data?.cards.find((c) => c.id === id);
   const [form, setForm] = useState<CardFormState | null>(null);
   const initFor = useRef<string | null>(null);
+  const [attempted, setAttempted] = useState(false);
+  const [startsTouched, setStartsTouched] = useState(false);
   const update = useUpdateHostCard();
   const qc = useQueryClient();
   const { toast } = useToast();
 
   useEffect(() => {
-    if (card && initFor.current !== card.id) { initFor.current = card.id; setForm(fromCard(card)); }
+    if (card && initFor.current !== card.id) { initFor.current = card.id; setForm(fromCard(card)); setAttempted(false); setStartsTouched(false); }
   }, [card]);
 
   let body;
@@ -32,9 +34,9 @@ export default function EditPage() {
   else
     body = (
       <div className="grid lg:grid-cols-2 gap-8 items-start">
-        <form onSubmit={(e) => { e.preventDefault(); update.mutate({ id: card.id, data: toInput(form) }, { onSuccess: () => { qc.invalidateQueries({ queryKey: getListHostCardsQueryKey() }); toast({ title: t.maker.saved }); } }); }}>
-          <CardForm value={form} onChange={setForm} />
-          {!form.startsAt && (
+        <form onInvalidCapture={() => setAttempted(true)} onSubmit={(e) => { e.preventDefault(); setAttempted(true); update.mutate({ id: card.id, data: toInput(form) }, { onSuccess: () => { qc.invalidateQueries({ queryKey: getListHostCardsQueryKey() }); toast({ title: t.maker.saved }); } }); }}>
+          <CardForm key={card.id} value={form} onChange={setForm} attempted={attempted} onTouch={(key) => { if (key === "startsAt") setStartsTouched(true); }} />
+          {!form.startsAt && (attempted || startsTouched) && (
             <div role="alert" className="text-sm text-[hsl(var(--destructive))] mt-3" data-testid="form-error-summary">
               {t.maker.eventDateError}
             </div>

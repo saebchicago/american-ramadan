@@ -5,3 +5,31 @@ export const OSM_TRUST_LABEL =
   "Listed from OpenStreetMap, not confirmed by this community";
 
 export const OSM_COPYRIGHT_URL = "https://www.openstreetmap.org/copyright";
+
+export const OSM_PLACES_DEFAULT_LIMIT = 30;
+export const OSM_PLACES_MAX_LIMIT = 200;
+
+// Optional `limit` query param for /osm-places. Missing, non-numeric, or below 1 falls back to the default; values above the max are capped.
+export function parsePlacesLimit(raw: unknown): number {
+  if (typeof raw !== "string" || raw.trim() === "") return OSM_PLACES_DEFAULT_LIMIT;
+  const n = Math.floor(Number(raw));
+  if (!Number.isFinite(n) || n < 1) return OSM_PLACES_DEFAULT_LIMIT;
+  return Math.min(OSM_PLACES_MAX_LIMIT, n);
+}
+
+// Lat/lon box that contains every point within `radiusMiles` of the center, for a cheap SQL prefilter.
+// Returns null when the radius is unusable or the box would cross the poles or the antimeridian, so callers skip the prefilter.
+export function milesBoundingBox(
+  lat: number,
+  lon: number,
+  radiusMiles: number,
+): { minLat: number; maxLat: number; minLon: number; maxLon: number } | null {
+  if (!Number.isFinite(radiusMiles) || radiusMiles <= 0) return null;
+  const latDelta = (radiusMiles / 69) * 1.02;
+  const cos = Math.cos((lat * Math.PI) / 180);
+  if (cos < 0.05) return null;
+  const lonDelta = (radiusMiles / (69 * cos)) * 1.02;
+  const box = { minLat: lat - latDelta, maxLat: lat + latDelta, minLon: lon - lonDelta, maxLon: lon + lonDelta };
+  if (box.minLat < -90 || box.maxLat > 90 || box.minLon < -180 || box.maxLon > 180) return null;
+  return box;
+}

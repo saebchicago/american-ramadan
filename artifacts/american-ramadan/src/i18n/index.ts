@@ -1,4 +1,4 @@
-import { buildStrings, intlLocaleFor, packMeta, publicLocales, resolveLocale, EN_META, DEFAULT_LOCALE, STORAGE_KEY } from "./registry.ts";
+import { isPersistable, buildStrings, intlLocaleFor, packMeta, publicLocales, resolveLocale, EN_META, DEFAULT_LOCALE, STORAGE_KEY } from "./registry.ts";
 
 // The locale is chosen once, at module load, before React renders:
 // ?lang=xx (also saved), then the saved choice, then English. Switching reloads
@@ -12,7 +12,7 @@ function boot() {
     stored = null;
   }
   const chosen = resolveLocale({ search: window.location.search, stored });
-  if (chosen.fromQuery) {
+  if (chosen.fromQuery && isPersistable(chosen.locale)) {
     try {
       window.localStorage.setItem(STORAGE_KEY, chosen.locale);
     } catch {
@@ -43,10 +43,12 @@ export const switcherLocales = publicLocales();
 /** Save the choice and reload so every `t` use is rebuilt. Drops ?lang from the URL. */
 export function switchLocale(code: string) {
   if (typeof window === "undefined") return;
-  try {
-    window.localStorage.setItem(STORAGE_KEY, code);
-  } catch {
-    /* ignore */
+  if (isPersistable(code)) {
+    try {
+      window.localStorage.setItem(STORAGE_KEY, code);
+    } catch {
+      /* ignore */
+    }
   }
   const url = new URL(window.location.href);
   url.searchParams.delete("lang");
