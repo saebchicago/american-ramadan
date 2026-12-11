@@ -31,11 +31,11 @@ export default function HomePage() {
               {t.home.globalLine}
             </p>
             <div className="mt-6 grid gap-3 sm:grid-cols-2 reveal reveal-4">
-              <Link href={R("/find")} className="btn btn-primary min-h-16 w-full flex-col !items-start gap-0.5 px-5 py-3 text-left" data-testid="link-cta-find">
-                <span className="flex items-center gap-2 text-base">{t.home.ctaFind} <ArrowRight size={18} aria-hidden /></span>
+              <Link href={R("/find")} className="btn btn-primary min-h-16 w-full flex-col !items-start gap-0.5 px-5 py-3 text-start" data-testid="link-cta-find">
+                <span className="flex items-center gap-2 text-base">{t.home.ctaFind} <ArrowRight size={18} aria-hidden className="rtl:-scale-x-100" /></span>
                 <span className="text-[13px] font-normal opacity-90">{t.home.ctaFindSub}</span>
               </Link>
-              <Link href={R("/create")} className="btn btn-outline min-h-16 w-full flex-col !items-start gap-0.5 px-5 py-3 text-left" data-testid="link-cta-create">
+              <Link href={R("/create")} className="btn btn-outline min-h-16 w-full flex-col !items-start gap-0.5 px-5 py-3 text-start" data-testid="link-cta-create">
                 <span className="flex items-center gap-2 text-base"><Plus size={18} aria-hidden /> {t.home.ctaCreate}</span>
                 <span className="text-[13px] font-normal text-[hsl(var(--muted-foreground))]">{t.home.ctaCreateSub}</span>
               </Link>

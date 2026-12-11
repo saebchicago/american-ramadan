@@ -2,7 +2,7 @@ import type { ReactNode } from "react";
 import { Link, useParams } from "wouter";
 import { ArrowRight } from "lucide-react";
 import { useListGuides, useGetGuide, getGetGuideQueryKey } from "@workspace/api-client-react";
-import { t } from "@/i18n";
+import { t, intlLocale } from "@/i18n";
 import { R } from "../lib";
 import { Shell, Page, PageHead, ErrorState, EmptyState, CardSkeleton } from "../components";
 
@@ -18,7 +18,7 @@ export function Markdown({ src }: { src: string }) {
         if (s.startsWith("### ")) return <h4 key={i} className="font-display text-lg font-semibold pt-2">{s.slice(4)}</h4>;
         if (s.startsWith("## ")) return <h3 key={i} className="font-display text-xl font-semibold pt-2">{s.slice(3)}</h3>;
         if (s.startsWith("# ")) return <h2 key={i} className="font-display text-2xl font-semibold pt-2">{s.slice(2)}</h2>;
-        if (/^[-*] /m.test(s)) return <ul key={i} className="list-disc pl-5 space-y-1">{s.split("\n").map((l, j) => <li key={j}>{inline(l.replace(/^[-*]\s+/, ""))}</li>)}</ul>;
+        if (/^[-*] /m.test(s)) return <ul key={i} className="list-disc ps-5 space-y-1">{s.split("\n").map((l, j) => <li key={j}>{inline(l.replace(/^[-*]\s+/, ""))}</li>)}</ul>;
         return <p key={i}>{inline(s)}</p>;
       })}
     </div>
@@ -41,7 +41,7 @@ export function GuidesPage() {
                   <span>
                     <span className="font-display text-2xl font-semibold group-hover:text-[hsl(var(--madder))] transition-colors">{g.title}</span>
                     <span className="block mt-1 text-[hsl(var(--muted-foreground))]">{g.summary}</span>
-                    <span className="mt-2 inline-flex items-center gap-1 text-sm font-semibold">{t.guides.read}<ArrowRight size={14} className="transition-transform group-hover:translate-x-1" aria-hidden /></span>
+                    <span className="mt-2 inline-flex items-center gap-1 text-sm font-semibold">{t.guides.read}<ArrowRight size={14} className="rtl:-scale-x-100 transition-transform group-hover:translate-x-1" aria-hidden /></span>
                   </span>
                 </Link>
               </li>
@@ -67,7 +67,7 @@ export function GuidePage() {
           <article className="mt-6 reveal">
             <PageHead kicker={t.guides.kicker} title={g.title} lede={g.summary} />
             <div className="text-lg"><Markdown src={g.bodyMarkdown} /></div>
-            <p className="kicker mt-10">{t.guides.updated} {new Date(g.updatedAt).toLocaleDateString("en-US", { month: "long", day: "numeric", year: "numeric" })}</p>
+            <p className="kicker mt-10">{t.guides.updated} {new Date(g.updatedAt).toLocaleDateString(intlLocale, { month: "long", day: "numeric", year: "numeric" })}</p>
           </article>
         )}
       </Page>

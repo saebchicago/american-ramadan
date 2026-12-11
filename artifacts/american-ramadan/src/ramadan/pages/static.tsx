@@ -234,7 +234,7 @@ export function MethodsPage() {
 
         <section>
           <h2 className="font-display text-3xl font-semibold">What we do not collect</h2>
-          <ul className="mt-3 space-y-2 list-disc pl-5 text-base">
+          <ul className="mt-3 space-y-2 list-disc ps-5 text-base">
             <li>We never ask whether a guest is Muslim, a convert, fasting, their health status, or their immigration status.</li>
             <li>Reading a card, saving to My Plan, and opening a registration link require no account and stay in browser local storage.</li>
             <li>Device location is used only when you tap "Use my location" and is never stored on the server.</li>
@@ -245,7 +245,7 @@ export function MethodsPage() {
 
         <section>
           <h2 className="font-display text-3xl font-semibold">Known limits</h2>
-          <ul className="mt-3 space-y-2 list-disc pl-5 text-base">
+          <ul className="mt-3 space-y-2 list-disc ps-5 text-base">
             <li>Sunset (iftar) times are calculated estimates and can differ from local host schedules.</li>
             <li>Ramadan 2027 dates are calculated; local moon sighting may differ by a day.</li>
             <li>OpenStreetMap place listings are community-mapped and unconfirmed unless a host publishes a Welcome Card.</li>

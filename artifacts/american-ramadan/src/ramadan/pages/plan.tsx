@@ -1,7 +1,7 @@
 import { useEffect, useRef } from "react";
 import { Link } from "wouter";
 import { useGetPlaceRequestStatus, getGetPlaceRequestStatusQueryKey } from "@workspace/api-client-react";
-import { t } from "@/i18n";
+import { t, intlLocale } from "@/i18n";
 import { R, usePlan, fmtShortDate, fmtTime, type PlanItem } from "../lib";
 import { Shell, Page, PageHead, EmptyState, SampleBadge } from "../components";
 
@@ -36,7 +36,7 @@ function RequestStatus({ item }: { item: PlanItem }) {
 
 export default function PlanPage() {
   const plan = usePlan();
-  const d = (iso?: string) => (iso ? ` ${new Date(iso).toLocaleDateString("en-US", { month: "short", day: "numeric" })}` : "");
+  const d = (iso?: string) => (iso ? ` ${new Date(iso).toLocaleDateString(intlLocale, { month: "short", day: "numeric" })}` : "");
   return (
     <Shell>
       <Page>

@@ -20,7 +20,7 @@ function ResultCard({ c }: { c: WelcomeCard }) {
       <Link href={R(`/c/${c.slug}`)} className="paper-card block p-5 transition-transform hover:-translate-y-0.5 group" data-testid={`card-result-${c.slug}`}>
         <div className="flex flex-wrap items-center gap-2">
           {c.isDemo ? <SampleBadge /> : <TrustBadge status={c.trustStatus} confirmedAt={c.confirmedAt} />}
-          {c.distanceMiles != null && <span className="ml-auto font-mono text-xs" data-testid={`text-distance-${c.slug}`}>{c.distanceMiles.toFixed(1)} {t.common.miles} {t.find.away}</span>}
+          {c.distanceMiles != null && <span className="ms-auto font-mono text-xs" data-testid={`text-distance-${c.slug}`}>{c.distanceMiles.toFixed(1)} {t.common.miles} {t.find.away}</span>}
         </div>
         <p className="kicker mt-3">{typeLabel(c.gatheringType)}</p>
         <h3 data-card-title className="font-display text-2xl font-semibold mt-1 group-hover:text-[hsl(var(--madder))] transition-colors">{c.title}</h3>
@@ -129,8 +129,8 @@ export default function FindPage() {
           <div className="flex-1">
             <label htmlFor="q" className="field-label">{t.find.searchLabel} <span className="text-sm font-normal text-[hsl(var(--muted-foreground))]">(Optional)</span></label>
             <div className="relative">
-              <Search size={18} className="absolute left-3 top-1/2 -translate-y-1/2 text-[hsl(var(--muted-foreground))] pointer-events-none" aria-hidden />
-              <input id="q" type="search" inputMode="search" autoComplete="off" className="field !pl-10 h-12" placeholder={t.find.searchPlaceholder} value={text} onChange={(e) => setText(e.target.value)} data-testid="input-search" />
+              <Search size={18} className="absolute start-3 top-1/2 -translate-y-1/2 text-[hsl(var(--muted-foreground))] pointer-events-none" aria-hidden />
+              <input id="q" type="search" inputMode="search" autoComplete="off" className="field !ps-10 h-12" placeholder={t.find.searchPlaceholder} value={text} onChange={(e) => setText(e.target.value)} data-testid="input-search" />
             </div>
           </div>
           <button className="btn btn-primary h-12" data-testid="button-search">{t.find.search}</button>
@@ -226,7 +226,7 @@ export default function FindPage() {
           >
             <summary className="flex min-h-12 cursor-pointer list-none items-center px-4 py-3 font-semibold [&::-webkit-details-marker]:hidden">
               Near you in history and place
-              <ChevronDown size={17} className="ml-auto shrink-0 transition-transform group-open:rotate-180" aria-hidden />
+              <ChevronDown size={17} className="ms-auto shrink-0 transition-transform group-open:rotate-180" aria-hidden />
             </summary>
             <div className="border-t border-[hsl(var(--rule))] px-4 py-4 sm:px-5">
               <NearYouInHistory
@@ -246,7 +246,7 @@ export default function FindPage() {
           >
             <summary className="flex min-h-12 cursor-pointer list-none items-center px-4 py-3 font-semibold [&::-webkit-details-marker]:hidden">
               {t.find.osmTitle}
-              <ChevronDown size={17} className="ml-auto shrink-0 transition-transform group-open:rotate-180" aria-hidden />
+              <ChevronDown size={17} className="ms-auto shrink-0 transition-transform group-open:rotate-180" aria-hidden />
             </summary>
             <div className="border-t border-[hsl(var(--rule))] px-4 py-4 sm:px-5">
               <OsmSection loc={loc} expanded={placesOpen} />

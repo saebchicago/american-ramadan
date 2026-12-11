@@ -16,7 +16,7 @@ function useCardOrState() {
 function Toolbar({ slug }: { slug: string }) {
   return (
     <div className="no-print flex items-center justify-between gap-3 max-w-[8.5in] mx-auto px-4 py-4">
-      <Link href={R(`/c/${slug}`)} className="btn btn-ghost btn-sm" data-testid="link-back-card"><ArrowLeft size={15} aria-hidden />{t.common.back}</Link>
+      <Link href={R(`/c/${slug}`)} className="btn btn-ghost btn-sm" data-testid="link-back-card"><ArrowLeft size={15} aria-hidden className="rtl:-scale-x-100" />{t.common.back}</Link>
       <button className="btn btn-primary" onClick={() => window.print()} data-testid="button-print"><Printer size={16} aria-hidden />{t.common.print}</button>
     </div>
   );
@@ -51,7 +51,7 @@ function FlyerSheet({ c }: { c: WelcomeCard }) {
       {c.isDemo && <SampleBand className="-mx-[0.55in] -mt-[0.55in] px-[0.55in]" />}
       <div className="flex items-center justify-between mt-2">
         <p className="kicker">{typeLabel(c.gatheringType)}</p>
-        {!c.isDemo && <CardStatusText card={c} className="text-right" />}
+        {!c.isDemo && <CardStatusText card={c} className="text-end" />}
       </div>
       <p className="font-display italic text-2xl mt-6 text-[hsl(var(--madder))]">{t.flyer.everyoneWelcome}</p>
       <h1 className="font-display text-[34pt] leading-[1.02] font-semibold mt-2">{c.title}</h1>
@@ -111,7 +111,7 @@ function DoorSignSheet({ c }: { c: WelcomeCard }) {
   const bi = useApprovedBilingualPack((c as WelcomeCard & { secondaryLanguage?: string | null }).secondaryLanguage);
   return (
     <article className="print-sheet door-sign-sheet bg-[hsl(var(--ivory))] mx-auto w-full max-w-[8.5in] min-h-[10.2in] shadow-xl p-[0.6in] flex flex-col items-center text-center relative overflow-hidden" data-testid="sheet-door-sign">
-      {c.isDemo && <SampleBand className="absolute inset-x-0 top-0 text-left" />}
+      {c.isDemo && <SampleBand className="absolute inset-x-0 top-0 text-start" />}
       {!c.isDemo && <CardStatusText card={c} className="door-sign-status relative mt-3" />}
       <h1 className="door-sign-welcome font-display text-[38pt] sm:text-[42pt] leading-[1.04] font-semibold mt-6 max-w-[6.5in] relative text-balance">{t.doorSign.heading}</h1>
       {bi && <p lang={bi.locale} dir={bi.dir} className="mt-3 text-2xl font-semibold max-w-[6in] relative text-[hsl(var(--madder))]">{bi.doorSignHeading}</p>}

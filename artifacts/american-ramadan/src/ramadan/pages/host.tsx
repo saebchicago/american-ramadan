@@ -7,7 +7,7 @@ import {
   useCancelHostCard, useListHostCardRequests, getListHostCardRequestsQueryKey, useUpdateHostRequestStatus, useCreateCardSeries, useUpdateSeriesNights,
   useUpdateGuideStatus, useRunIntakeAssist, getListGuidesQueryKey, useUpdateHostCard, getListCardsQueryKey, type WelcomeCard, type CardSeries, type FirstTimeGuide, type RequestStatusUpdateStatus,
 } from "@workspace/api-client-react";
-import { t } from "@/i18n";
+import { t, intlLocale } from "@/i18n";
 import { R, fmtShortDate, fmtTime, typeLabel } from "../lib";
 import { Shell, Page, PageHead, AuthPanel, TrustBadge, SampleBadge, ErrorState, EmptyState, CardSkeleton, CopyField, Kicker, Bone } from "../components";
 import { emptyForm } from "../card-form";
@@ -161,7 +161,7 @@ function CardRow({ c, admin = false }: { c: WelcomeCard; admin?: boolean }) {
           <button className="btn btn-ink btn-sm" disabled={conf.isPending} onClick={() => conf.mutate({ id: c.id }, inv)} data-testid={`button-reconfirm-${c.id}`}>{t.dash.confirm}</button>
         </div>
       )}
-      <div className="flex flex-wrap gap-2 items-center">{c.isDemo && <SampleBadge />}<TrustBadge status={c.trustStatus} confirmedAt={c.confirmedAt} /><span className="kicker ml-auto">{typeLabel(c.gatheringType)} · {c.status}</span></div>
+      <div className="flex flex-wrap gap-2 items-center">{c.isDemo && <SampleBadge />}<TrustBadge status={c.trustStatus} confirmedAt={c.confirmedAt} /><span className="kicker ms-auto">{typeLabel(c.gatheringType)} · {c.status}</span></div>
       <h3 data-card-title className="font-display text-2xl font-semibold mt-2">{c.title}</h3>
       <p className="text-sm text-[hsl(var(--muted-foreground))]">{fmtShortDate(c.startsAt, c.timezone)} {fmtTime(c.startsAt, c.timezone)} · {c.venueName}</p>
       {c.counts && (
@@ -231,7 +231,7 @@ function SeriesItem({ s }: { s: CardSeries }) {
       <ul className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-2 mt-4">
         {nightsBetween(s.startDate, s.endDate).map((n) => (
           <li key={n}>
-            <label className="text-xs font-mono block mb-0.5" htmlFor={`n-${s.id}-${n}`}>{new Date(`${n}T12:00:00`).toLocaleDateString("en-US", { weekday: "short", month: "short", day: "numeric" })}</label>
+            <label className="text-xs font-mono block mb-0.5" htmlFor={`n-${s.id}-${n}`}>{new Date(`${n}T12:00:00`).toLocaleDateString(intlLocale, { weekday: "short", month: "short", day: "numeric" })}</label>
             <select id={`n-${s.id}-${n}`} className={`field btn-sm ${nights[n] ? "border-[hsl(var(--madder))]" : ""}`} value={nights[n] ?? "scheduled"} data-testid={`select-night-${n}`}
               onChange={(e) => { const v = { ...nights }; if (e.target.value === "scheduled") delete v[n]; else v[n] = e.target.value; setNights(v); }}>
               {Object.entries(t.dash.nightOptions).map(([k, l]) => <option key={k} value={k}>{l}</option>)}

@@ -1,0 +1,68 @@
+// Run with: pnpm --filter @workspace/american-ramadan run test
+import assert from "node:assert/strict";
+import test from "node:test";
+import { en } from "./en.ts";
+import { PACKS, buildStrings, deepMerge, publicLocales, resolveLocale } from "./registry.ts";
+
+const approvedFake = {
+  meta: { locale: "xx", label: "Fake", dir: "ltr", status: "approved", reviewedBy: "A. Reviewer", reviewedAt: "2027-01-01" },
+  strings: { nav: { map: "Mapa-xx" } },
+};
+const pendingFake = { meta: { ...approvedFake.meta, locale: "yy", status: "review_pending" }, strings: {} };
+
+test("shipped packs are all review_pending, so the switcher lists English only", () => {
+  assert.deepEqual(Object.keys(PACKS).sort(), ["ar", "es", "ur"]);
+  for (const p of Object.values(PACKS)) {
+    assert.equal(p.meta.status, "review_pending");
+    assert.equal(p.meta.reviewedBy, null);
+    assert.equal(p.meta.reviewedAt, null);
+  }
+  assert.deepEqual(publicLocales().map((m) => m.locale), ["en"]);
+  assert.equal(PACKS.ar.meta.dir, "rtl");
+  assert.equal(PACKS.ur.meta.dir, "rtl");
+  assert.equal(PACKS.es.meta.dir, "ltr");
+});
+
+test("gate: switcher lists English plus approved packs only", () => {
+  const packs = { xx: approvedFake, yy: pendingFake };
+  assert.deepEqual(publicLocales(packs).map((m) => m.locale), ["en", "xx"]);
+});
+
+test("locale order: ?lang, then saved choice, then English", () => {
+  const packs = { xx: approvedFake, yy: pendingFake };
+  assert.deepEqual(resolveLocale({ search: "?lang=yy", stored: "xx" }, packs), { locale: "yy", fromQuery: true });
+  assert.deepEqual(resolveLocale({ search: "", stored: "xx" }, packs), { locale: "xx", fromQuery: false });
+  assert.deepEqual(resolveLocale({ search: "?lang=zz", stored: "nope" }, packs), { locale: "en", fromQuery: false });
+  assert.equal(resolveLocale({ search: "?lang=XX-US" }, packs).locale, "xx");
+  assert.equal(resolveLocale({ search: "?lang=ar" }).locale, "ar");
+});
+
+test("missing keys fall back to English", () => {
+  const t = buildStrings("xx", { xx: approvedFake });
+  assert.equal(t.nav.map, "Mapa-xx");
+  assert.equal(t.nav.find, en.nav.find);
+  assert.equal(t.meta.locale, "xx");
+  assert.equal(deepMerge({ a: "x" }, { a: "" }).a, "x");
+  assert.equal(buildStrings("en"), en);
+});
+
+function walk(obj, ref, path, out) {
+  for (const [k, v] of Object.entries(obj)) {
+    const here = `${path}.${k}`;
+    if (!(k in ref)) out.push(`unknown key ${here}`);
+    else if (v && typeof v === "object" && !Array.isArray(v)) walk(v, ref[k], here, out);
+    else if (typeof v !== typeof ref[k]) out.push(`type mismatch ${here}`);
+    else if (typeof v === "string") {
+      if (/[–—]/.test(v)) out.push(`dash in ${here}`);
+      if (/\b(verified|certified|approved|safe)\b/i.test(v)) out.push(`banned word in ${here}`);
+    }
+  }
+}
+
+test("pack keys exist in English and follow copy rules", () => {
+  for (const [code, pack] of Object.entries(PACKS)) {
+    const problems = [];
+    walk(pack.strings, en, code, problems);
+    assert.deepEqual(problems, []);
+  }
+});

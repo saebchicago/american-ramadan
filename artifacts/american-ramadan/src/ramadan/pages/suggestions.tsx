@@ -31,7 +31,7 @@ function Row({ s, onSet, busy }: { s: AdminPinSuggestion; onSet: (id: string, st
       </div>
       <p className="text-sm text-[hsl(var(--muted-foreground))]">{[where, s.year].filter(Boolean).join(" · ")}</p>
       <p>{s.summary}</p>
-      <blockquote className="border-l-2 pl-3 italic">{s.quote}</blockquote>
+      <blockquote className="border-s-2 ps-3 italic">{s.quote}</blockquote>
       <p className="text-sm break-words">
         {href ? <a className="link-u" href={href} target="_blank" rel="noopener noreferrer">{t.review.source}: {s.sourceUrl}</a> : <span>{s.sourceUrl}</span>}
       </p>

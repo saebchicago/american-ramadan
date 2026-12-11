@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from "react";
 import type { WelcomeCard } from "@workspace/api-client-react";
-import { t } from "@/i18n";
+import { t, intlLocale } from "@/i18n";
 
 export const R = (p = "") => `/ramadan${p}`;
 export const RAMADAN_DEMO_FROM = "2027-02-19";
@@ -20,7 +20,7 @@ export function typeLabel(k: string) {
 }
 function safeTz(tz?: string) {
   try {
-    if (tz) new Intl.DateTimeFormat("en-US", { timeZone: tz });
+    if (tz) new Intl.DateTimeFormat(intlLocale, { timeZone: tz });
     return tz;
   } catch {
     return undefined;
@@ -29,18 +29,18 @@ function safeTz(tz?: string) {
 export function fmtDate(iso: string, tz?: string) {
   const d = new Date(iso);
   if (isNaN(d.getTime())) return t.common.notYetConfirmed;
-  return new Intl.DateTimeFormat("en-US", { weekday: "long", month: "long", day: "numeric", year: "numeric", timeZone: safeTz(tz) }).format(d);
+  return new Intl.DateTimeFormat(intlLocale, { weekday: "long", month: "long", day: "numeric", year: "numeric", timeZone: safeTz(tz) }).format(d);
 }
 export function fmtShortDate(iso: string, tz?: string) {
   const d = new Date(iso);
   if (isNaN(d.getTime())) return "";
-  return new Intl.DateTimeFormat("en-US", { weekday: "short", month: "short", day: "numeric", timeZone: safeTz(tz) }).format(d);
+  return new Intl.DateTimeFormat(intlLocale, { weekday: "short", month: "short", day: "numeric", timeZone: safeTz(tz) }).format(d);
 }
 export function fmtTime(iso?: string | null, tz?: string) {
   if (!iso) return "";
   const d = new Date(iso);
   if (isNaN(d.getTime())) return "";
-  return new Intl.DateTimeFormat("en-US", { hour: "numeric", minute: "2-digit", timeZone: safeTz(tz), timeZoneName: "short" }).format(d);
+  return new Intl.DateTimeFormat(intlLocale, { hour: "numeric", minute: "2-digit", timeZone: safeTz(tz), timeZoneName: "short" }).format(d);
 }
 export function formatClockTime(value?: string | null) {
   const match = value?.match(/^(\d{1,2}):(\d{2})$/);

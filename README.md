@@ -59,6 +59,18 @@ pnpm --filter @workspace/scripts exec tsx src/import-osm-national.ts --country=G
 - OpenStreetMap data comes from the Geofabrik country extract (never Overpass), needs `osmium` and `curl`, and replaces only that country's rows in `osm_places`. Row timezones come from the nearest anchor city. Great Britain excludes Northern Ireland, which Geofabrik publishes separately.
 - The National Register (`import-nrhp.ts`), GNIS, and ZIP imports stay US only.
 
+## Adding a language
+
+UI languages are packs in `artifacts/american-ramadan/src/i18n/locales/`. English (`en.ts`) is the source of truth, and any key a pack leaves out falls back to English.
+
+1. Copy an existing pack (for example `es.ts`) to `xx.ts` and register it in `src/i18n/registry.ts`.
+2. Fill in `meta` (`locale`, native-name `label`, `dir`) and translate the strings you want. Keep `status: "review_pending"`, `reviewedBy: null`, `reviewedAt: null`.
+3. Test it at `/ramadan?lang=xx`. The choice is saved in the browser, and a "Draft translation, under review" banner stays on every page.
+4. Have a native speaker review every string. Then set `status: "approved"`, `reviewedBy`, and `reviewedAt`. Only then does the language appear in the public language switcher.
+5. Run `pnpm --filter @workspace/american-ramadan run test`. It checks that pack keys exist in English and that copy has no dashes or banned words.
+
+Rules: transliterate Ramadan, iftar, suhoor, and Eid as readers know them, and do not translate religious terms into rulings. Leave long Methods, Privacy, and legal copy untranslated. Use system font stacks for non-Latin scripts, never a hosted font.
+
 ## Data sources and licenses
 
 - **OpenStreetMap** (ODbL 1.0): Mosque and Islamic center listings stored in `osm_places`, separate from host-confirmed Welcome Cards, and always labeled unconfirmed. Attribution: Map data © OpenStreetMap contributors.

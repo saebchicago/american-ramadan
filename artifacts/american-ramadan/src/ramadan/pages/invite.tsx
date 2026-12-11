@@ -19,7 +19,7 @@ export default function InvitePage() {
               <p className="kicker">{t.invite.kicker}</p>
               <h1 className="font-display text-4xl sm:text-5xl font-semibold mt-3 leading-tight" data-testid="text-invite-from">{t.invite.from(q.data.invite.senderFirstName)}</h1>
               {q.data.invite.note && (
-                <blockquote className="mt-5 font-display italic text-2xl border-l-4 border-[hsl(var(--madder))] pl-5 text-[hsl(var(--ink))]" data-testid="text-invite-note">{q.data.invite.note}</blockquote>
+                <blockquote className="mt-5 font-display italic text-2xl border-s-4 border-[hsl(var(--madder))] ps-5 text-[hsl(var(--ink))]" data-testid="text-invite-note">{q.data.invite.note}</blockquote>
               )}
               <div className="rule-double mt-8" />
             </header>

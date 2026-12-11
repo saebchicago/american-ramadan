@@ -143,7 +143,7 @@ function NearbyRow({ item }: { item: NearbyItem }) {
         </p>
         {item.excerpt && (
           <p className="text-xs text-[hsl(var(--foreground))] mt-2 leading-relaxed">
-            <span className="font-semibold uppercase tracking-wide text-[10px] text-[hsl(var(--muted-foreground))] mr-1.5">
+            <span className="font-semibold uppercase tracking-wide text-[10px] text-[hsl(var(--muted-foreground))] me-1.5">
               Excerpt:
             </span>
             {item.excerpt}
