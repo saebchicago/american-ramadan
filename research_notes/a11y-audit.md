@@ -20,6 +20,6 @@ Also checked:
 - Horizontal overflow at 390px in default, Larger, spacing, and all-on: fixed on /ramadan/methods (long source URLs now wrap, which overflowed before in default) and /ramadan/create (grid cells now shrink). No overflow on the routes above after the fixes.
 
 ## Remaining
-- Card page: 1 moderate `heading-order` (not serious or critical). Left as is; it is a heading level skip in the card layout.
+- Card page `heading-order`: fixed. Card sections are h2 under the h1 title (h3 in the create preview, where the title is h2). axe shows 0 violations on the card page and /ramadan/create.
 - Default mode AAA contrast (above): not required by AA. High contrast mode meets 7:1.
 - Map tiles, popups, and pins are not fully covered by axe (canvas-like SVG and remote tiles blocked in the test sandbox). Pins get a heavier outline in high contrast and system colors in forced-colors mode; verify on a real Windows High Contrast device.

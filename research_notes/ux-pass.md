@@ -13,7 +13,7 @@ Screens checked: home, find (error, empty), map, learn, make a card, host sign-i
 | find, create, map, home ledes | Wordy copy | medium | Tightened (en.ts only) | fixed |
 | field guide (390) | Filter and expand buttons 36px | medium | 44px | fixed |
 | footer "Larger text" toggle | 24px tap target | low | Left; the Display settings agent owns this control | open |
-| map pins | 10px markers on touch | low | Left; marker sizing is map behavior | open |
+| map pins | 10px markers on touch | low | 44px hit area: map click opens the nearest pin within 22px (zooms in if two are about equally near); LaunchGood squares use a 44px transparent icon box. Visible size unchanged | fixed |
 | /ramadan/host | Skeleton card shows during sign-in check, no error if the API stays down | low | Left; needs a status copy decision | open |
-| methods | Long raw URLs wrap and have 24px height | low | Left | open |
-| create | Single long form without step progress | medium | Left; a stepper is a feature | open |
+| methods | Long raw URLs wrap and have 24px height | low | Link text is host plus trimmed path, full URL in href, 44px height | fixed |
+| create | Single long form without step progress | medium | Sticky section index with jump links and done/remaining per section, plus "x of y required done" status near Publish. No wizard | fixed |
