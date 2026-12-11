@@ -61,6 +61,12 @@ export const THEMES = {
   openIftars: /open iftar|street iftar|community iftar|public iftar/,
   eidPrayers: /eid prayer|eid al-fitr prayer|eidgah|eid congregation/,
   sports: /football|basketball|\bnba\b|\bnfl\b|stadium|soccer|cricket/,
+  nightPrayers: /taraweeh|tarawih|qiyam|khatm|quran recitation|qur'an recitation|quran competition/,
+  moonSighting: /moon sighting|moon-sighting|moonsighting|new crescent|rukyah|maankyk|nuit du doute/,
+  sweets: /(?<!instead of the )sweets|dessert|kunafa|knafeh|qatayef|baklava|halwa|luqaimat|chebakia|kallaj/,
+  giving: /zakat|food drive|food bank|food pantry|food shelf|meal kit|hampers|food boxes|date boxes|of halal food|donated|donate to|eid fund/,
+  schools: /universit|college|campus|student/,
+  civicHosts: /white house|governor (hosts|hosted|pat quinn)|governor's|mayor|city hall|state capitol|capitol iftar|parliament (house|hill)|executive mansion|government house|members of congress/,
 } as const;
 
 export type ThemeKey = keyof typeof THEMES;
