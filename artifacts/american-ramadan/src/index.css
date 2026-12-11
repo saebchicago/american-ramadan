@@ -550,7 +550,7 @@ html[data-motion="reduce"] .btn:hover, html[data-motion="reduce"] .btn:active { 
 /* Display dialog controls */
 .display-choice { display: inline-flex; align-items: center; gap: .5rem; min-height: 2.75rem; padding: .4rem .8rem; border: 1px solid hsl(var(--rule)); border-radius: var(--radius); cursor: pointer; }
 .display-choice:has(input:checked) { border-color: hsl(var(--ink)); background: hsl(var(--muted)); font-weight: 600; }
-.display-trigger { min-height: 24px; }
+.display-trigger { display: inline-flex; align-items: center; min-height: 2.75rem; }
 input[type="checkbox"], input[type="radio"] { accent-color: hsl(var(--madder)); }
 
 /* Underline links */
