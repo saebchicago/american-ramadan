@@ -17,44 +17,9 @@ import {
 } from "@workspace/api-client-react";
 import { t, intlLocale, isDraftLocale, activeLocale, switcherLocales, switchLocale } from "@/i18n";
 import { en } from "@/i18n/en";
+import { DisplayButton } from "@/components/display-settings";
 import { useApprovedBilingualPack } from "@/i18n/bilingual";
 import { R, orNYC, isBlank, fmtDate, fmtTime, formatClockTime, childrenLabel, apiErrorMessage } from "./lib";
-
-const TEXT_SIZE_KEY = "ar_text_size";
-
-function readLargeTextPreference() {
-  try {
-    return localStorage.getItem(TEXT_SIZE_KEY) === "large";
-  } catch {
-    return false;
-  }
-}
-
-export function LargerTextToggle() {
-  const [large, setLarge] = useState(readLargeTextPreference);
-
-  useEffect(() => {
-    document.documentElement.classList.toggle("text-large", large);
-    try {
-      if (large) localStorage.setItem(TEXT_SIZE_KEY, "large");
-      else localStorage.removeItem(TEXT_SIZE_KEY);
-    } catch {
-      /* Keep the on-page control usable when storage is unavailable. */
-    }
-  }, [large]);
-
-  return (
-    <button
-      type="button"
-      className="underline-offset-4 hover:underline"
-      aria-pressed={large}
-      onClick={() => setLarge((current) => !current)}
-      data-testid="button-larger-text"
-    >
-      Larger text
-    </button>
-  );
-}
 
 /* ---------- Single geometric seal on a Welcome Card ---------- */
 export function CardSeal({ className = "" }: { className?: string }) {
@@ -89,9 +54,6 @@ const isActive = (loc: string, match: string[]) => match.some((m) => loc === m |
 
 export function Shell({ children }: { children: ReactNode }) {
   const [loc] = useLocation();
-  useEffect(() => {
-    document.documentElement.classList.toggle("text-large", readLargeTextPreference());
-  }, [loc]);
   return (
     <div className="min-h-[100dvh] flex flex-col" dir={t.meta.dir} lang={t.meta.locale}>
       <a href="#main" className="sr-only focus:not-sr-only focus:absolute focus:top-2 focus:start-2 z-50 btn btn-ink btn-sm">{t.nav.skip}</a>
@@ -180,7 +142,7 @@ export function Footer() {
           {links.map((x) => (
             <li key={`${x.l}-${x.href}`}><Link href={x.href} className="inline-flex min-h-11 items-center underline-offset-4 hover:underline" data-testid={`link-footer-${x.l.toLowerCase().replace(/\s/g, "-")}`}>{x.l}</Link></li>
           ))}
-          <li><LargerTextToggle /></li>
+          <li><DisplayButton /></li>
           {switcherLocales.length > 1 && <li><LanguageSwitcher /></li>}
         </ul>
       </div>

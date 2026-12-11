@@ -6,6 +6,7 @@ import { R, fmtShortDate, fmtTime, typeLabel } from "../lib";
 import { Shell, Page, PageHead } from "../components";
 import { SuggestPinDialog } from "../suggest-pin";
 import { MILESTONES, type Milestone } from "../milestones";
+import { reducedMotion } from "@/lib/display";
 import { TRADITIONS, type Tradition } from "../traditions";
 import { COUNTRIES, JERUSALEM } from "../atlasMeta";
 import { ATLAS_PINS, THEMES, countryPinCount, milesBetween, nearbyPins, pinsWithTheme, sameThemeElsewhere, themesOf, type ThemeKey } from "../related";
@@ -260,7 +261,12 @@ export default function MapPage() {
     loadLeaflet()
       .then((L) => {
         if (cancelled || !mapEl.current || mapRef.current) return;
-        const map = L.map(mapEl.current, { worldCopyJump: true, scrollWheelZoom: false }).setView([39.5, -98.35], 4);
+        const map = L.map(mapEl.current, { worldCopyJump: true, scrollWheelZoom: false, ...(reducedMotion() ? { zoomAnimation: false, fadeAnimation: false, markerZoomAnimation: false, inertia: false } : {}) }).setView([39.5, -98.35], 4);
+        if (reducedMotion()) {
+          // Leaflet pans and flies with its own animation unless told otherwise.
+          const setView = map.setView.bind(map);
+          map.setView = (c: unknown, z: unknown, o: object) => setView(c, z, { ...o, animate: false });
+        }
         L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
           maxZoom: 18,
           attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors',

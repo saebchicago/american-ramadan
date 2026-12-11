@@ -19,6 +19,27 @@
     <meta name="twitter:description" content="One-minute Welcome Cards for iftars and Ramadan gatherings. Live in the United States, built to open in more countries." />
     <meta name="twitter:image" content="/og/default.jpg?v=1" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <script>
+      // Display settings: apply saved or system preferences before first paint. Keep in step with src/lib/display.ts.
+      (function () {
+        var d = document.documentElement;
+        function mq(q) { try { return window.matchMedia(q).matches; } catch (e) { return false; } }
+        var s = { text: "default", contrast: mq("(prefers-contrast: more)"), motion: mq("(prefers-reduced-motion: reduce)"), links: false, spacing: false };
+        try {
+          var raw = localStorage.getItem("ar_display");
+          if (raw) {
+            var v = JSON.parse(raw);
+            if (v.text === "large" || v.text === "larger" || v.text === "default") s.text = v.text;
+            ["contrast", "motion", "links", "spacing"].forEach(function (k) { if (typeof v[k] === "boolean") s[k] = v[k]; });
+          } else if (localStorage.getItem("ar_text_size") === "large") { s.text = "large"; }
+        } catch (e) {}
+        if (s.text !== "default") d.setAttribute("data-text", s.text);
+        if (s.contrast) d.setAttribute("data-contrast", "more");
+        d.setAttribute("data-motion", s.motion ? "reduce" : "full");
+        if (s.links) d.setAttribute("data-links", "underline");
+        if (s.spacing) d.setAttribute("data-spacing", "relaxed");
+      })();
+    </script>
   </head>
   <body>
     <div id="root"></div>

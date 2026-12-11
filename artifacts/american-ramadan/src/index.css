@@ -449,7 +449,8 @@ html {
   scroll-behavior: smooth;
   scroll-padding-top: var(--sticky-bar-height);
 }
-html.text-large { font-size: 125%; }
+html[data-text="large"] { font-size: 115%; }
+html[data-text="larger"] { font-size: 130%; }
 @media (max-width: 639px) {
   :root { --sticky-bar-height: 5.5rem; }
 }
@@ -528,17 +529,96 @@ input[type="checkbox"]:not(.sr-only), input[type="radio"]:not(.sr-only) {
 @keyframes reveal { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
 .ready-card-in { animation: ready-card-enter 400ms ease-out both; }
 @keyframes ready-card-enter { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+/* Reduce motion: the Display setting (data-motion), which starts from the system preference. */
+html[data-motion="reduce"] { scroll-behavior: auto; }
+html[data-motion="reduce"] *, html[data-motion="reduce"] *::before, html[data-motion="reduce"] *::after {
+  animation: none !important;
+  transition: none !important;
+  scroll-behavior: auto !important;
+}
+html[data-motion="reduce"] .btn:hover, html[data-motion="reduce"] .btn:active { transform: none !important; }
+/* Without the inline script, still honor the system preference. */
 @media (prefers-reduced-motion: reduce) {
-  html { scroll-behavior: auto; }
-  *, *::before, *::after {
+  html:not([data-motion]) { scroll-behavior: auto; }
+  html:not([data-motion]) *, html:not([data-motion]) *::before, html:not([data-motion]) *::after {
     animation: none !important;
     transition: none !important;
     scroll-behavior: auto !important;
   }
-  .btn:hover, .btn:active { transform: none !important; }
+}
+
+/* Display dialog controls */
+.display-choice { display: inline-flex; align-items: center; gap: .5rem; min-height: 2.75rem; padding: .4rem .8rem; border: 1px solid hsl(var(--rule)); border-radius: var(--radius); cursor: pointer; }
+.display-choice:has(input:checked) { border-color: hsl(var(--ink)); background: hsl(var(--muted)); font-weight: 600; }
+.display-trigger { min-height: 24px; }
+input[type="checkbox"], input[type="radio"] { accent-color: hsl(var(--madder)); }
+
+/* Underline links */
+html[data-links="underline"] a:not(.btn) { text-decoration: underline !important; text-decoration-thickness: .08em; text-underline-offset: .2em; }
+
+/* Readable spacing: WCAG 1.4.12 values (line 1.5, paragraph 2x, letter .12em, word .16em). */
+html[data-spacing="relaxed"] body :where(*):not(svg):not(svg *) {
+  line-height: 1.5 !important;
+  letter-spacing: .12em !important;
+  word-spacing: .16em !important;
+}
+html[data-spacing="relaxed"] body p { margin-bottom: 2em !important; }
+
+/* High contrast: stronger text and borders, 3px focus ring. */
+html[data-contrast="more"] {
+  --background: 0 0% 100%;
+  --foreground: 0 0% 0%;
+  --border: 0 0% 15%;
+  --input: 0 0% 15%;
+  --card: 0 0% 100%;
+  --card-foreground: 0 0% 0%;
+  --card-border: 0 0% 15%;
+  --popover: 0 0% 100%;
+  --popover-foreground: 0 0% 0%;
+  --popover-border: 0 0% 15%;
+  --primary: 8 85% 24%;
+  --muted: 0 0% 93%;
+  --muted-foreground: 0 0% 15%;
+  --accent: 0 0% 92%;
+  --accent-foreground: 0 0% 0%;
+  --destructive: 356 85% 26%;
+  --ring: 222 100% 22%;
+  --ink: 0 0% 0%;
+  --madder: 8 85% 24%;
+  --neutral-accent: 200 60% 18%;
+  --neutral-accent-wash: 0 0% 94%;
+  --verdigris: 168 70% 15%;
+  --verdigris-wash: 0 0% 94%;
+  --paper: 0 0% 100%;
+  --ivory: 0 0% 100%;
+  --rule: 0 0% 15%;
+}
+html[data-contrast="more"] :focus-visible { outline: 3px solid hsl(var(--ring)); outline-offset: 3px; }
+html[data-contrast="more"] .field:focus-visible { outline-width: 3px; }
+html[data-contrast="more"] .btn-primary:hover:not(:disabled) { background: hsl(8 85% 18%); }
+html[data-contrast="more"] .btn-ink:hover:not(:disabled) { background: hsl(0 0% 15%); }
+html[data-contrast="more"] .btn-outline, html[data-contrast="more"] .btn-ink, html[data-contrast="more"] .btn-primary { border-color: hsl(var(--ink)); }
+html[data-contrast="more"] .btn-primary { box-shadow: none; }
+html[data-contrast="more"] .paper-card { box-shadow: none; }
+html[data-contrast="more"] .map-canvas .map-pin { stroke-width: 3; filter: drop-shadow(0 0 1px #000) drop-shadow(0 0 1px #000); }
+html[data-contrast="more"] .map-canvas .leaflet-tile-pane { filter: grayscale(1) contrast(1.1) brightness(1.1); }
+html[data-contrast="more"] .map-popup-kicker { color: hsl(var(--muted-foreground)); }
+
+/* Windows High Contrast and other forced-colors modes. */
+@media (forced-colors: active) {
+  :focus-visible { outline: 3px solid Highlight; outline-offset: 3px; }
+  .btn, .field, .chip, .display-choice { border: 1px solid ButtonText; }
+  .btn-primary, .btn-ink { forced-color-adjust: none; background: ButtonFace; color: ButtonText; border: 2px solid ButtonText; }
+  .btn:disabled { border-color: GrayText; color: GrayText; }
+  .paper-card { border: 1px solid CanvasText; }
+  .display-choice:has(input:checked) { border: 3px solid Highlight; }
+  .map-canvas .map-pin { forced-color-adjust: none; stroke: CanvasText; stroke-width: 3; fill-opacity: 1; }
+  .map-canvas .map-pin:focus-visible { stroke: Highlight; stroke-width: 5; }
+  .map-canvas svg path.leaflet-interactive:focus { outline: 3px solid Highlight; }
+  .sample-band { border: 1px solid CanvasText; }
 }
 @media print {
-  html.text-large { font-size: 100%; }
+  html[data-text] { font-size: 100%; }
   body::before, .no-print { display: none !important; }
   body { background: white; }
   @page { size: letter; margin: 0.4in; }

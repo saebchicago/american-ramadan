@@ -689,6 +689,25 @@ export const en = {
     builtBody: "Built by Saeb A. Ahsan, working with AI tools: Replit Agent, Claude Code and Codex. Research was AI-assisted; each record links where it came from.",
     otherTools: "Other civic tools by Saeb:",
   },
+  display: {
+    button: "Display",
+    title: "Display",
+    textSize: "Text size",
+    sizeDefault: "Default",
+    sizeLarge: "Large",
+    sizeLarger: "Larger",
+    contrast: "High contrast",
+    contrastHint: "Stronger text and borders.",
+    motion: "Reduce motion",
+    motionHint: "No animation or smooth scrolling.",
+    links: "Underline links",
+    linksHint: "Underline every link.",
+    spacing: "Readable spacing",
+    spacingHint: "More space between lines, letters, and words.",
+    reset: "Reset",
+    done: "Done",
+    methods: "Display settings change text size, contrast, motion, link underlines, and spacing. They start from your device settings and are stored in this browser only.",
+  },
 };
 
 export type Strings = typeof en;

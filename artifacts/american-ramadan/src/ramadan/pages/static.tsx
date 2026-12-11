@@ -232,6 +232,11 @@ export function MethodsPage() {
           </p>
         </section>
 
+        <section id="display">
+          <h2 className="font-display text-3xl font-semibold">Display</h2>
+          <p className="mt-3">{t.display.methods}</p>
+        </section>
+
         <section>
           <h2 className="font-display text-3xl font-semibold">What we do not collect</h2>
           <ul className="mt-3 space-y-2 list-disc ps-5 text-base">
