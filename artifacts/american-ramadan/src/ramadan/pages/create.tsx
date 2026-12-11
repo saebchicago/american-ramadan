@@ -121,6 +121,8 @@ export default function CreatePage() {
   const [savedAt, setSavedAt] = useState<Date | null>(() => resumeDraft ? new Date(resumeDraft.saved_at) : null);
   const [draftReady, setDraftReady] = useState(() => !resumeDraft);
   const [hasEdited, setHasEdited] = useState(false);
+  const [touched, setTouched] = useState<ReadonlySet<string>>(() => new Set());
+  const [formKey, setFormKey] = useState(0);
   const [authOpen, setAuthOpen] = useState(false);
   const [pendingPublish, setPendingPublish] = useState<boolean | null>(null);
   const timer = useRef<number | undefined>(undefined);
@@ -165,6 +167,8 @@ export default function CreatePage() {
     setSavedAt(null);
     setDraftReady(true);
     setHasEdited(false);
+    setTouched(new Set());
+    setFormKey((k) => k + 1);
     setForm(emptyForm());
   };
 
@@ -227,7 +231,7 @@ export default function CreatePage() {
             <div className="paper-card p-4 mb-5" data-testid="section-templates">
               <p className="kicker">Start from a template (optional)</p>
               <p className="text-xs text-[hsl(var(--muted-foreground))] mt-1">Sets the type and welcome wording.</p>
-              <div className="-mx-4 mt-3 flex flex-nowrap gap-2 overflow-x-auto px-4 sm:mx-0 sm:flex-wrap sm:px-0 [&>*]:shrink-0">
+              <div className="-mx-4 mt-3 flex flex-nowrap gap-2 overflow-x-auto px-4 sm:mx-0 sm:flex-wrap sm:px-0 [&>*]:shrink-0 scroll-fade-end">
                 {NEUTRAL_TEMPLATES.map((tpl) => (
                   <button
                     key={tpl.id}
@@ -241,7 +245,7 @@ export default function CreatePage() {
                 ))}
               </div>
             </div>
-            <CardForm value={form} onChange={updateForm} showErrors={hasEdited} />
+            <CardForm key={formKey} value={form} onChange={updateForm} onTouch={(k) => setTouched((prev) => (prev.has(k) ? prev : new Set(prev).add(k)))} />
             {form.whoIsWelcome.some((value) => value === "everyone" || value === "all_faiths") && (
               <p className="text-sm mt-4 text-[hsl(var(--muted-foreground))]">
                 Hosting an interfaith iftar? Also register it with{" "}
@@ -253,7 +257,7 @@ export default function CreatePage() {
                 hasEdited ? (
                   <div role="alert" className="text-sm text-[hsl(var(--destructive))] mb-2" data-testid="form-error-summary">
                     <p>{t.maker.required}</p>
-                    {!form.startsAt && <p>{t.maker.eventDateError}</p>}
+                    {!form.startsAt && touched.has("startsAt") && <p>{t.maker.eventDateError}</p>}
                   </div>
                 ) : (
                   <p className="text-sm text-[hsl(var(--muted-foreground))] mb-2" data-testid="form-error-summary">{t.maker.requiredHint}</p>

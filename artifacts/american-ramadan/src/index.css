@@ -656,3 +656,12 @@ html[dir="rtl"] :is(p, h1, h2, h3, h4, li, blockquote) { unicode-bidi: plaintext
 /* Larger text and spacing must wrap inside grid and flex cells, not push the page wider. */
 html[data-text] :is(.grid, .flex) > *, html[data-spacing] :is(.grid, .flex) > * { min-width: 0; }
 html[data-text] select.field, html[data-spacing] select.field { max-width: 100%; }
+
+/* Arabic and Urdu script reads small next to Latin at the same size, so nudge body text up slightly. */
+html[lang="ar"] body, html[lang="ur"] body { font-size: calc(1.125rem * 1.08); }
+
+/* Scrolling rows get a fade at the inline end so cut-off items read as "more this way". Works in RTL. */
+@media (max-width: 639px) {
+  .scroll-fade-end { -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 1rem), transparent); mask-image: linear-gradient(to right, #000 calc(100% - 1rem), transparent); }
+  [dir="rtl"] .scroll-fade-end { -webkit-mask-image: linear-gradient(to left, #000 calc(100% - 1rem), transparent); mask-image: linear-gradient(to left, #000 calc(100% - 1rem), transparent); }
+}

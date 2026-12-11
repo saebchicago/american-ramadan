@@ -407,3 +407,7 @@ Dropped:
 - Poland and Romania pieces (Al Jazeera, RFE/RL): no Ramadan content.
 - Maldives maqluba (Arab News): recipe, not a custom.
 Dec 11 grow round: kept SK and SI. Dropped RW, BI, GA, LR and MZ holiday pins (country-level facts at a capital point). Held Oral Roberts 1997 Tulsa (framed around a policy dispute). Held Seychelles 2019 ([citation needed], source host blocked). Held Iceland 2011 (the page only says a documentary was planned).
+
+## Dec 11 QA round
+- Removed `idlib-camp-musaharati-saucepan`: framed around war displacement and placed at governorate level only (neutrality).
+- Chrome capture round: dropped Yaounde (government officials), Cocody 2026 (prayer for head of state), Sioux Falls (duplicate). Held Hoover (no date), Little Rock (caption only, paywall), Oklahoma City fairgrounds 2024 (pre-event article). Remaining 19 rows wait on host access for a re-fetch check.
