@@ -7,6 +7,16 @@ import { R } from "../lib";
 import { Shell, Page, PageHead, TrustLegend, TrustBadge, SampleBadge, CopyField, Bone } from "../components";
 
 const Prose = ({ children }: { children: ReactNode }) => <div className="max-w-3xl space-y-5 text-lg leading-relaxed [&_h2]:font-display [&_h2]:text-2xl [&_h2]:font-semibold [&_h2]:pt-4 [&_a]:underline [&_a]:underline-offset-4">{children}</div>;
+// Readable link text: host plus path, query dropped, trimmed to 36 characters. The full URL stays in href.
+function shortUrl(url: string, max = 36) {
+  try {
+    const u = new URL(url);
+    const text = `${u.hostname.replace(/^www\./, "")}${u.pathname === "/" ? "" : u.pathname.replace(/\/$/, "")}`;
+    return text.length > max ? `${text.slice(0, max - 3)}...` : text;
+  } catch {
+    return url;
+  }
+}
 const Ext = ({ href, children }: { href: string; children: ReactNode }) => <a href={href} target="_blank" rel="noopener">{children}</a>;
 
 export function PrivacyPage() {
@@ -220,8 +230,8 @@ export function MethodsPage() {
                   <span className="font-mono text-xs text-[hsl(var(--muted-foreground))]">{s.license}</span>
                 </div>
                 <p className="text-sm text-[hsl(var(--muted-foreground))] mt-1">{s.detail}</p>
-                <a href={s.url} target="_blank" rel="noopener" className="link-u text-xs mt-1.5 inline-flex items-center gap-1">
-                  {s.url}
+                <a href={s.url} target="_blank" rel="noopener" title={s.url} className="link-u text-sm mt-1 inline-flex min-h-11 max-w-full items-center gap-1">
+                  {shortUrl(s.url)}
                   <ExternalLink size={11} aria-hidden />
                 </a>
               </li>
@@ -230,6 +240,11 @@ export function MethodsPage() {
           <p className="mt-4 text-sm text-[hsl(var(--muted-foreground))]">
             International coverage: the Wikidata and OpenStreetMap imports also support Canada, the United Kingdom, Australia, Germany, France, the Netherlands, Italy, Finland, and New Zealand. The National Register and GNIS are US only.
           </p>
+        </section>
+
+        <section id="display">
+          <h2 className="font-display text-3xl font-semibold">Display</h2>
+          <p className="mt-3">{t.display.methods}</p>
         </section>
 
         <section>
@@ -266,7 +281,7 @@ export function JudgesPage() {
   const firstSampleSlug = records[0]?.slug ?? "2026-downtown-islamic-center-iftar";
 
   const pathSteps = [
-    { label: "1. Learn: browse the Ramadan Field Guide", href: R("/field-guide"), detail: "767 place-specific customs and 404 moments, 107 of them across faiths. Filter, search, tap a line for depth, then Show on map." },
+    { label: "1. Learn: browse the Ramadan Field Guide", href: R("/field-guide"), detail: "768 place-specific customs and 405 moments, 107 of them across faiths. Filter, search, tap a line for depth, then Show on map." },
     { label: "2. Then go: tap \"Gatherings near here\" on any pin", href: `${R("/map")}?region=north-america`, detail: "Each tradition or history pin lists up to three real gatherings within 100 miles." },
     { label: "3. View a Welcome Card and its share image", href: R(`/c/${firstSampleSlug}`), detail: "See the three first-timer questions, the share images, and the Bring someone invite." },
     { label: "4. Make a Welcome Card (60 seconds)", href: R("/create"), detail: "Draft as a guest or pick a neutral workplace, campus, or civic template." },

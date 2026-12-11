@@ -17,44 +17,9 @@ import {
 } from "@workspace/api-client-react";
 import { t, intlLocale, isDraftLocale, activeLocale, switcherLocales, switchLocale } from "@/i18n";
 import { en } from "@/i18n/en";
+import { DisplayButton } from "@/components/display-settings";
 import { useApprovedBilingualPack } from "@/i18n/bilingual";
 import { R, orNYC, isBlank, fmtDate, fmtTime, formatClockTime, childrenLabel, apiErrorMessage } from "./lib";
-
-const TEXT_SIZE_KEY = "ar_text_size";
-
-function readLargeTextPreference() {
-  try {
-    return localStorage.getItem(TEXT_SIZE_KEY) === "large";
-  } catch {
-    return false;
-  }
-}
-
-export function LargerTextToggle() {
-  const [large, setLarge] = useState(readLargeTextPreference);
-
-  useEffect(() => {
-    document.documentElement.classList.toggle("text-large", large);
-    try {
-      if (large) localStorage.setItem(TEXT_SIZE_KEY, "large");
-      else localStorage.removeItem(TEXT_SIZE_KEY);
-    } catch {
-      /* Keep the on-page control usable when storage is unavailable. */
-    }
-  }, [large]);
-
-  return (
-    <button
-      type="button"
-      className="underline-offset-4 hover:underline"
-      aria-pressed={large}
-      onClick={() => setLarge((current) => !current)}
-      data-testid="button-larger-text"
-    >
-      Larger text
-    </button>
-  );
-}
 
 /* ---------- Single geometric seal on a Welcome Card ---------- */
 export function CardSeal({ className = "" }: { className?: string }) {
@@ -89,9 +54,6 @@ const isActive = (loc: string, match: string[]) => match.some((m) => loc === m |
 
 export function Shell({ children }: { children: ReactNode }) {
   const [loc] = useLocation();
-  useEffect(() => {
-    document.documentElement.classList.toggle("text-large", readLargeTextPreference());
-  }, [loc]);
   return (
     <div className="min-h-[100dvh] flex flex-col" dir={t.meta.dir} lang={t.meta.locale}>
       <a href="#main" className="sr-only focus:not-sr-only focus:absolute focus:top-2 focus:start-2 z-50 btn btn-ink btn-sm">{t.nav.skip}</a>
@@ -180,7 +142,7 @@ export function Footer() {
           {links.map((x) => (
             <li key={`${x.l}-${x.href}`}><Link href={x.href} className="inline-flex min-h-11 items-center underline-offset-4 hover:underline" data-testid={`link-footer-${x.l.toLowerCase().replace(/\s/g, "-")}`}>{x.l}</Link></li>
           ))}
-          <li><LargerTextToggle /></li>
+          <li><DisplayButton /></li>
           {switcherLocales.length > 1 && <li><LanguageSwitcher /></li>}
         </ul>
       </div>
@@ -392,14 +354,15 @@ function AccessRow({ label, label2, dir, lang, value, testId }: { label: string;
     </li>
   );
 }
-function Section({ n, title, title2, dir, lang, children }: { n: string; title: string; title2?: string; dir?: "ltr" | "rtl"; lang?: string; children: ReactNode }) {
+function Section({ n, title, title2, dir, lang, level = "h3", children }: { level?: "h2" | "h3"; n: string; title: string; title2?: string; dir?: "ltr" | "rtl"; lang?: string; children: ReactNode }) {
+  const Heading = level;
   return (
     <section className="pt-6">
-      <h3 className="flex flex-wrap items-baseline gap-x-3 gap-y-0.5 font-display text-2xl font-semibold">
+      <Heading className="flex flex-wrap items-baseline gap-x-3 gap-y-0.5 font-display text-2xl font-semibold">
         {n && <span className="font-mono text-xs text-[hsl(var(--madder))] tracking-widest">{n}</span>}
         <span>{title}</span>
         {title2 && <span lang={lang} dir={dir} className="w-full text-sm font-sans font-normal text-[hsl(var(--muted-foreground))]">{title2}</span>}
-      </h3>
+      </Heading>
       <dl className="mt-2">{children}</dl>
     </section>
   );
@@ -424,6 +387,9 @@ export function regText(card: Pick<WelcomeCard, "registrationType">) {
 
 export function WelcomeCardView({ card, compact = false, preview = false, titleAs = "h2" }: { card: WelcomeCard; compact?: boolean; preview?: boolean; titleAs?: "h1" | "h2" }) {
   const Title = titleAs;
+  // Sections sit one level under the card title, so no level is skipped.
+  const sub = titleAs === "h1" ? "h2" : "h3";
+  const SubHeading = sub;
   const tz = card.timezone;
   const bi = useApprovedBilingualPack((card as WelcomeCard & { secondaryLanguage?: string | null }).secondaryLanguage);
   const cityRegion = [card.city, card.region].filter(Boolean).join(", ");
@@ -483,36 +449,36 @@ export function WelcomeCardView({ card, compact = false, preview = false, titleA
           </div>
         )}
 
-        <Section n="01" title={t.card.canIcome} title2={bi?.canICome} dir={bi?.dir} lang={bi?.locale}>
+        <Section level={sub} n="01" title={t.card.canIcome} title2={bi?.canICome} dir={bi?.dir} lang={bi?.locale}>
           <Row label={t.card.whoIsWelcome} label2={bi?.whoIsWelcome} dir={bi?.dir} lang={bi?.locale} value={welcomeList(card)} testId="who" />
           <Row label={t.card.cost} label2={bi?.cost} dir={bi?.dir} lang={bi?.locale} value={costText(card)} testId="cost" />
           <Row label={t.card.registration} label2={bi?.registration} dir={bi?.dir} lang={bi?.locale} value={regText(card)} testId="registration" />
           <Row label={t.card.languages} label2={bi?.languages} dir={bi?.dir} lang={bi?.locale} value={card.languages.join(", ")} testId="languages" />
           <Row label={t.card.children} label2={bi?.children} dir={bi?.dir} lang={bi?.locale} value={childrenLabel(card.childrenPolicy) === t.common.notYetConfirmed ? null : childrenLabel(card.childrenPolicy)} testId="children" />
         </Section>
-        <Section n="02" title={t.card.whenThere} title2={bi?.whenThere} dir={bi?.dir} lang={bi?.locale}>
+        <Section level={sub} n="02" title={t.card.whenThere} title2={bi?.whenThere} dir={bi?.dir} lang={bi?.locale}>
           <Row label={t.card.arrival} label2={bi?.arrival} dir={bi?.dir} lang={bi?.locale} value={card.arrivalNote} testId="arrival" />
           <Row label={t.card.entrance} label2={bi?.entrance} dir={bi?.dir} lang={bi?.locale} value={card.entranceNote} testId="entrance" />
           <Row label={t.card.comingAlone} label2={bi?.comingAlone} dir={bi?.dir} lang={bi?.locale} value={card.comingAloneNote} testId="alone" />
           <Row label={t.card.dress} label2={bi?.dress} dir={bi?.dir} lang={bi?.locale} value={card.dressNote} testId="dress" />
         </Section>
-        <Section n="03" title={t.card.whoHelps} title2={bi?.whoHelps} dir={bi?.dir} lang={bi?.locale}>
+        <Section level={sub} n="03" title={t.card.whoHelps} title2={bi?.whoHelps} dir={bi?.dir} lang={bi?.locale}>
           <Row label={t.card.welcomeContact} label2={bi?.welcomeContact} dir={bi?.dir} lang={bi?.locale} value={card.welcomeContactRole} testId="greeter" />
           <Row label={t.card.publicContact} label2={bi?.publicContact} dir={bi?.dir} lang={bi?.locale} value={card.publicContactChannel} testId="contact" />
         </Section>
         <section className="pt-6">
-          <h3 className="font-display text-2xl font-semibold">{t.card.access}</h3>
+          <SubHeading className="font-display text-2xl font-semibold">{t.card.access}</SubHeading>
           <ul className="mt-2">
             <AccessRow label={t.card.stepFree} label2={bi?.stepFree} dir={bi?.dir} lang={bi?.locale} value={card.accessibilityStepFree} testId="stepfree" />
             <AccessRow label={t.card.restroom} label2={bi?.restroom} dir={bi?.dir} lang={bi?.locale} value={card.accessibilityRestroom} testId="restroom" />
             <AccessRow label={t.card.seating} label2={bi?.seating} dir={bi?.dir} lang={bi?.locale} value={card.accessibilitySeating} testId="seating" />
           </ul>
         </section>
-        <Section n="04" title="Food">
+        <Section level={sub} n="04" title="Food">
           <Row label={t.card.food} label2={bi?.food} dir={bi?.dir} lang={bi?.locale} value={card.foodDietaryNote} testId="food" />
         </Section>
         {!compact && (
-          <Section n="" title={t.card.gettingThere}>
+          <Section level={sub} n="" title={t.card.gettingThere}>
             <Row label={t.card.parking} label2={bi?.parking} dir={bi?.dir} lang={bi?.locale} value={card.parkingTransitNote} testId="parking" />
           </Section>
         )}

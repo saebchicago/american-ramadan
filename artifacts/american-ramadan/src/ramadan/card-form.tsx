@@ -1,4 +1,5 @@
-import type { ReactNode } from "react";
+import { useEffect, useRef, useState, type CSSProperties, type MouseEvent, type ReactNode } from "react";
+import { Check } from "lucide-react";
 import type { CardInput, WelcomeCard, AccessibilityValue } from "@workspace/api-client-react";
 import { t } from "@/i18n";
 import { useTranslations } from "@/i18n/bilingual";
@@ -114,6 +115,28 @@ export function isPublishable(f: CardFormState) {
   return f.gatheringType && f.title.trim().length >= 2 && f.hostOrganization.trim().length >= 2 && f.startsAt && fridayMatches && f.venueName.trim().length >= 2 && (f.venueType === "private_home" || f.publicAddress.trim().length >= 4);
 }
 
+export type SectionId = "basics" | "welcome" | "arrive" | "help" | "access" | "logistics";
+const SECTIONS: { id: SectionId; n: string }[] = [
+  { id: "basics", n: "01" }, { id: "welcome", n: "02" }, { id: "arrive", n: "03" }, { id: "help", n: "04" }, { id: "access", n: "05" }, { id: "logistics", n: "06" },
+];
+
+// Required fields, grouped by section. Same rules as isPublishable, so done === total means publishable.
+export function requiredStatus(f: CardFormState) {
+  const fridayOk = f.recurrenceOption !== "every_friday_ramadan" ||
+    (!!f.startsAt && new Intl.DateTimeFormat("en-US", { timeZone: f.timezone, weekday: "short" }).format(new Date(f.startsAt)) === "Fri");
+  const checks: { section: SectionId; ok: boolean }[] = [
+    { section: "basics", ok: f.title.trim().length >= 2 },
+    { section: "basics", ok: f.hostOrganization.trim().length >= 2 },
+    { section: "basics", ok: !!f.startsAt && fridayOk },
+    { section: "logistics", ok: f.venueName.trim().length >= 2 },
+  ];
+  if (f.venueType === "public_venue") checks.push({ section: "logistics", ok: f.publicAddress.trim().length >= 4 });
+  const bySection = {} as Record<SectionId, { done: number; total: number }>;
+  for (const s of SECTIONS) bySection[s.id] = { done: 0, total: 0 };
+  for (const c of checks) { bySection[c.section].total++; if (c.ok) bySection[c.section].done++; }
+  return { done: checks.filter((c) => c.ok).length, total: checks.length, bySection };
+}
+
 const TZS = ["America/New_York", "America/Chicago", "America/Denver", "America/Phoenix", "America/Los_Angeles", "America/Anchorage", "Pacific/Honolulu", "America/Puerto_Rico"];
 
 // Per-country form settings. Prayer methods match the server config (US 2, CA 2, GB 15, AU 3, NZ 3, IE 3).
@@ -136,13 +159,90 @@ export const COUNTRY_OPTIONS: Record<CardCountry, {
   IE: { name: "Ireland", locale: "en-IE", prayerMethod: 3, region: "County", postal: "Eircode", postalPattern: "(?:[A-Za-z]\\d{2}|[Dd]6[Ww])(?: ?[A-Za-z\\d]{4})?", postalHint: "For example D02 X285. The first 3 characters alone also work.", postalPlaceholder: "D02 X285", timezones: ["Europe/Dublin"] },
 };
 
-function Group({ title, n: num, children }: { title: string; n: string; children: ReactNode }) {
+function Group({ id, title, n: num, children }: { id: SectionId; title: string; n: string; children: ReactNode }) {
   return (
-    <fieldset className="paper-card min-w-0 p-5 sm:p-6">
+    <fieldset id={`sec-${id}`} tabIndex={-1} className="paper-card min-w-0 p-5 sm:p-6 scroll-mt-[calc(var(--form-top,3.25rem)+3.5rem)] focus:outline-none focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2">
       <legend className="sr-only">{title}</legend>
       <p aria-hidden className="flex items-baseline gap-3 font-display text-xl font-semibold mb-4"><span className="font-mono text-xs text-[hsl(var(--madder))] tracking-widest">{num}</span>{title}</p>
       <div className="grid min-w-0 gap-4 sm:grid-cols-2">{children}</div>
     </fieldset>
+  );
+}
+
+// Section index: jump links with done/remaining per section. Plain links, no wizard.
+// Scrolling uses the page scroll-behavior, so Display "reduce motion" makes jumps instant.
+function SectionIndex({ value }: { value: CardFormState }) {
+  const [current, setCurrent] = useState<SectionId>("basics");
+  const navRef = useRef<HTMLElement>(null);
+  const status = requiredStatus(value);
+  const titles = t.maker.sections;
+
+  useEffect(() => {
+    let raf = 0;
+    const update = () => {
+      raf = 0;
+      const line = window.innerHeight * 0.35;
+      let id: SectionId = SECTIONS[0]!.id;
+      for (const s of SECTIONS) {
+        const el = document.getElementById(`sec-${s.id}`);
+        if (el && el.getBoundingClientRect().top <= line) id = s.id;
+      }
+      setCurrent(id);
+    };
+    const onScroll = () => { if (!raf) raf = requestAnimationFrame(update); };
+    update();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    window.addEventListener("resize", onScroll);
+    return () => { window.removeEventListener("scroll", onScroll); window.removeEventListener("resize", onScroll); if (raf) cancelAnimationFrame(raf); };
+  }, []);
+
+  // Keep the current link in view inside the sideways-scrolling row (instant, no animation).
+  useEffect(() => {
+    const nav = navRef.current;
+    const link = nav?.querySelector<HTMLElement>('[aria-current="location"]');
+    if (!nav || !link) return;
+    if (link.offsetLeft < nav.scrollLeft || link.offsetLeft + link.offsetWidth > nav.scrollLeft + nav.clientWidth) {
+      nav.scrollLeft = Math.max(0, link.offsetLeft - 16);
+    }
+  }, [current]);
+
+  const jump = (e: MouseEvent, id: SectionId) => {
+    const el = document.getElementById(`sec-${id}`);
+    if (!el) return;
+    e.preventDefault();
+    el.scrollIntoView();
+    el.focus({ preventScroll: true });
+    setCurrent(id);
+  };
+
+  return (
+    <nav ref={navRef} aria-label={t.maker.sectionIndex} className="sticky top-[var(--form-top,3.25rem)] z-30 -mx-4 mb-4 overflow-x-auto border-b border-[hsl(var(--rule))] bg-[hsl(var(--paper))]/95 px-4 backdrop-blur sm:mx-0 sm:px-0" data-testid="nav-form-sections">
+      <ol className="flex flex-nowrap gap-1 [&>li]:shrink-0">
+        {SECTIONS.map((s) => {
+          const st = status.bySection[s.id];
+          const done = st.total > 0 && st.done === st.total;
+          const label = st.total === 0 ? t.maker.sectionOptional : done ? t.maker.sectionDone : t.maker.sectionProgress(st.done, st.total);
+          return (
+            <li key={s.id}>
+              <a
+                href={`#sec-${s.id}`}
+                onClick={(e) => jump(e, s.id)}
+                aria-current={current === s.id ? "location" : undefined}
+                className="flex min-h-11 items-center gap-2 border-b-2 border-transparent px-2 text-sm aria-[current=location]:border-[hsl(var(--madder))] aria-[current=location]:font-semibold"
+                data-testid={`link-section-${s.id}`}
+              >
+                <span aria-hidden className="font-mono text-xs tracking-widest text-[hsl(var(--madder))]">{s.n}</span>
+                <span>{titles[s.id]}</span>
+                <span className="flex items-center gap-1 text-xs text-[hsl(var(--muted-foreground))]">
+                  {done && <Check size={12} aria-hidden />}
+                  <span className="sr-only">, </span>{label}
+                </span>
+              </a>
+            </li>
+          );
+        })}
+      </ol>
+    </nav>
   );
 }
 
@@ -216,9 +316,19 @@ export function CardForm({ value, onChange, showErrors = true }: { value: CardFo
     </label>
   );
 
+  // The sticky site header changes height by screen size, so measure it for the index and jump offsets.
+  const [headerH, setHeaderH] = useState<number | null>(null);
+  useEffect(() => {
+    const measure = () => setHeaderH(document.querySelector("header")?.getBoundingClientRect().height ?? null);
+    measure();
+    window.addEventListener("resize", measure);
+    return () => window.removeEventListener("resize", measure);
+  }, []);
+
   return (
-    <div className="space-y-5">
-      <Group n="01" title={t.maker.sections.basics}>
+    <div className="space-y-5" style={headerH ? ({ "--form-top": `${Math.round(headerH)}px` } as CSSProperties) : undefined}>
+      <SectionIndex value={value} />
+      <Group id="basics" n="01" title={t.maker.sections.basics}>
         {sel("gatheringType", f.gatheringType, t.types)}
         {sel("recurrenceOption", f.recurrence, t.recurrence)}
         {txt("title", f.title, { full: true, hint: f.titleHint, required: true })}
@@ -249,7 +359,7 @@ export function CardForm({ value, onChange, showErrors = true }: { value: CardFo
           </div>
         )}
       </Group>
-      <Group n="02" title={t.maker.sections.welcome}>
+      <Group id="welcome" n="02" title={t.maker.sections.welcome}>
         <fieldset className="sm:col-span-2">
           <legend className="field-label">{f.whoIsWelcome}</legend>
           <div className="flex flex-wrap gap-2">
@@ -276,7 +386,7 @@ export function CardForm({ value, onChange, showErrors = true }: { value: CardFo
         {sel("childrenPolicy", f.childrenPolicy, t.maker.childrenOptions, { optional: true })}
         {txt("languages", f.languages)}
       </Group>
-      <Group n="03" title={t.maker.sections.arrive}>
+      <Group id="arrive" n="03" title={t.maker.sections.arrive}>
         {txt("arrivalNote", f.arrivalNote, { area: true, hint: f.arrivalNoteHint })}
         {txt("entranceNote", f.entranceNote, { area: true })}
         {txt("dressNote", f.dressNote)}
@@ -286,19 +396,19 @@ export function CardForm({ value, onChange, showErrors = true }: { value: CardFo
         {txt("foodCertifier", "Certifier as stated by host")}
         {txt("comingAloneNote", f.comingAloneNote, { area: true })}
       </Group>
-      <Group n="04" title={t.maker.sections.help}>
+      <Group id="help" n="04" title={t.maker.sections.help}>
         {txt("welcomeContactRole", f.welcomeContactRole, { full: true, hint: f.welcomeContactHint })}
         {txt("helpNeeded", "Help needed", { full: true })}
         {txt("publicContactChannel", f.publicContactChannel, { full: true, type: "text", inputMode: "text", autoComplete: "off" })}
       </Group>
-      <Group n="05" title={t.maker.sections.access}>
+      <Group id="access" n="05" title={t.maker.sections.access}>
         <div className="sm:col-span-2 grid gap-2">
           {access("accessibilityStepFree", f.stepFree)}
           {access("accessibilityRestroom", f.restroom)}
           {access("accessibilitySeating", f.seating)}
         </div>
       </Group>
-      <Group n="06" title={t.maker.sections.logistics}>
+      <Group id="logistics" n="06" title={t.maker.sections.logistics}>
         <div>
           <label className="field-label" htmlFor="f-country">Country</label>
           <select id="f-country" className="field" value={value.country} onChange={(e) => changeCountry(e.target.value as CardCountry)} data-testid="select-country">

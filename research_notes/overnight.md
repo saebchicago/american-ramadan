@@ -406,3 +406,4 @@ Dropped:
 - KUNM "Reflections on Ramadan": possible Ahmadiyya sources.
 - Poland and Romania pieces (Al Jazeera, RFE/RL): no Ramadan content.
 - Maldives maqluba (Arab News): recipe, not a custom.
+Dec 11 grow round: kept SK and SI. Dropped RW, BI, GA, LR and MZ holiday pins (country-level facts at a capital point). Held Oral Roberts 1997 Tulsa (framed around a policy dispute). Held Seychelles 2019 ([citation needed], source host blocked). Held Iceland 2011 (the page only says a documentary was planned).
