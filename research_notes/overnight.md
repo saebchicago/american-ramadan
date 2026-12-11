@@ -411,3 +411,8 @@ Dec 11 grow round: kept SK and SI. Dropped RW, BI, GA, LR and MZ holiday pins (c
 ## Dec 11 QA round
 - Removed `idlib-camp-musaharati-saucepan`: framed around war displacement and placed at governorate level only (neutrality).
 - Chrome capture round: dropped Yaounde (government officials), Cocody 2026 (prayer for head of state), Sioux Falls (duplicate). Held Hoover (no date), Little Rock (caption only, paywall), Oklahoma City fairgrounds 2024 (pre-event article). Remaining 19 rows wait on host access for a re-fetch check.
+
+## Dec 11 Chrome round pins
+- Shipped: saigon-ba-trac-ramadan-food-market, suva-toorak-jame-masjid-eid-prayers, south-burlington-islamic-society-vermont-ramadan.
+- Dropped: Seoul Central Masjid 2010 iftar. Duplicate of existing seoul-central-mosque-iftar.
+- Dropped as source: vietcetera.com page returned unreadable compressed bytes; vietnamnet.vn used instead.
