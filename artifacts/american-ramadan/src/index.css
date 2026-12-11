@@ -652,3 +652,7 @@ html[data-contrast="more"] .map-popup-kicker { color: hsl(var(--muted-foreground
 
 /* Untranslated English fallback text inside an RTL page keeps correct punctuation order. */
 html[dir="rtl"] :is(p, h1, h2, h3, h4, li, blockquote) { unicode-bidi: plaintext; }
+
+/* Larger text and spacing must wrap inside grid and flex cells, not push the page wider. */
+html[data-text] :is(.grid, .flex) > *, html[data-spacing] :is(.grid, .flex) > * { min-width: 0; }
+html[data-text] select.field, html[data-spacing] select.field { max-width: 100%; }
