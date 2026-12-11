@@ -1,0 +1,31 @@
+// Run with: pnpm --filter @workspace/american-ramadan run test
+import assert from "node:assert/strict";
+import test from "node:test";
+import { classifyFindQuery, parseFindCountry, readFindCountry, saveFindCountry, FIND_COUNTRY_KEY } from "./find-country.ts";
+
+test("US keeps the original ZIP and city behavior", () => {
+  assert.deepEqual(classifyFindQuery("60602", "US"), { kind: "zip", zip: "60602" });
+  assert.deepEqual(classifyFindQuery(" Chicago ", "US"), { kind: "city", city: "Chicago" });
+  assert.deepEqual(classifyFindQuery("2000", "US"), { kind: "city", city: "2000" });
+  assert.deepEqual(classifyFindQuery("  ", "US"), { kind: "none" });
+});
+
+test("a bare 4 digit code is sent to geocode with the country hint", () => {
+  const au = classifyFindQuery("2000", "AU");
+  assert.equal(au.kind, "geocode");
+  assert.equal(au.url, "/api/geocode?address=2000&country=AU");
+  assert.equal(classifyFindQuery("0600", "NZ").url, "/api/geocode?address=0600&country=NZ");
+  assert.equal(classifyFindQuery("SW1A 1AA", "GB").url, "/api/geocode?address=SW1A+1AA&country=GB");
+});
+
+test("country choice is validated and remembered", () => {
+  assert.equal(parseFindCountry("au"), "AU");
+  assert.equal(parseFindCountry("FR"), "US");
+  assert.equal(parseFindCountry(null), "US");
+  const mem = new Map();
+  const storage = { getItem: (k) => mem.get(k) ?? null, setItem: (k, v) => void mem.set(k, v) };
+  assert.equal(readFindCountry(storage), "US");
+  saveFindCountry("NZ", storage);
+  assert.equal(mem.get(FIND_COUNTRY_KEY), "NZ");
+  assert.equal(readFindCountry(storage), "NZ");
+});

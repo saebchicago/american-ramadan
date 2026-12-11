@@ -1,4 +1,4 @@
-import { useMemo, useState, type FormEvent } from "react";
+import { useMemo, useRef, useState, type FormEvent } from "react";
 import { Link } from "wouter";
 import { LocateFixed, Search, MapPin, Share2, SlidersHorizontal, ChevronDown } from "lucide-react";
 import {
@@ -9,8 +9,9 @@ import { t } from "@/i18n";
 import { R, fmtShortDate, fmtTime, formatClockTime, typeLabel } from "../lib";
 import { Shell, Page, PageHead, TrustBadge, SampleBadge, ErrorState, EmptyState, CardSkeleton, Bone, CapacityBand } from "../components";
 import { NearYouInHistory } from "./history";
+import { FIND_COUNTRIES, classifyFindQuery, readFindCountry, saveFindCountry, type FindCountry } from "../find-country";
 
-type Loc = { zip?: string; city?: string; near?: string } | null;
+type Loc = { zip?: string; city?: string; near?: string; label?: string } | null;
 const LANGS = ["English", "Arabic", "Spanish", "Urdu", "Somali", "Bengali", "French"];
 const SAMPLE_CITIES = ["Seattle, WA", "Chicago, IL", "London"] as const;
 
@@ -79,6 +80,9 @@ function OsmSection({ loc, expanded }: { loc: Loc; expanded: boolean }) {
 export default function FindPage() {
   const [text, setText] = useState("");
   const [loc, setLoc] = useState<Loc>(null);
+  const [country, setCountry] = useState<FindCountry>(() => readFindCountry());
+  const [resolving, setResolving] = useState(false);
+  const searchSeq = useRef(0);
   const [geoState, setGeoState] = useState<"idle" | "locating" | "denied">("idle");
   const [historyOpen, setHistoryOpen] = useState(false);
   const [placesOpen, setPlacesOpen] = useState(false);
@@ -86,7 +90,8 @@ export default function FindPage() {
   const [showFilters, setShowFilters] = useState(false);
 
   const params = useMemo<ListCardsParams>(() => {
-    const p: ListCardsParams = { include_sample: true, ...(loc ?? {}) };
+    const { label: _label, ...place } = loc ?? {};
+    const p: ListCardsParams = { include_sample: true, ...place };
     if (f.from) p.from = f.from;
     if (f.to) p.to = f.to;
     if (f.type) p.type = f.type;
@@ -97,23 +102,35 @@ export default function FindPage() {
     return p;
   }, [loc, f]);
   const q = useListCards(params, { query: { queryKey: getListCardsQueryKey(params) } });
-  const pastParams = useMemo<ListCardsParams>(() => ({ ...(loc ?? {}), trust_status: "previous_ramadan" }), [loc]);
+  const pastParams = useMemo<ListCardsParams>(() => ({ ...(({ label: _l, ...rest }) => rest)(loc ?? {}), trust_status: "previous_ramadan" }), [loc]);
   const past = useListCards(pastParams, { query: { queryKey: getListCardsQueryKey(pastParams), enabled: f.trust_status !== "previous_ramadan" } });
   const geoParams = { zip: loc?.zip };
   const geo = useGeocodeLocation(geoParams, { query: { enabled: !!loc?.zip, queryKey: getGeocodeLocationQueryKey(geoParams) } });
-  const center = q.data?.searchCenter?.label ?? geo.data?.label;
+  const center = loc?.label ?? q.data?.searchCenter?.label ?? geo.data?.label;
 
   const submit = (e: FormEvent) => {
     e.preventDefault();
-    const v = text.trim();
-    if (!v) return setLoc(null);
-    setLoc(/^\d{5}$/.test(v) ? { zip: v } : { city: v });
+    const seq = ++searchSeq.current;
+    const query = classifyFindQuery(text, country);
+    if (query.kind === "none") { setResolving(false); return setLoc(null); }
+    if (query.kind === "zip") return setLoc({ zip: query.zip });
+    if (query.kind === "city") return setLoc({ city: query.city });
+    setResolving(true);
+    fetch(query.url)
+      .then((res) => (res.ok ? (res.json() as Promise<{ lat: number; lon: number; label?: string }>) : null))
+      .then((g) => {
+        if (seq !== searchSeq.current) return;
+        setLoc(g && Number.isFinite(g.lat) && Number.isFinite(g.lon) ? { near: `${g.lat.toFixed(4)},${g.lon.toFixed(4)}`, label: g.label } : query.fallback);
+      })
+      .catch(() => { if (seq === searchSeq.current) setLoc(query.fallback); })
+      .finally(() => { if (seq === searchSeq.current) setResolving(false); });
   };
+  const changeCountry = (next: FindCountry) => { setCountry(next); saveFindCountry(next); };
   const locate = () => {
     if (!navigator.geolocation) return setGeoState("denied");
     setGeoState("locating");
     navigator.geolocation.getCurrentPosition(
-      (pos) => { setGeoState("idle"); setText(""); setLoc({ near: `${pos.coords.latitude.toFixed(4)},${pos.coords.longitude.toFixed(4)}` }); },
+      (pos) => { searchSeq.current++; setResolving(false); setGeoState("idle"); setText(""); setLoc({ near: `${pos.coords.latitude.toFixed(4)},${pos.coords.longitude.toFixed(4)}` }); },
       () => setGeoState("denied"),
       { timeout: 10000 },
     );
@@ -126,6 +143,12 @@ export default function FindPage() {
       <Page>
         <PageHead kicker={t.find.kicker} title={t.find.title} lede={t.find.lede} />
         <form onSubmit={submit} className="mt-5 flex flex-col sm:flex-row gap-2" role="search">
+          <div className="sm:w-44 sm:shrink-0">
+            <label htmlFor="find-country" className="field-label">{t.find.country}</label>
+            <select id="find-country" className="field h-11" value={country} onChange={(e) => changeCountry(e.target.value as FindCountry)} data-testid="select-country">
+              {FIND_COUNTRIES.map((c) => <option key={c.code} value={c.code}>{c.name}</option>)}
+            </select>
+          </div>
           <div className="flex-1">
             <label htmlFor="q" className="field-label">{t.find.searchLabel} <span className="text-sm font-normal text-[hsl(var(--muted-foreground))]">(Optional)</span></label>
             <div className="relative">
@@ -133,7 +156,7 @@ export default function FindPage() {
               <input id="q" type="search" inputMode="search" autoComplete="off" className="field !ps-10 h-12" placeholder={t.find.searchPlaceholder} value={text} onChange={(e) => setText(e.target.value)} data-testid="input-search" />
             </div>
           </div>
-          <button className="btn btn-primary h-12" data-testid="button-search">{t.find.search}</button>
+          <button className="btn btn-primary h-12" disabled={resolving} data-testid="button-search">{t.find.search}</button>
           <button type="button" className="btn btn-outline h-12" onClick={locate} disabled={geoState === "locating"} data-testid="button-use-location">
             <LocateFixed size={17} aria-hidden />{geoState === "locating" ? t.find.locating : t.find.useLocation}
           </button>
@@ -232,6 +255,7 @@ export default function FindPage() {
               <NearYouInHistory
                 zip={loc?.zip}
                 place={loc?.city}
+                country={country}
                 lat={q.data?.searchCenter?.lat}
                 lon={q.data?.searchCenter?.lon}
                 enabled={historyOpen}
