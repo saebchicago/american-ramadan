@@ -1,5 +1,5 @@
 import { logger } from "./logger";
-import { extractPostal, normalizeCountryCode, parsePostal, type PostalCountry } from "./postal";
+import { COUNTRY_NAMES, countryFromText, extractPostal, normalizeCountryCode, parsePostal, type PostalCountry } from "./postal";
 import { lookupCuratedIntlCity, lookupCuratedPostal, type CuratedPlace } from "./intl-places";
 import { resolvePlaceViaWikidata } from "./wikidata-geo";
 
@@ -138,10 +138,10 @@ function curatedResult(p: CuratedPlace, postalCode: string | null): GeocodeResul
   };
 }
 
-const COUNTRY_NAME: Record<Exclude<PostalCountry, "US">, string> = { CA: "Canada", GB: "United Kingdom" };
+const COUNTRY_NAME = COUNTRY_NAMES;
 const intlCache = new Map<string, GeocodeResult | null>();
 
-// Canada and United Kingdom: city or district level only. Order: postal code (curated area
+// Canada, UK, Australia, New Zealand, Ireland: city or district level only. Order: postal code (curated area
 // table), curated city table, then Wikidata (human settlements, with a country hint).
 export async function geocodeIntl(query: string, hint: PostalCountry | null): Promise<GeocodeResult | null> {
   const text = query.trim();
@@ -161,7 +161,7 @@ export async function geocodeIntl(query: string, hint: PostalCountry | null): Pr
     // Wikidata fallback for cities and towns. Needs a country: the hint, or a trailing country name.
     let country: Exclude<PostalCountry, "US"> | null = hint && hint !== "US" ? hint : null;
     const parts = text.split(",").map((s) => s.trim()).filter(Boolean);
-    const last = parts.length > 1 ? normalizeCountryCode(parts[parts.length - 1]) ?? (/^(canada)$/i.test(parts[parts.length - 1]!) ? "CA" : /^united kingdom$/i.test(parts[parts.length - 1]!) ? "GB" : null) : null;
+    const last = parts.length > 1 ? normalizeCountryCode(parts[parts.length - 1]) ?? countryFromText(parts[parts.length - 1]!) : null;
     if (last && last !== "US") country = last;
     if (!country || /\d/.test(parts[0] ?? "")) return null;
     const point = await resolvePlaceViaWikidata(`${parts[0]}, ${COUNTRY_NAME[country]}`);
@@ -180,14 +180,16 @@ export async function geocodeAddressWithCensus(address: string, countryHint?: st
   const key = address.trim().toLowerCase();
   if (!key) return null;
 
-  // Canada and UK: explicit country, or a Canadian or UK postcode (never matches a US ZIP).
+  // Non-US: explicit country, or a postal code with a distinct shape (never matches a US ZIP).
+  // A bare 4 digit code is AU or NZ and needs the country hint.
   const hint = normalizeCountryCode(countryHint);
   if (hint && hint !== "US") return geocodeIntl(address, hint);
   if (!hint) {
     const postal = parsePostal(address);
     if (postal && postal.country !== "US") return geocodeIntl(address, postal.country);
-    const m = address.match(/,\s*(canada|united kingdom|uk)\s*$/i);
-    if (m) return geocodeIntl(address, m[1]!.toLowerCase() === "canada" ? "CA" : "GB");
+    const m = address.match(/,\s*(canada|united kingdom|uk|australia|new zealand|ireland)\s*$/i);
+    const named = m ? countryFromText(m[1]!) : null;
+    if (named) return geocodeIntl(address, named);
     const curated = lookupCuratedIntlCity(address);
     if (curated) return curatedResult(curated, null);
   }

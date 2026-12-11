@@ -53,7 +53,7 @@ const ADDRESS_VISIBILITY: LiveCountryConfig["addressVisibility"] = {
   },
 };
 
-export const COUNTRIES: { US: LiveCountryConfig; CA: LiveCountryConfig; GB: LiveCountryConfig } = {
+export const COUNTRIES: Record<"US" | "CA" | "GB" | "AU" | "NZ" | "IE", LiveCountryConfig> = {
   US: {
     code: "US",
     enabled: true,
@@ -123,6 +123,51 @@ export const COUNTRIES: { US: LiveCountryConfig; CA: LiveCountryConfig; GB: Live
     locale: "en-GB",
     prayerMethod: 15,
     prayerMethodLabel: "Moonsighting Committee Worldwide",
+    ramadanStartBasis: "national_or_host",
+    addressVisibility: ADDRESS_VISIBILITY,
+    dataCredits: [
+      { name: "OpenStreetMap", url: "https://www.openstreetmap.org/copyright" },
+      { name: "Aladhan", url: "https://aladhan.com/prayer-times-api" },
+      { name: "LaunchGood", url: "https://www.launchgood.com/" },
+      { name: "Wikidata", url: "https://www.wikidata.org/" },
+    ],
+  },
+  AU: {
+    code: "AU",
+    enabled: true,
+    locale: "en-AU",
+    prayerMethod: 3,
+    prayerMethodLabel: "Muslim World League",
+    ramadanStartBasis: "national_or_host",
+    addressVisibility: ADDRESS_VISIBILITY,
+    dataCredits: [
+      { name: "OpenStreetMap", url: "https://www.openstreetmap.org/copyright" },
+      { name: "Aladhan", url: "https://aladhan.com/prayer-times-api" },
+      { name: "LaunchGood", url: "https://www.launchgood.com/" },
+      { name: "Wikidata", url: "https://www.wikidata.org/" },
+    ],
+  },
+  NZ: {
+    code: "NZ",
+    enabled: true,
+    locale: "en-NZ",
+    prayerMethod: 3,
+    prayerMethodLabel: "Muslim World League",
+    ramadanStartBasis: "national_or_host",
+    addressVisibility: ADDRESS_VISIBILITY,
+    dataCredits: [
+      { name: "OpenStreetMap", url: "https://www.openstreetmap.org/copyright" },
+      { name: "Aladhan", url: "https://aladhan.com/prayer-times-api" },
+      { name: "LaunchGood", url: "https://www.launchgood.com/" },
+      { name: "Wikidata", url: "https://www.wikidata.org/" },
+    ],
+  },
+  IE: {
+    code: "IE",
+    enabled: true,
+    locale: "en-IE",
+    prayerMethod: 3,
+    prayerMethodLabel: "Muslim World League",
     ramadanStartBasis: "national_or_host",
     addressVisibility: ADDRESS_VISIBILITY,
     dataCredits: [

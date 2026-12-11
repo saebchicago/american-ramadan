@@ -1,6 +1,6 @@
-import type { PostalCountry, ParsedPostal } from "./postal";
+import { countryFromText, type PostalCountry, type ParsedPostal } from "./postal";
 
-// Curated city centroids for Canada and the United Kingdom. Coordinates are the Wikidata P625
+// Curated city centroids for Canada, the United Kingdom, Australia, New Zealand, and Ireland. Coordinates are the Wikidata P625
 // value for the city item (QID recorded per entry, retrieved 2026-12-10), rounded to 4 decimals.
 // Used for city and district level results only. Never Nominatim or openstreetmap.org.
 export interface CuratedPlace {
@@ -31,6 +31,20 @@ export const CURATED_INTL_CITIES: Record<string, CuratedPlace> = {
   cardiff: { lat: 51.4817, lon: -3.1792, city: "Cardiff", region: "Wales", country: "GB", qid: "Q10690" },
   luton: { lat: 51.8783, lon: -0.4147, city: "Luton", region: "England", country: "GB", qid: "Q203889" },
   blackburn: { lat: 53.7449, lon: -2.4769, city: "Blackburn", region: "England", country: "GB", qid: "Q188313" },
+  sydney: { lat: -33.8678, lon: 151.21, city: "Sydney", region: "NSW", country: "AU", qid: "Q3130" },
+  melbourne: { lat: -37.8142, lon: 144.9631, city: "Melbourne", region: "VIC", country: "AU", qid: "Q3141" },
+  brisbane: { lat: -27.4678, lon: 153.0278, city: "Brisbane", region: "QLD", country: "AU", qid: "Q34932" },
+  perth: { lat: -31.9558, lon: 115.8597, city: "Perth", region: "WA", country: "AU", qid: "Q3183" },
+  adelaide: { lat: -34.9275, lon: 138.6, city: "Adelaide", region: "SA", country: "AU", qid: "Q5112" },
+  canberra: { lat: -35.2931, lon: 149.1269, city: "Canberra", region: "ACT", country: "AU", qid: "Q3114" },
+  auckland: { lat: -36.8492, lon: 174.7653, city: "Auckland", region: "Auckland", country: "NZ", qid: "Q37100" },
+  wellington: { lat: -41.2889, lon: 174.7772, city: "Wellington", region: "Wellington", country: "NZ", qid: "Q23661" },
+  christchurch: { lat: -43.5311, lon: 172.6361, city: "Christchurch", region: "Canterbury", country: "NZ", qid: "Q79990" },
+  hamilton: { lat: -37.7833, lon: 175.2833, city: "Hamilton", region: "Waikato", country: "NZ", qid: "Q200028" },
+  dublin: { lat: 53.3497, lon: -6.2603, city: "Dublin", region: "Leinster", country: "IE", qid: "Q1761" },
+  cork: { lat: 51.9, lon: -8.4731, city: "Cork", region: "Munster", country: "IE", qid: "Q36647" },
+  galway: { lat: 53.2719, lon: -9.0488, city: "Galway", region: "Connacht", country: "IE", qid: "Q129610" },
+  limerick: { lat: 52.6653, lon: -8.6238, city: "Limerick", region: "Munster", country: "IE", qid: "Q133315" },
 };
 
 const ALIASES: Record<string, string> = { montréal: "montreal", "city of london": "london" };
@@ -44,6 +58,20 @@ const CA_FSA_PREFIXES: Array<[string, string]> = [
   ["V5", "vancouver"], ["V6", "vancouver"], ["R2", "winnipeg"], ["R3", "winnipeg"],
 ];
 
+// Australian postcode ranges mapped to a curated city. Only ranges documented for the capital
+// cities are listed: Sydney 2000 to 2234, Melbourne 3000 to 3207, and the ACT blocks for Canberra.
+// Everything else returns no result rather than a guess.
+const AU_POSTCODE_RANGES: Array<[number, number, string]> = [
+  [2000, 2234, "sydney"], [3000, 3207, "melbourne"], [2600, 2618, "canberra"], [2900, 2920, "canberra"],
+];
+
+// Irish Eircode routing keys mapped to a curated city: Dublin D01 to D24 and D6W, Cork T12 and T23,
+// Galway H91, Limerick V94.
+const IE_ROUTING_KEYS: Record<string, string> = {
+  D6W: "dublin", T12: "cork", T23: "cork", H91: "galway", V94: "limerick",
+  ...Object.fromEntries(Array.from({ length: 24 }, (_, i) => [`D${String(i + 1).padStart(2, "0")}`, "dublin"])),
+};
+
 // UK postcode areas (leading letters) mapped to a curated city.
 const GB_AREAS: Record<string, string> = {
   E: "london", EC: "london", N: "london", NW: "london", SE: "london", SW: "london", W: "london", WC: "london",
@@ -51,11 +79,17 @@ const GB_AREAS: Record<string, string> = {
   G: "glasgow", CF: "cardiff", LU: "luton", BB: "blackburn",
 };
 
-const COUNTRY_SUFFIX: Record<string, PostalCountry> = { canada: "CA", ca: "CA", "united kingdom": "GB", uk: "GB", gb: "GB" };
 const REGION_SUFFIX: Record<string, string> = {
   on: "ON", ontario: "ON", qc: "QC", quebec: "QC", ab: "AB", alberta: "AB", bc: "BC", "british columbia": "BC",
   mb: "MB", manitoba: "MB", england: "England", scotland: "Scotland", wales: "Wales",
+  nsw: "NSW", "new south wales": "NSW", vic: "VIC", victoria: "VIC", qld: "QLD", queensland: "QLD",
+  "western australia": "WA", "south australia": "SA", act: "ACT", "australian capital territory": "ACT",
+  leinster: "Leinster", munster: "Munster", connacht: "Connacht",
 };
+
+// AU, NZ, and IE names collide with US places (Dublin, Perth, Hamilton, Wellington), so these
+// entries only match with a country hint or an explicit country in the text. US lookups are unchanged.
+const NEEDS_COUNTRY: ReadonlySet<PostalCountry> = new Set<PostalCountry>(["AU", "NZ", "IE"]);
 
 export function normalizeCityKey(query: string): string {
   const base = query.toLowerCase().replace(/\s+/g, " ").trim();
@@ -69,19 +103,24 @@ export function lookupCuratedIntlCity(query: string, hint?: PostalCountry | null
   const entry = CURATED_INTL_CITIES[normalizeCityKey(query)];
   if (!entry) return null;
   if (hint && hint !== entry.country) return null;
+  let named = Boolean(hint);
   const comma = query.indexOf(",");
   if (comma >= 0) {
     const rest = query.slice(comma + 1).toLowerCase().split(",").map((x) => x.trim()).filter(Boolean);
     for (const part of rest) {
-      if (COUNTRY_SUFFIX[part] && COUNTRY_SUFFIX[part] !== entry.country) return null;
+      const c = countryFromText(part);
+      if (c && c !== entry.country) return null;
       if (REGION_SUFFIX[part] && REGION_SUFFIX[part] !== entry.region) return null;
-      if (!COUNTRY_SUFFIX[part] && !REGION_SUFFIX[part]) return null;
+      if (!c && !REGION_SUFFIX[part]) return null;
+      if (c) named = true;
     }
   }
+  if (NEEDS_COUNTRY.has(entry.country) && !named) return null;
   return entry;
 }
 
-// City or district level only: maps a parsed Canadian or UK code to its curated city.
+// City or district level only: maps a parsed non-US code to its curated city. Codes outside the
+// documented ranges return null rather than a guess.
 export function lookupCuratedPostal(parsed: ParsedPostal): CuratedPlace | null {
   if (parsed.country === "CA") {
     const hit = CA_FSA_PREFIXES.find(([prefix]) => parsed.district.startsWith(prefix));
@@ -92,5 +131,15 @@ export function lookupCuratedPostal(parsed: ParsedPostal): CuratedPlace | null {
     const key = GB_AREAS[area];
     return key ? CURATED_INTL_CITIES[key]! : null;
   }
+  if (parsed.country === "AU") {
+    const n = Number(parsed.district);
+    const hit = AU_POSTCODE_RANGES.find(([lo, hi]) => n >= lo && n <= hi);
+    return hit ? CURATED_INTL_CITIES[hit[2]]! : null;
+  }
+  if (parsed.country === "IE") {
+    const key = IE_ROUTING_KEYS[parsed.district];
+    return key ? CURATED_INTL_CITIES[key]! : null;
+  }
+  // NZ: no documented postcode-to-city table is used, so NZ postcodes are not guessed.
   return null;
 }

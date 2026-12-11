@@ -193,9 +193,10 @@ router.get("/geocode", async (req, res) => {
     return;
   }
 
+  const country = typeof req.query.country === "string" ? req.query.country.trim() : "";
   const result = zip
-    ? lookupZipCentroid(zip) || (await geocodeAddressWithCensus(zip))
-    : await geocodeAddressWithCensus(address);
+    ? lookupZipCentroid(zip) || (await geocodeAddressWithCensus(zip, country))
+    : await geocodeAddressWithCensus(address, country);
 
   if (!result) {
     res.status(404).json({ error: "Could not locate that ZIP code, postcode, or address." });

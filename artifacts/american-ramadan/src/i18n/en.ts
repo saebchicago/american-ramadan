@@ -509,7 +509,7 @@ export const en = {
     search: "Search",
     useLocation: "Use my location",
     locating: "Locating",
-    locationDenied: "Location was not shared. You can search by ZIP, postcode, or city instead.",
+    locationDenied: "Location was not shared. You can search by ZIP, postal code, or city instead.",
     filters: "Filters",
     trustStatus: "Card status",
     anyStatus: "Any status",
