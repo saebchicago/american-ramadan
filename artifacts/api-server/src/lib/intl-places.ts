@@ -65,11 +65,16 @@ const AU_POSTCODE_RANGES: Array<[number, number, string]> = [
   [2000, 2234, "sydney"], [3000, 3207, "melbourne"], [2600, 2618, "canberra"], [2900, 2920, "canberra"],
 ];
 
-// Irish Eircode routing keys mapped to a curated city: Dublin D01 to D24 and D6W, Cork T12 and T23,
+// Irish Eircode routing keys mapped to a curated city: Dublin D01 to D18, D20, D22, D24 and D6W
+// (D19, D21 and D23 are not in use), Cork T12 and T23,
 // Galway H91, Limerick V94.
 const IE_ROUTING_KEYS: Record<string, string> = {
   D6W: "dublin", T12: "cork", T23: "cork", H91: "galway", V94: "limerick",
-  ...Object.fromEntries(Array.from({ length: 24 }, (_, i) => [`D${String(i + 1).padStart(2, "0")}`, "dublin"])),
+  ...Object.fromEntries(
+    Array.from({ length: 24 }, (_, i) => i + 1)
+      .filter((n) => n !== 19 && n !== 21 && n !== 23)
+      .map((n) => [`D${String(n).padStart(2, "0")}`, "dublin"]),
+  ),
 };
 
 // UK postcode areas (leading letters) mapped to a curated city.
