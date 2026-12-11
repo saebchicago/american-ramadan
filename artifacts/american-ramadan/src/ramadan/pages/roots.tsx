@@ -21,7 +21,7 @@ export default function RootsPage() {
               </h2>
               <ul className="mt-3 space-y-3">
                 {entries.map((e) => (
-                  <li key={e.id} className="border-l-2 border-[hsl(var(--rule))] pl-4" data-testid={`root-${e.id}`}>
+                  <li key={e.id} className="border-s-2 border-[hsl(var(--rule))] ps-4" data-testid={`root-${e.id}`}>
                     <details>
                       <summary className="cursor-pointer leading-7">
                         <span className="text-xs uppercase tracking-wide text-[hsl(var(--muted-foreground))]">{e.era} · {e.primaryRef}</span>

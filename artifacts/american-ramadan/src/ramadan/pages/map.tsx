@@ -483,7 +483,7 @@ export default function MapPage() {
                   onChange={(e) => setShow((s) => ({ ...s, [key]: e.target.checked }))}
                   data-testid={`checkbox-map-layer-${key}`}
                 />
-                <span aria-hidden className={`inline-block h-3 w-3 mr-2 border-2 border-white ${key === "causes" ? "" : "rounded-full"}`} style={{ background: COLORS[key] }} />
+                <span aria-hidden className={`inline-block h-3 w-3 me-2 border-2 border-white ${key === "causes" ? "" : "rounded-full"}`} style={{ background: COLORS[key] }} />
                 {layerLabels[key]}{key === "causes" ? "" : ` (${counts[key]})`}
               </label>
             ))}
@@ -538,6 +538,7 @@ export default function MapPage() {
         <a href="#after-map" className="sr-only focus:not-sr-only focus:inline-block focus:mt-3 btn btn-outline" data-testid="link-skip-map">{t.map.skipMap}</a>
         <div
           ref={mapEl}
+          dir="ltr"
           className="map-canvas relative z-0 isolate mt-4 h-[68vh] min-h-[360px] w-full rounded border border-[hsl(var(--rule))] bg-[hsl(var(--paper))]"
           role="region"
           aria-label={t.map.mapLabel}

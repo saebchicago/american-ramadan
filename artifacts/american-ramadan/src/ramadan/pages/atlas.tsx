@@ -117,7 +117,7 @@ function scopeFromUrl(): Scope {
 function EntryItem({ e, open }: { e: Entry; open: boolean | undefined }) {
   const tag = e.kind === "history" ? String(e.year) : e.beforeRamadan ? t.map.beforeRamadan : t.atlas.custom;
   return (
-    <li className="border-l-2 border-[hsl(var(--rule))] pl-4" data-testid={`atlas-${e.id}`}>
+    <li className="border-s-2 border-[hsl(var(--rule))] ps-4" data-testid={`atlas-${e.id}`}>
       <details open={open}>
         <summary className="cursor-pointer leading-6">
           <span className="text-xs uppercase tracking-wide text-[hsl(var(--muted-foreground))]">

@@ -15,7 +15,8 @@ import {
   type TrustStatus,
   type AccessibilityValue,
 } from "@workspace/api-client-react";
-import { t } from "@/i18n";
+import { t, intlLocale, isDraftLocale, activeLocale, switcherLocales, switchLocale } from "@/i18n";
+import { en } from "@/i18n/en";
 import { useApprovedBilingualPack } from "@/i18n/bilingual";
 import { R, orNYC, isBlank, fmtDate, fmtTime, formatClockTime, childrenLabel, apiErrorMessage } from "./lib";
 
@@ -93,7 +94,8 @@ export function Shell({ children }: { children: ReactNode }) {
   }, [loc]);
   return (
     <div className="min-h-[100dvh] flex flex-col" dir={t.meta.dir} lang={t.meta.locale}>
-      <a href="#main" className="sr-only focus:not-sr-only focus:absolute focus:top-2 focus:left-2 z-50 btn btn-ink btn-sm">{t.nav.skip}</a>
+      <a href="#main" className="sr-only focus:not-sr-only focus:absolute focus:top-2 focus:start-2 z-50 btn btn-ink btn-sm">{t.nav.skip}</a>
+      {isDraftLocale && <DraftLocaleBanner />}
       <header className="no-print border-b border-[hsl(var(--rule))] bg-[hsl(var(--paper))]/95 backdrop-blur sticky top-0 z-40">
         <div className="mx-auto max-w-6xl px-4 sm:px-6">
           <div className="flex items-center justify-between gap-4 py-3">
@@ -130,6 +132,35 @@ export function Shell({ children }: { children: ReactNode }) {
   );
 }
 
+// Shown on every page while the active language pack is still waiting for native-speaker review.
+export function DraftLocaleBanner() {
+  return (
+    <div className="no-print border-b border-[hsl(var(--rule))] bg-[hsl(var(--neutral-accent-wash))] px-4 py-2 text-sm" role="note" data-testid="banner-draft-locale">
+      <div className="mx-auto flex max-w-6xl flex-wrap items-center gap-x-3 gap-y-1">
+        <span>{t.i18n.draftBanner}</span>
+        <span aria-hidden className="text-[hsl(var(--muted-foreground))]">/</span>
+        <span lang="en" dir="ltr">{en.i18n.draftBanner}</span>
+        <button type="button" lang="en" dir="ltr" className="ms-auto underline underline-offset-4" onClick={() => switchLocale("en")} data-testid="button-view-english">
+          {en.i18n.viewInEnglish}
+        </button>
+      </div>
+    </div>
+  );
+}
+
+// Lists English plus approved packs only. Renders nothing until a pack is approved.
+export function LanguageSwitcher({ locales = switcherLocales, current = activeLocale, onSwitch = switchLocale }: { locales?: { locale: string; label: string }[]; current?: string; onSwitch?: (code: string) => void }) {
+  if (locales.length < 2) return null;
+  return (
+    <label className="inline-flex items-center gap-2">
+      <span>{t.i18n.languageLabel}</span>
+      <select className="rounded border border-[hsl(var(--rule))] bg-transparent px-2 py-1" value={current} onChange={(e) => onSwitch(e.target.value)} data-testid="select-language">
+        {locales.map((l) => <option key={l.locale} value={l.locale}>{l.label}</option>)}
+      </select>
+    </label>
+  );
+}
+
 export function Footer() {
   const links = [
     { href: R("/history"), l: "History" },
@@ -150,6 +181,7 @@ export function Footer() {
             <li key={`${x.l}-${x.href}`}><Link href={x.href} className="underline-offset-4 hover:underline" data-testid={`link-footer-${x.l.toLowerCase().replace(/\s/g, "-")}`}>{x.l}</Link></li>
           ))}
           <li><LargerTextToggle /></li>
+          {switcherLocales.length > 1 && <li><LanguageSwitcher /></li>}
         </ul>
       </div>
     </footer>
@@ -186,7 +218,7 @@ export function TrustBadge({ status, confirmedAt }: { status: TrustStatus; confi
   return (
     <span className={`chip ${TRUST_STYLE[status]}`} data-testid={`status-trust-${status}`} title={t.trust.descriptions[status]}>
       {t.trust.labels[status]}
-      {status === "host_confirmed" && confirmedAt && <span className="font-normal">{new Date(confirmedAt).toLocaleDateString("en-US", { month: "short", day: "numeric" })}</span>}
+      {status === "host_confirmed" && confirmedAt && <span className="font-normal">{new Date(confirmedAt).toLocaleDateString(intlLocale, { month: "short", day: "numeric" })}</span>}
     </span>
   );
 }
@@ -198,7 +230,7 @@ export function cardStatusLabel(card: Pick<WelcomeCard, "trustStatus" | "confirm
   const confirmedAt = new Date(card.confirmedAt);
   if (Number.isNaN(confirmedAt.getTime())) return "Not confirmed by host";
   try {
-    const date = new Intl.DateTimeFormat("en-US", {
+    const date = new Intl.DateTimeFormat(intlLocale, {
       month: "short",
       day: "numeric",
       timeZone: card.timezone || "UTC",
@@ -242,7 +274,7 @@ export function CapacityBand({ status, className = "" }: { status: WelcomeCard["
 }
 export function TrustLegend({ className = "" }: { className?: string }) {
   return (
-    <p className={`flex gap-2 text-sm text-[hsl(var(--muted-foreground))] border-l-2 border-[hsl(var(--neutral-accent))] pl-3 ${className}`} data-testid="text-trust-legend">
+    <p className={`flex gap-2 text-sm text-[hsl(var(--muted-foreground))] border-s-2 border-[hsl(var(--neutral-accent))] ps-3 ${className}`} data-testid="text-trust-legend">
       <Info size={16} className="shrink-0 mt-0.5" aria-hidden />
       <span>{t.trust.legend}</span>
     </p>

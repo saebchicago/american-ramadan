@@ -1,12 +1,17 @@
 // All UI strings for Ramadan Map.
-// To add a locale, copy this file (e.g. ar.ts, es.ts), keep the same shape,
-// and set `dir: "rtl"` for Arabic. Components read strings via `t` from "@/i18n".
+// To add a locale, see "Adding a language" in the README (packs live in ./locales).
+// Components read strings via `t` from "@/i18n".
 export const en = {
   meta: { locale: "en", dir: "ltr" as "ltr" | "rtl" },
   brand: {
     name: "Ramadan Map",
     tagline: "Welcome Cards for iftars and Ramadan gatherings",
     kicker: "A civic hospitality bulletin",
+  },
+  i18n: {
+    draftBanner: "Draft translation, under review",
+    viewInEnglish: "View in English",
+    languageLabel: "Language",
   },
   nav: {
     map: "Map",

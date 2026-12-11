@@ -134,7 +134,7 @@ function DetailSection({
       <summary className="flex min-h-12 cursor-pointer list-none items-center gap-3 px-4 py-3 sm:px-5 [&::-webkit-details-marker]:hidden">
         <span className="font-semibold">{title}</span>
         {note && <span className="text-xs text-[hsl(var(--muted-foreground))]">{note}</span>}
-        <ChevronDown size={17} className="ml-auto shrink-0 transition-transform group-open:rotate-180" aria-hidden />
+        <ChevronDown size={17} className="ms-auto shrink-0 transition-transform group-open:rotate-180" aria-hidden />
       </summary>
       <div className="border-t border-[hsl(var(--rule))] px-4 py-4 sm:px-5">
         {children}
@@ -446,7 +446,7 @@ export default function CardPage() {
             <details className="mt-3 group" data-testid="details-more-ways-to-share">
               <summary className="flex min-h-12 cursor-pointer list-none items-center gap-2 font-medium [&::-webkit-details-marker]:hidden">
                 More ways to share
-                <ChevronDown size={17} className="ml-auto shrink-0 transition-transform group-open:rotate-180" aria-hidden />
+                <ChevronDown size={17} className="ms-auto shrink-0 transition-transform group-open:rotate-180" aria-hidden />
               </summary>
               <div className="mt-2 flex flex-wrap gap-2">
                 {[{ f: "social", label: "Portrait image" }, { f: "og", label: "Landscape image" }].map((image) => (

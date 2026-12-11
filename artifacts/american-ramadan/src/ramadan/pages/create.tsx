@@ -3,7 +3,7 @@ import { useLocation } from "wouter";
 import { useQueryClient } from "@tanstack/react-query";
 import { Trash2 } from "lucide-react";
 import { useCreateCard, useGetCurrentUser, getListHostCardsQueryKey } from "@workspace/api-client-react";
-import { t } from "@/i18n";
+import { t, intlLocale } from "@/i18n";
 import { R, AR_CARD_DRAFT_KEY, apiErrorMessage } from "../lib";
 import { Shell, Page, PageHead, WelcomeCardView, AuthPanel } from "../components";
 import { CardForm, emptyForm, previewCard, toInput, isPublishable, type CardFormState } from "../card-form";
@@ -199,7 +199,7 @@ export default function CreatePage() {
   };
   const canPublish = !!isPublishable(form);
   const resumeDate = resumeDraft
-    ? new Intl.DateTimeFormat("en-US", { month: "short", day: "numeric" }).format(new Date(resumeDraft.saved_at))
+    ? new Intl.DateTimeFormat(intlLocale, { month: "short", day: "numeric" }).format(new Date(resumeDraft.saved_at))
     : "";
 
   return (

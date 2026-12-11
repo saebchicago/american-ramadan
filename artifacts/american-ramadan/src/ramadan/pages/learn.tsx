@@ -25,7 +25,7 @@ export default function LearnPage() {
                 <Icon size={22} aria-hidden className="text-[hsl(var(--madder))]" />
                 <span className="flex items-center gap-2 font-display text-xl font-semibold">
                   {t.learn.items[key].title}
-                  <ArrowRight size={16} aria-hidden className="transition-transform group-hover:translate-x-0.5" />
+                  <ArrowRight size={16} aria-hidden className="rtl:-scale-x-100 transition-transform group-hover:translate-x-0.5" />
                 </span>
                 <span className="text-sm leading-6 text-[hsl(var(--muted-foreground))]">{t.learn.items[key].body}</span>
               </Link>

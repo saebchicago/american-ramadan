@@ -470,7 +470,13 @@ h1, h2, [data-card-title], [data-testid="text-card-title"] {
 .font-display:is(h1, h2) { font-family: var(--app-font-serif); font-optical-sizing: auto; }
 .font-mono { font-family: var(--app-font-mono); }
 .kicker { font-family: var(--app-font-mono); font-size: .72rem; letter-spacing: .14em; text-transform: uppercase; color: hsl(var(--muted-foreground)); }
-:lang(ar), :lang(ur) { font-family: "Noto Naskh Arabic", serif; }
+:lang(ar) { font-family: "Noto Naskh Arabic", "Geeza Pro", "Segoe UI", system-ui, sans-serif; }
+:lang(ur) { font-family: "Noto Nastaliq Urdu", "Noto Naskh Arabic", "Jameel Noori Nastaleeq", "Segoe UI", system-ui, sans-serif; line-height: 1.9; }
+/* Uppercase and tracking break Arabic script joining. */
+:lang(ar) .kicker, :lang(ur) .kicker, :lang(ar) .font-mono, :lang(ur) .font-mono { letter-spacing: 0; text-transform: none; }
+/* The map stays left to right; popup text follows the page direction. */
+.map-canvas { direction: ltr; }
+html[dir="rtl"] .map-popup, html[dir="rtl"] .leaflet-popup-content { direction: rtl; text-align: start; }
 .rule-double { border-top: 3px double hsl(var(--ink) / .7); }
 .rule { border-top: 1px solid hsl(var(--rule)); }
 :focus-visible { outline: 2px solid hsl(var(--ring)); outline-offset: 2px; border-radius: 3px; }
@@ -509,13 +515,13 @@ input[type="checkbox"]:not(.sr-only), input[type="radio"]:not(.sr-only) {
   main > *, .grid > *, .flex > * { min-width: 0; }
   fieldset { min-width: 0; }
   h1, h2, h3, [data-card-title], dd { overflow-wrap: anywhere; }
-  .page-container { padding-left: .5rem !important; padding-right: .5rem !important; }
-  .page-container .sticky.bottom-0 { margin-left: -.5rem !important; margin-right: -.5rem !important; padding-left: .5rem !important; padding-right: .5rem !important; }
+  .page-container { padding-inline: .5rem !important; }
+  .page-container .sticky.bottom-0 { margin-inline: -.5rem !important; padding-inline: .5rem !important; }
   .page-container h1, .home-headline { font-size: 1.75rem !important; line-height: 1.05 !important; }
   .welcome-card-content { padding: .75rem !important; }
   [data-testid="text-card-title"] { font-size: 1.5rem !important; }
   .btn { min-width: 0; white-space: normal; }
-  .btn-sm { padding-left: .5rem; padding-right: .5rem; }
+  .btn-sm { padding-inline: .5rem; }
 }
 .reveal { animation: reveal .6s cubic-bezier(.2,.7,.2,1) both; }
 .reveal-1 { animation-delay: .08s } .reveal-2 { animation-delay: .16s } .reveal-3 { animation-delay: .24s } .reveal-4 { animation-delay: .32s }
@@ -537,11 +543,11 @@ input[type="checkbox"]:not(.sr-only), input[type="radio"]:not(.sr-only) {
   body { background: white; }
   @page { size: letter; margin: 0.4in; }
   .print-sheet { box-shadow: none !important; border: none !important; margin: 0 !important; width: 100% !important; }
-  .door-sign-sheet { align-items: flex-start !important; text-align: left !important; }
-  .door-sign-welcome { font-size: 24pt !important; text-align: left !important; }
+  .door-sign-sheet { align-items: flex-start !important; text-align: start !important; }
+  .door-sign-welcome { font-size: 24pt !important; text-align: start !important; }
   .door-sign-event-title { font-size: 36pt !important; line-height: 1.05 !important; margin-top: .3in !important; max-width: 6.5in; }
-  .door-sign-detail, .door-sign-status, .door-sign-url { font-size: 16pt !important; text-align: left !important; }
-  .door-sign-qr-frame { margin-left: 0 !important; margin-right: 0 !important; }
+  .door-sign-detail, .door-sign-status, .door-sign-url { font-size: 16pt !important; text-align: start !important; }
+  .door-sign-qr-frame { margin-inline: 0 !important; }
   .door-sign-qr { width: 4in !important; height: 4in !important; max-width: none !important; }
 }
 
@@ -553,7 +559,7 @@ input[type="checkbox"]:not(.sr-only), input[type="radio"]:not(.sr-only) {
 .map-popup-more[open] summary { margin-bottom: 2px; }
 .map-popup-title { font-weight: 600; font-size: 15px; }
 .map-popup a { text-decoration: underline; text-underline-offset: 3px; }
-.map-popup ul { margin: 0; padding-left: 16px; }
+.map-popup ul { margin: 0; padding-inline-start: 16px; }
 
 /* Map: a quiet, warm basemap so the pins carry the color. */
 .map-canvas .leaflet-tile-pane { filter: grayscale(.85) sepia(.18) contrast(.9) brightness(1.05); }
@@ -563,3 +569,6 @@ input[type="checkbox"]:not(.sr-only), input[type="radio"]:not(.sr-only) {
 .map-canvas .leaflet-popup-content-wrapper { border-radius: 10px; box-shadow: 0 8px 28px rgba(20, 24, 28, .18); }
 .map-canvas .leaflet-popup-content { margin: 14px 16px; }
 .map-canvas .map-tip { font-family: inherit; font-size: 12px; font-weight: 600; border: 0; border-radius: 6px; padding: 4px 8px; box-shadow: 0 2px 10px rgba(20, 24, 28, .18); }
+
+/* Untranslated English fallback text inside an RTL page keeps correct punctuation order. */
+html[dir="rtl"] :is(p, h1, h2, h3, h4, li, blockquote) { unicode-bidi: plaintext; }
