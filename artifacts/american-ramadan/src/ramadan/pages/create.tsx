@@ -205,14 +205,14 @@ export default function CreatePage() {
   return (
     <Shell>
       <Page>
-        <PageHead kicker={t.maker.kicker} title={t.maker.title} lede={t.maker.lede} />
+        <PageHead kicker={t.maker.kicker} title={t.maker.title} lede={t.maker.lede} compact />
         <div className="grid min-w-0 lg:grid-cols-[1fr_1fr] gap-8 items-start">
           <div className="min-w-0">
-            <div className="flex flex-wrap items-center justify-between mb-4 text-sm">
+            <div className="flex flex-wrap items-center justify-between mb-2 text-sm empty:hidden">
               <p role="status" className="flex items-center gap-1.5 text-[hsl(var(--verdigris))]" data-testid="status-draft">
                 {(savedAt || resumeDraft) && t.maker.draftSaved}
               </p>
-              <button className="btn btn-ghost btn-sm" onClick={startFresh} data-testid="button-clear-draft"><Trash2 size={14} aria-hidden />{t.maker.clearDraft}</button>
+              {(savedAt || resumeDraft || hasEdited) && <button className="btn btn-ghost btn-sm ms-auto min-h-11" onClick={startFresh} data-testid="button-clear-draft"><Trash2 size={14} aria-hidden />{t.maker.clearDraft}</button>}
             </div>
             {resumeDraft && (
               <section className="paper-card p-4 mb-5" aria-label="Saved card draft" data-testid="banner-resume-draft">
@@ -225,13 +225,13 @@ export default function CreatePage() {
             )}
             <div className="paper-card p-4 mb-5" data-testid="section-templates">
               <p className="kicker">Start from a template (optional)</p>
-              <p className="text-xs text-[hsl(var(--muted-foreground))] mt-1">Sets the gathering type and welcome wording. You add the date and place.</p>
-              <div className="flex flex-wrap gap-2 mt-3">
+              <p className="text-xs text-[hsl(var(--muted-foreground))] mt-1">Sets the type and welcome wording.</p>
+              <div className="-mx-4 mt-3 flex flex-nowrap gap-2 overflow-x-auto px-4 sm:mx-0 sm:flex-wrap sm:px-0 [&>*]:shrink-0">
                 {NEUTRAL_TEMPLATES.map((tpl) => (
                   <button
                     key={tpl.id}
                     type="button"
-                    className={`btn btn-sm ${form.gatheringType === tpl.id ? "btn-primary" : "btn-outline"}`}
+                    className={`btn btn-sm !min-h-11 ${form.gatheringType === tpl.id ? "btn-primary" : "btn-outline"}`}
                     onClick={() => updateForm({ ...form, ...tpl.patch })}
                     data-testid={`button-template-${tpl.id}`}
                   >
@@ -240,19 +240,23 @@ export default function CreatePage() {
                 ))}
               </div>
             </div>
-            <CardForm value={form} onChange={updateForm} />
+            <CardForm value={form} onChange={updateForm} showErrors={hasEdited} />
             {form.whoIsWelcome.some((value) => value === "everyone" || value === "all_faiths") && (
               <p className="text-sm mt-4 text-[hsl(var(--muted-foreground))]">
                 Hosting an interfaith iftar? Also register it with{" "}
                 <a className="link-u" href="https://uscmo.org/national-interfaith-ramadan-iftar/" target="_blank" rel="noopener noreferrer">USCMO&apos;s national listing</a>.
               </p>
             )}
-            <div className="sticky bottom-0 mt-6 -mx-4 px-4 py-4 bg-[hsl(var(--paper))]/95 backdrop-blur border-t border-[hsl(var(--rule))] sm:static sm:mx-0 sm:px-0 sm:bg-transparent sm:border-0">
+            <div className="sticky bottom-0 mt-6 -mx-4 px-4 py-3 bg-[hsl(var(--paper))]/95 backdrop-blur border-t border-[hsl(var(--rule))] sm:static sm:mx-0 sm:px-0 sm:bg-transparent sm:border-0">
               {!canPublish && (
-                <div role="alert" className="text-sm text-[hsl(var(--destructive))] mb-3" data-testid="form-error-summary">
-                  <p>{t.maker.required}</p>
-                  {!form.startsAt && <p>{t.maker.eventDateError}</p>}
-                </div>
+                hasEdited ? (
+                  <div role="alert" className="text-sm text-[hsl(var(--destructive))] mb-2" data-testid="form-error-summary">
+                    <p>{t.maker.required}</p>
+                    {!form.startsAt && <p>{t.maker.eventDateError}</p>}
+                  </div>
+                ) : (
+                  <p className="text-sm text-[hsl(var(--muted-foreground))] mb-2" data-testid="form-error-summary">{t.maker.requiredHint}</p>
+                )
               )}
               {create.isError && <p role="alert" className="text-sm text-[hsl(var(--destructive))] mb-3">{apiErrorMessage(create.error, t.maker.errorPublish)}</p>}
               <div className="flex flex-col sm:flex-row gap-3">

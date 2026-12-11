@@ -467,14 +467,14 @@ export default function MapPage() {
   return (
     <Shell>
       <Page>
-        <PageHead kicker={t.map.kicker} title={t.map.title} lede={t.map.lede} />
-        <fieldset className="flex flex-wrap gap-2" aria-label={t.map.layersLabel}>
+        <PageHead kicker={t.map.kicker} title={t.map.title} lede={t.map.lede} compact />
+        <fieldset className="flex flex-wrap items-center gap-2" aria-label={t.map.layersLabel}>
           {(Object.keys(COLORS) as LayerKey[])
             .filter((key) => (key === "causes" ? causesConfigured : counts[key] > 0 || key === "upcoming" || key === "past"))
             .map((key) => (
               <label
                 key={key}
-                className={`chip cursor-pointer py-1.5 px-3 transition-colors ${show[key] ? "bg-[hsl(var(--ink))] text-[hsl(var(--ivory))] border-transparent" : "border-[hsl(var(--rule))]"}`}
+                className={`chip cursor-pointer min-h-11 px-3 transition-colors ${show[key] ? "bg-[hsl(var(--ink))] text-[hsl(var(--ivory))] border-transparent" : "border-[hsl(var(--rule))]"}`}
               >
                 <input
                   type="checkbox"
@@ -497,21 +497,21 @@ export default function MapPage() {
               {t.map.causesLegend}
             </span>
           )}
-          <button type="button" className="link-u px-1 text-sm" onClick={() => setSuggestOpen(true)} data-testid="button-suggest-pin">
+          <button type="button" className="link-u !inline-flex !min-h-11 items-center px-1 text-sm" onClick={() => setSuggestOpen(true)} data-testid="button-suggest-pin">
             {t.map.suggest.button}
           </button>
         </fieldset>
         <SuggestPinDialog open={suggestOpen} onOpenChange={setSuggestOpen} />
-        <nav className="mt-3 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm" aria-label={t.map.themeLabel} data-testid="map-themes">
+        <nav className="mt-1 -mx-4 flex flex-nowrap items-center gap-x-1 overflow-x-auto px-4 text-sm sm:mx-0 sm:flex-wrap sm:px-0 [&>*]:shrink-0" aria-label={t.map.themeLabel} data-testid="map-themes">
           <span className="text-[hsl(var(--muted-foreground))]">{t.map.themeLabel}:</span>
-          <button type="button" className={`link-u ${theme === null ? "font-semibold" : ""}`} aria-pressed={theme === null} onClick={() => pickTheme(null)} data-testid="button-map-theme-all">
+          <button type="button" className={`link-u !inline-flex !min-h-11 items-center px-2 ${theme === null ? "font-semibold" : ""}`} aria-pressed={theme === null} onClick={() => pickTheme(null)} data-testid="button-map-theme-all">
             {t.map.themeAll}
           </button>
           {THEME_KEYS.map((key) => (
             <button
               key={key}
               type="button"
-              className={`link-u ${theme === key ? "font-semibold" : ""}`}
+              className={`link-u !inline-flex !min-h-11 items-center px-2 ${theme === key ? "font-semibold" : ""}`}
               aria-pressed={theme === key}
               onClick={() => pickTheme(theme === key ? null : key)}
               data-testid={`button-map-theme-${key}`}
@@ -520,13 +520,13 @@ export default function MapPage() {
             </button>
           ))}
         </nav>
-        <nav className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm" aria-label={t.map.regionsLabel}>
+        <nav className="-mx-4 flex flex-nowrap items-center gap-x-1 overflow-x-auto px-4 text-sm sm:mx-0 sm:flex-wrap sm:px-0 [&>*]:shrink-0" aria-label={t.map.regionsLabel}>
           <span className="text-[hsl(var(--muted-foreground))]">{t.map.regionsLabel}:</span>
           {(Object.keys(REGIONS) as RegionKey[]).map((key) => (
             <button
               key={key}
               type="button"
-              className={`link-u ${region === key ? "font-semibold" : ""}`}
+              className={`link-u !inline-flex !min-h-11 items-center px-2 ${region === key ? "font-semibold" : ""}`}
               aria-pressed={region === key}
               onClick={() => goToRegion(key)}
               data-testid={`button-map-region-${key}`}
@@ -539,7 +539,7 @@ export default function MapPage() {
         <div
           ref={mapEl}
           dir="ltr"
-          className="map-canvas relative z-0 isolate mt-4 h-[68vh] min-h-[360px] w-full rounded border border-[hsl(var(--rule))] bg-[hsl(var(--paper))]"
+          className="map-canvas relative z-0 isolate mt-2 h-[68vh] min-h-[360px] w-full rounded border border-[hsl(var(--rule))] bg-[hsl(var(--paper))]"
           role="region"
           aria-label={t.map.mapLabel}
           data-testid="map-canvas"

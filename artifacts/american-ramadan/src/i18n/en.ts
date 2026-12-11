@@ -28,7 +28,7 @@ export const en = {
   map: {
     kicker: "Ramadan Map",
     title: "Open tables, then and now.",
-    lede: "Gatherings coming up, last Ramadan's open iftars, the history behind them, and how places keep the month. Tap a pin to open it.",
+    lede: "Gatherings, last Ramadan's open iftars, customs and history. Tap a pin to open it.",
     layersLabel: "Map layers",
     layerUpcoming: "Coming up",
     layerPast: "Ramadan 2026",
@@ -215,7 +215,7 @@ export const en = {
   },
   home: {
     headline: "See how the world keeps the fast. Find a table near you.",
-    lede: "A map of Ramadan traditions, history and open gatherings. Every Welcome Card tells first-timers whether they can come, what happens when they arrive, and who will help them.",
+    lede: "Find an open iftar. Each Welcome Card says if you can come, what to expect, and who can help.",
     globalLine: "Ramadan is a month of open tables. Traditions and history span the world; gatherings are listed in nine countries, and any host can add one.",
     ctaCreate: "Make a Welcome Card",
     ctaFind: "Find a table near you",
@@ -443,7 +443,7 @@ export const en = {
   maker: {
     kicker: "Welcome Card Maker",
     title: "One minute. Three honest answers.",
-    lede: "Fill in only what you know. Blank fields appear as Not yet confirmed so no guest is misled.",
+    lede: "Fill in what you know. Blank fields show as Not yet confirmed.",
     draftSaved: "Draft saved on this device",
     clearDraft: "Clear draft",
     preview: "Live preview",
@@ -492,6 +492,7 @@ export const en = {
     signInBody: "Your draft stays on this device while you sign in. Hosts publish under an organization name.",
     published: "Published. Your card is live.",
     required: "Complete the required fields to publish.",
+    requiredHint: "Required: title, host, date, venue.",
     eventDateError: "Enter the event date",
     errorPublish: "We could not publish yet.",
     saveChanges: "Save changes",
@@ -502,7 +503,7 @@ export const en = {
   find: {
     kicker: "Directory",
     title: "Find a gathering",
-    lede: "Search by ZIP, postal code, postcode, or city. Your location is used only for this search and is never stored.",
+    lede: "Search by ZIP, postal code, or city. Your location is used for this search only.",
     searchLabel: "ZIP, postal code, or city",
     searchPlaceholder: "e.g. 60602 or Chicago",
     search: "Search",
