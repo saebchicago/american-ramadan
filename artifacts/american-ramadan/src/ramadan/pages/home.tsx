@@ -42,7 +42,7 @@ export default function HomePage() {
             </p>
             <p className="mt-5 flex items-center gap-2 text-xs text-[hsl(var(--muted-foreground))]" data-testid="text-ramadan-2027">
               <Calendar size={14} className="shrink-0" aria-hidden />
-              <span><span className="font-semibold">{t.home.countdown(daysUntilRamadan())}</span> {t.ramadan.notice2027}</span>
+              <span><bdi dir="auto" className="font-semibold">{t.home.countdown(daysUntilRamadan())}</bdi> <bdi dir="auto">{t.ramadan.notice2027}</bdi></span>
             </p>
           </div>
         </Page>

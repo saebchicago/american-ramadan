@@ -263,6 +263,8 @@ export default function MapPage() {
     loadLeaflet()
       .then((L) => {
         if (cancelled || !mapEl.current || mapRef.current) return;
+        // Keep an opened popup clear of the zoom control (top left) and the sticky header above the map.
+        L.Popup.mergeOptions({ autoPanPaddingTopLeft: L.point(16, 80), autoPanPaddingBottomRight: L.point(16, 16) });
         const map = L.map(mapEl.current, { worldCopyJump: true, scrollWheelZoom: false, ...(reducedMotion() ? { zoomAnimation: false, fadeAnimation: false, markerZoomAnimation: false, inertia: false } : {}) }).setView([39.5, -98.35], 4);
         if (reducedMotion()) {
           // Leaflet pans and flies with its own animation unless told otherwise.
@@ -529,7 +531,7 @@ export default function MapPage() {
           </button>
         </fieldset>
         <SuggestPinDialog open={suggestOpen} onOpenChange={setSuggestOpen} />
-        <nav className="mt-1 -mx-4 flex flex-nowrap items-center gap-x-1 overflow-x-auto px-4 text-sm sm:mx-0 sm:flex-wrap sm:px-0 [&>*]:shrink-0" aria-label={t.map.themeLabel} data-testid="map-themes">
+        <nav className="mt-1 -mx-4 flex flex-nowrap items-center gap-x-1 overflow-x-auto px-4 text-sm sm:mx-0 sm:flex-wrap sm:px-0 [&>*]:shrink-0 scroll-fade-end" aria-label={t.map.themeLabel} data-testid="map-themes">
           <span className="text-[hsl(var(--muted-foreground))]">{t.map.themeLabel}:</span>
           <button type="button" className={`link-u !inline-flex !min-h-11 items-center px-2 ${theme === null ? "font-semibold" : ""}`} aria-pressed={theme === null} onClick={() => pickTheme(null)} data-testid="button-map-theme-all">
             {t.map.themeAll}
@@ -547,7 +549,7 @@ export default function MapPage() {
             </button>
           ))}
         </nav>
-        <nav className="-mx-4 flex flex-nowrap items-center gap-x-1 overflow-x-auto px-4 text-sm sm:mx-0 sm:flex-wrap sm:px-0 [&>*]:shrink-0" aria-label={t.map.regionsLabel}>
+        <nav className="-mx-4 flex flex-nowrap items-center gap-x-1 overflow-x-auto px-4 text-sm sm:mx-0 sm:flex-wrap sm:px-0 [&>*]:shrink-0 scroll-fade-end" aria-label={t.map.regionsLabel}>
           <span className="text-[hsl(var(--muted-foreground))]">{t.map.regionsLabel}:</span>
           {(Object.keys(REGIONS) as RegionKey[]).map((key) => (
             <button

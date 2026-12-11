@@ -48,12 +48,17 @@ export function publicLocales(packs: Record<string, LocalePack> = PACKS): Locale
   return [EN_META, ...Object.values(packs).map((p) => p.meta).filter((m) => m.status === "approved")];
 }
 
+/** Only approved packs may be saved as the visitor's language. Pending packs apply only while ?lang=xx is in the URL. */
+export function isPersistable(code: string, packs: Record<string, LocalePack> = PACKS): boolean {
+  return packMeta(code, packs)?.status === "approved";
+}
+
 function normalize(code: string | null | undefined): string | null {
   if (!code) return null;
   return code.trim().toLowerCase().split(/[-_]/)[0] || null;
 }
 
-/** Order: ?lang=xx, then saved choice, then English. Unknown codes are ignored. */
+/** Order: ?lang=xx, then saved choice, then English. Unknown codes are ignored, and a saved pending pack is ignored. */
 export function resolveLocale(
   input: { search?: string; stored?: string | null },
   packs: Record<string, LocalePack> = PACKS,
@@ -67,7 +72,7 @@ export function resolveLocale(
   }
   if (known(q)) return { locale: q as string, fromQuery: true };
   const s = normalize(input.stored);
-  if (known(s)) return { locale: s as string, fromQuery: false };
+  if (known(s) && isPersistable(s as string, packs)) return { locale: s as string, fromQuery: false };
   return { locale: DEFAULT_LOCALE, fromQuery: false };
 }
 
