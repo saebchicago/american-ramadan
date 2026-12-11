@@ -20,7 +20,7 @@ export const ar: LocalePack = {
       viewInEnglish: "عرض بالإنجليزية",
       languageLabel: "اللغة",
     },
-    brand: { name: "خريطة رمضان", tagline: "بطاقات ترحيب للإفطارات وتجمعات رمضان" },
+    brand: { tagline: "بطاقات ترحيب للإفطارات وتجمعات رمضان" },
     nav: {
       map: "الخريطة",
       atlas: "الدليل الميداني",

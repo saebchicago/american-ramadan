@@ -20,7 +20,7 @@ export const es: LocalePack = {
       viewInEnglish: "Ver en inglés",
       languageLabel: "Idioma",
     },
-    brand: { name: "Mapa de Ramadán", tagline: "Tarjetas de bienvenida para iftares y encuentros de Ramadán" },
+    brand: { tagline: "Tarjetas de bienvenida para iftares y encuentros de Ramadán" },
     nav: {
       map: "Mapa",
       atlas: "Guía de campo",

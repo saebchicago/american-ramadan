@@ -20,7 +20,7 @@ export const ur: LocalePack = {
       viewInEnglish: "انگریزی میں دیکھیں",
       languageLabel: "زبان",
     },
-    brand: { name: "رمضان نقشہ", tagline: "افطار اور رمضان کی تقریبات کے لیے ویلکم کارڈ" },
+    brand: { tagline: "افطار اور رمضان کی تقریبات کے لیے ویلکم کارڈ" },
     nav: {
       map: "نقشہ",
       atlas: "فیلڈ گائیڈ",
