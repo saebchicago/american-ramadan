@@ -7,6 +7,16 @@ import { R } from "../lib";
 import { Shell, Page, PageHead, TrustLegend, TrustBadge, SampleBadge, CopyField, Bone } from "../components";
 
 const Prose = ({ children }: { children: ReactNode }) => <div className="max-w-3xl space-y-5 text-lg leading-relaxed [&_h2]:font-display [&_h2]:text-2xl [&_h2]:font-semibold [&_h2]:pt-4 [&_a]:underline [&_a]:underline-offset-4">{children}</div>;
+// Readable link text: host plus path, query dropped, trimmed to 36 characters. The full URL stays in href.
+function shortUrl(url: string, max = 36) {
+  try {
+    const u = new URL(url);
+    const text = `${u.hostname.replace(/^www\./, "")}${u.pathname === "/" ? "" : u.pathname.replace(/\/$/, "")}`;
+    return text.length > max ? `${text.slice(0, max - 3)}...` : text;
+  } catch {
+    return url;
+  }
+}
 const Ext = ({ href, children }: { href: string; children: ReactNode }) => <a href={href} target="_blank" rel="noopener">{children}</a>;
 
 export function PrivacyPage() {
@@ -220,8 +230,8 @@ export function MethodsPage() {
                   <span className="font-mono text-xs text-[hsl(var(--muted-foreground))]">{s.license}</span>
                 </div>
                 <p className="text-sm text-[hsl(var(--muted-foreground))] mt-1">{s.detail}</p>
-                <a href={s.url} target="_blank" rel="noopener" className="link-u text-xs mt-1.5 inline-flex max-w-full items-center gap-1 break-all">
-                  {s.url}
+                <a href={s.url} target="_blank" rel="noopener" title={s.url} className="link-u text-sm mt-1 inline-flex min-h-11 max-w-full items-center gap-1">
+                  {shortUrl(s.url)}
                   <ExternalLink size={11} aria-hidden />
                 </a>
               </li>

@@ -6,7 +6,7 @@ import { useCreateCard, useGetCurrentUser, getListHostCardsQueryKey } from "@wor
 import { t, intlLocale } from "@/i18n";
 import { R, AR_CARD_DRAFT_KEY, apiErrorMessage } from "../lib";
 import { Shell, Page, PageHead, WelcomeCardView, AuthPanel } from "../components";
-import { CardForm, emptyForm, previewCard, toInput, isPublishable, type CardFormState } from "../card-form";
+import { CardForm, emptyForm, previewCard, toInput, isPublishable, requiredStatus, type CardFormState } from "../card-form";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from "@/components/ui/dialog";
 
 const LEGACY_DRAFT_KEY = "american-ramadan.card-draft.v1";
@@ -198,6 +198,7 @@ export default function CreatePage() {
     });
   };
   const canPublish = !!isPublishable(form);
+  const req = requiredStatus(form);
   const resumeDate = resumeDraft
     ? new Intl.DateTimeFormat(intlLocale, { month: "short", day: "numeric" }).format(new Date(resumeDraft.saved_at))
     : "";
@@ -258,6 +259,7 @@ export default function CreatePage() {
                   <p className="text-sm text-[hsl(var(--muted-foreground))] mb-2" data-testid="form-error-summary">{t.maker.requiredHint}</p>
                 )
               )}
+              <p role="status" className="text-sm font-medium mb-2" data-testid="status-required-count">{t.maker.requiredCount(req.done, req.total)}</p>
               {create.isError && <p role="alert" className="text-sm text-[hsl(var(--destructive))] mb-3">{apiErrorMessage(create.error, t.maker.errorPublish)}</p>}
               <div className="flex flex-col sm:flex-row gap-3">
                 <button className="btn btn-primary flex-1" disabled={!canPublish || create.isPending} onClick={() => submit(true)} data-testid="button-publish">

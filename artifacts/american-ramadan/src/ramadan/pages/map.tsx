@@ -48,6 +48,8 @@ const COLORS = { upcoming: "#9b2f1f", past: "#3a4a55", history: "#2d5b52", tradi
 const RING = "#d4a62a";
 const THEME_KEYS = Object.keys(THEMES) as ThemeKey[];
 // Pins shrink at world zoom so dense regions read as a field of points, then grow as you zoom in.
+// Touch target: every pin answers taps within 22px of its center (44px across) without changing its drawn size.
+const HIT_RADIUS = 22;
 const zoomScale = (z: number) => (z <= 2 ? 0.5 : z <= 4 ? 0.65 : z <= 6 ? 0.85 : 1);
 
 function themeFromUrl(): ThemeKey | null {
@@ -276,6 +278,25 @@ export default function MapPage() {
           markersRef.current.forEach((mk) => mk.setRadius(mk.options.baseRadius * k));
           allMarkersRef.current.forEach((mk) => mk.setRadius(mk.options.baseRadius * k));
         });
+        // Pins are 10px dots, so a tap that lands near one opens the nearest. Taps on a dot itself
+        // keep their own handler. If two pins are about equally near, zoom in so they separate.
+        map.on("click", (e: { originalEvent?: MouseEvent; containerPoint: { distanceTo: (p: unknown) => number }; latlng: unknown }) => {
+          const target = e.originalEvent?.target as Element | null;
+          if (target?.closest?.(".map-pin, .leaflet-marker-icon, .leaflet-popup, .leaflet-control")) return;
+          const near: { mk: LeafletApi; d: number }[] = [];
+          [...markersRef.current.values(), ...allMarkersRef.current].forEach((mk) => {
+            if (!map.hasLayer(mk) || (mk.options.opacity ?? 1) < 0.5) return;
+            const d = e.containerPoint.distanceTo(map.latLngToContainerPoint(mk.getLatLng()));
+            if (d <= HIT_RADIUS) near.push({ mk, d });
+          });
+          if (!near.length) return;
+          near.sort((a, b) => a.d - b.d);
+          if (near.length > 1 && near[1]!.d - near[0]!.d < 8 && map.getZoom() < map.getMaxZoom()) {
+            map.setView(e.latlng, Math.min(map.getZoom() + 2, map.getMaxZoom()));
+            return;
+          }
+          near[0]!.mk.openPopup();
+        });
         mapRef.current = map;
         setStatus("ready");
       })
@@ -326,7 +347,7 @@ export default function MapPage() {
             const mk = L.marker([cause.lat, cause.lon], {
               title: cause.title,
               alt: cause.title,
-              icon: L.divIcon({ className: "map-cause-pin", html: `<span style="display:block;width:14px;height:14px;background:${COLORS.causes};border:2px solid #fff;box-shadow:0 0 0 1px rgba(0,0,0,.35)"></span>`, iconSize: [18, 18], iconAnchor: [9, 9], popupAnchor: [0, -9] }),
+              icon: L.divIcon({ className: "map-cause-pin", html: `<span style="display:flex;width:44px;height:44px;align-items:center;justify-content:center"><span style="display:block;width:14px;height:14px;background:${COLORS.causes};border:2px solid #fff;box-shadow:0 0 0 1px rgba(0,0,0,.35)"></span></span>`, iconSize: [44, 44], iconAnchor: [22, 22], popupAnchor: [0, -9] }),
             }).bindPopup(causePopup(cause), { maxWidth: 280 });
             group.addLayer(mk);
             causeMarkersRef.current.set(id, mk);
