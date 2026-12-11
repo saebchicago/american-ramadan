@@ -4,7 +4,7 @@ import type { CardInput, WelcomeCard, AccessibilityValue } from "@workspace/api-
 import { t } from "@/i18n";
 import { useTranslations } from "@/i18n/bilingual";
 
-export type CardCountry = "US" | "CA" | "GB";
+export type CardCountry = "US" | "CA" | "GB" | "AU" | "NZ" | "IE";
 
 export interface CardFormState {
   country: CardCountry;
@@ -139,7 +139,7 @@ export function requiredStatus(f: CardFormState) {
 
 const TZS = ["America/New_York", "America/Chicago", "America/Denver", "America/Phoenix", "America/Los_Angeles", "America/Anchorage", "Pacific/Honolulu", "America/Puerto_Rico"];
 
-// Per-country form settings. Prayer methods match the server config (US 2, CA 2, GB 15).
+// Per-country form settings. Prayer methods match the server config (US 2, CA 2, GB 15, AU 3, NZ 3, IE 3).
 export const COUNTRY_OPTIONS: Record<CardCountry, {
   name: string;
   locale: string;
@@ -154,6 +154,9 @@ export const COUNTRY_OPTIONS: Record<CardCountry, {
   US: { name: "United States", locale: "en-US", prayerMethod: 2, region: "State", postal: "ZIP code", postalPattern: "\\d{5}(-\\d{4})?", postalHint: "5 digits, for example 48120", postalPlaceholder: "48120", timezones: TZS },
   CA: { name: "Canada", locale: "en-CA", prayerMethod: 2, region: "Province", postal: "Postal code", postalPattern: "[A-Za-z]\\d[A-Za-z] ?\\d[A-Za-z]\\d", postalHint: "Format A1A 1A1", postalPlaceholder: "M5V 2T6", timezones: ["America/Toronto", "America/Vancouver", "America/Edmonton", "America/Winnipeg", "America/Halifax", "America/St_Johns", "America/Regina"] },
   GB: { name: "United Kingdom", locale: "en-GB", prayerMethod: 15, region: "County or region", postal: "Postcode", postalPattern: "[A-Za-z]{1,2}\\d[A-Za-z\\d]? ?\\d[A-Za-z]{2}", postalHint: "For example SW1A 1AA", postalPlaceholder: "SW1A 1AA", timezones: ["Europe/London"] },
+  AU: { name: "Australia", locale: "en-AU", prayerMethod: 3, region: "State or territory", postal: "Postcode", postalPattern: "\\d{4}", postalHint: "4 digits, for example 2000", postalPlaceholder: "2000", timezones: ["Australia/Sydney", "Australia/Melbourne", "Australia/Brisbane", "Australia/Adelaide", "Australia/Perth", "Australia/Darwin", "Australia/Hobart"] },
+  NZ: { name: "New Zealand", locale: "en-NZ", prayerMethod: 3, region: "Region", postal: "Postcode", postalPattern: "\\d{4}", postalHint: "4 digits, for example 1010", postalPlaceholder: "1010", timezones: ["Pacific/Auckland"] },
+  IE: { name: "Ireland", locale: "en-IE", prayerMethod: 3, region: "County", postal: "Eircode", postalPattern: "(?:[A-Za-z]\\d{2}|[Dd]6[Ww])(?: ?[A-Za-z\\d]{4})?", postalHint: "For example D02 X285. The first 3 characters alone also work.", postalPlaceholder: "D02 X285", timezones: ["Europe/Dublin"] },
 };
 
 function Group({ id, title, n: num, children }: { id: SectionId; title: string; n: string; children: ReactNode }) {

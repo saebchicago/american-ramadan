@@ -71,7 +71,7 @@ async function fetchNearby(params: { zip?: string; lat?: number; lon?: number; r
   return (await res.json()) as NearbyResponse;
 }
 
-// A US ZIP, Canadian postal code, UK postcode, or a city name. Non-ZIP places are resolved to
+// A US ZIP, an international postal code, or a city name. Non-ZIP places are resolved to
 // a city or district level point by /api/geocode (curated centroids, then Wikidata).
 export function isUsZip(value: string): boolean {
   return /^\d{5}$/.test(value.trim());

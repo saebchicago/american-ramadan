@@ -592,3 +592,111 @@ test("place source labels follow the row's source, not a US default", () => {
   assert.equal(placeSourceName("gnis"), "USGS GNIS");
   assert.equal(placeSourceName("some_other_source"), "some_other_source");
 });
+
+test("postal parsing for Australia, New Zealand, and Ireland", () => {
+  assert.deepEqual(parsePostal("2000", "AU"), { country: "AU", normalized: "2000", precision: "full", district: "2000" });
+  assert.equal(parsePostal("1010", "NZ")?.country, "NZ");
+  assert.equal(parsePostal("0600", "NZ")?.normalized, "0600");
+  assert.equal(parsePostal("200", "AU"), null);
+  assert.equal(parsePostal("20000", "AU"), null);
+  assert.equal(parsePostal("2000A", "NZ"), null);
+  assert.deepEqual(parsePostal("d02x285"), { country: "IE", normalized: "D02 X285", precision: "full", district: "D02" });
+  assert.equal(parsePostal("D02 X285", "IE")?.district, "D02");
+  assert.equal(parsePostal("A65 F4E2")?.country, "IE");
+  assert.equal(parsePostal("D6W 1234", "IE")?.district, "D6W");
+  assert.equal(parsePostal("D02", "IE")?.precision, "partial");
+  assert.equal(parsePostal("d02")?.country, "IE");
+  assert.equal(parsePostal("D6W")?.country, "IE");
+  assert.equal(parsePostal("B11")?.country, "GB");
+  assert.equal(parsePostal("M1")?.country, "GB");
+  assert.equal(parsePostal("D02 X28", "IE"), null);
+  assert.equal(parsePostal("2000", "IE"), null);
+  assert.equal(parsePostal("D02 X285", "AU"), null);
+  assert.equal(extractPostal("12 Pitt St, Sydney NSW 2000", "AU")?.normalized, "2000");
+  assert.equal(extractPostal("1 Main St, Dublin D02 X285")?.normalized, "D02 X285");
+  assert.equal(normalizeCountryCode("au"), "AU");
+  assert.equal(normalizeCountryCode("nz"), "NZ");
+  assert.equal(normalizeCountryCode("ie"), "IE");
+});
+
+test("a bare 4 digit code needs a country hint and is never read as AU, NZ, or a US ZIP", () => {
+  assert.equal(parsePostal("2000"), null);
+  assert.equal(parsePostal("3000"), null);
+  assert.equal(parsePostal("2000", "US"), null);
+  assert.equal(parsePostal("2000", "GB"), null);
+  assert.equal(parsePostal("2000", "AU")?.country, "AU");
+  assert.equal(parsePostal("2000", "NZ")?.country, "NZ");
+  assert.equal(extractPostal("Sydney 2000"), null);
+  assert.equal(parsePostal("48120")?.country, "US");
+  assert.equal(parsePostal("48120", "AU"), null);
+});
+
+test("curated Australia, New Zealand, and Ireland centroids carry Wikidata QIDs", () => {
+  const expected: Record<string, [string, string]> = {
+    sydney: ["AU", "Q3130"], melbourne: ["AU", "Q3141"], brisbane: ["AU", "Q34932"], perth: ["AU", "Q3183"],
+    adelaide: ["AU", "Q5112"], canberra: ["AU", "Q3114"],
+    auckland: ["NZ", "Q37100"], wellington: ["NZ", "Q23661"], christchurch: ["NZ", "Q79990"], hamilton: ["NZ", "Q200028"],
+    dublin: ["IE", "Q1761"], cork: ["IE", "Q36647"], galway: ["IE", "Q129610"], limerick: ["IE", "Q133315"],
+  };
+  for (const [name, [country, qid]] of Object.entries(expected)) {
+    const p = CURATED_INTL_CITIES[name];
+    assert.ok(p, name);
+    assert.equal(p.country, country);
+    assert.equal(p.qid, qid);
+    assert.match(p.qid, /^Q\d+$/);
+  }
+});
+
+test("curated AU, NZ, and IE city lookups need a country and stay out of US searches", () => {
+  assert.equal(lookupCuratedIntlCity("Sydney", "AU")?.city, "Sydney");
+  assert.equal(lookupCuratedIntlCity("Sydney, Australia")?.city, "Sydney");
+  assert.equal(lookupCuratedIntlCity("Sydney, NSW, Australia")?.city, "Sydney");
+  assert.equal(lookupCuratedIntlCity("Sydney, Canada"), null);
+  assert.equal(lookupCuratedIntlCity("Sydney", "NZ"), null);
+  assert.equal(lookupCuratedIntlCity("Hamilton, New Zealand")?.country, "NZ");
+  assert.equal(lookupCuratedIntlCity("Hamilton", "NZ")?.city, "Hamilton");
+  assert.equal(lookupCuratedIntlCity("Auckland", "NZ")?.region, "Auckland");
+  assert.equal(lookupCuratedIntlCity("Dublin, Ireland")?.country, "IE");
+  assert.equal(lookupCuratedIntlCity("Cork", "IE")?.city, "Cork");
+  assert.equal(lookupCuratedIntlCity("Galway, IE")?.city, "Galway");
+  // Bare names stay with US search: Dublin OH, Perth Amboy, Hamilton, Wellington FL.
+  for (const n of ["Dublin", "Perth", "Hamilton", "Wellington", "Melbourne", "Limerick", "Adelaide"]) assert.equal(lookupCuratedIntlCity(n), null, n);
+  // Existing behavior: Canada and UK names resolve without a country.
+  assert.equal(lookupCuratedIntlCity("Toronto")?.city, "Toronto");
+});
+
+test("curated postal lookups for AU and IE map only documented ranges", () => {
+  assert.equal(lookupCuratedPostal(parsePostal("2000", "AU")!)?.city, "Sydney");
+  assert.equal(lookupCuratedPostal(parsePostal("2234", "AU")!)?.city, "Sydney");
+  assert.equal(lookupCuratedPostal(parsePostal("2235", "AU")!), null);
+  assert.equal(lookupCuratedPostal(parsePostal("3000", "AU")!)?.city, "Melbourne");
+  assert.equal(lookupCuratedPostal(parsePostal("3207", "AU")!)?.city, "Melbourne");
+  assert.equal(lookupCuratedPostal(parsePostal("3208", "AU")!), null);
+  assert.equal(lookupCuratedPostal(parsePostal("2600", "AU")!)?.city, "Canberra");
+  assert.equal(lookupCuratedPostal(parsePostal("0800", "AU")!), null);
+  assert.equal(lookupCuratedPostal(parsePostal("1010", "NZ")!), null);
+  assert.equal(lookupCuratedPostal(parsePostal("D02 X285")!)?.city, "Dublin");
+  assert.equal(lookupCuratedPostal(parsePostal("D24")!)?.city, "Dublin");
+  assert.equal(lookupCuratedPostal(parsePostal("D6W")!)?.city, "Dublin");
+  assert.equal(lookupCuratedPostal(parsePostal("D6W 1234", "IE")!)?.city, "Dublin");
+  assert.equal(lookupCuratedPostal(parsePostal("T12 AC34")!)?.city, "Cork");
+  assert.equal(lookupCuratedPostal(parsePostal("H91 AC12")!)?.city, "Galway");
+  assert.equal(lookupCuratedPostal(parsePostal("V94 AC12")!)?.city, "Limerick");
+  assert.equal(lookupCuratedPostal(parsePostal("X91 AC12")!), null);
+});
+
+test("country configs for Australia, New Zealand, and Ireland", () => {
+  for (const code of ["AU", "NZ", "IE"] as const) {
+    const c = getEnabledCountryConfig(code.toLowerCase());
+    assert.ok(c, code);
+    assert.equal(c.prayerMethod, 3);
+    assert.equal(c.prayerMethodLabel, "Muslim World League");
+    assert.deepEqual(c.addressVisibility, COUNTRIES.US.addressVisibility);
+    assert.deepEqual(c.dataCredits, COUNTRIES.GB.dataCredits);
+  }
+  assert.equal(COUNTRIES.AU.locale, "en-AU");
+  assert.equal(COUNTRIES.NZ.locale, "en-NZ");
+  assert.equal(COUNTRIES.IE.locale, "en-IE");
+  assert.equal(COUNTRIES.US.prayerMethod, 2);
+  assert.equal(COUNTRIES.GB.prayerMethod, 15);
+});
