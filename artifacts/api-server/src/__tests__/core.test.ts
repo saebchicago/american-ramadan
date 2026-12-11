@@ -14,6 +14,7 @@ import { buildPlaceQuery, normalizePlaceKey, pickPoint, sparqlLiteral } from "..
 import { mapViewKey } from "../lib/launchgood";
 import { roundCellKey } from "../lib/wikipedia";
 import { placeSourceName } from "../lib/place-source";
+import { milesBoundingBox, parsePlacesLimit } from "../lib/osm";
 import { dateInTimeZone } from "../lib/local-date";
 import { hashDeviceToken, isDeviceTokenHash } from "../lib/belonging";
 import { getShareImageVenueText } from "../lib/share-image";
@@ -699,4 +700,30 @@ test("country configs for Australia, New Zealand, and Ireland", () => {
   assert.equal(COUNTRIES.IE.locale, "en-IE");
   assert.equal(COUNTRIES.US.prayerMethod, 2);
   assert.equal(COUNTRIES.GB.prayerMethod, 15);
+});
+
+test("osm-places limit param defaults to 30, caps at 200", () => {
+  assert.equal(parsePlacesLimit(undefined), 30);
+  assert.equal(parsePlacesLimit(""), 30);
+  assert.equal(parsePlacesLimit("abc"), 30);
+  assert.equal(parsePlacesLimit("0"), 30);
+  assert.equal(parsePlacesLimit("-5"), 30);
+  assert.equal(parsePlacesLimit("10"), 10);
+  assert.equal(parsePlacesLimit("10.9"), 10);
+  assert.equal(parsePlacesLimit("200"), 200);
+  assert.equal(parsePlacesLimit("5000"), 200);
+  assert.equal(parsePlacesLimit(["5"]), 30);
+});
+
+test("osm-places bounding box covers the radius and skips unusable input", () => {
+  const box = milesBoundingBox(41.88, -87.63, 35)!;
+  assert.ok(box.minLat < 41.88 - 35 / 69 && box.maxLat > 41.88 + 35 / 69);
+  assert.ok(box.minLon < -87.63 && box.maxLon > -87.63);
+  // A point 35 miles due east must fall inside the box.
+  const eastLon = -87.63 + 35 / (69.17 * Math.cos((41.88 * Math.PI) / 180));
+  assert.ok(eastLon <= box.maxLon);
+  assert.equal(milesBoundingBox(41.88, -87.63, 0), null);
+  assert.equal(milesBoundingBox(41.88, -87.63, Number.NaN), null);
+  assert.equal(milesBoundingBox(89.9, 0, 10), null);
+  assert.equal(milesBoundingBox(0, 179.9, 50), null);
 });

@@ -43,7 +43,7 @@ function loadLeaflet(): Promise<LeafletApi> {
   return leafletPromise;
 }
 
-const COLORS = { upcoming: "#9b2f1f", past: "#3a4a55", history: "#2d5b52", traditions: "#a2681a", causes: "#6b3fa0" } as const;
+const COLORS = { upcoming: "#9b2f1f", past: "#3a4a55", history: "#2d5b52", traditions: "#a2681a", causes: "#6b3fa0", mosques: "#0b5fa5", heritage: "#a03a74" } as const;
 // Interfaith history pins get a gold ring instead of the white one.
 const RING = "#d4a62a";
 const THEME_KEYS = Object.keys(THEMES) as ThemeKey[];
@@ -100,6 +100,184 @@ function causePopup(c: MapCause): string {
     ${c.tagline ? `<p>${escapeHtml(c.tagline)}</p>` : ""}
     <p><a href="${escapeHtml(c.url)}" target="_blank" rel="noopener noreferrer">${escapeHtml(t.map.viewOnLaunchGood)}</a></p></div>`;
 }
+
+type MosquePlace = { osmId: string; name: string; lat: number; lon: number; address?: string | null; city?: string | null; region?: string | null; trustLabel: string; attribution: string };
+type HeritagePlace = { id: string; name: string; lat: number; lon: number; kind: string; designation?: string | null; inception?: string | null; source_name: string; source_url: string; license?: string; attribution?: string };
+
+function httpUrlOrNull(url: string): string | null {
+  return /^https?:\/\//i.test(url) ? url : null;
+}
+
+function mosquePopup(p: MosquePlace): string {
+  const where = [p.address, p.city, p.region].filter(Boolean).join(", ");
+  return `<div class="map-popup"><p class="map-popup-kicker">${escapeHtml(t.map.mosquesKicker)}</p>
+    <p class="map-popup-title">${escapeHtml(p.name)}</p>
+    ${where ? `<p>${escapeHtml(where)}</p>` : ""}
+    <p>${escapeHtml(p.trustLabel)}</p>
+    <p style="font-size:12px">${escapeHtml(p.attribution)}</p></div>`;
+}
+
+function heritagePopup(p: HeritagePlace): string {
+  const kicker = [p.kind.replace(/_/g, " "), p.designation].filter(Boolean).join(" · ");
+  const year = p.inception ? (/^\d{4}/.exec(p.inception)?.[0] ?? p.inception) : null;
+  const href = httpUrlOrNull(p.source_url);
+  const credit = [p.attribution, p.license].filter(Boolean).join(", ");
+  return `<div class="map-popup"><p class="map-popup-kicker">${escapeHtml(kicker)}</p>
+    <p class="map-popup-title">${escapeHtml(p.name)}</p>
+    ${year ? `<p>${escapeHtml(t.map.heritageInception(year))}</p>` : ""}
+    <p>${href ? `<a href="${escapeHtml(href)}" target="_blank" rel="noopener noreferrer">${escapeHtml(t.map.source)}: ${escapeHtml(p.source_name)}</a>` : escapeHtml(p.source_name)}</p>
+    ${credit ? `<p style="font-size:12px">${escapeHtml(credit)}</p>` : ""}</div>`;
+}
+
+// Diamond for places of worship, triangle for heritage places, so layers differ by shape as well as color.
+function shapeIcon(L: LeafletApi, shape: "diamond" | "triangle", color: string): LeafletApi {
+  const points = shape === "diamond" ? "10,1 19,10 10,19 1,10" : "10,2 19,18 1,18";
+  return L.divIcon({
+    className: "map-layer-pin",
+    html: `<span style="display:flex;width:44px;height:44px;align-items:center;justify-content:center"><svg width="22" height="22" viewBox="0 0 20 20" aria-hidden="true" style="filter:drop-shadow(0 0 1px rgba(0,0,0,.6))"><polygon points="${points}" fill="${color}" stroke="#fff" stroke-width="2"/></svg></span>`,
+    iconSize: [44, 44],
+    iconAnchor: [22, 22],
+    popupAnchor: [0, -11],
+  });
+}
+
+type ViewportNote = "zoom" | "empty" | "error" | null;
+type ViewportLayerConfig<T> = {
+  minZoom?: number;
+  cacheKey: (map: LeafletApi) => string;
+  fetchItems: (map: LeafletApi) => Promise<T[]>;
+  id: (item: T) => string;
+  title: (item: T) => string;
+  icon: (L: LeafletApi) => LeafletApi;
+  popup: (item: T) => string;
+  latLng: (item: T) => [number, number];
+};
+
+// Loads one optional layer for the current viewport, debounced on moveend, cached per rounded center.
+// Nothing is requested until `enabled`. Failures and empty results show a note, never an error.
+function useViewportLayer<T>(
+  enabled: boolean,
+  ready: boolean,
+  mapRef: { current: LeafletApi },
+  groupRef: { current: LeafletApi },
+  cfg: ViewportLayerConfig<T>,
+): { count: number; note: ViewportNote } {
+  const [count, setCount] = useState(0);
+  const [note, setNote] = useState<ViewportNote>(null);
+  const cfgRef = useRef(cfg);
+  cfgRef.current = cfg;
+  const markersRef = useRef<Map<string, LeafletApi>>(new Map());
+  const cacheRef = useRef<Map<string, T[]>>(new Map());
+
+  useEffect(() => {
+    const L = window.L;
+    const map = mapRef.current;
+    if (!enabled) {
+      setNote(null);
+      return;
+    }
+    if (!ready || !L || !map) return;
+    groupRef.current ??= L.layerGroup();
+    const group = groupRef.current;
+    const markers = markersRef.current;
+    let cancelled = false;
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    let seq = 0;
+    const apply = (items: T[]) => {
+      const c = cfgRef.current;
+      const next = new Map<string, T>(items.map((x) => [c.id(x), x]));
+      markers.forEach((mk, id) => {
+        if (!next.has(id) && !mk.isPopupOpen()) {
+          group.removeLayer(mk);
+          markers.delete(id);
+        }
+      });
+      next.forEach((item, id) => {
+        if (markers.has(id)) return;
+        const name = c.title(item);
+        const mk = L.marker(c.latLng(item), { title: name, alt: name, icon: c.icon(L) }).bindPopup(c.popup(item), { maxWidth: 280 });
+        group.addLayer(mk);
+        markers.set(id, mk);
+      });
+      setCount(markers.size);
+      setNote(items.length ? null : "empty");
+    };
+    const load = () => {
+      const c = cfgRef.current;
+      const mine = ++seq;
+      if (c.minZoom !== undefined && map.getZoom() < c.minZoom) {
+        markers.forEach((mk, id) => {
+          if (!mk.isPopupOpen()) {
+            group.removeLayer(mk);
+            markers.delete(id);
+          }
+        });
+        setCount(markers.size);
+        setNote("zoom");
+        return;
+      }
+      const key = c.cacheKey(map);
+      const hit = cacheRef.current.get(key);
+      if (hit) {
+        apply(hit);
+        return;
+      }
+      c.fetchItems(map)
+        .then((items) => {
+          if (cancelled || mine !== seq) return;
+          cacheRef.current.set(key, items);
+          apply(items);
+        })
+        .catch(() => {
+          if (cancelled || mine !== seq) return;
+          setNote("error");
+        });
+    };
+    const onMove = () => {
+      clearTimeout(timer);
+      timer = setTimeout(load, 700);
+    };
+    map.on("moveend", onMove);
+    load();
+    return () => {
+      cancelled = true;
+      clearTimeout(timer);
+      map.off("moveend", onMove);
+    };
+  }, [enabled, ready, mapRef, groupRef]);
+
+  return { count, note };
+}
+
+const roundedCenter = (map: LeafletApi) => {
+  const c = map.getCenter();
+  return `${c.lat.toFixed(2)},${c.lng.toFixed(2)}`;
+};
+
+// Heritage queries use a fixed 10 km radius, so they only make sense when zoomed in to roughly that scale.
+const HERITAGE_MIN_ZOOM = 11;
+const MOSQUE_MAX_MILES = 100;
+
+async function fetchMosques(map: LeafletApi): Promise<MosquePlace[]> {
+  const c = map.getCenter();
+  const miles = Math.min(MOSQUE_MAX_MILES, Math.max(5, Math.round(radiusKmFor(map) * 0.621)));
+  const res = await fetch(`/api/osm-places?near=${c.lat.toFixed(4)},${c.lng.toFixed(4)}&radius=${miles}&limit=200&religion=muslim`);
+  if (!res.ok) throw new Error("osm-places failed");
+  const body = (await res.json()) as { places?: (Omit<MosquePlace, "attribution"> & { lat: number; lon: number })[]; attribution?: string };
+  return (body.places ?? [])
+    .filter((p) => Number.isFinite(p.lat) && Number.isFinite(p.lon))
+    .map((p) => ({ ...p, attribution: body.attribution ?? "" }));
+}
+
+async function fetchHeritage(map: LeafletApi): Promise<HeritagePlace[]> {
+  const c = map.getCenter();
+  const res = await fetch(`/api/nearby?lat=${c.lat.toFixed(4)}&lon=${c.lng.toFixed(4)}&radius_km=10`);
+  if (!res.ok) throw new Error("nearby failed");
+  const body = (await res.json()) as { groups?: { historic_register?: NearbyApiItem[]; wikidata_places?: NearbyApiItem[] } };
+  const items = [...(body.groups?.historic_register ?? []), ...(body.groups?.wikidata_places ?? [])];
+  return items.filter((i): i is HeritagePlace => typeof i.lat === "number" && typeof i.lon === "number" && Number.isFinite(i.lat) && Number.isFinite(i.lon));
+}
+type NearbyApiItem = Omit<HeritagePlace, "lat" | "lon"> & { lat?: number | null; lon?: number | null };
 
 // Fetch radius follows the visible area: center to the north-east corner, clamped to 25 to 500 km.
 function radiusKmFor(map: LeafletApi): number {
@@ -223,7 +401,7 @@ export default function MapPage() {
   const past = useMemo(() => (pastQ.data?.cards ?? []).filter((c) => c.lat != null && c.lon != null), [pastQ.data]);
 
   const [suggestOpen, setSuggestOpen] = useState(false);
-  const [show, setShow] = useState<Record<LayerKey, boolean>>({ upcoming: true, past: true, history: true, traditions: true, causes: false });
+  const [show, setShow] = useState<Record<LayerKey, boolean>>({ upcoming: true, past: true, history: true, traditions: true, causes: false, mosques: false, heritage: false });
   const [causesConfigured, setCausesConfigured] = useState(false);
   const [causeCount, setCauseCount] = useState(0);
   const causesGroupRef = useRef<LeafletApi>(null);
@@ -232,6 +410,8 @@ export default function MapPage() {
   const [status, setStatus] = useState<"loading" | "ready" | "error">("loading");
   const mapEl = useRef<HTMLDivElement | null>(null);
   const mapRef = useRef<LeafletApi>(null);
+  const mosquesGroupRef = useRef<LeafletApi>(null);
+  const heritageGroupRef = useRef<LeafletApi>(null);
   const layersRef = useRef<Partial<Record<LayerKey, LeafletApi>>>({});
   const fittedRef = useRef(false);
   const [region, setRegion] = useState<RegionKey | null>(() => regionFromUrl());
@@ -371,6 +551,26 @@ export default function MapPage() {
     };
   }, [status, causesConfigured, show.causes]);
 
+  const mosques = useViewportLayer<MosquePlace>(show.mosques, status === "ready", mapRef, mosquesGroupRef, {
+    cacheKey: (map) => `${roundedCenter(map)}|${radiusKmFor(map)}`,
+    fetchItems: fetchMosques,
+    id: (p) => p.osmId,
+    title: (p) => p.name,
+    icon: (L) => shapeIcon(L, "diamond", COLORS.mosques),
+    popup: mosquePopup,
+    latLng: (p) => [p.lat, p.lon],
+  });
+  const heritage = useViewportLayer<HeritagePlace>(show.heritage, status === "ready", mapRef, heritageGroupRef, {
+    minZoom: HERITAGE_MIN_ZOOM,
+    cacheKey: roundedCenter,
+    fetchItems: fetchHeritage,
+    id: (p) => p.id,
+    title: (p) => p.name,
+    icon: (L) => shapeIcon(L, "triangle", COLORS.heritage),
+    popup: heritagePopup,
+    latLng: (p) => [p.lat, p.lon],
+  });
+
   useEffect(() => {
     const L = window.L;
     const map = mapRef.current;
@@ -424,8 +624,12 @@ export default function MapPage() {
     const pinMarkers = new Map<string, LeafletApi>();
     // The causes group is created once and kept across rebuilds so its markers survive.
     causesGroupRef.current ??= L.layerGroup();
+    mosquesGroupRef.current ??= L.layerGroup();
+    heritageGroupRef.current ??= L.layerGroup();
     const groups: Record<LayerKey, LeafletApi> = {
       causes: causesGroupRef.current,
+      mosques: mosquesGroupRef.current,
+      heritage: heritageGroupRef.current,
       upcoming: L.layerGroup(upcoming.map((c) => marker(c.lat as number, c.lon as number, "upcoming", { title: c.title }).bindPopup(cardPopup(c, "upcoming")))),
       past: L.layerGroup(past.map((c) => marker(c.lat as number, c.lon as number, "past", { title: c.title }).bindPopup(cardPopup(c, "past")))),
       history: L.layerGroup(
@@ -490,8 +694,8 @@ export default function MapPage() {
     }
   }, [status, upcoming, past, show, dataSettled, theme]);
 
-  const counts: Record<LayerKey, number> = { upcoming: upcoming.length, past: past.length, history: MILESTONES.length, traditions: TRADITIONS.length, causes: causeCount };
-  const layerLabels: Record<LayerKey, string> = { upcoming: t.map.layerUpcoming, past: t.map.layerPast, history: t.map.layerHistory, traditions: t.map.layerTraditions, causes: t.map.layerCauses };
+  const counts: Record<LayerKey, number> = { upcoming: upcoming.length, past: past.length, history: MILESTONES.length, traditions: TRADITIONS.length, causes: causeCount, mosques: mosques.count, heritage: heritage.count };
+  const layerLabels: Record<LayerKey, string> = { upcoming: t.map.layerUpcoming, past: t.map.layerPast, history: t.map.layerHistory, traditions: t.map.layerTraditions, causes: t.map.layerCauses, mosques: t.map.layerMosques, heritage: t.map.layerHeritage };
 
   return (
     <Shell>
@@ -499,7 +703,7 @@ export default function MapPage() {
         <PageHead kicker={t.map.kicker} title={t.map.title} lede={t.map.lede} compact />
         <fieldset className="flex flex-wrap items-center gap-2" aria-label={t.map.layersLabel}>
           {(Object.keys(COLORS) as LayerKey[])
-            .filter((key) => (key === "causes" ? causesConfigured : counts[key] > 0 || key === "upcoming" || key === "past"))
+            .filter((key) => (key === "causes" ? causesConfigured : key === "mosques" || key === "heritage" ? true : counts[key] > 0 || key === "upcoming" || key === "past"))
             .map((key) => (
               <label
                 key={key}
@@ -512,8 +716,8 @@ export default function MapPage() {
                   onChange={(e) => setShow((s) => ({ ...s, [key]: e.target.checked }))}
                   data-testid={`checkbox-map-layer-${key}`}
                 />
-                <span aria-hidden className={`inline-block h-3 w-3 me-2 border-2 border-white ${key === "causes" ? "" : "rounded-full"}`} style={{ background: COLORS[key] }} />
-                {layerLabels[key]}{key === "causes" ? "" : ` (${counts[key]})`}
+                <span aria-hidden className={`inline-block h-3 w-3 me-2 border-2 border-white ${key === "causes" || key === "mosques" || key === "heritage" ? "" : "rounded-full"}`} style={{ background: COLORS[key] }} />
+                {layerLabels[key]}{key === "causes" || ((key === "mosques" || key === "heritage") && !(show[key] && counts[key] > 0)) ? "" : ` (${counts[key]})`}
               </label>
             ))}
           <span className="flex items-center gap-2 px-1 text-sm text-[hsl(var(--muted-foreground))]">
@@ -524,6 +728,20 @@ export default function MapPage() {
             <span className="flex items-center gap-2 px-1 text-sm text-[hsl(var(--muted-foreground))]" data-testid="legend-map-causes">
               <span aria-hidden className="inline-block h-3 w-3 border-2 border-white" style={{ background: COLORS.causes, boxShadow: "0 0 0 1px rgba(0,0,0,.35)" }} />
               {t.map.causesLegend}
+            </span>
+          )}
+          {show.mosques && (
+            <span className="flex items-center gap-2 px-1 text-sm text-[hsl(var(--muted-foreground))]" role="status" data-testid="legend-map-mosques">
+              <span aria-hidden className="inline-block h-3 w-3 rotate-45 border-2 border-white" style={{ background: COLORS.mosques, boxShadow: "0 0 0 1px rgba(0,0,0,.35)" }} />
+              {t.map.mosquesLegend}
+              {mosques.note === "empty" ? ` ${t.map.layerEmpty}` : mosques.note === "error" ? ` ${t.map.layerError}` : ""}
+            </span>
+          )}
+          {show.heritage && (
+            <span className="flex items-center gap-2 px-1 text-sm text-[hsl(var(--muted-foreground))]" role="status" data-testid="legend-map-heritage">
+              <span aria-hidden className="inline-block h-3 w-3 border-2 border-white" style={{ background: COLORS.heritage, clipPath: "polygon(50% 0, 100% 100%, 0 100%)" }} />
+              {t.map.heritageLegend}
+              {heritage.note === "zoom" ? ` ${t.map.heritageZoomHint}` : heritage.note === "empty" ? ` ${t.map.layerEmpty}` : heritage.note === "error" ? ` ${t.map.layerError}` : ""}
             </span>
           )}
           <button type="button" className="link-u !inline-flex !min-h-11 items-center px-1 text-sm" onClick={() => setSuggestOpen(true)} data-testid="button-suggest-pin">

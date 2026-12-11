@@ -1,6 +1,6 @@
 import { Router, type IRouter } from "express";
 import { placeSourceName } from "../lib/place-source";
-import { asc, eq } from "drizzle-orm";
+import { and, asc, between, eq, sql } from "drizzle-orm";
 import {
   db,
   pool,
@@ -20,7 +20,7 @@ import { getCachedIftarTime } from "../lib/iftar";
 import { dateInTimeZone } from "../lib/local-date";
 import { fetchLaunchGoodCampaignsForMap, fetchLaunchGoodCauses, isLaunchGoodConfigured } from "../lib/launchgood";
 import { mapLayerRateLimiter } from "../lib/rate-limit";
-import { OSM_ATTRIBUTION, OSM_TRUST_LABEL } from "../lib/osm";
+import { milesBoundingBox, OSM_ATTRIBUTION, OSM_TRUST_LABEL, parsePlacesLimit } from "../lib/osm";
 import { haversineMiles } from "../lib/trust";
 import { WELCOME_CARD_JSON_SCHEMA } from "../lib/welcome-card-schema";
 
@@ -105,10 +105,27 @@ router.get("/osm-places", async (req, res) => {
     if (g) center = { lat: g.lat, lon: g.lon };
   }
 
-  const allPlaces = await db.select().from(osmPlacesTable);
+  const limit = parsePlacesLimit(req.query.limit);
+  // religion=muslim limits results to OSM places of worship tagged religion=muslim (the map's Mosques layer).
+  const mosquesOnly = req.query.religion === "muslim";
+  // With a center and a usable radius, let SQL drop everything outside a lat/lon box first.
+  const box = near && center ? milesBoundingBox(center.lat, center.lon, radius) : null;
+  const allPlaces = box
+    ? await db
+        .select()
+        .from(osmPlacesTable)
+        .where(
+          and(
+            between(osmPlacesTable.lat, box.minLat, box.maxLat),
+            between(osmPlacesTable.lon, box.minLon, box.maxLon),
+            ...(mosquesOnly ? [eq(osmPlacesTable.kind, "place_of_worship"), sql`${osmPlacesTable.tags}->>'religion' = 'muslim'`] : []),
+          ),
+        )
+    : await db.select().from(osmPlacesTable);
 
   const mapped = allPlaces
     .filter((p) => {
+      if (mosquesOnly && (p.kind !== "place_of_worship" || (p.tags as Record<string, string> | null)?.religion !== "muslim")) return false;
       if (state && (p.region || "").toUpperCase() !== state) return false;
       if (city && !center) {
         const q = city.toLowerCase();
@@ -152,7 +169,7 @@ router.get("/osm-places", async (req, res) => {
       }
       return a.name.localeCompare(b.name);
     })
-    .slice(0, 30);
+    .slice(0, limit);
 
   res.json({
     places: mapped,
