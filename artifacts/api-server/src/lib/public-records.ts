@@ -2853,7 +2853,7 @@ export const PUBLIC_RECORDS: PublicRecord[] = [
     slug: "2026-unl-community-iftar-lincoln",
     gatheringType: "campus_iftar",
     title: "Community Iftar and Service Night",
-    hostOrganization: "University of Nebraska-Lincoln student groups (SJP, MENA, MSA, MWC and ASA), listed by Student Culture & Community",
+    hostOrganization: "University of Nebraska-Lincoln student groups, listed by Student Culture & Community",
     dateLocal: "2026-02-19",
     startTime: "17:30",
     endTime: "19:30",

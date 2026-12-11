@@ -416,3 +416,11 @@ Dec 11 grow round: kept SK and SI. Dropped RW, BI, GA, LR and MZ holiday pins (c
 - Shipped: saigon-ba-trac-ramadan-food-market, suva-toorak-jame-masjid-eid-prayers, south-burlington-islamic-society-vermont-ramadan.
 - Dropped: Seoul Central Masjid 2010 iftar. Duplicate of existing seoul-central-mosque-iftar.
 - Dropped as source: vietcetera.com page returned unreadable compressed bytes; vietnamnet.vn used instead.
+
+## Dec 11 pre-audit round
+- Merged #153: six themes (night prayers, moon sighting, sweets, giving, schools, civic hosts). Every regex match read by hand.
+- Merged #154: removed duplicate kiruna-midnight-sun-ramadan entry (same id, same source). Arab News link to https. Data integrity tests added.
+- Merged #155: Mosques (OpenStreetMap) and Heritage places map layers, off by default. OSM importer now keeps the religion tag; re-import needed.
+- Held: "prisons and military" theme (19 pins), for neutrality.
+- Edited: Lincoln campus iftar record lists the hosts as "student groups" without the acronym list, for neutrality. Source link unchanged.
+- Still held: Yevpatoria pin (Crimea label).
