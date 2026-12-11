@@ -77,8 +77,8 @@ export function isUsZip(value: string): boolean {
   return /^\d{5}$/.test(value.trim());
 }
 
-async function geocodePlace(place: string): Promise<{ lat: number; lon: number }> {
-  const res = await fetch(`/api/geocode?address=${encodeURIComponent(place.trim())}`);
+async function geocodePlace(place: string, country?: string): Promise<{ lat: number; lon: number }> {
+  const res = await fetch(`/api/geocode?address=${encodeURIComponent(place.trim())}${country && country !== "US" ? `&country=${encodeURIComponent(country)}` : ""}`);
   if (!res.ok) throw new Error("Could not locate that place.");
   const g = (await res.json()) as { lat: number; lon: number };
   return { lat: g.lat, lon: g.lon };
@@ -217,6 +217,7 @@ export function NearYouInHistory({
   radiusKm = 10,
   enabled: loadEnabled = true,
   embedded = false,
+  country,
 }: {
   zip?: string | null;
   place?: string | null;
@@ -225,13 +226,14 @@ export function NearYouInHistory({
   radiusKm?: number;
   enabled?: boolean;
   embedded?: boolean;
+  country?: string;
 }) {
   const validZip = zip && isUsZip(zip) ? zip.trim() : undefined;
   const placeText = !validZip && place && !isUsZip(place) ? place.trim() : "";
   const passedCoords = typeof lat === "number" && typeof lon === "number" && !Number.isNaN(lat) && !Number.isNaN(lon);
   const placeQuery = useQuery({
-    queryKey: ["nearby-place-geocode", placeText.toLowerCase()],
-    queryFn: () => geocodePlace(placeText),
+    queryKey: ["nearby-place-geocode", placeText.toLowerCase(), country ?? "US"],
+    queryFn: () => geocodePlace(placeText, country),
     enabled: Boolean(loadEnabled && placeText && !passedCoords),
     staleTime: 10 * 60 * 1000,
   });

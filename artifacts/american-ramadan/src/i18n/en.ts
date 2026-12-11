@@ -509,6 +509,7 @@ export const en = {
     kicker: "Directory",
     title: "Find a gathering",
     lede: "Search by ZIP, postal code, or city. Your location is used for this search only.",
+    country: "Country",
     searchLabel: "ZIP, postal code, or city",
     searchPlaceholder: "e.g. 60602 or Chicago",
     search: "Search",
