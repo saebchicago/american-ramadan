@@ -716,7 +716,7 @@ export default function MapPage() {
                   onChange={(e) => setShow((s) => ({ ...s, [key]: e.target.checked }))}
                   data-testid={`checkbox-map-layer-${key}`}
                 />
-                <span aria-hidden className={`inline-block h-3 w-3 me-2 border-2 border-white ${key === "causes" || key === "mosques" || key === "heritage" ? "" : "rounded-full"}`} style={{ background: COLORS[key] }} />
+                <span aria-hidden className={`inline-block h-3 w-3 me-2 ${key === "heritage" ? "" : "border-2 border-white"} ${key === "mosques" ? "rotate-45" : key === "causes" || key === "heritage" ? "" : "rounded-full"}`} style={{ background: COLORS[key], ...(key === "heritage" ? { clipPath: "polygon(50% 0, 100% 100%, 0 100%)" } : {}) }} />
                 {layerLabels[key]}{key === "causes" || ((key === "mosques" || key === "heritage") && !(show[key] && counts[key] > 0)) ? "" : ` (${counts[key]})`}
               </label>
             ))}
