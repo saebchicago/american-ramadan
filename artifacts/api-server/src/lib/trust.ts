@@ -14,7 +14,8 @@ export const TRUST_LEGEND =
   "Host-confirmed means the host stated these details on that date. It is not a safety guarantee, background check, religious endorsement, or accessibility inspection.";
 
 export const FOURTEEN_DAYS_MS = 14 * 24 * 60 * 60 * 1000;
-const DEFAULT_DURATION_MS = 4 * 60 * 60 * 1000;
+/** The one fallback length used when a card has no end time: for lifecycle only, never shown as fact. */
+export const DEFAULT_DURATION_MS = 4 * 60 * 60 * 1000;
 
 export const GATHERING_TYPES = [
   { id: "community_iftar", label: "Community iftar" },
@@ -86,13 +87,14 @@ export function deriveTrustStatus(card: Card, now = new Date()): TrustStatus {
   if (card.adminTrustStatus === "previous_ramadan") {
     return "previous_ramadan";
   }
-  if (card.adminTrustStatus === "public_source" && card.publicSourceUrl?.trim()) {
-    return "public_source";
-  }
-
   const endBoundary = card.endsAt
     ? new Date(card.endsAt)
     : new Date(new Date(card.startsAt).getTime() + DEFAULT_DURATION_MS);
+
+  if (card.adminTrustStatus === "public_source" && card.publicSourceUrl?.trim()) {
+    // Once the announced gathering has ended it stays as a sourced record, not a current listing.
+    return endBoundary.getTime() < now.getTime() ? "previous_ramadan" : "public_source";
+  }
 
   if (endBoundary.getTime() < now.getTime()) {
     return "cancelled_expired";

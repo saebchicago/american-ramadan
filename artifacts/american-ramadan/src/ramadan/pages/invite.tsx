@@ -2,8 +2,13 @@ import { Link, useParams } from "wouter";
 import { useGetInvite, getGetInviteQueryKey } from "@workspace/api-client-react";
 import { t } from "@/i18n";
 import { R } from "../lib";
-import { Shell, Page, WelcomeCardView, CardSkeleton, EmptyState } from "../components";
+import { Shell, Page, WelcomeCardView, CardSkeleton, EmptyState, ErrorState } from "../components";
 import { Markdown } from "./guides";
+
+function isGone(err: unknown) {
+  const status = (err as { status?: number } | null)?.status;
+  return status === 404 || status === 410;
+}
 
 export default function InvitePage() {
   const { token } = useParams<{ token: string }>();
@@ -11,8 +16,10 @@ export default function InvitePage() {
   return (
     <Shell>
       <Page>
-        {q.isLoading ? <CardSkeleton /> : q.isError || !q.data ? (
-          <EmptyState asHeading title={t.invite.expired} body={t.common.notFoundBody}><Link href={R("/find")} className="btn btn-primary">{t.nav.find}</Link></EmptyState>
+        {q.isLoading ? <CardSkeleton /> : q.isError && !isGone(q.error) ? (
+          <ErrorState asHeading title={t.invite.loadFailed} body="" onRetry={() => q.refetch()} />
+        ) : q.isError || !q.data ? (
+          <EmptyState asHeading title={t.invite.expiredNow} body={t.common.notFoundBody}><Link href={R("/find")} className="btn btn-primary">{t.nav.find}</Link></EmptyState>
         ) : (
           <>
             <header className="max-w-3xl reveal">

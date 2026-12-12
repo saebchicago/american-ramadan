@@ -493,6 +493,9 @@ export function WelcomeCardView({ card, compact = false, preview = false, titleA
         <Section level={sub} n="03" title={t.card.whoHelps} title2={bi?.whoHelps} dir={bi?.dir} lang={bi?.locale}>
           <Row label={t.card.welcomeContact} label2={bi?.welcomeContact} dir={bi?.dir} lang={bi?.locale} value={card.welcomeContactRole} testId="greeter" />
           <Row label={t.card.publicContact} label2={bi?.publicContact} dir={bi?.dir} lang={bi?.locale} value={card.publicContactChannel} testId="contact" />
+          {card.helpNeeded?.trim() && card.trustStatus !== "previous_ramadan" && card.trustStatus !== "cancelled_expired" && (
+            <Row label={t.card.howToHelp} value={card.helpNeeded.trim()} testId="help-needed" />
+          )}
         </Section>
         <section className="pt-6">
           <SubHeading className="font-display text-2xl font-semibold">{t.card.access}</SubHeading>

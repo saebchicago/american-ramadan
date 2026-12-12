@@ -299,7 +299,7 @@ test("help filters match nonblank host notes and sort by soonest", () => {
   );
 });
 
-test("generateCardIcs emits valid event fields and a Friday recurrence rule", () => {
+test("generateCardIcs emits one dated entry with no endless Friday rule", () => {
   const card = makeCard({
     slug: "ics-unit-test",
     title: "Neighborhood Iftar, Room B",
@@ -313,10 +313,23 @@ test("generateCardIcs emits valid event fields and a Friday recurrence rule", ()
   assert.ok(ics.includes("BEGIN:VEVENT"));
   assert.ok(ics.includes("UID:11111111-2222-4333-8444-555555555555@americanramadan"));
   assert.ok(ics.includes("DTSTART:20270212T230000Z"));
-  assert.ok(ics.includes("RRULE:FREQ=WEEKLY;BYDAY=FR"));
+  assert.ok(!ics.includes("RRULE"), "no recurrence without a known end");
+  assert.ok(ics.includes("Repeats every Friday of Ramadan"));
   assert.ok(ics.includes("DTEND:20270213T013000Z"));
   assert.ok(ics.includes("SUMMARY:Neighborhood Iftar\\, Room B"));
   assert.ok(ics.includes("URL:https://usmuslim.org/ramadan/c/ics-unit-test"));
+});
+
+test("calendar entries invent no end time and mark unconfirmed cards tentative", () => {
+  const ics = generateCardIcs(makeCard({ endsAt: null, confirmedAt: null }), "https://usmuslim.org");
+  assert.ok(!ics.includes("DTEND"));
+  assert.ok(ics.includes("STATUS:TENTATIVE"));
+});
+
+test("a public announcement becomes a past record once its gathering ends", () => {
+  const announced = makeCard({ adminTrustStatus: "public_source", publicSourceUrl: "https://example.org/iftar", startsAt: new Date("2027-02-24T16:00:00Z"), endsAt: new Date("2027-02-24T19:00:00Z") });
+  assert.equal(deriveTrustStatus(announced, new Date("2027-02-20T00:00:00Z")), "public_source");
+  assert.equal(deriveTrustStatus(announced, new Date("2027-02-25T00:00:00Z")), "previous_ramadan");
 });
 
 test("private-home calendar entries omit street addresses", () => {

@@ -838,6 +838,12 @@ export default function MapPage() {
             {t.map.suggest.button}
           </button>
         </fieldset>
+        {(upcomingQ.isError || pastQ.isError) && (
+          <p role="status" className="mt-2 flex flex-wrap items-center gap-x-3 text-sm text-[hsl(var(--muted-foreground))]" data-testid="note-map-gatherings-error">
+            {t.map.gatheringsError}
+            <button type="button" className="link-u !inline-flex !min-h-11 items-center" onClick={() => { if (upcomingQ.isError) void upcomingQ.refetch(); if (pastQ.isError) void pastQ.refetch(); }} data-testid="button-map-gatherings-retry">{t.common.retry}</button>
+          </p>
+        )}
         <SuggestPinDialog open={suggestOpen} onOpenChange={setSuggestOpen} />
         <button type="button" className="flex min-h-11 items-center text-sm underline underline-offset-[3px] sm:hidden" aria-expanded={moreOpen} aria-controls="map-more-filters" onClick={() => setMoreOpen((v) => !v)} data-testid="button-map-more-filters">
           {t.map.moreFilters}{theme ? `: ${t.map.themes[theme]}` : ""}

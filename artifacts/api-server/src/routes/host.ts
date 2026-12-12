@@ -22,6 +22,8 @@ import { getCardCountsMap, serializeCard } from "../lib/card-serializer";
 import { isIntakeAssistEnabled, parseFlyerText } from "../lib/intake-assist";
 import { KEY_CONFIRMATION_FIELDS, slugify } from "../lib/trust";
 import { dateInTimeZone } from "../lib/local-date";
+import { geocodeAddressWithCensus, geocodeIntl, lookupZipCentroid } from "../lib/geocode";
+import { normalizeCountryCode } from "../lib/postal";
 import { getEnabledCountryConfig } from "../config/countries";
 
 const router: IRouter = Router();
@@ -249,13 +251,37 @@ router.patch("/host/cards/:id", async (req, res) => {
   if (data.adminTrustStatus !== undefined) updatePayload.adminTrustStatus = data.adminTrustStatus;
   if (data.publicSourceUrl !== undefined) updatePayload.publicSourceUrl = data.publicSourceUrl?.trim() || null;
   if (data.capacityStatus !== undefined) updatePayload.capacityStatus = data.capacityStatus;
-  if (data.adminTrustStatus === null || data.adminTrustStatus === "previous_ramadan") {
-    updatePayload.publicSourceUrl = null;
+  // A host's own card carries no outside source. An archived record keeps its source.
+  if (data.adminTrustStatus === null) updatePayload.publicSourceUrl = null;
+  if (data.adminTrustStatus === "previous_ramadan" || data.adminTrustStatus === "public_source") {
+    const nextSource = data.publicSourceUrl !== undefined ? data.publicSourceUrl?.trim() : existing.publicSourceUrl?.trim();
+    if (!nextSource || !/^https:\/\//.test(nextSource)) {
+      res.status(400).json({ error: "A sourced record needs its announcement link, starting with https://" });
+      return;
+    }
   }
   if (data.status !== undefined) updatePayload.status = data.status;
 
   if (keyFieldChanged) {
     updatePayload.keyFieldsUpdatedAt = new Date();
+  }
+
+  // A moved venue gets a fresh pin, or none, never the old one.
+  const addressChanged =
+    (data.publicAddress !== undefined && data.publicAddress.trim() !== existing.publicAddress) ||
+    (data.postalCode !== undefined && (data.postalCode ?? null) !== existing.postalCode) ||
+    (data.venueType !== undefined && data.venueType !== existing.venueType);
+  if (addressChanged) {
+    let point: { lat: number; lon: number } | null = null;
+    if (nextVenueType !== "private_home") {
+      const postal = (data.postalCode !== undefined ? data.postalCode : existing.postalCode) ?? null;
+      const intl = requestedCountryCode === "US" ? null : normalizeCountryCode(requestedCountryCode);
+      point = intl
+        ? (await geocodeIntl(nextPublicAddress, intl).catch(() => null)) || (postal ? await geocodeIntl(postal, intl).catch(() => null) : null)
+        : (await geocodeAddressWithCensus(nextPublicAddress).catch(() => null)) || (postal ? lookupZipCentroid(postal) : null);
+    }
+    updatePayload.lat = point?.lat ?? null;
+    updatePayload.lon = point?.lon ?? null;
   }
 
   const [updated] = await db

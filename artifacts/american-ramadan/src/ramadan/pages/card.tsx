@@ -3,7 +3,7 @@ import { Link, useLocation, useParams } from "wouter";
 import { CalendarPlus, ChevronDown, Copy, Download, ExternalLink, Flag, Printer, QrCode, Bookmark, BookmarkCheck, Send, UserPlus } from "lucide-react";
 import {
   useGetCard, getGetCardQueryKey, useRecordCardEvent, useCreateInvite, useCreatePlaceRequest, useListGuides, getListGuidesQueryKey,
-  useGetIftarTime, getGetIftarTimeQueryKey, useListNearbyCauses, getListNearbyCausesQueryKey, type WelcomeCard,
+  useGetIftarTime, getGetIftarTimeQueryKey, useListNearbyCauses, getListNearbyCausesQueryKey, useListMapCauses, type WelcomeCard,
   useSubmitBelongingResponse,
 } from "@workspace/api-client-react";
 import { t } from "@/i18n";
@@ -100,8 +100,12 @@ function BringSomeone({
 
 function Causes({ card, enabled }: { card: WelcomeCard; enabled: boolean }) {
   const params = { lat: card.lat ?? undefined, lon: card.lon ?? undefined, city: card.city ?? undefined };
-  const { data } = useListNearbyCauses(params, { query: { enabled, queryKey: getListNearbyCausesQueryKey(params) } });
-  if (!data?.configured || data.causes.length === 0) return null;
+  const { data, isError, isLoading, refetch } = useListNearbyCauses(params, { query: { enabled, queryKey: getListNearbyCausesQueryKey(params) } });
+  if (!enabled) return null;
+  if (isError) return <p role="alert" className="text-sm text-[hsl(var(--muted-foreground))]">{t.card.causesError} <button type="button" className="link-u !inline-flex !min-h-11 items-center" onClick={() => refetch()}>{t.common.retry}</button></p>;
+  if (isLoading || !data) return <p role="status" className="text-sm text-[hsl(var(--muted-foreground))]">{t.common.loading}</p>;
+  if (!data.configured) return null;
+  if (data.causes.length === 0) return <p className="text-sm text-[hsl(var(--muted-foreground))]">{t.card.causesEmpty}</p>;
   return (
     <section aria-label={t.card.causesTitle}>
       <p className="text-sm text-[hsl(var(--muted-foreground))] mt-2">{t.card.causesBody}</p>
@@ -113,6 +117,17 @@ function Causes({ card, enabled }: { card: WelcomeCard; enabled: boolean }) {
       </ul>
       <p className="text-xs mt-3 text-[hsl(var(--muted-foreground))]">{data.attribution}</p>
     </section>
+  );
+}
+
+// Hidden entirely unless the LaunchGood integration is configured (same check the map uses; no upstream call without lat/lon).
+function CausesSection({ card, open, onToggle }: { card: WelcomeCard; open: boolean; onToggle: ReactEventHandler<HTMLDetailsElement> }) {
+  const cfg = useListMapCauses();
+  if (cfg.data?.configured !== true) return null;
+  return (
+    <DetailSection title={t.card.causesNear} testId="section-card-causes" onToggle={onToggle}>
+      <Causes card={card} enabled={open} />
+    </DetailSection>
   );
 }
 
@@ -507,7 +522,7 @@ export default function CardPage() {
             </>)}
           </section>
 
-          {bringOpen && <div className="mt-3"><BringSomeone card={card} feedback={actionFeedback} onCreated={() => { setActionFeedback("bring"); record("invite_created"); }} /></div>}
+          {bringOpen && <div className="mt-3"><BringSomeone card={card} feedback={actionFeedback} onCreated={() => setActionFeedback("bring")} /></div>}
 
           <div className="mt-5 space-y-2">
             <DetailSection title={t.card.gettingThere} testId="section-card-getting-there">
@@ -519,9 +534,7 @@ export default function CardPage() {
             <DetailSection title={t.card.historyTitle} testId="section-card-history" onToggle={(event) => setHistoryOpen(event.currentTarget.open)}>
               <NearYouInHistory lat={card.lat} lon={card.lon} enabled={historyOpen} embedded />
             </DetailSection>
-            <DetailSection title={t.card.causesNear} testId="section-card-causes" onToggle={(event) => setCausesOpen(event.currentTarget.open)}>
-              <Causes card={card} enabled={causesOpen} />
-            </DetailSection>
+            <CausesSection card={card} open={causesOpen} onToggle={(event) => setCausesOpen(event.currentTarget.open)} />
           </div>
         </div>
         {!past && <BelongingCheck card={card} />}
