@@ -352,7 +352,7 @@ export function CardForm({ value, onChange, attempted = false, onTouch }: {
         {txt("hostOrganization", f.hostOrganization, { full: true, required: true, autoComplete: "organization" })}
         {txt("startsAt", f.startsAt, { type: "datetime-local", required: true, error: value.startsAt || !showError("startsAt") ? undefined : t.maker.eventDateError })}
         {fridayStartWarning && <div className="sm:col-span-2 flex flex-wrap items-center gap-3 text-sm" role="alert">
-          <span>Start date is not a Friday. Move to next Friday?</span>
+          <span>This card repeats every Friday, but the start date is not a Friday. Move it to the next Friday?</span>
           <button type="button" className="btn btn-outline btn-sm" onClick={moveStartToFriday} data-testid="button-move-card-to-friday">Move to next Friday</button>
         </div>}
         {txt("endsAt", f.endsAt, { type: "datetime-local" })}
@@ -410,7 +410,7 @@ export function CardForm({ value, onChange, attempted = false, onTouch }: {
         {txt("foodDietaryNote", f.foodDietaryNote, { hint: f.foodDietaryNoteHint })}
         {sel("foodSource", "Food source", { "": "Not stated", host_kitchen: "Host kitchen", caterer: "Caterer", restaurant: "Restaurant", potluck: "Potluck", not_stated: "Not stated" }, { optional: true })}
         {txt("foodVendorName", "Vendor name")}
-        {txt("foodCertifier", "Certifier as stated by host")}
+        {txt("foodCertifier", "Halal source or certifier, as you state it")}
         {txt("comingAloneNote", f.comingAloneNote, { area: true })}
       </Group>
       <Group id="help" n="04" title={t.maker.sections.help}>

@@ -90,7 +90,7 @@ function BringSomeone({
         {invite.isError && <p role="alert" className="text-sm text-[hsl(var(--destructive))]">{t.common.errorTitle}</p>}
         <button className="btn btn-ink w-full" disabled={invite.isPending} data-testid="button-make-invite"><Send size={16} aria-hidden />{invite.isPending ? t.common.loading : t.card.makeInvite}</button>
         <p role="status" aria-live="polite" className="text-sm" data-testid="status-bring-feedback">
-          {feedback === "bring" ? "Ready to send to the person you are bringing." : ""}
+          {feedback === "bring" ? "Invite link ready. Copy it and send it to your guest." : ""}
         </p>
       </form>
       {invite.data && <div className="mt-4 reveal"><CopyField label={t.card.inviteReady} value={`${window.location.origin}${invite.data.sharePath.startsWith("/") ? "" : "/"}${invite.data.sharePath}`} testId="invite-link" /></div>}
@@ -303,7 +303,7 @@ function BelongingCheck({ card }: { card: WelcomeCard }) {
         localStorage.setItem(respondedKey(card.id), "yes");
         setResponded(true);
       } else {
-        setError("Your response could not be saved. Please try again.");
+        setError("We could not save your response. Try again.");
       }
     }
   };
@@ -341,7 +341,7 @@ function BelongingCheck({ card }: { card: WelcomeCard }) {
             </fieldset>
           ))}
           <button className="btn btn-primary" disabled={submitResponse.isPending || answers.some((answer) => answer == null)} data-testid="button-submit-belonging">
-            {submitResponse.isPending ? t.common.loading : "Submit feedback"}
+            {submitResponse.isPending ? t.common.loading : "Send feedback"}
           </button>
           {error && <p role="alert" className="text-sm text-[hsl(var(--destructive))]">{error}</p>}
           <p className="text-xs text-[hsl(var(--muted-foreground))]">Adapted from the Belonging Barometer (American Immigration Council and Over Zero, 2024).</p>
@@ -439,7 +439,7 @@ export default function CardPage() {
                   <CalendarPlus size={17} aria-hidden />{t.card.addToCalendar}
                 </a>
                 <p role="status" aria-live="polite" className="text-sm mt-1" data-testid="status-calendar-add">
-                  {actionFeedback === "calendar" ? "Calendar file ready. Open it to add this event." : ""}
+                  {actionFeedback === "calendar" ? "Calendar file ready. Open it to add this gathering to your calendar." : ""}
                 </p>
               </div>
             </div>
@@ -473,7 +473,7 @@ export default function CardPage() {
             </details>
             {justPublished && (
               <div className="mt-4 space-y-2 text-sm" data-testid="text-card-ready-next">
-                <p>What happens next: guests tap your link to see this card.</p>
+                <p>What happens next: guests open your link to see this card.</p>
                 <p>You can change the details any time.</p>
                 <p><Link href={R(`/host/cards/${card.id}/edit`)} className="link-u">Save this link to edit your card later.</Link></p>
                 <p className="text-[hsl(var(--muted-foreground))]">Thank you for opening your table.</p>

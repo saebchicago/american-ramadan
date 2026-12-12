@@ -37,9 +37,9 @@ export default function HomePage() {
                 <span className="text-[13px] font-normal text-[hsl(var(--muted-foreground))]">{t.home.ctaCreateSub}</span>
               </Link>
             </div>
-            <p className="mt-2 text-sm reveal reveal-4">
+            <p className="mt-2 flex flex-col items-start text-sm sm:flex-row sm:items-center reveal reveal-4">
               <Link href={R("/map")} className="link-u !inline-flex !min-h-11 items-center font-medium" data-testid="link-cta-map">{t.home.ctaMap}</Link>
-              <span aria-hidden className="px-2 text-[hsl(var(--muted-foreground))]">·</span>
+              <span aria-hidden className="hidden px-2 text-[hsl(var(--muted-foreground))] sm:inline">·</span>
               <Link href={R("/map") + "#spotlight"} className="link-u !inline-flex !min-h-11 items-center font-medium" data-testid="link-home-spotlight">{t.home.spotlightTeaser}</Link>
             </p>
             <p className="mt-5 flex items-center gap-2 text-xs text-[hsl(var(--muted-foreground))]" data-testid="text-ramadan-2027">

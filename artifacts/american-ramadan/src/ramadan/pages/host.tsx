@@ -130,7 +130,7 @@ function AdminTrustControls({ c }: { c: WelcomeCard }) {
             onChange={(event) => setSourceUrl(event.target.value)}
             data-testid={`input-source-url-${c.id}`}
           />
-          {!validSource && <p className="mt-1 text-sm text-[hsl(var(--destructive))]">Enter the public announcement URL.</p>}
+          {!validSource && <p className="mt-1 text-sm text-[hsl(var(--destructive))]">Enter the full web address of the announcement, starting with https://</p>}
         </div>
       )}
       {label === "previous_ramadan" && !isPast && (
@@ -187,7 +187,7 @@ function CardRow({ c, admin = false }: { c: WelcomeCard; admin?: boolean }) {
             <AlertDialogContent className="bg-[hsl(var(--ivory))]">
               <AlertDialogHeader><AlertDialogTitle className="font-display text-2xl">{t.dash.cancelTitle}</AlertDialogTitle><AlertDialogDescription>{t.dash.cancelBody}</AlertDialogDescription></AlertDialogHeader>
               <AlertDialogFooter>
-                <AlertDialogCancel>{t.common.back}</AlertDialogCancel>
+                <AlertDialogCancel>Keep gathering</AlertDialogCancel>
                 <AlertDialogAction className="bg-[hsl(var(--destructive))]" onClick={() => canc.mutate({ id: c.id }, inv)} data-testid={`button-confirm-cancel-${c.id}`}>{t.dash.cancelCard}</AlertDialogAction>
               </AlertDialogFooter>
             </AlertDialogContent>
@@ -288,7 +288,7 @@ function GuideAdmin({ guides }: { guides: FirstTimeGuide[] }) {
             <li key={g.slug} className="py-3 flex items-center justify-between gap-4" data-testid={`row-guide-${g.slug}`}>
               <div><p className="font-semibold">{g.title}</p><p className="text-xs text-[hsl(var(--muted-foreground))]">{on ? "Published" : t.guides.pending}</p></div>
               <label className="flex items-center gap-2 text-sm cursor-pointer">
-                <span>{on ? t.dash.approve + "d" : t.dash.approve}</span>
+                <span>{on ? "Published" : t.dash.approve}</span>
                 <input type="checkbox" role="switch" aria-checked={on} className="h-5 w-5 accent-[hsl(var(--verdigris))]" checked={on} disabled={upd.isPending} data-testid={`switch-guide-${g.slug}`}
                   onChange={() => upd.mutate({ slug: g.slug, data: { status: on ? "editor_review_pending" : "approved" } }, { onSuccess: () => { qc.invalidateQueries({ queryKey: getListHostCardsQueryKey() }); qc.invalidateQueries({ queryKey: getListGuidesQueryKey() }); } })} />
               </label>

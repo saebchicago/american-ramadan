@@ -150,7 +150,7 @@ export default function FindPage() {
             </select>
           </div>
           <div className="flex-1">
-            <label htmlFor="q" className="field-label">{t.find.searchLabel} <span className="text-sm font-normal text-[hsl(var(--muted-foreground))]">(Optional)</span></label>
+            <label htmlFor="q" className="field-label">{t.find.searchLabel}</label>
             <div className="relative">
               <Search size={18} className="absolute start-3 top-1/2 -translate-y-1/2 text-[hsl(var(--muted-foreground))] pointer-events-none" aria-hidden />
               <input id="q" type="search" inputMode="search" autoComplete="off" className="field !ps-10 h-12" placeholder={t.find.searchPlaceholder} value={text} onChange={(e) => setText(e.target.value)} data-testid="input-search" />
@@ -228,7 +228,7 @@ export default function FindPage() {
             <>
               <p className="kicker mb-4" data-testid="text-result-count">{t.find.results(q.data?.total ?? 0)}{center ? ` ${t.find.near} ${center}` : ""}</p>
               {!q.data?.cards.length ? (
-                <EmptyState title={t.find.emptyTitle} body={t.find.emptyBody}><Link href={R("/create")} className="btn btn-primary" data-testid="link-empty-create">{t.home.ctaCreate}</Link><Link href={R("/map")} className="btn btn-outline" data-testid="link-empty-map">{t.find.emptyMap}</Link></EmptyState>
+                <EmptyState title={t.find.emptyTitle} body={t.find.emptyBody}>{activeCount > 0 && <button type="button" className="btn btn-ink" onClick={() => setF({ from: "", to: "", type: "", newcomers: false, all_faiths: false, free: false, no_registration: false, step_free: false, language: "", trust_status: "", help_needed: false })} data-testid="button-empty-clear-filters">{t.find.clear}</button>}<Link href={R("/create")} className="btn btn-primary" data-testid="link-empty-create">{t.home.ctaCreate}</Link><Link href={R("/map")} className="btn btn-outline" data-testid="link-empty-map">{t.find.emptyMap}</Link></EmptyState>
               ) : <ul className="grid md:grid-cols-2 gap-4">{q.data.cards.map((c) => <ResultCard key={c.id} c={c} />)}</ul>}
             </>
           )}
@@ -248,7 +248,7 @@ export default function FindPage() {
             onToggle={(event) => setHistoryOpen(event.currentTarget.open)}
           >
             <summary className="flex min-h-12 cursor-pointer list-none items-center px-4 py-3 font-semibold [&::-webkit-details-marker]:hidden">
-              Near you in history and place
+              {t.learn.items.history.title}
               <ChevronDown size={17} className="ms-auto shrink-0 transition-transform group-open:rotate-180" aria-hidden />
             </summary>
             <div className="border-t border-[hsl(var(--rule))] px-4 py-4 sm:px-5">
