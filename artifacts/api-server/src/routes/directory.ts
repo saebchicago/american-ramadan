@@ -47,7 +47,7 @@ router.get("/hosts/:hostSlug/cards", async (req, res) => {
 
   const publicCards = cards.filter((c) => c.status === "published");
   const serialized = await Promise.all(
-    publicCards.map((c) => serializeCard(c, { hostSlug: host.slug, includeIftar: true })),
+    publicCards.map((c) => serializeCard(c, { hostSlug: host.slug, includeIftar: "cached" })),
   );
 
   res.json({

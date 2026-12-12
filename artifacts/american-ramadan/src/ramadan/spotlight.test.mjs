@@ -148,7 +148,7 @@ test("the calendar rules shift what gets picked", () => {
 
 test("the skip list keeps benign records and drops the ones it is for", () => {
   const ids = new Set(POOL.map((i) => i.id));
-  for (const keep of ["haq-al-laila-uae", "iftar-cannon-tripoli-lebanon", "ramadan-cannon-amman", "sidi-bou-said-post-iftar-cafes-tunis", "penzberg-first-live-eid-broadcast-2015", "bilali-muhammad-sapelo", "fanous-cairo"]) assert.ok(ids.has(keep), `${keep} should be in the pool`);
+  for (const keep of ["haq-al-laila-uae", "iftar-cannon-cairo-citadel", "katara-doha-iftar-cannon", "sidi-bou-said-post-iftar-cafes-tunis", "penzberg-first-live-eid-broadcast-2015", "bilali-muhammad-sapelo", "fanous-cairo"]) assert.ok(ids.has(keep), `${keep} should be in the pool`);
   for (const drop of ["male-revolt-salvador-1835", "rikers-island-mayor-iftar-2026", "quincy-icne-mosque-fire-ramadan-1990", "murfreesboro-mosque-opens-ramadan-2012", "conquest-of-mecca-kaaba-ramadan-8-ah", "trafalgar-square-open-iftar-prayer-debate-2026"]) assert.equal(ids.has(drop), false, `${drop} should be skipped`);
   for (const id of SPOTLIGHT_EXCLUDE_IDS) assert.ok(TRADITIONS.some((x) => x.id === id) || MILESTONES.some((x) => x.id === id), `${id} is not a record`);
 });

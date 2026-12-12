@@ -74,6 +74,13 @@ export const KEY_CONFIRMATION_FIELDS = [
   "accessibilitySeating",
 ] as const;
 
+/** Public records remain readable after their event, but attendance actions end. */
+export function canAttend(card: Card, now = new Date()): boolean {
+  if (card.status !== "published" || card.adminTrustStatus === "previous_ramadan") return false;
+  const end = card.endsAt ? new Date(card.endsAt).getTime() : new Date(card.startsAt).getTime() + DEFAULT_DURATION_MS;
+  return end > now.getTime();
+}
+
 export function deriveTrustStatus(card: Card, now = new Date()): TrustStatus {
   if (card.isDemo) {
     return "sample";

@@ -73,26 +73,30 @@ function FlyerSheet({ c }: { c: WelcomeCard }) {
       </div>
       {c.iftarTime && <p className="mt-4 text-sm"><span className="font-semibold">{t.ramadan.iftarTitle}: {formatClockTime(c.iftarTime.maghribTime)}.</span> {t.ramadan.iftarLabel}</p>}
       <div className="grid grid-cols-2 gap-x-8 mt-6 flex-1">
-        <dl>
-          <p className="font-display text-xl font-semibold mb-1">
+        <section>
+          <h2 className="font-display text-xl font-semibold mb-1">
             {t.card.canIcome}
             {bi && <span lang={bi.locale} dir={bi.dir} className="block text-sm font-sans font-normal text-[hsl(var(--muted-foreground))]">{bi.canICome}</span>}
-          </p>
-          <L k={t.card.whoIsWelcome} k2={bi?.whoIsWelcome} dir={bi?.dir} lang={bi?.locale} v={welcomeList(c)} />
-          <L k={t.card.cost} k2={bi?.cost} dir={bi?.dir} lang={bi?.locale} v={costText(c)} />
-          <L k={t.card.registration} k2={bi?.registration} dir={bi?.dir} lang={bi?.locale} v={regText(c)} />
-          <L k={t.card.children} k2={bi?.children} dir={bi?.dir} lang={bi?.locale} v={c.childrenPolicy ? childrenLabel(c.childrenPolicy) : null} />
-        </dl>
-        <dl>
-          <p className="font-display text-xl font-semibold mb-1">
+          </h2>
+          <dl>
+            <L k={t.card.whoIsWelcome} k2={bi?.whoIsWelcome} dir={bi?.dir} lang={bi?.locale} v={welcomeList(c)} />
+            <L k={t.card.cost} k2={bi?.cost} dir={bi?.dir} lang={bi?.locale} v={costText(c)} />
+            <L k={t.card.registration} k2={bi?.registration} dir={bi?.dir} lang={bi?.locale} v={regText(c)} />
+            <L k={t.card.children} k2={bi?.children} dir={bi?.dir} lang={bi?.locale} v={c.childrenPolicy ? childrenLabel(c.childrenPolicy) : null} />
+          </dl>
+        </section>
+        <section>
+          <h2 className="font-display text-xl font-semibold mb-1">
             {t.card.whenThere}
             {bi && <span lang={bi.locale} dir={bi.dir} className="block text-sm font-sans font-normal text-[hsl(var(--muted-foreground))]">{bi.whenThere}</span>}
-          </p>
-          <L k={t.card.entrance} k2={bi?.entrance} dir={bi?.dir} lang={bi?.locale} v={c.entranceNote} />
-          <L k={t.card.dress} k2={bi?.dress} dir={bi?.dir} lang={bi?.locale} v={c.dressNote} />
-          <L k={t.card.welcomeContact} k2={bi?.welcomeContact} dir={bi?.dir} lang={bi?.locale} v={c.welcomeContactRole} />
-          <L k={t.card.stepFree} k2={bi?.stepFree} dir={bi?.dir} lang={bi?.locale} v={c.accessibilityStepFree === "confirmed" ? t.common.confirmed : null} />
-        </dl>
+          </h2>
+          <dl>
+            <L k={t.card.entrance} k2={bi?.entrance} dir={bi?.dir} lang={bi?.locale} v={c.entranceNote} />
+            <L k={t.card.dress} k2={bi?.dress} dir={bi?.dir} lang={bi?.locale} v={c.dressNote} />
+            <L k={t.card.welcomeContact} k2={bi?.welcomeContact} dir={bi?.dir} lang={bi?.locale} v={c.welcomeContactRole} />
+            <L k={t.card.stepFree} k2={bi?.stepFree} dir={bi?.dir} lang={bi?.locale} v={c.accessibilityStepFree === "confirmed" ? t.common.confirmed : null} />
+          </dl>
+        </section>
       </div>
       <div className="flex items-end justify-between gap-6 mt-6 pt-4 border-t border-[hsl(var(--rule))]">
         <p className="text-[8.5pt] max-w-[4.6in] text-[hsl(var(--muted-foreground))]">{t.trust.legend}</p>

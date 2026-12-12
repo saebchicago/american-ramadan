@@ -180,11 +180,23 @@ export const COUNTRY_OPTIONS: Record<CardCountry, {
 };
 
 function Group({ id, title, n: num, children }: { id: SectionId; title: string; n: string; children: ReactNode }) {
+  const optional = id === "arrive" || id === "help" || id === "access";
+  const heading = <><span aria-hidden className="font-mono text-xs text-[hsl(var(--madder))] tracking-widest me-3">{num}</span>{title}</>;
+  const fields = <div className="grid min-w-0 gap-4 sm:grid-cols-2">{children}</div>;
   return (
     <fieldset id={`sec-${id}`} tabIndex={-1} className="paper-card min-w-0 p-5 sm:p-6 scroll-mt-[calc(var(--form-top,3.25rem)+3.5rem)] focus:outline-none focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2">
       <legend className="sr-only">{title}</legend>
-      <p aria-hidden className="flex items-baseline gap-3 font-display text-xl font-semibold mb-4"><span className="font-mono text-xs text-[hsl(var(--madder))] tracking-widest">{num}</span>{title}</p>
-      <div className="grid min-w-0 gap-4 sm:grid-cols-2">{children}</div>
+      {optional ? (
+        <details onInvalidCapture={(event) => { event.currentTarget.open = true; }}>
+          <summary className="cursor-pointer font-display text-xl font-semibold py-2">{heading}</summary>
+          {fields}
+        </details>
+      ) : (
+        <>
+          <p aria-hidden className="font-display text-xl font-semibold mb-4">{heading}</p>
+          {fields}
+        </>
+      )}
     </fieldset>
   );
 }
@@ -246,10 +258,12 @@ function SectionIndex({ value }: { value: CardFormState }) {
     else if (l.right > n.right - pad) nav.scrollLeft += l.right - n.right + pad;
   }, [current]);
 
-  const jump = (e: MouseEvent, id: SectionId) => {
+  const jump = (e: Pick<MouseEvent, "preventDefault">, id: SectionId) => {
     const el = document.getElementById(`sec-${id}`);
     if (!el) return;
     e.preventDefault();
+    const optional = el.querySelector("details");
+    if (optional) optional.open = true;
     el.scrollIntoView();
     el.focus({ preventScroll: true });
     setCurrent(id);
@@ -257,7 +271,15 @@ function SectionIndex({ value }: { value: CardFormState }) {
 
   return (
     <nav ref={navRef} aria-label={t.maker.sectionIndex} className="sticky top-[var(--form-top,3.25rem)] z-30 -mx-4 mb-4 overflow-x-auto border-b border-[hsl(var(--rule))] bg-[hsl(var(--paper))]/95 px-4 backdrop-blur sm:mx-0 sm:px-0" data-testid="nav-form-sections">
-      <ol className="flex flex-nowrap gap-1 [&>li]:shrink-0">
+      <select aria-label={t.maker.sectionIndex} className="field my-1 h-11 sm:hidden" value={current}
+        onChange={(e) => jump(e, e.target.value as SectionId)}>
+        {SECTIONS.map((s) => {
+          const { done, total } = status.bySection[s.id];
+          const progress = !total ? t.maker.sectionOptional : done === total ? t.maker.sectionDone : t.maker.sectionProgress(done, total);
+          return <option key={s.id} value={s.id}>{s.n} {titles[s.id]} ({progress})</option>;
+        })}
+      </select>
+      <ol className="hidden sm:flex flex-nowrap gap-1 [&>li]:shrink-0">
         {SECTIONS.map((s) => {
           const st = status.bySection[s.id];
           const done = st.total > 0 && st.done === st.total;

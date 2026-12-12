@@ -43,7 +43,7 @@ export async function serializeCard(
   opts?: {
     hostSlug?: string | null;
     distanceMiles?: number | null;
-    includeIftar?: boolean;
+    includeIftar?: boolean | "cached";
     includePrivateDetails?: boolean;
     counts?: { views: number; shares: number; calendarAdds: number; invitesCreated: number };
     belongingSummary?: { responseCount: number; welcomeAverage: number; belongingAverage: number };
@@ -62,7 +62,7 @@ export async function serializeCard(
   let iftarTime = null;
   if (opts?.includeIftar && card.lat !== null && card.lon !== null) {
     const localDate = dateInTimeZone(new Date(card.startsAt), card.timezone);
-    iftarTime = await getCachedIftarTime(card.lat, card.lon, localDate, card.prayerMethod);
+    iftarTime = await getCachedIftarTime(card.lat, card.lon, localDate, card.prayerMethod, opts.includeIftar === "cached");
   }
 
   const trustStatus = deriveTrustStatus(card);

@@ -3,11 +3,11 @@ import { Link, useLocation, useParams } from "wouter";
 import { CalendarPlus, ChevronDown, Copy, Download, ExternalLink, Flag, Printer, QrCode, Bookmark, BookmarkCheck, Send, UserPlus } from "lucide-react";
 import {
   useGetCard, getGetCardQueryKey, useRecordCardEvent, useCreateInvite, useCreatePlaceRequest, useListGuides, getListGuidesQueryKey,
-  useGetIftarTime, getGetIftarTimeQueryKey, useListNearbyCauses, getListNearbyCausesQueryKey, useListMapCauses, type WelcomeCard,
+  useListNearbyCauses, getListNearbyCausesQueryKey, useListMapCauses, type WelcomeCard,
   useSubmitBelongingResponse,
 } from "@workspace/api-client-react";
 import { t } from "@/i18n";
-import { R, useJsonLd, usePlan, newIdempotencyKey, apiErrorMessage, cardLocalDate } from "../lib";
+import { R, useJsonLd, usePlan, newIdempotencyKey, apiErrorMessage } from "../lib";
 import { Shell, Page, WelcomeCardView, ErrorState, CardSkeleton, EmptyState, CopyField, cardStatusLabel } from "../components";
 import { NearYouInHistory } from "./history";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from "@/components/ui/dialog";
@@ -390,15 +390,10 @@ export default function CardPage() {
   const [actionFeedback, setActionFeedback] = useState<GuestActionFeedback>("");
   const [historyOpen, setHistoryOpen] = useState(false);
   const [causesOpen, setCausesOpen] = useState(false);
-  const needIftar = !!card && !card.iftarTime && card.lat != null && card.lon != null;
-  const iftarParams = { lat: card?.lat ?? 0, lon: card?.lon ?? 0, date: cardLocalDate(card?.startsAt, card?.timezone), timezone: card?.timezone };
-  const iftar = useGetIftarTime(iftarParams, { query: { enabled: needIftar, queryKey: getGetIftarTimeQueryKey(iftarParams) } });
-
   if (q.isLoading) return <Shell><Page><CardSkeleton /></Page></Shell>;
   if (q.isError && (q.error as { status?: number })?.status !== 404) return <Shell><Page><ErrorState asHeading onRetry={() => q.refetch()} /></Page></Shell>;
   if (!card) return <Shell><Page><EmptyState asHeading title={t.card.notFound} body={t.common.notFoundBody}><Link href={R("/find")} className="btn btn-primary">{t.nav.find}</Link></EmptyState></Page></Shell>;
 
-  const full = { ...card, iftarTime: card.iftarTime ?? iftar.data ?? null };
   const saved = plan.get(card.slug)?.savedAt;
   const record = (eventType: "share" | "calendar_add" | "invite_created") => evRef.current({ id: card.id, data: { eventType } });
   const link = `${window.location.origin}${R(`/c/${card.slug}`)}`;
@@ -443,7 +438,10 @@ export default function CardPage() {
             </div>
           )}
           <div className={justPublished ? "ready-card-in" : "reveal"}>
-            <WelcomeCardView card={full} compact titleAs="h1" />
+            <WelcomeCardView card={card} compact titleAs="h1" />
+            {!past && !card.iftarTime && card.gatheringType.includes("iftar") && (
+              <p className="mt-3 text-sm" data-testid="sunset-unavailable">{t.ramadan.iftarUnavailable}</p>
+            )}
           </div>
 
           {(card.trustStatus === "public_source" || card.trustStatus === "previous_ramadan") && <ConfirmThisCard card={card} />}
@@ -527,7 +525,7 @@ export default function CardPage() {
             </>)}
           </section>
 
-          {bringOpen && <div className="mt-3"><BringSomeone card={card} feedback={actionFeedback} onCreated={() => setActionFeedback("bring")} /></div>}
+          {!past && bringOpen && <div className="mt-3"><BringSomeone card={card} feedback={actionFeedback} onCreated={() => setActionFeedback("bring")} /></div>}
 
           <div className="mt-5 space-y-2">
             <DetailSection title={t.card.gettingThere} testId="section-card-getting-there">
@@ -544,7 +542,7 @@ export default function CardPage() {
         </div>
         {!past && <BelongingCheck card={card} />}
       </Page>
-      {card.requestsEnabled && <RequestDialog card={card} open={reqOpen} onOpenChange={setReqOpen} />}
+      {!past && card.requestsEnabled && <RequestDialog card={card} open={reqOpen} onOpenChange={setReqOpen} />}
       <ReportDialog card={card} open={reportOpen} onOpenChange={setReportOpen} />
     </Shell>
   );

@@ -117,6 +117,18 @@ function DiscardDraft({ onConfirm, children }: { onConfirm: () => void; children
 }
 
 export default function CreatePage() {
+  const previewTrigger = useRef<HTMLButtonElement>(null);
+  const previewHeading = useRef<HTMLHeadingElement>(null);
+  const editPosition = useRef(0);
+  function showPreview() {
+    editPosition.current = window.scrollY;
+    previewHeading.current?.focus({ preventScroll: true });
+    previewHeading.current?.scrollIntoView({ block: "start", behavior: "instant" });
+  }
+  function resumeEditing() {
+    previewTrigger.current?.focus({ preventScroll: true });
+    window.scrollTo({ top: editPosition.current, behavior: "instant" });
+  }
   // A prefill (from flyer intake or "Confirm this card") wins over an older local draft.
   const [prefill] = useState<Partial<CardFormState> | null>(loadIntakePrefill);
   // A prefill never silently replaces a saved draft: ask first.
@@ -283,7 +295,7 @@ export default function CreatePage() {
                   <button
                     key={tpl.id}
                     type="button"
-                    className={`btn btn-sm !min-h-11 ${form.gatheringType === tpl.id ? "btn-primary" : "btn-outline"}`}
+                    className={`btn btn-sm !min-h-11 !whitespace-normal ${form.gatheringType === tpl.id ? "btn-primary" : "btn-outline"}`}
                     onClick={() => updateForm({ ...form, ...tpl.patch })}
                     data-testid={`button-template-${tpl.id}`}
                   >
@@ -299,21 +311,24 @@ export default function CreatePage() {
                 <a className="link-u" href="https://uscmo.org/national-interfaith-ramadan-iftar/" target="_blank" rel="noopener noreferrer">{t.maker.interfaithLink}</a>.
               </p>
             )}
-            {!canPublish && (
-              hasEdited || attempted ? (
-                <div role="alert" className="text-sm text-[hsl(var(--destructive))] mb-2" data-testid="form-error-summary">
-                  <p>{t.maker.required}</p>
-                  {!form.startsAt && touched.has("startsAt") && <p>{t.maker.eventDateError}</p>}
-                </div>
-              ) : (
-                <p className="text-sm text-[hsl(var(--muted-foreground))] mb-2" data-testid="form-error-summary">{t.maker.requiredHint}</p>
-              )
-            )}
-            <p role="status" className="text-sm font-medium mb-2" data-testid="status-required-count">{t.maker.requiredCount(req.done, req.total)}</p>
-            {create.isError && <p role="alert" className="text-sm text-[hsl(var(--destructive))] mb-3">{apiErrorMessage(create.error, t.maker.errorPublish)}</p>}
-            <div className="sticky bottom-0 mt-4 -mx-4 border-t border-[hsl(var(--rule))] bg-[hsl(var(--paper))]/95 px-4 py-2 backdrop-blur sm:static sm:mx-0 sm:mt-6 sm:border-0 sm:bg-transparent sm:px-0 sm:py-3">
-              <div className="flex gap-2">
-                <button className="btn btn-primary min-h-11 flex-1" disabled={create.isPending} onClick={() => (canPublish ? submit(true) : showMissing())} data-testid="button-publish">
+            <div className="sticky bottom-0 mt-6 -mx-4 px-4 py-1.5 bg-[hsl(var(--paper))]/95 backdrop-blur border-t border-[hsl(var(--rule))] sm:static sm:mx-0 sm:px-0 sm:bg-transparent sm:border-0">
+              {!canPublish && (
+                hasEdited || attempted ? (
+                  <div role="alert" className="text-sm text-[hsl(var(--destructive))] mb-2" data-testid="form-error-summary">
+                    {attempted && <p>{t.maker.required}</p>}
+                    {!form.startsAt && touched.has("startsAt") && <p>{t.maker.eventDateError}</p>}
+                  </div>
+                ) : (
+                  <p className="text-sm text-[hsl(var(--muted-foreground))] mb-2" data-testid="form-error-summary">{t.maker.requiredHint}</p>
+                )
+              )}
+              <div className="flex items-center justify-between gap-2 mb-2">
+                <p role="status" className="text-sm font-medium" data-testid="status-required-count">{t.maker.requiredCount(req.done, req.total)}</p>
+                <button type="button" ref={previewTrigger} onClick={showPreview} className="link-u text-sm min-h-11 shrink-0 lg:hidden" data-testid="jump-preview">{t.maker.preview}</button>
+              </div>
+              {create.isError && <p role="alert" className="text-sm text-[hsl(var(--destructive))] mb-3">{apiErrorMessage(create.error, t.maker.errorPublish)}</p>}
+              <div className="flex flex-col sm:flex-row gap-3">
+                <button className="btn btn-primary flex-1" disabled={create.isPending} onClick={() => (canPublish ? submit(true) : showMissing())} data-testid="button-publish">
                   {create.isPending ? t.common.loading : signedIn ? t.maker.publish : t.maker.signInToPublish}
                 </button>
                 {signedIn && <button className="btn btn-outline min-h-11" disabled={!canPublish || create.isPending} onClick={() => submit(false)} data-testid="button-save-draft">{t.maker.saveDraftServer}</button>}
@@ -321,7 +336,10 @@ export default function CreatePage() {
             </div>
           </div>
           <aside className="min-w-0 lg:sticky lg:top-24" aria-label={t.maker.preview}>
-            <p className="kicker mb-3">{t.maker.preview}</p>
+            <div className="flex items-center justify-between gap-2 mb-3">
+              <h2 className="kicker scroll-mt-28" ref={previewHeading} tabIndex={-1}>{t.maker.preview}</h2>
+              <button type="button" className="link-u min-h-11 text-sm lg:hidden" onClick={resumeEditing} data-testid="return-edit">{t.maker.backToForm}</button>
+            </div>
             <div
               className="lg:max-h-[calc(100dvh-8rem)] lg:overflow-auto rounded"
               role="region"

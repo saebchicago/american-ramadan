@@ -16,7 +16,7 @@ import { dateInTimeZone } from "../lib/local-date";
 import { hashDeviceToken } from "../lib/belonging";
 import { generateQrSvg } from "../lib/qr";
 import { renderShareImagePng } from "../lib/share-image";
-import { deriveTrustStatus, haversineMiles, matchesGatheringType, slugify } from "../lib/trust";
+import { canAttend, deriveTrustStatus, haversineMiles, matchesGatheringType, slugify } from "../lib/trust";
 import { cardInputError, publicBaseUrl } from "../lib/input-guards";
 import { hasHelpNote, isCurrentCardResult, sortCardResults } from "../lib/card-list";
 import { cardCreateRateLimiter, eventRateLimiter, heavyReadRateLimiter, interactionRateLimiter, publicReadRateLimiter, reportRateLimiter } from "../lib/rate-limit";
@@ -185,7 +185,7 @@ router.get("/cards", publicReadRateLimiter, async (req, res) => {
     sorted.map((entry) =>
       serializeCard(entry.card, {
         distanceMiles: entry.distanceMiles,
-        includeIftar: true,
+        includeIftar: "cached",
         counts: countsMap.get(entry.card.id),
       }),
     ),
@@ -366,6 +366,10 @@ router.get("/cards/:idOrSlug/ics", async (req, res) => {
     return;
   }
 
+  if (!canAttend(card)) {
+    res.status(410).json({ error: "This gathering is no longer on the calendar." });
+    return;
+  }
   const baseUrl = publicBaseUrl(req);
   const ics = generateCardIcs(card, baseUrl);
   res.setHeader("Content-Type", "text/calendar; charset=utf-8");

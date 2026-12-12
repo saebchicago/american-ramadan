@@ -322,10 +322,10 @@ export function EmptyState({ title, body, children, asHeading = false }: { title
 export function Bone({ className = "" }: { className?: string }) {
   return <div className={`animate-pulse rounded bg-[hsl(var(--muted))] ${className}`} aria-hidden />;
 }
-export function CardSkeleton() {
+export function CardSkeleton({ silent = false }: { silent?: boolean }) {
   return (
-    <div role="status" aria-live="polite" aria-busy="true" aria-label={t.common.loading} className="paper-card p-6 space-y-3">
-      <span className="sr-only">{t.common.loading}</span>
+    <div className="paper-card p-6 space-y-3" role={silent ? undefined : "status"} aria-hidden={silent || undefined}>
+      {!silent && <span className="sr-only">{t.common.loading}</span>}
       <Bone className="h-3 w-24" /><Bone className="h-7 w-3/4" /><Bone className="h-4 w-1/2" /><Bone className="h-4 w-2/3" />
     </div>
   );
@@ -399,7 +399,9 @@ export function welcomeList(card: Pick<WelcomeCard, "whoIsWelcome">) {
 }
 export function costText(card: Pick<WelcomeCard, "costType" | "costNote">) {
   const base = card.costType === "unknown" ? "" : t.card.costTypes[card.costType] ?? (card.costType ? card.costType : "");
-  return [base, card.costNote].filter(Boolean).join(". ") || null;
+  const note = card.costNote?.trim();
+  if (card.costType === "free" && note && /^free\b/i.test(note)) return note;
+  return [base, note].filter(Boolean).join(". ") || null;
 }
 export function regText(card: Pick<WelcomeCard, "registrationType">) {
   if (!card.registrationType || card.registrationType === "unknown") return null;
