@@ -175,9 +175,9 @@ function pinIcon(L: LeafletApi, layer: LayerKey, o: { count: number; interfaith:
   if (o.cluster && o.count > 1) {
     // Zoomed out, several records share one light. Its size grows slowly with the count.
     const c = COLORS[layer];
-    const d = Math.min(46, Math.round(16 + 5.5 * Math.log2(o.count)));
+    const d = Math.min(36, Math.round(11 + 3.6 * Math.log2(o.count)));
     const box = Math.max(28, d + 8);
-    const label = d >= 24 ? `<span aria-hidden="true" style="font:700 ${d >= 34 ? 12 : 11}px/1 system-ui,sans-serif;color:#0b1320">${o.count}</span>` : "";
+    const label = d >= 22 ? `<span aria-hidden="true" style="font:700 ${d >= 30 ? 12 : 10.5}px/1 system-ui,sans-serif;color:#0b1320">${o.count}</span>` : "";
     return L.divIcon({
       className: "map-pin-icon map-pin-cluster",
       html: `<span style="display:flex;width:${box}px;height:${box}px;align-items:center;justify-content:center;cursor:pointer"><span class="map-glow${o.grow ? " map-glow-on" : ""}" style="display:flex;align-items:center;justify-content:center;width:${d}px;height:${d}px;border-radius:50%;background:${c};color:${c}">${label}</span></span>`,
@@ -828,7 +828,7 @@ export default function MapPage() {
             const point = map.latLngToContainerPoint([record.lat, record.lon]);
             return [point.x, point.y];
           },
-          zoom <= 3 ? 26 : 32,
+          zoom <= 3 ? 34 : 38,
         )
       : [...byPoint.values()];
     visibleGroups.forEach((list) => {
