@@ -255,7 +255,11 @@ function SectionIndex({ value }: { value: CardFormState }) {
     <nav ref={navRef} aria-label={t.maker.sectionIndex} className="sticky top-[var(--form-top,3.25rem)] z-30 -mx-4 mb-4 overflow-x-auto border-b border-[hsl(var(--rule))] bg-[hsl(var(--paper))]/95 px-4 backdrop-blur sm:mx-0 sm:px-0" data-testid="nav-form-sections">
       <select aria-label={t.maker.sectionIndex} className="field my-1 h-11 sm:hidden" value={current}
         onChange={(e) => jump(e, e.target.value as SectionId)}>
-        {SECTIONS.map((s) => <option key={s.id} value={s.id}>{s.n} {titles[s.id]}</option>)}
+        {SECTIONS.map((s) => {
+          const { done, total } = status.bySection[s.id];
+          const progress = !total ? t.maker.sectionOptional : done === total ? t.maker.sectionDone : t.maker.sectionProgress(done, total);
+          return <option key={s.id} value={s.id}>{s.n} {titles[s.id]} ({progress})</option>;
+        })}
       </select>
       <ol className="hidden sm:flex flex-nowrap gap-1 [&>li]:shrink-0">
         {SECTIONS.map((s) => {

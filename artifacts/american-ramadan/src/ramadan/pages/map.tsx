@@ -190,7 +190,8 @@ function pinIcon(L: LeafletApi, layer: LayerKey, o: { count: number; interfaith:
 // opening to the same content a single pin shows. The focused record (from a link) starts open.
 function groupPopup(list: { id: string; layer: LayerKey; title: string; html: () => string }[], focusId?: string): string {
   const labels: Record<LayerKey, string> = { upcoming: t.map.layerUpcoming, past: t.map.layerPast, history: t.map.layerHistory, traditions: t.map.layerTraditions, causes: t.map.layerCauses, mosques: t.map.layerMosques, heritage: t.map.layerHeritage };
-  return `<div class="map-popup" dir="auto"><p class="map-popup-kicker">${escapeHtml(t.map.storiesHere(list.length))}</p>${list
+  const ordered = focusId ? [...list].sort((a, b) => Number(b.id === focusId) - Number(a.id === focusId)) : list;
+  return `<div class="map-popup" dir="auto"><p class="map-popup-kicker">${escapeHtml(t.map.storiesHere(list.length))}</p>${ordered
     .map(
       (r) =>
         `<details class="map-popup-more" data-record="${escapeHtml(r.id)}"${r.id === focusId ? " open" : ""}><summary>${escapeHtml(r.title)} <span style="font-weight:400">(${escapeHtml(labels[r.layer])})</span></summary>${r.html()}</details>`,
@@ -199,11 +200,14 @@ function groupPopup(list: { id: string; layer: LayerKey; title: string; html: ()
 }
 
 /** Open a pin's popup, expanding the given record when several share the marker. */
-function openPin(mk: LeafletApi | undefined, id: string): void {
+function openPin(map: LeafletApi, mk: LeafletApi | undefined, id: string): void {
   if (!mk) return;
   const render = mk.options.renderPopup as ((focusId?: string) => string) | undefined;
   if (render) mk.setPopupContent(render(id));
-  mk.openPopup();
+  // A city can have overlapping records even at street zoom. Keep a shared
+  // link anchored to its real point even when the display uses a group icon.
+  if (map.hasLayer(mk)) mk.openPopup();
+  else mk.getPopup().setLatLng(mk.getLatLng()).openOn(map);
 }
 
 type ViewportNote = "zoom" | "empty" | "error" | null;
@@ -471,7 +475,8 @@ export default function MapPage() {
   const upcomingQ = useListCards(upcomingParams, { query: { queryKey: getListCardsQueryKey(upcomingParams) } });
   const pastQ = useListCards(pastParams, { query: { queryKey: getListCardsQueryKey(pastParams) } });
 
-  const now = Date.now();
+  // Tile status changes must not recreate every marker and close an open popup.
+  const [now, setNow] = useState(Date.now);
   const upcoming = useMemo(
     () => (upcomingQ.data?.cards ?? []).filter(
         (c) =>
@@ -484,6 +489,13 @@ export default function MapPage() {
       ),
     [upcomingQ.data, now],
   );
+  useEffect(() => {
+    const firstStart = Math.min(...upcoming.map((c) => Date.parse(c.startsAt)));
+    if (!Number.isFinite(firstStart)) return;
+    const delay = Math.max(0, firstStart - Date.now() + 1);
+    const timer = window.setTimeout(() => setNow(Date.now()), Math.min(delay, 2_147_483_647));
+    return () => window.clearTimeout(timer);
+  }, [upcoming]);
   const past = useMemo(() => (pastQ.data?.cards ?? []).filter((c) => c.lat != null && c.lon != null), [pastQ.data]);
 
   const [suggestOpen, setSuggestOpen] = useState(false);
@@ -503,7 +515,7 @@ export default function MapPage() {
   const fittedRef = useRef(false);
   const [region, setRegion] = useState<RegionKey | null>(() => regionFromUrl());
   const [pin] = useState<string | null>(() => pinFromUrl());
-  const pinRef = useRef({ viewed: false, done: false });
+  const pinRef = useRef(false);
   const markersRef = useRef<Map<string, LeafletApi>>(new Map());
   const allMarkersRef = useRef<LeafletApi[]>([]);
   const pendingPinRef = useRef<string | null>(null);
@@ -546,12 +558,12 @@ export default function MapPage() {
       const still = reducedMotion() || (!document.documentElement.hasAttribute("data-motion") && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
       if (still) {
         map.setView(latlng, zoom, { animate: false });
-        openPin(mk, item.id);
+        openPin(map, mk, item.id);
       } else {
         // Look the marker up again when the flight ends: markers rebuild when data or layers change.
         const landed = () => {
           flightRef.current = null;
-          openPin(markersRef.current.get(item.id), item.id);
+          openPin(map, markersRef.current.get(item.id), item.id);
         };
         flightRef.current = landed;
         map.once("moveend", landed);
@@ -602,7 +614,7 @@ export default function MapPage() {
         }).on("loading", () => setLoadingTiles(true))
           .on("load", () => setLoadingTiles(false))
           .addTo(map);
-        // Pin size follows zoom through one CSS variable, so no marker is redrawn on zoom.
+        // Scale symbols independently of grouping.
         const applyScale = () => map.getContainer().style.setProperty("--pin-scale", String(zoomScale(map.getZoom())));
         applyScale();
         map.on("zoomend", applyScale);
@@ -749,6 +761,15 @@ export default function MapPage() {
     const L = window.L;
     const map = mapRef.current;
     if (status !== "ready" || !L || !map) return;
+    // A late layer response can replace markers after a guest opened a record.
+    // Restore only a popup still open, including the expanded record at shared sites.
+    let activeId: string | undefined;
+    for (const [id, marker] of markersRef.current) {
+      if (!marker.isPopupOpen()) continue;
+      activeId = marker.getPopup()?.getElement()?.querySelector("details[data-record][open]")?.dataset.record ?? id;
+      marker.closePopup();
+      break;
+    }
     Object.values(layersRef.current).forEach((layer) => layer && map.removeLayer(layer));
     // Every record that is on a visible layer, one entry each. Records that share a displayed
     // coordinate are grouped into one marker below, so nothing is drawn on top of anything else.
@@ -800,7 +821,10 @@ export default function MapPage() {
         zIndexOffset: (theme && match ? 500 : 0) + PIN_Z[lead.layer],
         riseOnHover: true,
       });
-      mk.bindPopup(render(), { maxWidth: 300, maxHeight: 420 });
+      mk.bindPopup(render(), {
+        maxWidth: Math.min(300, Math.max(150, map.getSize().x - 68)),
+        maxHeight: Math.max(110, Math.min(420, map.getSize().y - 184)),
+      });
       mk.options.renderPopup = render;
       // Content is rebuilt for a specific record when opened from a link, so reset it when closed.
       mk.on("popupclose", () => mk.setPopupContent(render()));
@@ -836,7 +860,7 @@ export default function MapPage() {
       const groupsAtZoom: { x: number; y: number; members: LeafletApi[] }[] = [];
       for (const marker of uniqueMarkers) {
         const { x, y } = map.project(marker.getLatLng(), zoom);
-        const group = zoom < 9 && groupsAtZoom.find((g) =>
+        const group = zoom < map.getMaxZoom() && groupsAtZoom.find((g) =>
           Math.abs(g.x - x) < 40 && Math.abs(g.y - y) < 40 &&
           g.members[0]!.options.opacity === marker.options.opacity);
         if (group) group.members.push(marker);
@@ -868,7 +892,7 @@ export default function MapPage() {
           });
         });
         cluster.on("click", () => {
-          const next = Math.min(9, Math.max(zoom + 1, map.getBoundsZoom(bounds, false, L.point(70, 70))));
+          const next = Math.min(map.getMaxZoom(), Math.max(zoom + 1, map.getBoundsZoom(bounds, false, L.point(70, 70))));
           map.setView(bounds.getCenter(), next, { animate: false });
           map.getContainer().focus({ preventScroll: true });
         });
@@ -886,27 +910,27 @@ export default function MapPage() {
     markersRef.current = pinMarkers;
 
     // A connection link to a pin on a hidden layer turns the layer on; open it once markers rebuild.
-    if (pendingPinRef.current) {
-      const id = pendingPinRef.current;
+    const switchingPin = pendingPinRef.current;
+    if (switchingPin) {
+      const id = switchingPin;
       const pending = pinMarkers.get(id);
       pendingPinRef.current = null;
       if (pending) {
-        map.setView(pending.getLatLng(), Math.max(map.getZoom(), 9));
-        openPin(pending, id);
+        map.setView(pending.getLatLng(), Math.max(map.getZoom(), 9), { animate: false });
+        openPin(map, pending, id);
       }
     }
-    // A ?pin=<id> link from the Atlas opens that pin's popup. Markers rebuild when gathering data
-    // arrives, which closes popups, so reopen it on each rebuild until both queries settle.
-    // The view is set only once.
-    const pinned = pin && !pinRef.current.done ? pinMarkers.get(pin) : undefined;
+    // Consume a deep link once. Closing it while other data loads must stick.
+    const pinned = pin && !pinRef.current ? pinMarkers.get(pin) : undefined;
     if (pinned && pin) {
-      if (!pinRef.current.viewed) {
-        map.setView(pinned.getLatLng(), 9);
-        pinRef.current.viewed = true;
-        fittedRef.current = true;
-      }
-      openPin(pinned, pin);
-      if (dataSettled) pinRef.current.done = true;
+      map.setView(pinned.getLatLng(), 9, { animate: false });
+      fittedRef.current = true;
+      openPin(map, pinned, pin);
+      mapEl.current?.scrollIntoView({ block: "start", behavior: "instant" });
+      pinRef.current = true;
+    } else if (activeId && !switchingPin) {
+      const active = pinMarkers.get(activeId);
+      if (active) openPin(map, active, activeId);
     }
     // Frame the pins once, preferring upcoming gatherings so the first view shows what you can attend.
     if (!fittedRef.current && region) {
@@ -921,7 +945,7 @@ export default function MapPage() {
       }
     }
     return () => { map.off("zoomend", drawPins); };
-  }, [status, upcoming, past, show, dataSettled, theme]);
+  }, [status, upcoming, past, show, pin, theme]);
 
   const counts: Record<LayerKey, number> = { upcoming: upcoming.length, past: past.length, history: MILESTONES.length, traditions: TRADITIONS.length, causes: causeCount, mosques: mosques.count, heritage: heritage.count };
   const layerLabels: Record<LayerKey, string> = { upcoming: t.map.layerUpcoming, past: t.map.layerPast, history: t.map.layerHistory, traditions: t.map.layerTraditions, causes: t.map.layerCauses, mosques: t.map.layerMosques, heritage: t.map.layerHeritage };
@@ -1029,17 +1053,17 @@ export default function MapPage() {
           ))}
         </nav>
         </div>
-        {!isMobile && spotlight}
+        {!isMobile && !pin && spotlight}
         <p className="mt-2 flex flex-wrap items-center gap-x-4 sm:hidden" data-testid="map-list-links-mobile">
           <Link href={R("/find")} className="link-u !inline-flex !min-h-11 items-center text-sm" data-testid="link-map-to-find-top">{t.map.listLink}</Link>
           <Link href={R("/field-guide")} className="link-u !inline-flex !min-h-11 items-center text-sm" data-testid="link-map-to-field-guide-top">{t.map.fieldGuideLink}</Link>
         </p>
         <a href="#after-map" className="sr-only focus:not-sr-only focus:inline-block focus:mt-3 btn btn-outline" data-testid="link-skip-map">{t.map.skipMap}</a>
-        {loadingTiles && <span role="status" className="text-sm">{t.common.loading}</span>}
+        {loadingTiles && <span role="status" className="sr-only">{t.common.loading}</span>}
         <div
           ref={mapEl}
           dir="ltr"
-          className="map-canvas relative z-0 isolate mt-2 h-[clamp(300px,105vw,56svh)] sm:h-[68vh] min-h-[300px] overflow-hidden w-full rounded border border-[hsl(var(--rule))] bg-[hsl(var(--paper))]"
+          className="map-canvas scroll-mt-28 sm:scroll-mt-20 relative z-0 isolate mt-2 h-[clamp(300px,105vw,56svh)] sm:h-[68vh] min-h-[300px] overflow-hidden w-full rounded border border-[hsl(var(--rule))] bg-[hsl(var(--paper))]"
           role="region"
           aria-label={t.map.mapLabel}
           data-testid="map-canvas"
@@ -1058,8 +1082,8 @@ export default function MapPage() {
                 pendingPinRef.current = id;
                 setShow((s) => ({ ...s, [kind]: true }));
               } else if (mk && mapRef.current) {
-                mapRef.current.setView(mk.getLatLng(), Math.max(mapRef.current.getZoom(), 9));
-                openPin(mk, id);
+                mapRef.current.setView(mk.getLatLng(), Math.max(mapRef.current.getZoom(), 9), { animate: false });
+                openPin(mapRef.current, mk, id);
               }
               return;
             }
@@ -1072,7 +1096,7 @@ export default function MapPage() {
           }}
         />
         {status === "error" && <p role="alert" className="mt-3 text-sm">{t.map.loadError}</p>}
-        {isMobile && spotlight}
+        {(isMobile || pin) && spotlight}
         <p id="after-map" tabIndex={-1} className="mt-3 text-sm text-[hsl(var(--muted-foreground))]">
           {t.map.note}{" "}
           <Link href={R("/find")} className="link-u" data-testid="link-map-to-find">{t.map.listLink}</Link>{" · "}

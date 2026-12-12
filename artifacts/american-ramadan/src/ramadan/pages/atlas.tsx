@@ -165,6 +165,12 @@ export default function AtlasPage() {
   const [openKey, setOpenKey] = useState(0);
   const [spot, setSpot] = useState(() => Math.floor(Math.random() * ENTRIES.length));
   const [scope, setScope] = useState<Scope>(() => scopeFromUrl());
+  useEffect(() => {
+    if (!scope?.story) return;
+    const heading = document.getElementById("path-question");
+    heading?.focus({ preventScroll: true });
+    heading?.scrollIntoView({ block: "start" });
+  }, [scope]);
   const clearScope = () => {
     setScope(null);
     const url = new URL(window.location.href);
@@ -183,7 +189,6 @@ export default function AtlasPage() {
     url.searchParams.delete("country");
     url.searchParams.set("story", key);
     window.history.replaceState(null, "", url.toString());
-    document.getElementById("atlas-results")?.scrollIntoView({ block: "start" });
   };
 
   const visible = useMemo(
@@ -270,6 +275,11 @@ export default function AtlasPage() {
         </section>
 
         <div id="atlas-results" className="mt-6 flex flex-col gap-3 scroll-mt-24">
+          {scope?.story && (
+            <h2 id="path-question" tabIndex={-1} className="scroll-mt-24 max-w-2xl font-display text-xl font-semibold">
+              {t.atlas.paths.items[scope.story].question}
+            </h2>
+          )}
           <div className="flex flex-wrap gap-2" role="group" aria-label={t.atlas.filterLabel}>
             {filters.map((f) => (
               <button

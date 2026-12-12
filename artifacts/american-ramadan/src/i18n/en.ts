@@ -165,6 +165,10 @@ export const en = {
       cardLead: "On a Welcome Card:",
       cardCta: "Make a Welcome Card",
       card: {
+        institutions: "hosts can explain which entrance to use and when to arrive.",
+        service: "hosts can name a volunteer task and say whom to contact.",
+        cooks: "hosts can say whether they need help preparing or serving the meal.",
+        surplus: "hosts can ask for help with cleanup or food collection.",
         welcome: "hosts state who is welcome, the languages spoken and whether the entrance is step-free.",
         alone: "hosts can say what to expect if you are coming alone and who will greet you.",
       } as Partial<Record<string, string>>,
@@ -306,21 +310,21 @@ export const en = {
       roots: "Read how fasting runs through Judaism, Christianity and Islam",
       items: [
         {
-          place: "United States",
-          name: "Suhoor at IHOP",
-          caption: "In many US towns the 24-hour pancake house is the one place open before dawn, so friends meet there for suhoor.",
-          url: "https://pluralism.org/news/dc-call-restaurants-give-fasting-muslims-alternative-ihop-ramadan",
+          place: "Dearborn and Detroit, Michigan",
+          name: "After the meal",
+          caption: "During Ramadan in 2025, Helping Handzzz volunteers picked up untouched iftar dishes from Dearborn homes and brought them to people without housing in Detroit.",
+          url: "https://www.cbsnews.com/detroit/news/volunteers-ramadan-give-detroit-iftar-meal/",
         },
         {
-          place: "Dearborn, Michigan",
-          name: "Ramadan Suhoor Festival",
-          caption: "For several years, dozens of food trucks filled a Dearborn lot for a late meal before the fast. Organizers have paused it in recent Ramadans.",
-          url: "https://arabamericannews.com/?p=159162",
+          place: "St. Paul, Minnesota",
+          name: "Deaf Iftar Celebration",
+          caption: "In 2024, the Minnesota Deaf Muslim Community gathered for an interpreted presentation, a shared meal and prayer.",
+          url: "https://www.mprnews.org/story/2024/03/31/photos-deaf-community-celebrates-ramadans-end-with-iftar",
         },
         {
           place: "London",
           name: "Open Iftar",
-          caption: "A free public iftar in Trafalgar Square, run by the Ramadan Tent Project with the Mayor of London.",
+          caption: "In 2025, the Ramadan Tent Project invited the public to break the fast together in Trafalgar Square.",
           url: "https://www.london.gov.uk/events/open-iftar-2025",
         },
         {

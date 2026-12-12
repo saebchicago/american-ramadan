@@ -269,7 +269,7 @@ export function MethodsPage() {
             <li>It can show that a practice or event was reported, where, and by whom.</li>
             <li>It cannot show how common a practice is or what effect it had. Coverage follows what English-language news, public radio and Wikipedia have reported, so some places and periods are thin.</li>
             <li>73% of records are placed at a city or area point, not the exact site. 17% rest on a Wikipedia article. 76% of moments date from 2001 or later.</li>
-            <li>On December 12, 2026, reviewers compared accessible sources with the entries and corrected unsupported details. Sources for 185 records could not be reopened. Dates and locations may still need correction.</li>
+            <li>The December 12, 2026 source check covered 1,043 records. Of these, 604 matched the source, 266 were corrected, 9 were removed and 164 could not be checked. Including earlier checks and a later recheck, 185 records still have sources we could not open.</li>
             <li>Reading paths are hand-picked groups of records around one question. They add no facts and make no claim of impact.</li>
           </ul>
         </section>
