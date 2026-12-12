@@ -913,7 +913,7 @@ export default function MapPage() {
     <Shell>
       <Page>
         <PageHead kicker={t.map.kicker} title={t.map.title} lede={t.map.lede} compact />
-        <fieldset className="flex min-w-0 max-w-full flex-nowrap items-center gap-2 overflow-x-auto scroll-fade-end [&>*]:shrink-0 sm:flex-wrap sm:overflow-visible" aria-label={t.map.layersLabel}>
+        <fieldset className="flex min-w-0 max-w-full flex-nowrap items-center gap-2 overflow-x-auto p-1 scroll-fade-end [&>*]:shrink-0 [contain:paint] sm:flex-wrap sm:overflow-visible" aria-label={t.map.layersLabel}>
           {(Object.keys(COLORS) as LayerKey[])
             .filter((key) => (key === "causes" ? causesConfigured : key === "mosques" || key === "heritage" ? true : counts[key] > 0 || key === "upcoming" || key === "past"))
             .map((key) => (
