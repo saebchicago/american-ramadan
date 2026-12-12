@@ -4,6 +4,7 @@ import { ar } from "./locales/ar.ts";
 import { es } from "./locales/es.ts";
 import { ur } from "./locales/ur.ts";
 import type { DeepPartial, LocaleMeta, LocalePack } from "./locales/types.ts";
+import { SUPPLEMENT } from "./locales/supplement.ts";
 
 export const DEFAULT_LOCALE = "en";
 export const STORAGE_KEY = "ramadan-map-lang";
@@ -17,7 +18,13 @@ export const EN_META: LocaleMeta = {
   reviewedAt: null,
 };
 
-export const PACKS: Record<string, LocalePack> = { ar, es, ur };
+/** Each pack with its draft supplement (strings added after the pack was written). */
+function withSupplement(pack: LocalePack): LocalePack {
+  const extra = SUPPLEMENT[pack.meta.locale];
+  return extra ? { ...pack, strings: deepMerge(pack.strings as Strings, extra) } : pack;
+}
+
+export const PACKS: Record<string, LocalePack> = { ar: withSupplement(ar), es: withSupplement(es), ur: withSupplement(ur) };
 
 function isPlainObject(v: unknown): v is Record<string, unknown> {
   return typeof v === "object" && v !== null && !Array.isArray(v);
