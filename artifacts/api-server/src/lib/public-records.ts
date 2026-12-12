@@ -2031,6 +2031,7 @@ export const PUBLIC_RECORDS: PublicRecord[] = [
     lon: -73.969691666667,
   },
   {
+    // Source conflict: calendar heading says Feb 19, 2026; body text says 2025. Weekday matches 2026. See research_notes/overnight.md.
     slug: "2026-ridgefield-park-welcome-ramadan-iftar",
     gatheringType: "civic_interfaith_open_iftar",
     title: "Welcome Ramadan (Ramadan Event)",

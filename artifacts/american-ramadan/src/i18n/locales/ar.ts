@@ -247,6 +247,7 @@ export const ar: LocalePack = {
       timeRangeTo: (end: string) => ` إلى ${end}`,
       foodTitle: "الطعام",
       readyTitle: "بطاقة الترحيب جاهزة",
+      readyConfirm: "البطاقة منشورة. سيرى الضيوف «لم يؤكده المضيف» حتى تختار تأكيد التفاصيل من لوحة المضيف.",
       regLinkCta: "سجّل لدى المنظّم",
       regLinkMissing: "التسجيل مطلوب. الرابط لم يتأكد بعد.",
       shareRecordTitle: "شارك هذا السجل",

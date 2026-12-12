@@ -463,6 +463,7 @@ export const en = {
     timeRangeTo: (end: string) => ` to ${end}`,
     foodTitle: "Food",
     readyTitle: "Your Welcome Card is ready",
+    readyConfirm: "It is live. Guests see Not confirmed by host until you select Confirm details on your host dashboard.",
     regLinkCta: "Register with the organizer",
     howToHelp: "How you can help",
     regLinkMissing: "Registration required. Link not yet confirmed.",

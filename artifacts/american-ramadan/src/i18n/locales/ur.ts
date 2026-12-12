@@ -247,6 +247,7 @@ export const ur: LocalePack = {
       timeRangeTo: (end: string) => ` سے ${end} تک`,
       foodTitle: "کھانا",
       readyTitle: "آپ کا ویلکم کارڈ تیار ہے",
+      readyConfirm: "کارڈ شائع ہو گیا ہے۔ جب تک آپ ہوسٹ ڈیش بورڈ پر تفصیلات کی تصدیق منتخب نہ کریں، مہمانوں کو «میزبان نے تصدیق نہیں کی» نظر آئے گا۔",
       regLinkCta: "منتظم کے ساتھ رجسٹر کریں",
       regLinkMissing: "رجسٹریشن ضروری ہے۔ لنک کی ابھی تصدیق نہیں ہوئی۔",
       shareRecordTitle: "یہ ریکارڈ شیئر کریں",

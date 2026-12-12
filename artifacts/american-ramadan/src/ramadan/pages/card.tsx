@@ -436,7 +436,12 @@ export default function CardPage() {
     <Shell>
       <Page>
         <div className="max-w-4xl min-w-0 mx-auto">
-          {justPublished && <h1 className="font-display text-3xl sm:text-4xl font-semibold mb-5" data-testid="heading-card-ready">{t.card.readyTitle}</h1>}
+          {justPublished && (
+            <div className="mb-5">
+              <h1 className="font-display text-3xl sm:text-4xl font-semibold" data-testid="heading-card-ready">{t.card.readyTitle}</h1>
+              {!card.isDemo && card.trustStatus !== "host_confirmed" && <p className="mt-2 text-sm" data-testid="text-ready-confirm">{t.card.readyConfirm}</p>}
+            </div>
+          )}
           <div className={justPublished ? "ready-card-in" : "reveal"}>
             <WelcomeCardView card={full} compact titleAs="h1" />
           </div>

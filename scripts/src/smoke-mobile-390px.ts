@@ -27,6 +27,8 @@ interface SmokePage {
   textContent: (sel: string) => Promise<string | null>;
   getAttribute: (sel: string, name: string) => Promise<string | null>;
   locator: (sel: string) => { count: () => Promise<number> };
+  setViewportSize: (size: { width: number; height: number }) => Promise<void>;
+  evaluate: <T>(fn: () => T) => Promise<T>;
 }
 
 function check(condition: unknown, message: string): asserts condition {
@@ -119,6 +121,15 @@ async function run() {
     await page.waitForSelector('[data-testid="link-register"]', { timeout: 20000 });
     const href = await page.getAttribute('[data-testid="link-register"]', "href");
     check(href?.startsWith("https://"), `link-register href is not https: ${href}`);
+
+    // 6. At 320px, no page is wider than the screen
+    await page.setViewportSize({ width: 320, height: 700 });
+    for (const path of ["/ramadan/create", "/judges", "/ramadan/find", "/ramadan/c/2027-gb-uow-world-in-westminster-iftar-marylebone"]) {
+      await page.goto(`${baseUrl}${path}`);
+      await page.waitForLoadState("networkidle");
+      const width = await page.evaluate(() => (globalThis as unknown as { document: { documentElement: { scrollWidth: number } } }).document.documentElement.scrollWidth);
+      check(width <= 320, `${path} is ${width}px wide at a 320px viewport`);
+    }
 
     console.log("390px smoke test passed.");
   } finally {

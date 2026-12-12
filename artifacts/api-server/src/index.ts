@@ -1,6 +1,7 @@
 import app from "./app";
 import { logger } from "./lib/logger";
 import { runSeed } from "./lib/seed";
+import { startRetentionJob } from "./lib/retention";
 
 const rawPort = process.env["PORT"];
 
@@ -28,5 +29,6 @@ runSeed()
       }
 
       logger.info({ port }, "Server listening");
+      startRetentionJob();
     });
   });
