@@ -94,7 +94,7 @@ function escapeHtml(value: string): string {
 function cardPopup(c: WelcomeCard, layer: LayerKey): string {
   const when = `${fmtShortDate(c.startsAt, c.timezone)} ${fmtTime(c.startsAt, c.timezone)}`;
   const label = layer === "upcoming" ? t.map.upcomingLabel : t.map.pastLabel;
-  return `<div class="map-popup"><p class="map-popup-kicker">${escapeHtml(label)} · ${escapeHtml(typeLabel(c.gatheringType))}</p>
+  return `<div class="map-popup" dir="auto"><p class="map-popup-kicker">${escapeHtml(label)} · ${escapeHtml(typeLabel(c.gatheringType))}</p>
     <p class="map-popup-title">${escapeHtml(c.title)}</p>
     <p>${escapeHtml(when)}<br/>${escapeHtml(c.venueName)}${c.city ? `, ${escapeHtml(c.city)}` : ""}</p>
     <a href="${BASE}${R(`/c/${c.slug}`)}" data-internal="1">${escapeHtml(t.map.openCard)}</a></div>`;
@@ -102,7 +102,7 @@ function cardPopup(c: WelcomeCard, layer: LayerKey): string {
 
 function causePopup(c: MapCause & { attribution?: string }): string {
   const kicker = [t.map.causesKicker, c.location, c.approximate ? t.map.cityLevel : null].filter(Boolean).join(" · ");
-  return `<div class="map-popup"><p class="map-popup-kicker">${escapeHtml(kicker)}</p>
+  return `<div class="map-popup" dir="auto"><p class="map-popup-kicker">${escapeHtml(kicker)}</p>
     <p class="map-popup-title">${escapeHtml(c.title)}</p>
     ${c.tagline ? `<p>${escapeHtml(c.tagline)}</p>` : ""}
     ${c.attribution ? `<p style="font-size:12px">${escapeHtml(c.attribution)}</p>` : ""}
@@ -118,7 +118,7 @@ function httpUrlOrNull(url: string): string | null {
 
 function mosquePopup(p: MosquePlace): string {
   const where = p.address?.trim() ?? "";
-  return `<div class="map-popup"><p class="map-popup-kicker">${escapeHtml(t.map.mosquesKicker)}</p>
+  return `<div class="map-popup" dir="auto"><p class="map-popup-kicker">${escapeHtml(t.map.mosquesKicker)}</p>
     <p class="map-popup-title">${escapeHtml(p.name)}</p>
     ${where ? `<p>${escapeHtml(where)}</p>` : ""}
     <p>${escapeHtml(p.trustLabel)}</p>
@@ -130,7 +130,7 @@ function heritagePopup(p: HeritagePlace): string {
   const year = p.inception ? (/^\d{4}/.exec(p.inception)?.[0] ?? p.inception) : null;
   const href = httpUrlOrNull(p.source_url);
   const credit = [p.attribution, p.license].filter(Boolean).join(", ");
-  return `<div class="map-popup"><p class="map-popup-kicker">${escapeHtml(kicker)}</p>
+  return `<div class="map-popup" dir="auto"><p class="map-popup-kicker">${escapeHtml(kicker)}</p>
     <p class="map-popup-title">${escapeHtml(p.name)}</p>
     ${year ? `<p>${escapeHtml(t.map.heritageInception(year))}</p>` : ""}
     <p>${href ? `<a href="${escapeHtml(href)}" target="_blank" rel="noopener noreferrer">${escapeHtml(t.map.source)}: ${escapeHtml(p.source_name)}</a>` : escapeHtml(p.source_name)}</p>
@@ -187,7 +187,7 @@ function pinIcon(L: LeafletApi, layer: LayerKey, o: { count: number; interfaith:
 // opening to the same content a single pin shows. The focused record (from a link) starts open.
 function groupPopup(list: { id: string; layer: LayerKey; title: string; html: () => string }[], focusId?: string): string {
   const labels: Record<LayerKey, string> = { upcoming: t.map.layerUpcoming, past: t.map.layerPast, history: t.map.layerHistory, traditions: t.map.layerTraditions, causes: t.map.layerCauses, mosques: t.map.layerMosques, heritage: t.map.layerHeritage };
-  return `<div class="map-popup"><p class="map-popup-kicker">${escapeHtml(t.map.storiesHere(list.length))}</p>${list
+  return `<div class="map-popup" dir="auto"><p class="map-popup-kicker">${escapeHtml(t.map.storiesHere(list.length))}</p>${list
     .map(
       (r) =>
         `<details class="map-popup-more" data-record="${escapeHtml(r.id)}"${r.id === focusId ? " open" : ""}><summary>${escapeHtml(r.title)} <span style="font-weight:400">(${escapeHtml(labels[r.layer])})</span></summary>${r.html()}</details>`,
@@ -427,7 +427,7 @@ function buildConnectionsHtml(id: string): string {
 
 function milestonePopup(m: Milestone, nearby: Nearby[]): string {
   const near = nearbyHtml(nearby, !!m.approximate);
-  return `<div class="map-popup"><p class="map-popup-kicker">${m.interfaith ? `${escapeHtml(t.map.interfaith)} · ` : ""}${m.year} · ${escapeHtml(m.place)}${m.approximate ? ` · ${escapeHtml(t.map.approximate)}` : ""}</p>
+  return `<div class="map-popup" dir="auto"><p class="map-popup-kicker">${m.interfaith ? `${escapeHtml(t.map.interfaith)} · ` : ""}${m.year} · ${escapeHtml(m.place)}${m.approximate ? ` · ${escapeHtml(t.map.approximate)}` : ""}</p>
     <p class="map-popup-title">${escapeHtml(m.title)}</p>
     <p>${escapeHtml(m.caption)}</p>
     <details class="map-popup-more"><summary>${escapeHtml(t.map.goDeeper)}</summary>${m.whyItMatters ? `<p><em>${escapeHtml(m.whyItMatters)}</em></p>` : ""}
@@ -447,7 +447,7 @@ function traditionPopup(tr: Tradition, nearby: Nearby[]): string {
     ? `<p><a href="${escapeHtml(tr.scholarUrl)}" target="_blank" rel="noopener noreferrer">${escapeHtml(t.map.reference)}: ${escapeHtml(tr.scholarCitation ?? hostOf(tr.scholarUrl))}</a></p>`
     : "";
   const kicker = [tr.beforeRamadan ? t.map.beforeRamadan : null, tr.place, tr.approximate ? t.map.approximate : null].filter(Boolean).join(" · ");
-  return `<div class="map-popup"><p class="map-popup-kicker">${escapeHtml(kicker)}</p>
+  return `<div class="map-popup" dir="auto"><p class="map-popup-kicker">${escapeHtml(kicker)}</p>
     <p class="map-popup-title">${escapeHtml(tr.name)}</p>
     <p>${escapeHtml(tr.line)}</p>
     <details class="map-popup-more"><summary>${escapeHtml(t.map.goDeeper)}</summary><p>${escapeHtml(tr.depth)}</p>${scholar}

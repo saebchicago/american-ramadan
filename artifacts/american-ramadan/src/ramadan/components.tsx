@@ -165,6 +165,11 @@ export function Page({ children, className = "" }: { children: ReactNode; classN
 }
 
 export function PageHead({ kicker, title, lede, compact = false }: { kicker: string; title: string; lede?: string; compact?: boolean }) {
+  useEffect(() => {
+    const prev = document.title;
+    document.title = kicker && kicker !== t.brand.name ? `${kicker} | ${t.brand.name}` : t.brand.name;
+    return () => { document.title = prev; };
+  }, [kicker]);
   return (
     <header className={`${compact ? "mb-4 sm:mb-8" : "mb-8"} reveal`}>
       <Kicker>{kicker}</Kicker>
