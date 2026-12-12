@@ -79,7 +79,6 @@ export const SPOTLIGHT_EXCLUDE_IDS: ReadonlySet<string> = new Set([
   "conquest-of-mecca-kaaba-ramadan-8-ah",
   "jamkaran-sacred-since-17-ramadan-373",
   "ibn-tumart-declares-mahdi-ramadan-1121",
-  "al-sadiq-mosque-chicago",
   "newark-moorish-science-temple-founded-1913",
   "wd-mohammed-ramadan-teaching-1975",
   "kroubi-bondoukou",
