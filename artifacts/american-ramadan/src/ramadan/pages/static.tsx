@@ -346,6 +346,7 @@ export function JudgesPage() {
     { label: "Reading paths", cta: "Open a path", href: `${R("/field-guide")}?story=institutions`, detail: "Six questions, each answered with sourced records, such as how hospitals, campuses, jails and prisons adapt to the fast and who cooks the meal." },
     { label: "Gatherings near a pin", cta: "Open the map", href: `${R("/map")}?region=north-america`, detail: "Each tradition or history pin lists up to three real gatherings within 100 miles." },
     { label: "Printable flyer and door sign", cta: "Open the flyer", href: R(`/c/${featuredSlug}/flyer`), detail: "One page for a noticeboard, with a QR code to the card." },
+    { label: "By the numbers", cta: "See the charts", href: R("/numbers"), detail: "The Field Guide drawn seven ways, counted live from its own records, limits included." },
     { label: "Roots of the fast", cta: "Read Roots of the fast", href: R("/roots"), detail: "Fasting in Judaism, Christianity and Islam, each with its text and a source." },
     { label: "Methods and trust rules", cta: "Read the methods", href: R("/methods"), detail: "Trust labels, data licenses, privacy limits and known gaps." },
   ];

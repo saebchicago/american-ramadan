@@ -3,6 +3,7 @@ import { Shell, Page, PageHead } from "../components";
 import { R } from "../lib";
 import { ROOTS, type RootEntry } from "../roots";
 import { t } from "@/i18n";
+import { CalendarDrift, Figure } from "../viz";
 
 const ORDER: RootEntry["tradition"][] = ["Judaism", "Christianity", "Islam", "Shared"];
 
@@ -56,6 +57,12 @@ export default function RootsPage() {
             </section>
           );
         })}
+        <div className="mt-10">
+          <Figure id="drift" title={t.numbers.driftTitle} note={t.numbers.driftNote}>
+            <CalendarDrift />
+            <p className="mt-3 text-xs leading-5 text-[hsl(var(--muted-foreground))]">{t.numbers.driftMethod}</p>
+          </Figure>
+        </div>
         <p className="mt-10 text-sm text-[hsl(var(--muted-foreground))]">
           {t.roots.note}{" "}
           <Link href={`${R("/map")}?region=middle-east-north-africa`} className="link-u" data-testid="link-roots-to-map">

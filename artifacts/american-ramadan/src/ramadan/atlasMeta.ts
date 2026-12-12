@@ -35,8 +35,9 @@ export const COUNTRIES: Record<string, { name: string; region: AtlasRegion }> = 
   LT: { name: "Lithuania", region: E }, RU: { name: "Russia", region: E }, BA: { name: "Bosnia and Herzegovina", region: E },
   XK: { name: "Kosovo", region: E }, AL: { name: "Albania", region: E }, MK: { name: "North Macedonia", region: E },
   BG: { name: "Bulgaria", region: E }, GR: { name: "Greece", region: E }, CY: { name: "Cyprus", region: E },
-  AZ: { name: "Azerbaijan", region: E },
-  TR: { name: "Turkey", region: M }, MA: { name: "Morocco", region: M }, DZ: { name: "Algeria", region: M },
+  AZ: { name: "Azerbaijan", region: E }, RO: { name: "Romania", region: E }, RS: { name: "Serbia", region: E },
+  UA: { name: "Ukraine", region: E }, SK: { name: "Slovakia", region: E }, SI: { name: "Slovenia", region: E },
+  TR: { name: "Turkey", region: M }, IL: { name: "Israel", region: M }, MA: { name: "Morocco", region: M }, DZ: { name: "Algeria", region: M },
   TN: { name: "Tunisia", region: M }, LY: { name: "Libya", region: M }, EG: { name: "Egypt", region: M },
   MR: { name: "Mauritania", region: M }, SD: { name: "Sudan", region: M }, LB: { name: "Lebanon", region: M },
   SY: { name: "Syria", region: M }, JO: { name: "Jordan", region: M }, PS: { name: "Palestine", region: M },
@@ -58,7 +59,8 @@ export const COUNTRIES: Record<string, { name: string; region: AtlasRegion }> = 
   CN: { name: "China", region: EA }, KR: { name: "South Korea", region: EA }, JP: { name: "Japan", region: EA },
   MM: { name: "Myanmar", region: EA }, TH: { name: "Thailand", region: EA }, MY: { name: "Malaysia", region: EA },
   SG: { name: "Singapore", region: EA }, ID: { name: "Indonesia", region: EA }, BN: { name: "Brunei", region: EA },
-  PH: { name: "Philippines", region: EA },
+  PH: { name: "Philippines", region: EA }, VN: { name: "Vietnam", region: EA }, KH: { name: "Cambodia", region: EA },
+  HK: { name: "Hong Kong", region: EA }, TW: { name: "Taiwan", region: EA },
   AU: { name: "Australia", region: O }, NZ: { name: "New Zealand", region: O }, FJ: { name: "Fiji", region: O },
 };
 
