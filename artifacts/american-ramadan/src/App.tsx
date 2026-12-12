@@ -42,6 +42,7 @@ function Router() {
       <Switch>
         <Route path="/"><Redirect to="/ramadan" /></Route>
         <Route path="/judges" component={JudgesPage} />
+        <Route path="/ramadan/tour" component={JudgesPage} />
         <Route path="/ramadan" component={HomePage} />
         <Route path="/ramadan/create" component={CreatePage} />
         <Route path="/ramadan/c/:slug/flyer" component={FlyerPage} />
