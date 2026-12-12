@@ -26,9 +26,24 @@ export default function RootsPage() {
                       <summary className="cursor-pointer leading-7">
                         <span className="text-xs uppercase tracking-wide text-[hsl(var(--muted-foreground))]">{e.era} · {e.primaryRef}</span>
                         <br />
+                        {e.title ? <strong>{e.title}. </strong> : null}
                         {e.line}
                       </summary>
                       <p className="mt-2 text-sm leading-6">{e.depth}</p>
+                      {e.application ? (
+                        <p className="mt-2 border-s-2 border-[hsl(var(--rule))] ps-3 text-sm italic leading-6" data-testid={`root-application-${e.id}`}>
+                          <span className="not-italic text-xs uppercase tracking-wide text-[hsl(var(--muted-foreground))]">{t.roots.applicationLabel}</span>
+                          <br />
+                          {e.application}
+                        </p>
+                      ) : null}
+                      {e.links?.map((l) => (
+                        <p key={l.url} className="mt-1 text-sm">
+                          <a href={l.url} target="_blank" rel="noopener noreferrer" className="link-u">
+                            {l.label}
+                          </a>
+                        </p>
+                      ))}
                       <p className="mt-1 text-sm">
                         <a href={e.sourceUrl} target="_blank" rel="noopener noreferrer" className="link-u">
                           {t.map.source}: {e.sourceTitle}

@@ -47,6 +47,9 @@ export const en = {
     heritageLegend: "Triangle: historic or heritage place",
     heritageZoomHint: "Zoom in to see heritage places.",
     heritageInception: (year: string) => `Dated ${year}`,
+    storiesHere: (n: number) => `${n} stories here`,
+    aboutMiles: (n: number) => `about ${n} mi`,
+    fieldGuideLink: "Browse the Field Guide as a list",
     layerEmpty: "Nothing here. Pan or zoom out.",
     layerError: "This layer did not load. Try again.",
     gatheringsError: "We couldn't load gatherings. Try again.",
@@ -168,7 +171,8 @@ export const en = {
     title: "Fasting before Ramadan, and alongside it.",
     lede: "Fasting runs through Judaism, Christianity and Islam. Each line gives a tradition's own account and its source. Tap for more.",
     traditions: { Judaism: "Judaism", Christianity: "Christianity", Islam: "Islam", Shared: "Shared language" },
-    note: "Interfaith iftars, from Medina to Hartford, are on the map's History layer.",
+    note: "Interfaith hospitality, from Medina to Hartford, is on the map's History layer.",
+    applicationLabel: "Editorial note, not scripture",
     mapLink: "Open the map",
   },
   common: {
@@ -278,7 +282,7 @@ export const en = {
       kicker: "One month, many tables",
       title: "Ramadan, near and far",
       note: "Customs vary by family and city.",
-      moreTraditions: "Browse the Ramadan Field Guide",
+      moreTraditions: "Browse the Ramadan Field Guide: 768 customs and 405 moments",
       roots: "Read how fasting runs through Judaism, Christianity and Islam",
       items: [
         {

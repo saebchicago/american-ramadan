@@ -11,6 +11,12 @@ export type RootEntry = {
   primaryRef: string;
   sourceUrl: string;
   sourceTitle: string;
+  /** Extra links, each placed beside the claim it supports. */
+  links?: { label: string; url: string }[];
+  /** Optional short heading shown before the line. */
+  title?: string;
+  /** Editorial note, not scripture or sourced history. Rendered in a distinct style. */
+  application?: string;
 };
 
 const NRSVUE = (q: string) => `https://www.biblegateway.com/passage/?search=${encodeURIComponent(q)}&version=NRSVUE`;
@@ -32,7 +38,7 @@ export const ROOTS: RootEntry[] = [
     tradition: "Judaism",
     era: "Torah",
     line: "The Day of Atonement, Yom Kippur, is the one fast day set by the law of Moses.",
-    depth: "Leviticus 16:29 commands self-denial on the tenth day of the seventh month. The Jewish Encyclopedia notes that Yom Kippur and the Ninth of Av run from evening to evening, while other fasts begin at sunrise.",
+    depth: "Leviticus 16:29 commands self-denial on the tenth day of the seventh month. Yom Kippur and the Ninth of Av run from evening to evening. The minor fasts begin at dawn and end at nightfall.",
     primaryRef: "Leviticus 16:29",
     sourceUrl: JE,
     sourceTitle: "Fasting and Fast-Days (Jewish Encyclopedia)",
@@ -51,8 +57,8 @@ export const ROOTS: RootEntry[] = [
     id: "esther-fast",
     tradition: "Judaism",
     era: "Book of Esther",
-    line: "Esther asks the Jews of Susa to fast three days, night and day, before she goes to the king.",
-    depth: "The Jewish Encyclopedia records this as an additional fast in the Book of Esther, one that is still commonly observed.",
+    line: "In the biblical account, Esther asks the Jews of Susa to fast three days, night and day, before she goes to the king.",
+    depth: "That three-day fast is the story told in Esther 4:16. The contemporary Fast of Esther, observed before Purim, is a single day, from dawn to nightfall.",
     primaryRef: "Esther 4:16",
     sourceUrl: NRSVUE("Esther 4:16"),
     sourceTitle: "Esther 4:16 (NRSVUE, Bible Gateway)",
@@ -72,7 +78,7 @@ export const ROOTS: RootEntry[] = [
     tradition: "Christianity",
     era: "1st century",
     line: "The Gospel of Matthew says Jesus fasted forty days and forty nights in the wilderness.",
-    depth: "Matthew places the fast after Jesus' baptism and before his public ministry. Western churches keep Lent as a forty-day fast in imitation of it.",
+    depth: "Matthew places the fast after Jesus' baptism and before his public ministry. Many Western Christian traditions observe Lent as a season of prayer, fasting and preparation for Easter; practices vary.",
     primaryRef: "Matthew 4:1-2",
     sourceUrl: NRSVUE("Matthew 4:1-2"),
     sourceTitle: "Matthew 4:1-2 (NRSVUE, Bible Gateway)",
@@ -92,7 +98,7 @@ export const ROOTS: RootEntry[] = [
     tradition: "Christianity",
     era: "325 CE onward",
     line: "By 325 the Council of Nicaea could schedule synods \"before Lent,\" a season of preparation before Easter.",
-    depth: "Western Lent begins on Ash Wednesday; Eastern Great Lent begins on the Monday of the seventh week before Easter.",
+    depth: "Many Western Christian traditions observe Lent as a season of prayer, fasting and preparation for Easter; practices vary. Western Lent begins on Ash Wednesday; Eastern Great Lent begins on the Monday of the seventh week before Easter.",
     primaryRef: "Council of Nicaea, Canon 5",
     sourceUrl: "https://www.britannica.com/topic/Lent",
     sourceTitle: "Lent (Encyclopaedia Britannica)",
@@ -132,10 +138,14 @@ export const ROOTS: RootEntry[] = [
     tradition: "Islam",
     era: "Medina",
     line: "Hadith urges a pre-dawn meal, suhoor, and records the Prophet breaking his fast with dates, or else water.",
-    depth: "\"Take suhur, as there is a blessing in it\" (Bukhari 1923). Anas ibn Malik reports fresh dates, then dry dates, then a few sips of water (Abu Dawud 2356). Many iftar tables still open with dates.",
+    depth: "On suhoor, the hadith reads \"Take suhur, as there is a blessing in it\" (Bukhari 1923). On breaking the fast, Anas ibn Malik reports fresh dates, then dry dates, then a few sips of water (Abu Dawud 2356). Many tables where the fast is broken still open with dates.",
     primaryRef: "Sahih al-Bukhari 1923; Sunan Abi Dawud 2356",
     sourceUrl: "https://sunnah.com/abudawud:2356",
     sourceTitle: "Sunan Abi Dawud 2356 (Sunnah.com)",
+    links: [
+      { label: "Suhoor: Sahih al-Bukhari 1923 (Sunnah.com)", url: "https://sunnah.com/bukhari:1923" },
+      { label: "Breaking the fast: Sunan Abi Dawud 2356 (Sunnah.com)", url: "https://sunnah.com/abudawud:2356" },
+    ],
   },
   {
     id: "night-prayer-taraweeh",
@@ -152,10 +162,26 @@ export const ROOTS: RootEntry[] = [
     tradition: "Islam",
     era: "Qur'an",
     line: "The Qur'an names Laylat al-Qadr, the Night of Glory, as the night it was sent down, \"better than a thousand months.\"",
-    depth: "Surah 97 closes: \"It is all peace until the break of dawn.\" Hadith says to seek the night among the odd nights of Ramadan's last ten (Bukhari 2017). In 1835, Muslims in Salvador, Brazil timed their uprising to it; see the History layer.",
+    depth: "What the Qur'an says: Surah 97 describes the night, its worth and its peace until dawn (97:1-5). What hadith say: seek the night among the odd nights of Ramadan's last ten (Bukhari 2017). Later interpretation: the verses do not name the date, and Muslim communities and scholars have understood and observed the night in different ways.",
     primaryRef: "Qur'an 97:1-5; Sahih al-Bukhari 2017",
     sourceUrl: "https://quran.com/97",
     sourceTitle: "Al-Qadr 97 (Quran.com)",
+    links: [
+      { label: "Qur'an 97:1-5 (Quran.com)", url: "https://quran.com/97" },
+      { label: "Hadith: Sahih al-Bukhari 2017 (Sunnah.com)", url: "https://sunnah.com/bukhari:2017" },
+    ],
+  },
+  {
+    id: "quran-76-8-9",
+    tradition: "Islam",
+    era: "Qur'an",
+    title: "Feeding others",
+    line: "The Quran describes people who share food with those in need, seeking neither repayment nor thanks (paraphrase).",
+    depth: "This is a paraphrase, not a translation. Read the verses in a translation you trust.",
+    application: "During Ramadan, that generosity can be a shared meal, a box left for a neighbor, or a seat kept for someone arriving alone.",
+    primaryRef: "Qur'an 76:8-9",
+    sourceUrl: "https://quran.com/76/8-9",
+    sourceTitle: "Read Al-Insan 76:8-9 (Quran.com)",
   },
   {
     id: "shared-word",
