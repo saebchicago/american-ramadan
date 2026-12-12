@@ -195,7 +195,7 @@ export function TrustBadge({ status, confirmedAt }: { status: TrustStatus; confi
   );
 }
 export function cardStatusLabel(card: Pick<WelcomeCard, "trustStatus" | "confirmedAt" | "timezone" | "isDemo">): string {
-  if (card.isDemo || card.trustStatus === "sample") return "Sample";
+  if (card.isDemo || card.trustStatus === "sample") return t.common.sample;
   if (card.trustStatus === "public_source") return "Not yet confirmed by host";
   if (card.trustStatus === "previous_ramadan") return "Not a current invitation.";
   if (card.trustStatus === "cancelled_expired") return t.trust.labels.cancelled_expired;
