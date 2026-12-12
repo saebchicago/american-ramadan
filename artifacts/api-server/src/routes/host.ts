@@ -24,6 +24,7 @@ import { KEY_CONFIRMATION_FIELDS, slugify } from "../lib/trust";
 import { dateInTimeZone } from "../lib/local-date";
 import { geocodeAddressWithCensus, geocodeIntl, lookupZipCentroid } from "../lib/geocode";
 import { normalizeCountryCode } from "../lib/postal";
+import { cardInputError } from "../lib/input-guards";
 import { getEnabledCountryConfig } from "../config/countries";
 
 const router: IRouter = Router();
@@ -125,6 +126,15 @@ router.patch("/host/cards/:id", async (req, res) => {
   }
 
   const data = parsed.data;
+  const inputError = cardInputError(data as Record<string, unknown>);
+  if (inputError) {
+    res.status(400).json({ error: inputError });
+    return;
+  }
+  if (data.status !== undefined && !["draft", "published", "cancelled"].includes(data.status)) {
+    res.status(400).json({ error: "Invalid card status." });
+    return;
+  }
   const adminTrustFieldsRequested = data.adminTrustStatus !== undefined || data.publicSourceUrl !== undefined;
   if (adminTrustFieldsRequested && user.role !== "admin") {
     res.status(403).json({ error: "Only an administrator can set public-source or historical labels." });

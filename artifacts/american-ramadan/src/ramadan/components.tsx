@@ -432,7 +432,7 @@ export function WelcomeCardView({ card, compact = false, preview = false, titleA
           <TrustBadge status={card.trustStatus} confirmedAt={card.confirmedAt} />
           {/* Skip the status line when it would repeat the badge. */}
           {cardStatusLabel(card) !== (card.trustStatus === "needs_reconfirmation" && !card.confirmedAt ? t.trust.notConfirmedByHost : t.trust.labels[card.trustStatus]) && <CardStatusText card={card} />}
-          {(card.trustStatus === "public_source" || card.trustStatus === "previous_ramadan") && card.publicSourceUrl && (
+          {(card.trustStatus === "public_source" || card.trustStatus === "previous_ramadan") && card.publicSourceUrl && /^https?:\/\//i.test(card.publicSourceUrl) && (
             <a className="text-sm underline underline-offset-4" href={card.publicSourceUrl} target="_blank" rel="noopener noreferrer" data-testid="link-card-source">
               {t.trust.organizerAnnouncement}
             </a>

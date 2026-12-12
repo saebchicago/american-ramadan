@@ -29,15 +29,19 @@ export function PrivacyPage() {
         <h2>My plan stays on your device</h2>
         <p>Saved cards, the record that you opened a registration link, and request receipts are kept in your browser's local storage. They are separate records: saved, link opened, request submitted, confirmed, waitlisted, and cancelled are never merged or inferred from one another. Clearing your browser data removes them.</p>
         <h2>Request a place</h2>
-        <p>If a host enables requests, your name, contact, party size, and optional note go only to that host so they can reply. Requests are scheduled for deletion after the gathering.</p>
+        <p>If a host enables requests, your name, contact, party size, and optional note go only to that host so they can reply. Requests are deleted 72 hours after the gathering ends.</p>
         <h2>Bring Someone invites</h2>
-        <p>An invite stores the sender's first name and optional note so the recipient can see who invited them. Invites expire.</p>
+        <p>An invite stores the sender's first name and optional note so the recipient can see who invited them. Invites expire 24 hours after the gathering ends.</p>
         <h2>Pin suggestions</h2>
         <p>A pin suggestion stores what you send. Your email is optional and used only to ask about the source.</p>
         <h2>Location</h2>
-        <p>"Use my location" runs only when tapped. Coordinates are rounded and sent to search; they are not stored.</p>
+        <p>"Use my location" runs only when tapped. Coordinates are rounded and sent to search; they are not stored. A U.S. address you type is sent to the U.S. Census Bureau geocoder to find its coordinates.</p>
+        <h2>Other services your browser contacts</h2>
+        <p>The map loads its tiles from OpenStreetMap, so OpenStreetMap receives your IP address and the area you view. If you choose Google sign-in, Google handles that sign-in. The site runs no advertising or analytics trackers.</p>
+        <h2>The belonging check</h2>
+        <p>The one-question check after a gathering stores your answer with a random token kept in your browser, so one device counts once. It is not linked to a name or an account.</p>
         <h2>Counts</h2>
-        <p>Hosts see totals only: card views, share actions, calendar links opened, and invites created. These count clicks, not people or attendance. No per-person tracking.</p>
+        <p>Hosts see totals only: card views, share actions, calendar links opened, and invites created. These count clicks, not people or attendance. No per-person analytics.</p>
       </Prose>
     </Page></Shell>
   );
@@ -266,7 +270,7 @@ export function MethodsPage() {
             <li>OpenStreetMap place listings are community-mapped and unconfirmed unless a host publishes a Welcome Card.</li>
             <li>Historical records from Wikidata are public records; always verify before citing.</li>
             <li>Blank fields always display as "{t.common.notYetConfirmed}" rather than being guessed or filled in automatically.</li>
-            <li>Reported cards are hidden from Find results until reviewed and cleared by an administrator.</li>
+            <li>Anyone can report a card. A card with three open reports is hidden from Find results until an administrator reviews it.</li>
           </ul>
         </section>
       </div>

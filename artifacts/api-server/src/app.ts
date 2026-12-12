@@ -26,7 +26,8 @@ app.use(
         return {
           id: req.id,
           method: req.method,
-          url: req.url?.split("?")[0],
+          // No query strings, and no request receipt tokens: a receipt token opens a guest's request status.
+          url: req.url?.split("?")[0]?.replace(/(\/requests\/)[^/]+/, "$1[redacted]").replace(/(\/invites\/)[^/]+/, "$1[redacted]"),
         };
       },
       res(res) {
@@ -51,7 +52,7 @@ app.use(
   }),
 );
 app.use(cookieParser());
-app.use(express.json({ limit: "1mb" }));
+app.use(express.json({ limit: "200kb" }));
 app.use(express.urlencoded({ extended: true }));
 
 app.use("/api", router);
@@ -60,6 +61,27 @@ app.use("/api", router);
 app.get("/ramadan/welcome-card.schema.json", (_req, res) => {
   res.setHeader("Content-Type", "application/schema+json; charset=utf-8");
   res.json(WELCOME_CARD_JSON_SCHEMA);
+});
+
+// Last resort: a plain JSON error with no stack trace, whatever the environment.
+app.use((err: unknown, req: express.Request, res: express.Response, next: express.NextFunction) => {
+  if (res.headersSent) {
+    next(err);
+    return;
+  }
+  const status = (err as { status?: number })?.status;
+  const code = (err as { code?: string })?.code;
+  // 22P02: a malformed id reached the database. Treat it as not found.
+  if (code === "22P02") {
+    res.status(404).json({ error: "Not found." });
+    return;
+  }
+  if (status && status >= 400 && status < 500) {
+    res.status(status).json({ error: "Invalid request." });
+    return;
+  }
+  req.log?.error({ err }, "Unhandled error");
+  res.status(500).json({ error: "Something went wrong. Please try again." });
 });
 
 export default app;

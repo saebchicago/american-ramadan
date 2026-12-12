@@ -19,7 +19,8 @@ import { generateHostIcs } from "../lib/ics";
 import { getCachedIftarTime } from "../lib/iftar";
 import { dateInTimeZone } from "../lib/local-date";
 import { fetchLaunchGoodCampaignsForMap, fetchLaunchGoodCauses, isLaunchGoodConfigured } from "../lib/launchgood";
-import { mapLayerRateLimiter } from "../lib/rate-limit";
+import { publicBaseUrl } from "../lib/input-guards";
+import { heavyReadRateLimiter, mapLayerRateLimiter, publicReadRateLimiter } from "../lib/rate-limit";
 import { formatOsmPlaceAddress, isMosqueListing, isWelcomeDirectoryPlace, milesBoundingBox, MOSQUE_NAME_SQL_RE, OSM_ATTRIBUTION, OSM_TRUST_LABEL, parsePlacesLimit } from "../lib/osm";
 import { haversineMiles } from "../lib/trust";
 import { WELCOME_CARD_JSON_SCHEMA } from "../lib/welcome-card-schema";
@@ -75,7 +76,7 @@ router.get("/hosts/:hostSlug/ics", async (req, res) => {
     .orderBy(asc(cardsTable.startsAt));
 
   const publicCards = cards.filter((c) => c.status !== "draft");
-  const baseUrl = `${req.protocol}://${req.get("host")}`;
+  const baseUrl = publicBaseUrl(req);
   const ics = generateHostIcs(host.name, publicCards, baseUrl);
   res.setHeader("Content-Type", "text/calendar; charset=utf-8");
   res.setHeader("Content-Disposition", `attachment; filename="${host.slug}.ics"`);
@@ -184,7 +185,7 @@ router.get("/osm-places", async (req, res) => {
   });
 });
 
-router.get("/iftar-time", async (req, res) => {
+router.get("/iftar-time", publicReadRateLimiter, async (req, res) => {
   const lat = Number(req.query.lat);
   const lon = Number(req.query.lon);
   const date =
@@ -207,7 +208,7 @@ router.get("/iftar-time", async (req, res) => {
   res.json(result);
 });
 
-router.get("/geocode", async (req, res) => {
+router.get("/geocode", heavyReadRateLimiter, async (req, res) => {
   const zip = typeof req.query.zip === "string" ? req.query.zip.trim() : "";
   const address = typeof req.query.address === "string" ? req.query.address.trim() : "";
 

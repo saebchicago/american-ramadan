@@ -4,7 +4,7 @@ import { deriveTrustStatus } from "./trust";
 function escapeIcsText(value: string): string {
   return value
     .replace(/\\/g, "\\\\")
-    .replace(/\r?\n/g, "\\n")
+    .replace(/\r\n|\r|\n/g, "\\n")
     .replace(/,/g, "\\,")
     .replace(/;/g, "\\;");
 }
@@ -64,7 +64,7 @@ export function generateCardIcs(card: Card, baseUrl: string): string {
     "CALSCALE:GREGORIAN",
     "METHOD:PUBLISH",
     `X-WR-CALNAME:${escapeIcsText(card.title)}`,
-    `X-WR-TIMEZONE:${card.timezone}`,
+    `X-WR-TIMEZONE:${card.timezone.replace(/[\r\n]/g, "")}`,
     buildEventBlock(card, baseUrl),
     "END:VCALENDAR",
     "",

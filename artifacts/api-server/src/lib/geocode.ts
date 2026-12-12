@@ -197,6 +197,8 @@ export async function geocodeAddressWithCensus(address: string, countryHint?: st
   if (addressCache.has(key)) {
     return addressCache.get(key) ?? null;
   }
+  // Keep the cache bounded: drop everything rather than grow without limit.
+  if (addressCache.size > 5000) addressCache.clear();
 
   // Check if it's a 5-digit ZIP first
   if (/^\d{5}$/.test(key)) {

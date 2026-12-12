@@ -462,7 +462,7 @@ export const en = {
     } as Record<string, string>,
     reportNote: "Additional details",
     reportSubmit: "Send report",
-    reportDone: "Thank you. The card is hidden from search until reviewed.",
+    reportDone: "Thank you. A reviewer will look at this card.",
     qrAlt: "QR code to open this card",
     timeRangeTo: (end: string) => ` to ${end}`,
     foodTitle: "Food",
