@@ -477,3 +477,29 @@ Not covered: the 102 public-record event cards.
 - Singapore: the proposed "Ramadan Charity Fair, 1988" name matched no lead. The archive records found are titled as Hari Raya festive shopping.
 - Opened and confirmed: the MPR News page for the existing St. Paul Deaf iftar record (hosted by the Minnesota Deaf Muslim Community at the Wilder Foundation; guests "converse in ASL").
 
+## Dec 12 gap round: health, access, earlier history
+
+Sources limited to hosts this environment can open. Each candidate was researched by one agent, then every quote, fact and coordinate was re-fetched by a second agent. 17 candidates: 10 added, 7 dropped (one of them my call).
+
+Added (4 customs, 6 moments): malaysia-ramadan-blood-donation-suite-2024, bradford-hospital-fast-packs-2022, sls-dubai-fasting-staff-shifts, edmonton-queen-elizabeth-high-prayer-room-2024, london-ontario-louise-arbour-ramadan-club-2022, prophets-mosque-deaf-ramadan-last-ten-nights, ras-al-khaimah-emirati-home-iftar-non-muslims-2025, melbourne-ill-fast-with-you-converts-iftar, tampa-saudi-students-cook-iftar-together, sheikh-zayed-mosque-ramadan-2026-wheelchairs-accessible-parking.
+
+Fixed before adding
+- Malaysia blood suite: the page says the suite has run since April 2021 and the remarks came on March 2, 2024, before Ramadan. Line reworded to what the minister said.
+- Prophet's Mosque: "One hundred and fifty", not "about 150"; the 100-person room is a separate fact; article dated April 22, 2022.
+- Melbourne: a quote naming a 14-year-old was replaced.
+- Tampa: one student is quoted, so the text is narrowed to Tampa.
+- SLS Dubai: the source calls the site both Downtown Dubai and Business Bay, and the Wikidata point for the hotel (Q111150316) could not be cross-checked, so the record uses the Dubai city point (Wikidata Q612).
+
+Dropped
+- UAE blood banks open to midnight (Khaleej Times): the same page gives staff hours as 8am to 5pm; one pin stood for three emirates.
+- Saudi night blood donation (Arab News): opinion column; no city named, so only a country-level point was possible.
+- Hurrem Sultan soup kitchen waqf, Jerusalem, 1552 (AramcoWorld): the page would not open on the verification pass, so no quote could be re-checked. Worth retrying.
+- Cairo cannon 1467 account: duplicate of iftar-cannon-cairo-citadel.
+- Al-Muizz and the lanterns, 362 AH: year would be a conversion; story is hedged in the source; fanous-cairo already covers it.
+- Crescent Observers Society, Cape Town, 1946: duplicate of maankyk-cape-town.
+- Gautier sees mahya lights, Istanbul, 1854: Wikipedia was the only source; held for a stronger one.
+
+Not found from reachable hosts: childcare or nurseries at Taraweeh; Ramadan among enslaved African Muslims with a named place and year; early 20th-century US, UK or Australian records not already in the collection.
+
+Counts after this round: 770 customs, 411 moments, 1,181 records.
+

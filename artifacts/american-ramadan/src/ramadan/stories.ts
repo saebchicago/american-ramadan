@@ -9,6 +9,9 @@ export const STORIES = {
     "essex-county-jail-newark-ramadan-list-2021",
     "everglades-ci-miami-ramadan-suhoor-2022",
     "lincoln-mosque-date-boxes-prisons-2020",
+    "bradford-hospital-fast-packs-2022",
+    "edmonton-queen-elizabeth-high-prayer-room-2024",
+    "london-ontario-louise-arbour-ramadan-club-2022",
   ],
   welcome: [
     "minnesota-deaf-iftar-wilder-foundation-2024",
@@ -17,12 +20,17 @@ export const STORIES = {
     "gratosoglio-shared-iftar-milan",
     "anderkilla-shahi-jame-mosque-open-iftar-2001",
     "muscat-mosques-iftar-homeless-workers-2017",
+    "prophets-mosque-deaf-ramadan-last-ten-nights",
+    "sheikh-zayed-mosque-ramadan-2026-wheelchairs-accessible-parking",
+    "ras-al-khaimah-emirati-home-iftar-non-muslims-2025",
+    "melbourne-ill-fast-with-you-converts-iftar",
   ],
   service: [
     "edinburgh-central-mosque-ramadan-health-fair-2002",
     "ferguson-muslim-run-covid-testing-ramadan-2020",
     "minnesota-mosques-vaccinate-before-ramadan-2021",
     "jefferson-barracks-memorial-day-barbecue-fasting-volunteers",
+    "malaysia-ramadan-blood-donation-suite-2024",
   ],
   cooks: [
     "otsuka-mosque-iftar-meals-tokyo-2022",
