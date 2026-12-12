@@ -45,8 +45,22 @@ const contentTypes = {
   ".woff2": "font/woff2",
 };
 
+// Sent on every response. Pages may be framed only by this site and the Replit workspace preview;
+// the embed route is the one page other sites are meant to frame.
+const baseHeaders = {
+  "X-Content-Type-Options": "nosniff",
+  "Referrer-Policy": "strict-origin-when-cross-origin",
+};
+const FRAME_SELF = "frame-ancestors 'self' https://replit.com https://*.replit.com https://*.replit.dev";
+function pageHeaders(pathname) {
+  return pathname.startsWith("/ramadan/embed/")
+    ? baseHeaders
+    : { ...baseHeaders, "Content-Security-Policy": FRAME_SELF };
+}
+
 function sendText(res, statusCode, body) {
   res.writeHead(statusCode, {
+    ...baseHeaders,
     "Content-Type": "text/plain; charset=utf-8",
     "Cache-Control": "no-store",
   });
@@ -61,6 +75,7 @@ async function sendPage(req, res, pathname) {
     headers: req.headers,
   });
   res.writeHead(200, {
+    ...pageHeaders(pathname),
     "Content-Type": "text/html; charset=utf-8",
     "Cache-Control": "no-store",
   });
@@ -71,6 +86,7 @@ async function sendStatic(req, res, filePath) {
   const stat = await fs.stat(filePath);
   if (!stat.isFile()) return false;
   const headers = {
+    ...baseHeaders,
     "Content-Type": contentTypes[path.extname(filePath).toLowerCase()] || "application/octet-stream",
     "Accept-Ranges": "bytes",
     "Cache-Control": filePath.includes(`${path.sep}assets${path.sep}`)
@@ -137,6 +153,11 @@ const server = http.createServer(async (req, res) => {
       } catch (error) {
         if (error?.code !== "ENOENT" && error?.code !== "ENOTDIR") throw error;
       }
+    }
+    // A missing hashed asset is a stale tab after a deploy: say 404 so the app can reload, not the page HTML.
+    if (requestUrl.pathname.startsWith("/assets/") || requestUrl.pathname.startsWith("/demo/")) {
+      sendText(res, 404, "Not found");
+      return;
     }
     await sendPage(req, res, requestUrl.pathname);
   } catch (error) {
