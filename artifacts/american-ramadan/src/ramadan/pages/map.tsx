@@ -78,6 +78,9 @@ type RegionKey = keyof typeof REGIONS;
 
 function pinFromUrl(): string | null {
   const id = new URLSearchParams(window.location.search).get("pin");
+  // Keep shared links working after duplicate accounts were consolidated.
+  if (id === "tashkent-ramadan-caroling-children") return "ramazon-songs-tashkent";
+  if (id === "mildura-turkish-mosque-free-iftar") return "mildura-turkish-mosque-iftar";
   return id && /^[a-z0-9-]{1,120}$/.test(id) ? id : null;
 }
 

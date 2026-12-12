@@ -1,6 +1,6 @@
 # Records whose source page could not be opened
 
-December 12, 2026 source check. These 186 records were not compared with their source because the page would not open from the audit environment (blocked host, 403 or bot wall). They are unchecked, not confirmed. Recheck from a network that can reach the hosts.
+December 12, 2026 source check. These 185 records were not compared with their source because the page would not open from the audit environment (blocked host, 403 or bot wall). They are unchecked, not confirmed. Recheck from a network that can reach the hosts.
 
 | id | host |
 |---|---|
@@ -53,7 +53,6 @@ December 12, 2026 source check. These 186 records were not compared with their s
 | gergaoon-muharraq | bahrain.com |
 | giubiasco-christian-muslim-iftar | laregione.ch |
 | grand-street-iftar-addis-ababa-2021 | africanews.com |
-| gratosoglio-shared-iftar-milan | ilgiorno.it |
 | guyana-national-ramadan-village | newsroom.gy |
 | haarlem-furkan-mosque-eid-baklava | nhnieuws.nl |
 | hamilton-community-iftar-2023 | nzherald.co.nz |
@@ -190,3 +189,5 @@ December 12, 2026 source check. These 186 records were not compared with their s
 | wichita-friends-neighbors-iftar-2017 | kmuw.org |
 | woodburn-governor-iftar-2015 | news.delaware.gov |
 | yangjiazhuang-communal-iftar-xining | uw.manifoldapp.org |
+
+December 12 follow-up: [Il Giorno](https://www.ilgiorno.it/milano/cronaca/al-gratosoglio-la-festa-condivisa-dei-cittadini-5186a1ee) reopened for gratosoglio-shared-iftar-milan. More than 500 attended in 2019. The later figure of 670 refers to places at the table.

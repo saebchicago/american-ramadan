@@ -72,7 +72,6 @@ export const SPOTLIGHT_EXCLUDE_IDS: ReadonlySet<string> = new Set([
   "tajik-kyrgyz-border-iftar-2022",
   "taiz-ramadan-eve-alleyways",
   "pakistan-independence-27-ramadan-1947-karachi",
-  "seri-perdana-open-house-dropped-2023",
   "kanter-nba-playoffs-ramadan-2019",
   "congressional-iftar-capitol-2019",
   "nyc-2026-first-ramadan-muslim-mayor-gracie-mansion",
