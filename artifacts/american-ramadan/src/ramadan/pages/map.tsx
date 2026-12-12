@@ -88,7 +88,7 @@ const MERGED_PINS: Record<string, string> = {
 function pinFromUrl(): string | null {
   const raw = new URLSearchParams(window.location.search).get("pin");
   // Two duplicate records were merged; keep their shared links working.
-  const id = raw ? (MERGED_PINS[raw] ?? raw) : raw;
+  const id = raw && Object.hasOwn(MERGED_PINS, raw) ? MERGED_PINS[raw]! : raw;
   return id && /^[a-z0-9-]{1,120}$/.test(id) ? id : null;
 }
 

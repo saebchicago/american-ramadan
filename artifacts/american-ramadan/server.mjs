@@ -3,6 +3,7 @@ import http from "node:http";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { renderRequestHtml } from "./server/og-html.mjs";
+import { parseRange } from "./server/range.mjs";
 
 const projectDir = path.dirname(fileURLToPath(import.meta.url));
 const publicDir = path.join(projectDir, "dist", "public");
@@ -34,6 +35,7 @@ const contentTypes = {
   ".jpg": "image/jpeg",
   ".js": "text/javascript; charset=utf-8",
   ".json": "application/json; charset=utf-8",
+  ".mp4": "video/mp4",
   ".png": "image/png",
   ".svg": "image/svg+xml; charset=utf-8",
   ".txt": "text/plain; charset=utf-8",
@@ -64,17 +66,36 @@ async function sendPage(req, res, pathname) {
   res.end(req.method === "HEAD" ? undefined : html);
 }
 
-async function sendStatic(res, filePath) {
+async function sendStatic(req, res, filePath) {
   const stat = await fs.stat(filePath);
   if (!stat.isFile()) return false;
-  res.writeHead(200, {
+  const headers = {
     "Content-Type": contentTypes[path.extname(filePath).toLowerCase()] || "application/octet-stream",
-    "Content-Length": stat.size,
+    "Accept-Ranges": "bytes",
     "Cache-Control": filePath.includes(`${path.sep}assets${path.sep}`)
       ? "public, max-age=31536000, immutable"
       : "public, max-age=3600",
-  });
-  createReadStream(filePath).pipe(res);
+  };
+  // Safari and iOS only play a video when the server answers byte-range requests.
+  const range = parseRange(req.headers.range, stat.size);
+  if (range === "invalid") {
+    res.writeHead(416, { "Content-Range": `bytes */${stat.size}`, "Accept-Ranges": "bytes" });
+    res.end();
+    return true;
+  }
+  if (range) {
+    res.writeHead(206, {
+      ...headers,
+      "Content-Range": `bytes ${range.start}-${range.end}/${stat.size}`,
+      "Content-Length": range.end - range.start + 1,
+    });
+    if (req.method === "HEAD") res.end();
+    else createReadStream(filePath, range).pipe(res);
+    return true;
+  }
+  res.writeHead(200, { ...headers, "Content-Length": stat.size });
+  if (req.method === "HEAD") res.end();
+  else createReadStream(filePath).pipe(res);
   return true;
 }
 
@@ -111,7 +132,7 @@ const server = http.createServer(async (req, res) => {
     const requestedPath = path.resolve(publicDir, `.${decodedPath}`);
     if (requestedPath.startsWith(`${publicDir}${path.sep}`)) {
       try {
-        if (await sendStatic(res, requestedPath)) return;
+        if (await sendStatic(req, res, requestedPath)) return;
       } catch (error) {
         if (error?.code !== "ENOENT" && error?.code !== "ENOTDIR") throw error;
       }
