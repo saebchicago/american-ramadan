@@ -5,7 +5,7 @@ import { TRADITIONS } from "./traditions.ts";
 import { MILESTONES } from "./milestones.ts";
 import { ROOTS } from "./roots.ts";
 import {
-  GATHERING_DAY_SHARE, PROGRAM_DAY_SHARE, SLOTS_PER_DAY, SPOTLIGHT_RULES, SPOTLIGHT_SKIP, activeRule, anotherSpotlight, buildSpotlightPool, dateKey, ramadanDay,
+  GATHERING_DAY_SHARE, PROGRAM_DAY_SHARE, SLOTS_PER_DAY, SPOTLIGHT_EXCLUDE_IDS, SPOTLIGHT_RULES, SPOTLIGHT_SKIP, activeRule, anotherSpotlight, buildSpotlightPool, dateKey, ramadanDay,
   resolveSpotlight, selectSpotlight, slotFor, themeOfDay,
 } from "./spotlight.ts";
 
@@ -46,6 +46,8 @@ test("one slot a day by default; three 8-hour slots when configured", () => {
 
 test("every pool item has a source, a place on the map and nothing from the skip list", () => {
   assert.ok(POOL.length > 900);
+  assert.equal(dateKey(new Date("2027-03-14T06:59:00Z")), "2027-03-14", "spring forward");
+  assert.equal(dateKey(new Date("2026-11-01T04:30:00Z")), "2026-11-01", "fall back");
   for (const i of POOL) {
     assert.ok(/^https:\/\//.test(i.sourceUrl) || i.internalPath, i.id);
     assert.ok(i.kind === "root" ? i.internalPath === "/roots" : Number.isFinite(i.lat) && Number.isFinite(i.lon), i.id);
@@ -112,12 +114,19 @@ test("Show another never repeats within a session and never changes the daily pi
 test("calendar rules follow the projected start of Ramadan", () => {
   assert.equal(ramadanDay("2027-02-08"), 1);
   assert.equal(ramadanDay("2027-02-07"), 0);
-  assert.match(activeRule("2026-12-12").name, /^Before Ramadan/);
-  assert.equal(activeRule("2027-02-10"), null);
-  assert.match(activeRule("2027-02-21").name, /^Days 14 and 15/);
-  assert.match(activeRule("2027-03-01").name, /^Last ten nights/);
-  assert.match(activeRule("2027-03-08").name, /^Final days/);
-  assert.equal(SPOTLIGHT_RULES.length, 4);
+  const rule = (key) => activeRule(key)?.name ?? null;
+  assert.match(rule("2026-12-12"), /^Ahead of Ramadan/);
+  assert.match(rule("2027-01-20"), /^Before Ramadan/);
+  assert.equal(rule("2027-02-10"), null);
+  assert.match(rule("2027-02-20"), /^Days 14 and 15/);
+  assert.match(rule("2027-02-22"), /^Days 14 and 15/);
+  assert.equal(rule("2027-02-23"), null);
+  assert.match(rule("2027-02-27"), /^Last ten nights/);
+  assert.match(rule("2027-03-07"), /^Last ten nights/, "day 28 is still a fasting day");
+  assert.match(rule("2027-03-08"), /^Eve of Eid/);
+  assert.match(rule("2027-03-09"), /^Eid al-Fitr/);
+  assert.equal(rule("2027-03-14"), null);
+  assert.equal(SPOTLIGHT_RULES.length, 6);
 });
 
 test("the calendar rules shift what gets picked", () => {
@@ -126,14 +135,22 @@ test("the calendar rules shift what gets picked", () => {
     for (let slot = 0; slot < n; slot++) if (re.test(selectSpotlight(new Date(when), POOL, slot).text)) hits++;
     return hits / n;
   };
-  const eid = /\beid\b/;
-  assert.ok(count("2027-03-08T17:00:00Z", eid) > 0.8, "final days favor Eid");
-  assert.equal(count("2027-02-12T17:00:00Z", eid), 0, "Eid items wait during days 1 to 27");
-  assert.equal(count("2027-02-21T17:00:00Z", eid), 0, "no Eid items on the mid-Ramadan nights");
+  const eid = /\beid\b(?! al-adha)|aidilfitri|hari raya|bajram|lebaran/;
   const favor = (name) => SPOTLIGHT_RULES.find((r) => r.name.startsWith(name)).favor;
+  assert.ok(count("2027-03-10T17:00:00Z", eid) > 0.8, "Eid days favor Eid");
+  for (const fasting of ["2027-02-12", "2027-02-21", "2027-03-02", "2027-03-07"]) assert.equal(count(`${fasting}T17:00:00Z`, eid), 0, `Eid items wait on ${fasting}`);
   assert.ok(count("2027-02-21T17:00:00Z", favor("Days 14 and 15")) > 0.7);
   assert.ok(count("2027-03-02T17:00:00Z", favor("Last ten nights")) > 0.6);
-  assert.ok(count("2026-12-20T17:00:00Z", favor("Before Ramadan")) > 0.4);
+  assert.ok(count("2027-03-08T17:00:00Z", favor("Eve of Eid")) > 0.6);
+  assert.ok(count("2027-01-25T17:00:00Z", favor("Before Ramadan")) > 0.4);
+  assert.ok(count("2026-12-20T17:00:00Z", favor("Ahead of Ramadan")) > 0.15);
+});
+
+test("the skip list keeps benign records and drops the ones it is for", () => {
+  const ids = new Set(POOL.map((i) => i.id));
+  for (const keep of ["haq-al-laila-uae", "iftar-cannon-tripoli-lebanon", "ramadan-cannon-amman", "sidi-bou-said-post-iftar-cafes-tunis", "penzberg-first-live-eid-broadcast-2015", "bilali-muhammad-sapelo", "fanous-cairo"]) assert.ok(ids.has(keep), `${keep} should be in the pool`);
+  for (const drop of ["male-revolt-salvador-1835", "rikers-island-mayor-iftar-2026", "quincy-icne-mosque-fire-ramadan-1990", "murfreesboro-mosque-opens-ramadan-2012", "conquest-of-mecca-kaaba-ramadan-8-ah", "al-sadiq-mosque-chicago", "trafalgar-square-open-iftar-prayer-debate-2026"]) assert.equal(ids.has(drop), false, `${drop} should be skipped`);
+  for (const id of SPOTLIGHT_EXCLUDE_IDS) assert.ok(TRADITIONS.some((x) => x.id === id) || MILESTONES.some((x) => x.id === id), `${id} is not a record`);
 });
 
 test("theme of the day is stable for a date and is one of the given themes", () => {

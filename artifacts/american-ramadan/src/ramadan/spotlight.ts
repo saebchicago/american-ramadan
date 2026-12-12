@@ -59,7 +59,34 @@ export const PROGRAM_DAY_SHARE = 0.1;
  * conflict, violence, detention and disputes. Those stay on the map and in the Field Guide.
  */
 export const SPOTLIGHT_SKIP =
-  /\b(war|battle|conquest|siege|army|troops|military|soldier|prison|prisoner|inmate|jail|detain\w*|guantanamo|kill\w*|struck|assassin\w*|martyr\w*|attack\w*|shooting|bomb\w*|vandal\w*|protest\w*|lawsuit|sued|settlement|arrest\w*|died|death|funeral|ban|banned)\b/;
+  /(?<![\w'’])bans?\b|\b(banned|wars?|battles?|conquest|sieges?|troops|military|soldiers?|prisons?|prisoners?|inmates?|jails?|jailed|detain\w*|guantanamo|kill\w*|assassin\w*|martyr\w*|attack\w*|shootings?|bomb(s|ed|ing|ings|ers?)?|vandal\w*|protest(s|ed|ers?|ing|ations?)?|lawsuits?|sued|settlement|arrest\w*|died|death|funeral|janazah|revolts?|revolution|uprising|coup|overthr\w+|insurg\w+|truce|crackdown|massacre\w*|genocide|terror\w*|extremis\w+|hostilit\w+|correctional|penitentiary|incarcerat\w+|rikers|san quentin|pardon\w*|fire strikes|fire gutted|fire destroyed|gutted|mosque fire|arson|eaton fire|wildfire|hurricane|katrina|cyclone|floods?|flooding|earthquake|evacuee\w*|contested|debate|objected|ordered down|walk ?out|legal fight|dispute|domination|boycott|mamdani|tlaib|ilhan omar|talabani|nick timothy|mahdi|twelfth imam|ahmadiyya|moorish|nation of islam|idols?|for sudan|iftar in sudan|menstruat\w*)\b/;
+
+/**
+ * Records the word list cannot express. Same reasons: detention, disaster, conflict backdrop,
+ * political figures, or matters on which Muslims differ. They stay on the map.
+ */
+export const SPOTLIGHT_EXCLUDE_IDS: ReadonlySet<string> = new Set([
+  "ciw-chino-ramadan-dates-donation-2024",
+  "great-mosque-of-aleppo-reopens-for-ramadan-2025",
+  "arab-american-national-museum-iftar-2024",
+  "tajik-kyrgyz-border-iftar-2022",
+  "taiz-ramadan-eve-alleyways",
+  "pakistan-independence-27-ramadan-1947-karachi",
+  "seri-perdana-open-house-dropped-2023",
+  "kanter-nba-playoffs-ramadan-2019",
+  "congressional-iftar-capitol-2019",
+  "nyc-2026-first-ramadan-muslim-mayor-gracie-mansion",
+  "conquest-of-mecca-kaaba-ramadan-8-ah",
+  "jamkaran-sacred-since-17-ramadan-373",
+  "ibn-tumart-declares-mahdi-ramadan-1121",
+  "al-sadiq-mosque-chicago",
+  "newark-moorish-science-temple-founded-1913",
+  "wd-mohammed-ramadan-teaching-1975",
+  "kroubi-bondoukou",
+  "benkadi-kurubi-kintampo",
+  "bahuguna-lucknow-iftar-1974",
+  "marj-al-saffar-ramadan-fast-fatwa-1303",
+]);
 
 const isHttps = (u: unknown): u is string => typeof u === "string" && /^https:\/\//.test(u);
 
@@ -100,7 +127,7 @@ export function buildSpotlightPool(input: { customs: CustomIn[]; moments: Moment
     // cancelled or expired, unconfirmed public announcement) is left out.
   }
   // One entry per id, in case a card arrives in two lists.
-  return Array.from(new Map(out.map((i) => [i.id, i])).values()).filter((i) => !SPOTLIGHT_SKIP.test(i.text)).sort((a, b) => (a.id < b.id ? -1 : a.id > b.id ? 1 : 0));
+  return Array.from(new Map(out.map((i) => [i.id, i])).values()).filter((i) => !SPOTLIGHT_SKIP.test(i.text) && !SPOTLIGHT_EXCLUDE_IDS.has(i.id)).sort((a, b) => (a.id < b.id ? -1 : a.id > b.id ? 1 : 0));
 }
 
 /** Calendar date (YYYY-MM-DD) in the spotlight time zone. */
@@ -123,26 +150,37 @@ export function ramadanDay(key: string, start: string = RAMADAN_START): number {
   return Math.round((ms(key) - ms(start)) / 86_400_000) + 1;
 }
 
-/** Eid items wait for the final days: they are held back on days 1 to 27 of Ramadan. */
-const EID = /\beid\b|chaa?nd raat|zakat al-fitr|takbir/;
+/**
+ * Eid al-Fitr items wait for Eid: they are held back on days 1 to 28 of Ramadan.
+ * Eid al-Adha items are not treated as Eid al-Fitr.
+ */
+const EID = /\beid\b(?! al-adha)|chaa?nd raat|zakat al-fitr|zakat fitrah|takbir|aidilfitri|hari raya|bajram|bayram|lebaran|sallah|durbar/;
 
 /**
  * Calendar rules. The first rule whose `when` matches the day of Ramadan applies. On a day
  * with a rule, the pick comes from items matching `favor` with probability `share`, and from
  * everything else otherwise, so the spotlight follows the season and still varies.
- * Day numbers follow the projected start and may be a day off from a local moon sighting.
  *
- * | Day of Ramadan | Favors                                       | Share |
- * | 0 and earlier  | Roots of the fast, moon sighting, preparation | 0.5   |
- * | 14 and 15      | Mid-Ramadan nights                            | 0.8   |
- * | 21 to 27       | Night prayers and Laylat al-Qadr              | 0.7   |
- * | 28 to 33       | Eid                                           | 0.85  |
+ * Day numbers are civil days counted from the projected first day (calculated; a local moon
+ * sighting may differ by a day), on the America/Detroit date. A night of Ramadan begins on the
+ * evening before its day, so the windows start a day early. Ramadan has 29 or 30 days.
+ * Laylat al-Qadr is by tradition sought in the last ten nights; the rules claim no date for it.
+ *
+ * | Day of Ramadan | Favors                                               | Share |
+ * | before -29     | Roots of the fast                                    | 0.25  |
+ * | -29 to 0       | Roots of the fast, Sha'ban, moon sighting, preparation | 0.5 |
+ * | 13 to 15       | Mid-Ramadan nights (the 14th and 15th nights)        | 0.8   |
+ * | 20 to 28       | Last ten nights: night prayers                       | 0.7   |
+ * | 29             | Eve of Eid: moon sighting, Chand Raat                | 0.7   |
+ * | 30 to 34       | Eid al-Fitr                                          | 0.85  |
  */
 export const SPOTLIGHT_RULES: { name: string; when: (day: number) => boolean; favor: RegExp; share: number }[] = [
-  { name: "Before Ramadan: Roots of the fast, moon sighting and preparation", when: (d) => d <= 0, favor: /roots of the fast|before ramadan|moon[- ]?sighting|crescent|sha'?ban|eve of ramadan|welcom\w* ramadan|ramadan (begins|starts)|start of ramadan/, share: 0.5 },
-  { name: "Final days: Eid", when: (d) => d >= 28 && d <= 33, favor: EID, share: 0.85 },
-  { name: "Last ten nights: night prayers and Laylat al-Qadr", when: (d) => d >= 21 && d <= 27, favor: /laylat al-qadr|night of power|27th night|last ten|i'?tikaf|taraweeh|tarawih|qiyam|khatm|tahajjud/, share: 0.7 },
-  { name: "Days 14 and 15: mid-Ramadan nights", when: (d) => d === 14 || d === 15, favor: /mid-ramadan|middle of ramadan|15th night|14th night|garangao|gargee|qarqee|qaranqasho|haq al-laila|children's night/, share: 0.8 },
+  { name: "Ahead of Ramadan: Roots of the fast", when: (d) => d < -29, favor: /roots of the fast/, share: 0.25 },
+  { name: "Before Ramadan: Roots of the fast, moon sighting and preparation", when: (d) => d <= 0, favor: /roots of the fast|before ramadan|moon[- ]?sighting|new crescent|crescent sight\w*|night of doubt|nuit du doute|sha'?ban|welcom\w* ramadan/, share: 0.5 },
+  { name: "Days 14 and 15: mid-Ramadan nights", when: (d) => d >= 13 && d <= 15, favor: /mid-ramadan|middle of ramadan|15th night|14th night|fifteenth of ramadan|garangao|gargee|qarqee|qaranqasho|haq al-laila|children's night/, share: 0.8 },
+  { name: "Last ten nights: night prayers", when: (d) => d >= 20 && d <= 28, favor: /laylat|lailat|night of (power|destiny|glory)|\bqadr\b|al-qad\b|27th night|twenty-seventh|tujuh likur|last (seven|ten) (nights|days)|last ten|i'?tikaf|iktikaf|i.?tikaaf|taraweeh|tarawih|tahajjud|khatayim|qur.?an completion|jumu.?at-ul-wida|last friday|standing in prayer/, share: 0.7 },
+  { name: "Eve of Eid: moon sighting and Chand Raat", when: (d) => d === 29, favor: /chaa?nd raat|night of doubt|nuit du doute|moon[- ]?sighting|new crescent|crescent sight\w*|zakat al-fitr|zakat fitrah/, share: 0.7 },
+  { name: "Eid al-Fitr", when: (d) => d >= 30 && d <= 34, favor: EID, share: 0.85 },
 ];
 
 export function activeRule(key: string) {
@@ -183,7 +221,7 @@ function pick(pool: SpotlightItem[], key: string, seed: string): SpotlightItem |
   const next = rng(seedFrom(seed));
   const day = ramadanDay(key);
   const rule = activeRule(key);
-  const eidHeld = day >= 1 && day <= 27;
+  const eidHeld = day >= 1 && day <= 28;
   const favored = rule ? records.filter((i) => rule.favor.test(i.text) && !(eidHeld && EID.test(i.text))) : [];
   if (next() < (rule?.share ?? 0) && favored.length > 0) return at(favored, next());
   let rest = rule ? records.filter((i) => !rule.favor.test(i.text)) : records;
