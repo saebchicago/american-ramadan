@@ -294,7 +294,7 @@ export function JudgesPage() {
   // One line each. Every statement is checked by a test in data-integrity.test.mjs.
   const alsoHere = [
     { label: "Today's spotlight", href: `${R("/map")}#spotlight`, detail: "One sourced record a day above the map, the same for every visitor. It changes at midnight Eastern Time." },
-    { label: "Causes layer (LaunchGood)", href: R("/map"), detail: "When LaunchGood access is set up on the server, the map offers a Causes layer that links out to LaunchGood campaigns. Ramadan Map takes no payments." },
+    { label: "Causes layer (LaunchGood)", href: R("/map"), detail: "When LaunchGood access is configured, the map shows a Causes layer that links to LaunchGood campaigns. Ramadan Map takes no payments." },
     { label: "Email sign-in codes", href: R("/host"), detail: "Hosts can sign in with a 6-digit code sent by email, good for 10 minutes, when email delivery is set up. The demo login here uses a password." },
   ];
 

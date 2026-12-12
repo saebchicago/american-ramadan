@@ -83,7 +83,7 @@ test("judges page lines on the spotlight, the Causes layer and email codes match
   assert.match(spotlight, /SPOTLIGHT_TIME_ZONE = "America\/Detroit"/);
   assert.match(map, /<SpotlightCard pool=\{spotlightPool\}/);
   // Causes layer: offered only when the server reports LaunchGood as configured; link-outs only.
-  assert.match(judges, /When LaunchGood access is set up on the server, the map offers a Causes layer that links out to LaunchGood campaigns\. Ramadan Map takes no payments\./);
+  assert.match(judges, /When LaunchGood access is configured, the map shows a Causes layer that links to LaunchGood campaigns\. Ramadan Map takes no payments\./);
   assert.match(map, /key === "causes" \? causesConfigured/);
   for (const pkg of ["../../package.json", "../../../api-server/package.json"]) assert.doesNotMatch(read(pkg), /stripe|paypal|braintree/i);
   // Email codes: 6 digits, 10 minutes.
