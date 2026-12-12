@@ -103,14 +103,14 @@ export function DotWorld({ className = "" }: { className?: string }) {
   const y = (lat: number) => ((top - lat) / (top - bottom)) * H;
   const inFrame = (lat: number) => lat <= top && lat >= bottom;
   return (
-    <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label={t.numbers.dotWorldAlt(num(TOTALS.records), PLACES.length)} className={`block h-auto w-full ${className}`} data-testid="viz-dot-world">
+    <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label={t.numbers.dotWorldAlt(num(TOTALS.records), PLACES.length)} className={`block h-auto w-full ${className}`} style={{ direction: "ltr" }} data-testid="viz-dot-world">
       {[-30, 0, 30, 60].map((lat) => (
         <line key={lat} x1={0} x2={W} y1={y(lat)} y2={y(lat)} stroke="hsl(var(--rule))" strokeOpacity={lat === 0 ? 0.45 : 0.2} strokeWidth={1} strokeDasharray={lat === 0 ? undefined : "2 5"} />
       ))}
-      <g fill={MOMENT} fillOpacity={0.55}>
+      <g fill={MOMENT} fillOpacity={0.85}>
         {MILESTONES.filter((m) => inFrame(m.lat)).map((m) => <circle key={m.id} cx={x(m.lon)} cy={y(m.lat)} r={2.1} />)}
       </g>
-      <g fill={CUSTOM} fillOpacity={0.6}>
+      <g fill={CUSTOM} fillOpacity={0.75}>
         {TRADITIONS.filter((r) => inFrame(r.lat)).map((r) => <circle key={r.id} cx={x(r.lon)} cy={y(r.lat)} r={2.1} />)}
       </g>
     </svg>
@@ -146,7 +146,7 @@ export function PlaceBars({ limit = 15 }: { limit?: number }) {
   return (
     <ul>
       {rows.map((p) => (
-        <BarRow key={p.code} label={p.name} a={p.customs} b={p.moments} max={max} href={p.code === "JERUSALEM" ? undefined : `${R("/field-guide")}?country=${p.code}`} />
+        <BarRow key={p.code} label={p.name} a={p.customs} b={p.moments} max={max} href={`${R("/field-guide")}?country=${p.code === "JERUSALEM" ? "JER" : p.code}`} />
       ))}
     </ul>
   );
@@ -229,7 +229,7 @@ export function CalendarDrift() {
   const monthStart = [0, 31, 59, 90, 120, 151, 181, 212, 243, 273, 304, 334];
   return (
     <div className="overflow-x-auto" tabIndex={0} role="group" aria-label={t.numbers.driftTitle}>
-    <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label={t.numbers.driftAlt} className="block h-auto w-full min-w-[34rem]" data-testid="viz-drift">
+    <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label={t.numbers.driftAlt} className="block h-auto w-full min-w-[34rem]" style={{ direction: "ltr" }} data-testid="svg-drift">
       {monthStart.map((d, i) => (
         <g key={d}>
           <line x1={left} x2={W - right} y1={y(d)} y2={y(d)} stroke="hsl(var(--rule))" strokeOpacity={0.25} />

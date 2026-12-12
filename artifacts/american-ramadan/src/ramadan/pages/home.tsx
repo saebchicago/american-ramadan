@@ -6,7 +6,8 @@ import { R } from "../lib";
 import { Shell, Page, Kicker } from "../components";
 
 // The dot map reads all records, so it loads after the first paint and never delays the two main actions.
-const ReachStrip = lazy(() => import("../viz"));
+// If the chunk cannot load, the strip is skipped and the rest of the page stands.
+const ReachStrip = lazy(() => import("../viz").catch(() => ({ default: (() => null) as unknown as typeof import("../viz").default })));
 
 // Projected first day of Ramadan 2027 (calculated; local moon sighting may differ by a day).
 const RAMADAN_2027_START = new Date(2027, 1, 8);
