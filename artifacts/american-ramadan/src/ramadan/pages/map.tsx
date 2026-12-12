@@ -149,6 +149,60 @@ function shapeIcon(L: LeafletApi, shape: "diamond" | "triangle", color: string):
   });
 }
 
+const VIEW_KEY = "ramadan-map-view";
+const PIN_PRIORITY: LayerKey[] = ["upcoming", "traditions", "history", "past"];
+const PIN_Z: Record<LayerKey, number> = { upcoming: 1000, traditions: 300, history: 100, past: 0, causes: 0, mosques: 0, heritage: 0 };
+// Drawn size in px of each core layer. Upcoming gatherings are the largest, history the smallest.
+const PIN_SIZE: Record<"upcoming" | "traditions" | "history" | "past", number> = { upcoming: 22, traditions: 16, history: 12, past: 14 };
+
+// Core layers differ by shape as well as color: upcoming is a filled circle with a ring, customs a hexagon,
+// history an outlined circle, last Ramadan a plain small circle. The legend uses the same markup.
+function pinShapeSvg(layer: "upcoming" | "traditions" | "history" | "past", opts: { interfaith?: boolean; size: number; scale?: string }): string {
+  const c = COLORS[layer];
+  let body: string;
+  if (layer === "upcoming") body = `<circle cx="10" cy="10" r="9" fill="none" stroke="${c}" stroke-width="1.5"/><circle cx="10" cy="10" r="6" fill="${c}" stroke="#fff" stroke-width="1.5"/>`;
+  else if (layer === "traditions") body = `<polygon points="10,1 18,5.5 18,14.5 10,19 2,14.5 2,5.5" fill="${c}" stroke="#fff" stroke-width="2"/>`;
+  else if (layer === "history") body = `${opts.interfaith ? `<circle cx="10" cy="10" r="9" fill="none" stroke="${RING}" stroke-width="2"/>` : ""}<circle cx="10" cy="10" r="6" fill="#f3f7f5" stroke="${c}" stroke-width="3"/>`;
+  else body = `<circle cx="10" cy="10" r="7" fill="${c}" fill-opacity=".75" stroke="#fff" stroke-width="1.5"/>`;
+  return `<svg width="${opts.size}" height="${opts.size}" viewBox="0 0 20 20" aria-hidden="true" focusable="false" style="display:block;filter:drop-shadow(0 0 1px rgba(0,0,0,.55));${opts.scale ? `transform:scale(${opts.scale});` : ""}">${body}</svg>`;
+}
+
+// A divIcon whose wrapper is the touch target: at least 28px across (32px for gatherings), whatever the drawn size.
+function pinIcon(L: LeafletApi, layer: LayerKey, o: { count: number; interfaith: boolean; grow: boolean }): LeafletApi {
+  const core = (PIN_PRIORITY as string[]).includes(layer) ? (layer as "upcoming" | "traditions" | "history" | "past") : "past";
+  const size = PIN_SIZE[core];
+  const box = core === "upcoming" ? 32 : 28;
+  const scale = `calc(var(--pin-scale,1) * ${o.grow ? 1.3 : 1})`;
+  const badge = o.count > 1 ? `<span aria-hidden="true" style="position:absolute;top:1px;right:0;min-width:15px;height:15px;padding:0 3px;box-sizing:border-box;border-radius:8px;border:1px solid #fff;background:#1d1d1d;color:#fff;font:700 10px/13px system-ui,sans-serif;text-align:center">${o.count}</span>` : "";
+  return L.divIcon({
+    className: "map-pin-icon",
+    html: `<span style="position:relative;display:flex;width:${box}px;height:${box}px;align-items:center;justify-content:center;cursor:pointer">${pinShapeSvg(core, { interfaith: o.interfaith, size, scale })}${badge}</span>`,
+    iconSize: [box, box],
+    iconAnchor: [box / 2, box / 2],
+    popupAnchor: [0, -box / 2 + 4],
+  });
+}
+
+// One popup for every record that shares a point: each record is a closed section with its title and type,
+// opening to the same content a single pin shows. The focused record (from a link) starts open.
+function groupPopup(list: { id: string; layer: LayerKey; title: string; html: () => string }[], focusId?: string): string {
+  const labels: Record<LayerKey, string> = { upcoming: t.map.layerUpcoming, past: t.map.layerPast, history: t.map.layerHistory, traditions: t.map.layerTraditions, causes: t.map.layerCauses, mosques: t.map.layerMosques, heritage: t.map.layerHeritage };
+  return `<div class="map-popup"><p class="map-popup-kicker">${escapeHtml(t.map.storiesHere(list.length))}</p>${list
+    .map(
+      (r) =>
+        `<details class="map-popup-more" data-record="${escapeHtml(r.id)}"${r.id === focusId ? " open" : ""}><summary>${escapeHtml(r.title)} <span style="font-weight:400">(${escapeHtml(labels[r.layer])})</span></summary>${r.html()}</details>`,
+    )
+    .join("")}</div>`;
+}
+
+/** Open a pin's popup, expanding the given record when several share the marker. */
+function openPin(mk: LeafletApi | undefined, id: string): void {
+  if (!mk) return;
+  const render = mk.options.renderPopup as ((focusId?: string) => string) | undefined;
+  if (render) mk.setPopupContent(render(id));
+  mk.openPopup();
+}
+
 type ViewportNote = "zoom" | "empty" | "error" | null;
 type ViewportLayerConfig<T> = {
   minZoom?: number;
@@ -302,14 +356,20 @@ function radiusKmFor(map: LeafletApi): number {
 
 type Nearby = { card: WelcomeCard; miles: number; upcoming: boolean };
 
-function nearbyHtml(nearby: Nearby[]): string {
+// Distances are never exact. Gatherings are real venues, so a rounded "about N mi" is fine for them,
+// but it is dropped when the starting point is an approximate historical or cultural location.
+function aboutMiles(miles: number): string {
+  return t.map.aboutMiles(Math.max(5, Math.round(miles / 5) * 5));
+}
+
+function nearbyHtml(nearby: Nearby[], approximateOrigin: boolean): string {
   return nearby.length
     ? `<p class="map-popup-kicker" style="margin-top:8px">${escapeHtml(t.map.nearHere)}</p><ul>${nearby
         .map(
           (n) =>
             `<li><a href="${BASE}${R(`/c/${n.card.slug}`)}" data-internal="1">${escapeHtml(n.card.title)}</a> <span>(${escapeHtml(
               n.upcoming ? t.map.upcomingShort : t.map.pastShort,
-            )}, ${Math.round(n.miles)} mi)</span></li>`,
+            )}${approximateOrigin ? "" : `, ${aboutMiles(n.miles)}`})</span></li>`,
         )
         .join("")}</ul>`
     : "";
@@ -341,7 +401,7 @@ function buildConnectionsHtml(id: string): string {
   if (near.length)
     parts.push(
       `<p class="map-popup-kicker" style="margin-top:8px">${escapeHtml(t.map.alsoNearby)}</p><ul>${near
-        .map((n) => `<li>${pinLink(n.pin.id, n.pin.title)} <span>(${n.miles < 1 ? "<1" : Math.round(n.miles)} mi)</span></li>`)
+        .map((n) => `<li>${pinLink(n.pin.id, n.pin.title)}</li>`)
         .join("")}</ul>`,
     );
   for (const key of themesOf(self).slice(0, 2)) {
@@ -366,7 +426,7 @@ function buildConnectionsHtml(id: string): string {
 }
 
 function milestonePopup(m: Milestone, nearby: Nearby[]): string {
-  const near = nearbyHtml(nearby);
+  const near = nearbyHtml(nearby, !!m.approximate);
   return `<div class="map-popup"><p class="map-popup-kicker">${m.interfaith ? `${escapeHtml(t.map.interfaith)} · ` : ""}${m.year} · ${escapeHtml(m.place)}${m.approximate ? ` · ${escapeHtml(t.map.approximate)}` : ""}</p>
     <p class="map-popup-title">${escapeHtml(m.title)}</p>
     <p>${escapeHtml(m.caption)}</p>
@@ -391,7 +451,7 @@ function traditionPopup(tr: Tradition, nearby: Nearby[]): string {
     <p class="map-popup-title">${escapeHtml(tr.name)}</p>
     <p>${escapeHtml(tr.line)}</p>
     <details class="map-popup-more"><summary>${escapeHtml(t.map.goDeeper)}</summary><p>${escapeHtml(tr.depth)}</p>${scholar}
-    ${tr.scholarUrl === tr.readUrl ? "" : `<p><a href="${escapeHtml(tr.readUrl)}" target="_blank" rel="noopener noreferrer">${escapeHtml(t.map.readMore)}: ${escapeHtml(hostOf(tr.readUrl))}</a></p>`}</details>${connectionsHtml(tr.id)}${nearbyHtml(nearby)}</div>`;
+    ${tr.scholarUrl === tr.readUrl ? "" : `<p><a href="${escapeHtml(tr.readUrl)}" target="_blank" rel="noopener noreferrer">${escapeHtml(t.map.readMore)}: ${escapeHtml(hostOf(tr.readUrl))}</a></p>`}</details>${connectionsHtml(tr.id)}${nearbyHtml(nearby, !!tr.approximate)}</div>`;
 }
 
 export default function MapPage() {
@@ -416,7 +476,7 @@ export default function MapPage() {
   const past = useMemo(() => (pastQ.data?.cards ?? []).filter((c) => c.lat != null && c.lon != null), [pastQ.data]);
 
   const [suggestOpen, setSuggestOpen] = useState(false);
-  const [show, setShow] = useState<Record<LayerKey, boolean>>({ upcoming: true, past: true, history: true, traditions: true, causes: false, mosques: false, heritage: false });
+  const [show, setShow] = useState<Record<LayerKey, boolean>>({ upcoming: true, past: false, history: true, traditions: true, causes: false, mosques: false, heritage: false });
   const [causesConfigured, setCausesConfigured] = useState(false);
   const [causeCount, setCauseCount] = useState(0);
   const causesGroupRef = useRef<LeafletApi>(null);
@@ -427,7 +487,7 @@ export default function MapPage() {
   const mapRef = useRef<LeafletApi>(null);
   const mosquesGroupRef = useRef<LeafletApi>(null);
   const heritageGroupRef = useRef<LeafletApi>(null);
-  const layersRef = useRef<Partial<Record<LayerKey, LeafletApi>>>({});
+  const layersRef = useRef<Partial<Record<LayerKey | "pins", LeafletApi>>>({});
   const fittedRef = useRef(false);
   const [region, setRegion] = useState<RegionKey | null>(() => regionFromUrl());
   const [pin] = useState<string | null>(() => pinFromUrl());
@@ -474,12 +534,12 @@ export default function MapPage() {
       const still = reducedMotion() || (!document.documentElement.hasAttribute("data-motion") && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
       if (still) {
         map.setView(latlng, zoom, { animate: false });
-        mk?.openPopup();
+        openPin(mk, item.id);
       } else {
         // Look the marker up again when the flight ends: markers rebuild when data or layers change.
         const landed = () => {
           flightRef.current = null;
-          markersRef.current.get(item.id)?.openPopup();
+          openPin(markersRef.current.get(item.id), item.id);
         };
         flightRef.current = landed;
         map.once("moveend", landed);
@@ -528,18 +588,37 @@ export default function MapPage() {
           maxZoom: 18,
           attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors',
         }).addTo(map);
-        map.on("zoomend", () => {
-          const k = zoomScale(map.getZoom());
-          markersRef.current.forEach((mk) => mk.setRadius(mk.options.baseRadius * k));
-          allMarkersRef.current.forEach((mk) => mk.setRadius(mk.options.baseRadius * k));
+        // Pin size follows zoom through one CSS variable, so no marker is redrawn on zoom.
+        const applyScale = () => map.getContainer().style.setProperty("--pin-scale", String(zoomScale(map.getZoom())));
+        applyScale();
+        map.on("zoomend", applyScale);
+        // Keep the view when coming back from a Welcome Card.
+        map.on("moveend", () => {
+          try {
+            const c = map.getCenter();
+            sessionStorage.setItem(VIEW_KEY, JSON.stringify([c.lat, c.lng, map.getZoom()]));
+          } catch {
+            /* storage can be unavailable */
+          }
         });
+        if (!pinFromUrl() && !regionFromUrl()) {
+          try {
+            const saved = JSON.parse(sessionStorage.getItem(VIEW_KEY) ?? "null") as unknown;
+            if (Array.isArray(saved) && saved.length === 3 && saved.every((n) => typeof n === "number" && Number.isFinite(n))) {
+              map.setView([saved[0], saved[1]], saved[2], { animate: false });
+              fittedRef.current = true;
+            }
+          } catch {
+            /* ignore a bad saved view */
+          }
+        }
         // Pins are 10px dots, so a tap that lands near one opens the nearest. Taps on a dot itself
         // keep their own handler. If two pins are about equally near, zoom in so they separate.
         map.on("click", (e: { originalEvent?: MouseEvent; containerPoint: { distanceTo: (p: unknown) => number }; latlng: unknown }) => {
           const target = e.originalEvent?.target as Element | null;
           if (target?.closest?.(".map-pin, .leaflet-marker-icon, .leaflet-popup, .leaflet-control")) return;
           const near: { mk: LeafletApi; d: number }[] = [];
-          [...markersRef.current.values(), ...allMarkersRef.current].forEach((mk) => {
+          allMarkersRef.current.forEach((mk) => {
             if (!map.hasLayer(mk) || (mk.options.opacity ?? 1) < 0.5) return;
             const d = e.containerPoint.distanceTo(map.latLngToContainerPoint(mk.getLatLng()));
             if (d <= HIT_RADIUS) near.push({ mk, d });
@@ -567,7 +646,12 @@ export default function MapPage() {
   useEffect(() => {
     let cancelled = false;
     listMapCauses()
-      .then((r) => !cancelled && setCausesConfigured(r.configured === true))
+      .then((r) => {
+        if (cancelled || r.configured !== true) return;
+        setCausesConfigured(true);
+        // LaunchGood causes are visible from the start only when the service is configured.
+        setShow((s) => ({ ...s, causes: true }));
+      })
       .catch(() => {});
     return () => {
       cancelled = true;
@@ -652,42 +736,13 @@ export default function MapPage() {
     const map = mapRef.current;
     if (status !== "ready" || !L || !map) return;
     Object.values(layersRef.current).forEach((layer) => layer && map.removeLayer(layer));
-    const k = zoomScale(map.getZoom());
-    const cardMarkers: LeafletApi[] = [];
-    // With a theme picked, matching pins grow and everything else fades back.
-    const marker = (lat: number, lon: number, layer: LayerKey, opts: { id?: string; title?: string; interfaith?: boolean } = {}) => {
-      const pinned = opts.id ? PIN_BY_ID.get(opts.id) : undefined;
-      const match = !theme || (pinned ? themesOf(pinned).includes(theme) : false);
-      const baseRadius = (layer === "upcoming" ? 9 : 7) + (theme && match ? 4 : 0);
-      const mk = L.circleMarker([lat, lon], {
-        radius: baseRadius * k,
-        baseRadius,
-        color: opts.interfaith ? RING : "#ffffff",
-        weight: opts.interfaith ? 3 : theme && match ? 2.5 : 1.5,
-        opacity: match ? 1 : 0.1,
-        fillColor: COLORS[layer],
-        fillOpacity: !match ? 0.1 : layer === "past" ? 0.75 : 0.92,
-        className: "map-pin",
-      });
-      // SVG pins are not focusable by default; make them keyboard operable.
-      mk.on("add", () => {
-        const el = (mk as unknown as { getElement?: () => SVGElement | undefined }).getElement?.();
-        if (!el) return;
-        el.setAttribute("tabindex", "0");
-        el.setAttribute("role", "button");
-        el.setAttribute("aria-label", opts.title ?? "Map pin");
-        el.addEventListener("keydown", (ev) => {
-          const k = (ev as KeyboardEvent).key;
-          if (k === "Enter" || k === " ") {
-            ev.preventDefault();
-            mk.openPopup();
-          }
-        });
-      });
-      if (opts.title) mk.bindTooltip(escapeHtml(opts.title), { direction: "top", offset: [0, -6], className: "map-tip" });
-      if (!opts.id) cardMarkers.push(mk);
-      else if (theme && match) mk.on("add", () => mk.bringToFront());
-      return mk;
+    // Every record that is on a visible layer, one entry each. Records that share a displayed
+    // coordinate are grouped into one marker below, so nothing is drawn on top of anything else.
+    type Rec = { id: string; layer: LayerKey; lat: number; lon: number; title: string; interfaith: boolean; match: boolean; html: () => string };
+    const themeMatch = (id: string) => {
+      if (!theme) return true;
+      const pinned = PIN_BY_ID.get(id);
+      return pinned ? themesOf(pinned).includes(theme) : false;
     };
     // Up to three gatherings within 100 miles, upcoming first, for history and tradition pins.
     const nearbyTo = (lat: number, lon: number): Nearby[] =>
@@ -696,76 +751,94 @@ export default function MapPage() {
         .filter((n) => n.miles <= 100)
         .sort((a, b) => Number(b.upcoming) - Number(a.upcoming) || a.miles - b.miles)
         .slice(0, 3);
-    const historyPoints = new Set(MILESTONES.map((m) => `${m.lat},${m.lon}`));
+    const recs: Rec[] = [];
+    if (show.upcoming)
+      upcoming.forEach((c) => recs.push({ id: `card-${c.slug}`, layer: "upcoming", lat: c.lat as number, lon: c.lon as number, title: c.title, interfaith: false, match: !theme, html: () => cardPopup(c, "upcoming") }));
+    if (show.traditions)
+      TRADITIONS.forEach((tr) => recs.push({ id: tr.id, layer: "traditions", lat: tr.lat, lon: tr.lon, title: tr.name, interfaith: false, match: themeMatch(tr.id), html: () => traditionPopup(tr, nearbyTo(tr.lat, tr.lon)) }));
+    if (show.history)
+      MILESTONES.forEach((m) => recs.push({ id: m.id, layer: "history", lat: m.lat, lon: m.lon, title: m.title, interfaith: !!m.interfaith, match: themeMatch(m.id), html: () => milestonePopup(m, nearbyTo(m.lat, m.lon)) }));
+    if (show.past)
+      past.forEach((c) => recs.push({ id: `card-${c.slug}`, layer: "past", lat: c.lat as number, lon: c.lon as number, title: c.title, interfaith: false, match: !theme, html: () => cardPopup(c, "past") }));
+
+    const byPoint = new Map<string, Rec[]>();
+    recs.forEach((r) => {
+      const key = `${r.lat.toFixed(5)},${r.lon.toFixed(5)}`;
+      const list = byPoint.get(key);
+      if (list) list.push(r);
+      else byPoint.set(key, [r]);
+    });
+    const pinsGroup = L.layerGroup();
     const pinMarkers = new Map<string, LeafletApi>();
+    const uniqueMarkers: LeafletApi[] = [];
+    byPoint.forEach((list) => {
+      list.sort((a, b) => PIN_PRIORITY.indexOf(a.layer) - PIN_PRIORITY.indexOf(b.layer));
+      const lead = list[0]!;
+      const match = list.some((r) => r.match);
+      const interfaith = list.some((r) => r.interfaith);
+      const label = list.length > 1 ? t.map.storiesHere(list.length) : lead.title;
+      const render = (focusId?: string) => (list.length === 1 ? lead.html() : groupPopup(list, focusId));
+      const mk = L.marker([lead.lat, lead.lon], {
+        icon: pinIcon(L, lead.layer, { count: list.length, interfaith, grow: !!theme && match }),
+        title: label,
+        keyboard: true,
+        opacity: match ? 1 : 0.15,
+        zIndexOffset: (theme && match ? 500 : 0) + PIN_Z[lead.layer],
+        riseOnHover: true,
+      });
+      mk.bindPopup(render(), { maxWidth: 300, maxHeight: 420 });
+      mk.options.renderPopup = render;
+      // Content is rebuilt for a specific record when opened from a link, so reset it when closed.
+      mk.on("popupclose", () => mk.setPopupContent(render()));
+      mk.on("add", () => {
+        const el = (mk as unknown as { getElement?: () => HTMLElement | undefined }).getElement?.();
+        if (!el) return;
+        el.setAttribute("role", "button");
+        el.setAttribute("aria-label", list.length > 1 ? `${label}: ${list.map((r) => r.title).join(", ")}` : label);
+      });
+      mk.bindTooltip(escapeHtml(label), { direction: "top", offset: [0, -10], className: "map-tip" });
+      list.forEach((r) => pinMarkers.set(r.id, mk));
+      uniqueMarkers.push(mk);
+      pinsGroup.addLayer(mk);
+    });
     // The causes group is created once and kept across rebuilds so its markers survive.
     causesGroupRef.current ??= L.layerGroup();
     mosquesGroupRef.current ??= L.layerGroup();
     heritageGroupRef.current ??= L.layerGroup();
-    const groups: Record<LayerKey, LeafletApi> = {
+    const groups: Partial<Record<LayerKey | "pins", LeafletApi>> = {
+      pins: pinsGroup,
       causes: causesGroupRef.current,
       mosques: mosquesGroupRef.current,
       heritage: heritageGroupRef.current,
-      upcoming: L.layerGroup(
-        upcoming.map((c) => {
-          const mk = marker(c.lat as number, c.lon as number, "upcoming", { title: c.title }).bindPopup(cardPopup(c, "upcoming"));
-          pinMarkers.set(`card-${c.slug}`, mk);
-          return mk;
-        }),
-      ),
-      past: L.layerGroup(
-        past.map((c) => {
-          const mk = marker(c.lat as number, c.lon as number, "past", { title: c.title }).bindPopup(cardPopup(c, "past"));
-          pinMarkers.set(`card-${c.slug}`, mk);
-          return mk;
-        }),
-      ),
-      history: L.layerGroup(
-        MILESTONES.map((m) => {
-          const mk = marker(m.lat, m.lon, "history", { id: m.id, title: m.title, interfaith: !!m.interfaith }).bindPopup(milestonePopup(m, nearbyTo(m.lat, m.lon)), { maxWidth: 300, maxHeight: 420 });
-          pinMarkers.set(m.id, mk);
-          return mk;
-        }),
-      ),
-      traditions: L.layerGroup(
-        TRADITIONS.map((tr) => {
-          // An approximate city point that sits exactly on a history pin is drawn about 2 km north,
-          // so both stay clickable. Stored coordinates are unchanged.
-          const mk = marker(tr.approximate && historyPoints.has(`${tr.lat},${tr.lon}`) ? tr.lat + 0.02 : tr.lat, tr.lon, "traditions", { id: tr.id, title: tr.name }).bindPopup(
-            traditionPopup(tr, nearbyTo(tr.lat, tr.lon)),
-            { maxWidth: 300, maxHeight: 420 },
-          );
-          pinMarkers.set(tr.id, mk);
-          return mk;
-        }),
-      ),
     };
-    (Object.keys(groups) as LayerKey[]).forEach((key) => {
-      if (show[key]) groups[key].addTo(map);
+    pinsGroup.addTo(map);
+    (["causes", "mosques", "heritage"] as const).forEach((key) => {
+      if (show[key]) groups[key]?.addTo(map);
     });
     layersRef.current = groups;
     markersRef.current = pinMarkers;
-    allMarkersRef.current = cardMarkers;
+    allMarkersRef.current = uniqueMarkers;
     // A connection link to a pin on a hidden layer turns the layer on; open it once markers rebuild.
     if (pendingPinRef.current) {
-      const pending = pinMarkers.get(pendingPinRef.current);
+      const id = pendingPinRef.current;
+      const pending = pinMarkers.get(id);
       pendingPinRef.current = null;
       if (pending) {
         map.setView(pending.getLatLng(), Math.max(map.getZoom(), 9));
-        pending.openPopup();
+        openPin(pending, id);
       }
     }
     // A ?pin=<id> link from the Atlas opens that pin's popup. Markers rebuild when gathering data
     // arrives, which closes popups, so reopen it on each rebuild until both queries settle.
     // The view is set only once.
     const pinned = pin && !pinRef.current.done ? pinMarkers.get(pin) : undefined;
-    if (pinned) {
+    if (pinned && pin) {
       if (!pinRef.current.viewed) {
         map.setView(pinned.getLatLng(), 9);
         pinRef.current.viewed = true;
         fittedRef.current = true;
       }
-      pinned.openPopup();
+      openPin(pinned, pin);
       if (dataSettled) pinRef.current.done = true;
     }
     // Frame the pins once, preferring upcoming gatherings so the first view shows what you can attend.
@@ -806,12 +879,16 @@ export default function MapPage() {
                   onChange={(e) => setShow((s) => ({ ...s, [key]: e.target.checked }))}
                   data-testid={`checkbox-map-layer-${key}`}
                 />
-                <span aria-hidden className={`inline-block h-3 w-3 me-2 ${key === "heritage" ? "" : "border-2 border-white"} ${key === "mosques" ? "rotate-45" : key === "causes" || key === "heritage" ? "" : "rounded-full"}`} style={{ background: COLORS[key], ...(key === "heritage" ? { clipPath: "polygon(50% 0, 100% 100%, 0 100%)" } : {}) }} />
+                {key === "upcoming" || key === "traditions" || key === "history" || key === "past" ? (
+                  <span aria-hidden className="me-2 inline-flex" data-testid={`legend-shape-${key}`} dangerouslySetInnerHTML={{ __html: pinShapeSvg(key, { size: 18 }) }} />
+                ) : (
+                  <span aria-hidden className={`inline-block h-3 w-3 me-2 ${key === "heritage" ? "" : "border-2 border-white"} ${key === "mosques" ? "rotate-45" : key === "causes" || key === "heritage" ? "" : "rounded-full"}`} style={{ background: COLORS[key], ...(key === "heritage" ? { clipPath: "polygon(50% 0, 100% 100%, 0 100%)" } : {}) }} />
+                )}
                 {layerLabels[key]}{key === "causes" || ((key === "mosques" || key === "heritage") && !(show[key] && counts[key] > 0)) ? "" : ` (${counts[key]})`}
               </label>
             ))}
           <span className="flex items-center gap-2 px-1 text-sm text-[hsl(var(--muted-foreground))]">
-            <span aria-hidden className="inline-block h-3 w-3 rounded-full" style={{ background: COLORS.history, boxShadow: `0 0 0 2px ${RING}` }} />
+            <span aria-hidden className="inline-flex" dangerouslySetInnerHTML={{ __html: pinShapeSvg("history", { size: 18, interfaith: true }) }} />
             {t.map.ringLegend}
           </span>
           {causesConfigured && show.causes && (
@@ -885,6 +962,10 @@ export default function MapPage() {
         </nav>
         </div>
         {!isMobile && spotlight}
+        <p className="mt-2 flex flex-wrap items-center gap-x-4 sm:hidden" data-testid="map-list-links-mobile">
+          <Link href={R("/find")} className="link-u !inline-flex !min-h-11 items-center text-sm" data-testid="link-map-to-find-top">{t.map.listLink}</Link>
+          <Link href={R("/field-guide")} className="link-u !inline-flex !min-h-11 items-center text-sm" data-testid="link-map-to-field-guide-top">{t.map.fieldGuideLink}</Link>
+        </p>
         <a href="#after-map" className="sr-only focus:not-sr-only focus:inline-block focus:mt-3 btn btn-outline" data-testid="link-skip-map">{t.map.skipMap}</a>
         <div
           ref={mapEl}
@@ -909,7 +990,7 @@ export default function MapPage() {
                 setShow((s) => ({ ...s, [kind]: true }));
               } else if (mk && mapRef.current) {
                 mapRef.current.setView(mk.getLatLng(), Math.max(mapRef.current.getZoom(), 9));
-                mk.openPopup();
+                openPin(mk, id);
               }
               return;
             }
