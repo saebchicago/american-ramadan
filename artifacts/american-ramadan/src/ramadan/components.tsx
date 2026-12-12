@@ -84,11 +84,11 @@ export function Shell({ children }: { children: ReactNode }) {
             </nav>
           </div>
           <nav aria-label={t.nav.menu} className="sm:hidden pb-2 min-w-0">
-            <ul className="flex flex-wrap gap-1">
+            <ul className="flex flex-wrap gap-x-1 gap-y-0.5">
               {nav.map((n) => (
                 <li key={n.href}>
                   <Link href={n.href} aria-current={isActive(loc, n.match) ? "page" : undefined}
-                    className={`inline-flex min-h-11 items-center whitespace-nowrap px-2 min-[370px]:px-4 rounded-full text-sm border ${isActive(loc, n.match) ? "bg-[hsl(var(--ink))] text-[hsl(var(--ivory))] border-transparent" : "border-[hsl(var(--rule))]"}`}>{n.label}</Link>
+                    className={`inline-flex min-h-11 items-center whitespace-nowrap px-2.5 text-[13px] font-medium ${isActive(loc, n.match) ? "text-[hsl(var(--madder))] underline underline-offset-4 decoration-2" : "text-[hsl(var(--muted-foreground))] hover:text-[hsl(var(--ink))]"}`}>{n.label}</Link>
                 </li>
               ))}
             </ul>
@@ -421,6 +421,22 @@ function RegistrationLink({ card }: { card: WelcomeCard }) {
   );
 }
 
+type WelcomeRowSpec = {
+  label: string;
+  label2?: string;
+  dir?: "ltr" | "rtl";
+  lang?: string;
+  value?: string | null;
+  testId: string;
+  extra?: ReactNode;
+};
+
+function knownRows(rows: WelcomeRowSpec[]): ReactNode[] {
+  return rows
+    .filter((row) => !isBlank(row.value))
+    .map((row) => <Row key={row.testId} {...row} />);
+}
+
 export function WelcomeCardView({ card, compact = false, preview = false, titleAs = "h2" }: { card: WelcomeCard; compact?: boolean; preview?: boolean; titleAs?: "h1" | "h2" }) {
   const Title = titleAs;
   // Sections sit one level under the card title, so no level is skipped.
@@ -432,6 +448,51 @@ export function WelcomeCardView({ card, compact = false, preview = false, titleA
   const addressIncludesCity = Boolean(
     card.city && card.publicAddress?.toLocaleLowerCase().includes(card.city.toLocaleLowerCase()),
   );
+  const canComeRows: WelcomeRowSpec[] = [
+    { label: t.card.whoIsWelcome, label2: bi?.whoIsWelcome, dir: bi?.dir, lang: bi?.locale, value: welcomeList(card), testId: "who" },
+    { label: t.card.cost, label2: bi?.cost, dir: bi?.dir, lang: bi?.locale, value: costText(card), testId: "cost" },
+    { label: t.card.registration, label2: bi?.registration, dir: bi?.dir, lang: bi?.locale, value: regText(card), testId: "registration", extra: <RegistrationLink card={card} /> },
+    { label: t.card.languages, label2: bi?.languages, dir: bi?.dir, lang: bi?.locale, value: card.languages.join(", "), testId: "languages" },
+    { label: t.card.children, label2: bi?.children, dir: bi?.dir, lang: bi?.locale, value: childrenLabel(card.childrenPolicy) === t.common.notYetConfirmed ? null : childrenLabel(card.childrenPolicy), testId: "children" },
+  ];
+  const arrivalRows: WelcomeRowSpec[] = [
+    { label: t.card.arrival, label2: bi?.arrival, dir: bi?.dir, lang: bi?.locale, value: card.arrivalNote, testId: "arrival" },
+    { label: t.card.entrance, label2: bi?.entrance, dir: bi?.dir, lang: bi?.locale, value: card.entranceNote, testId: "entrance" },
+    { label: t.card.comingAlone, label2: bi?.comingAlone, dir: bi?.dir, lang: bi?.locale, value: card.comingAloneNote, testId: "alone" },
+    { label: t.card.dress, label2: bi?.dress, dir: bi?.dir, lang: bi?.locale, value: card.dressNote, testId: "dress" },
+  ];
+  const helpRows: WelcomeRowSpec[] = [
+    { label: t.card.welcomeContact, label2: bi?.welcomeContact, dir: bi?.dir, lang: bi?.locale, value: card.welcomeContactRole, testId: "greeter" },
+    { label: t.card.publicContact, label2: bi?.publicContact, dir: bi?.dir, lang: bi?.locale, value: card.publicContactChannel, testId: "contact" },
+  ];
+  const foodRows: WelcomeRowSpec[] = [
+    { label: t.card.food, label2: bi?.food, dir: bi?.dir, lang: bi?.locale, value: card.foodDietaryNote, testId: "food" },
+  ];
+  const travelRows: WelcomeRowSpec[] = compact ? [] : [
+    { label: t.card.parking, label2: bi?.parking, dir: bi?.dir, lang: bi?.locale, value: card.parkingTransitNote, testId: "parking" },
+  ];
+  const accessRows = [
+    { label: t.card.stepFree, label2: bi?.stepFree, value: card.accessibilityStepFree, testId: "stepfree" },
+    { label: t.card.restroom, label2: bi?.restroom, value: card.accessibilityRestroom, testId: "restroom" },
+    { label: t.card.seating, label2: bi?.seating, value: card.accessibilitySeating, testId: "seating" },
+  ];
+  if (card.helpNeeded?.trim() && card.trustStatus !== "previous_ramadan" && card.trustStatus !== "cancelled_expired") {
+    helpRows.push({ label: t.card.howToHelp, value: card.helpNeeded.trim(), testId: "help-needed" });
+  }
+  const unknownGroups = [
+    { label: t.card.whenThere, fields: arrivalRows.filter((row) => isBlank(row.value)).map((row) => row.label) },
+    { label: t.card.canIcome, fields: canComeRows.filter((row) => isBlank(row.value)).map((row) => row.label) },
+    { label: t.card.whoHelps, fields: helpRows.filter((row) => row.testId !== "help-needed" && isBlank(row.value)).map((row) => row.label) },
+    { label: t.card.access, fields: accessRows.filter((row) => row.value !== "confirmed").map((row) => row.label) },
+    { label: t.card.foodTitle, fields: foodRows.filter((row) => isBlank(row.value)).map((row) => row.label) },
+    { label: t.card.gettingThere, fields: travelRows.filter((row) => isBlank(row.value)).map((row) => row.label) },
+  ].filter((group) => group.fields.length > 0);
+  const arrivalContent = knownRows(arrivalRows);
+  const canComeContent = knownRows(canComeRows);
+  const helpContent = knownRows(helpRows);
+  const foodContent = knownRows(foodRows);
+  const travelContent = knownRows(travelRows);
+  const knownAccess = accessRows.filter((row) => row.value === "confirmed");
   return (
     <article className="paper-card min-w-0 relative overflow-hidden" data-testid={`card-welcome-${card.slug}`}>
       {card.isDemo && <SampleBand />}
@@ -486,40 +547,27 @@ export function WelcomeCardView({ card, compact = false, preview = false, titleA
           </div>
         )}
 
-        <Section level={sub} n="01" title={t.card.canIcome} title2={bi?.canICome} dir={bi?.dir} lang={bi?.locale}>
-          <Row label={t.card.whoIsWelcome} label2={bi?.whoIsWelcome} dir={bi?.dir} lang={bi?.locale} value={welcomeList(card)} testId="who" />
-          <Row label={t.card.cost} label2={bi?.cost} dir={bi?.dir} lang={bi?.locale} value={costText(card)} testId="cost" />
-          <Row label={t.card.registration} label2={bi?.registration} dir={bi?.dir} lang={bi?.locale} value={regText(card)} testId="registration" extra={<RegistrationLink card={card} />} />
-          <Row label={t.card.languages} label2={bi?.languages} dir={bi?.dir} lang={bi?.locale} value={card.languages.join(", ")} testId="languages" />
-          <Row label={t.card.children} label2={bi?.children} dir={bi?.dir} lang={bi?.locale} value={childrenLabel(card.childrenPolicy) === t.common.notYetConfirmed ? null : childrenLabel(card.childrenPolicy)} testId="children" />
-        </Section>
-        <Section level={sub} n="02" title={t.card.whenThere} title2={bi?.whenThere} dir={bi?.dir} lang={bi?.locale}>
-          <Row label={t.card.arrival} label2={bi?.arrival} dir={bi?.dir} lang={bi?.locale} value={card.arrivalNote} testId="arrival" />
-          <Row label={t.card.entrance} label2={bi?.entrance} dir={bi?.dir} lang={bi?.locale} value={card.entranceNote} testId="entrance" />
-          <Row label={t.card.comingAlone} label2={bi?.comingAlone} dir={bi?.dir} lang={bi?.locale} value={card.comingAloneNote} testId="alone" />
-          <Row label={t.card.dress} label2={bi?.dress} dir={bi?.dir} lang={bi?.locale} value={card.dressNote} testId="dress" />
-        </Section>
-        <Section level={sub} n="03" title={t.card.whoHelps} title2={bi?.whoHelps} dir={bi?.dir} lang={bi?.locale}>
-          <Row label={t.card.welcomeContact} label2={bi?.welcomeContact} dir={bi?.dir} lang={bi?.locale} value={card.welcomeContactRole} testId="greeter" />
-          <Row label={t.card.publicContact} label2={bi?.publicContact} dir={bi?.dir} lang={bi?.locale} value={card.publicContactChannel} testId="contact" />
-          {card.helpNeeded?.trim() && card.trustStatus !== "previous_ramadan" && card.trustStatus !== "cancelled_expired" && (
-            <Row label={t.card.howToHelp} value={card.helpNeeded.trim()} testId="help-needed" />
-          )}
-        </Section>
-        <section className="pt-6">
-          <SubHeading className="font-display text-2xl font-semibold">{t.card.access}</SubHeading>
-          <ul className="mt-2">
-            <AccessRow label={t.card.stepFree} label2={bi?.stepFree} dir={bi?.dir} lang={bi?.locale} value={card.accessibilityStepFree} testId="stepfree" />
-            <AccessRow label={t.card.restroom} label2={bi?.restroom} dir={bi?.dir} lang={bi?.locale} value={card.accessibilityRestroom} testId="restroom" />
-            <AccessRow label={t.card.seating} label2={bi?.seating} dir={bi?.dir} lang={bi?.locale} value={card.accessibilitySeating} testId="seating" />
-          </ul>
-        </section>
-        <Section level={sub} n="04" title={t.card.foodTitle}>
-          <Row label={t.card.food} label2={bi?.food} dir={bi?.dir} lang={bi?.locale} value={card.foodDietaryNote} testId="food" />
-        </Section>
-        {!compact && (
-          <Section level={sub} n="" title={t.card.gettingThere}>
-            <Row label={t.card.parking} label2={bi?.parking} dir={bi?.dir} lang={bi?.locale} value={card.parkingTransitNote} testId="parking" />
+        {arrivalContent.length > 0 && <Section level={sub} n="01" title={t.card.whenThere} title2={bi?.whenThere} dir={bi?.dir} lang={bi?.locale}>{arrivalContent}</Section>}
+        {canComeContent.length > 0 && <Section level={sub} n="02" title={t.card.canIcome} title2={bi?.canICome} dir={bi?.dir} lang={bi?.locale}>{canComeContent}</Section>}
+        {helpContent.length > 0 && <Section level={sub} n="03" title={t.card.whoHelps} title2={bi?.whoHelps} dir={bi?.dir} lang={bi?.locale}>{helpContent}</Section>}
+        {knownAccess.length > 0 && (
+          <section className="pt-6">
+            <SubHeading className="font-display text-2xl font-semibold">{t.card.access}</SubHeading>
+            <ul className="mt-2">
+              {knownAccess.map((row) => <AccessRow key={row.testId} label={row.label} label2={row.label2} dir={bi?.dir} lang={bi?.locale} value={row.value} testId={row.testId} />)}
+            </ul>
+          </section>
+        )}
+        {foodContent.length > 0 && <Section level={sub} n="04" title={t.card.foodTitle}>{foodContent}</Section>}
+        {travelContent.length > 0 && <Section level={sub} n="" title={t.card.gettingThere}>{travelContent}</Section>}
+        {unknownGroups.length > 0 && (
+          <Section level={sub} n="" title={t.common.notYetConfirmed}>
+            {unknownGroups.map((group) => (
+              <div key={group.label} className="grid grid-cols-1 gap-x-4 gap-y-0.5 border-b border-dotted border-[hsl(var(--rule))] py-2.5 last:border-0 sm:grid-cols-[11rem_1fr]">
+                <dt className="text-sm font-semibold">{group.label}</dt>
+                <dd>{group.fields.join(", ")}</dd>
+              </div>
+            ))}
           </Section>
         )}
       </div>

@@ -40,6 +40,15 @@ export function readFindCountry(storage?: StorageLike | null): FindCountry {
   }
 }
 
+export function readFindSearch(search: string, storage?: StorageLike | null): { city: string; country: FindCountry } {
+  const params = new URLSearchParams(search);
+  const city = (params.get("city") ?? "").trim().slice(0, 80);
+  const countryParam = params.get("country");
+  if (countryParam !== null) return { city, country: parseFindCountry(countryParam) };
+  if (city.toLocaleLowerCase() === "london") return { city, country: "GB" };
+  return { city, country: readFindCountry(storage) };
+}
+
 export function saveFindCountry(country: FindCountry, storage?: StorageLike | null): void {
   try {
     (storage ?? globalThis.localStorage)?.setItem(FIND_COUNTRY_KEY, country);

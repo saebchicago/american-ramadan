@@ -21,7 +21,7 @@ export default function HomePage() {
   return (
     <Shell>
       <section className="relative overflow-hidden">
-        <Page className="!py-5 sm:!py-6">
+        <Page className="!py-5 sm:!py-4 lg:!py-3">
           <div className="max-w-3xl mx-auto">
             <h1
               className="home-headline font-display text-[2.25rem] leading-[1.05] sm:text-6xl font-semibold text-balance reveal reveal-1"
@@ -32,10 +32,10 @@ export default function HomePage() {
             <p className="mt-3 text-[15px] leading-6 text-[hsl(var(--muted-foreground))] max-w-2xl reveal reveal-2">
               {t.home.lede}
             </p>
-            <div className="mt-6 grid gap-3 sm:grid-cols-2 reveal reveal-4">
+            <div className="mt-4 grid gap-3 sm:grid-cols-2 reveal reveal-4">
               <Link href={R("/find")} className="btn btn-primary min-h-16 w-full flex-col !items-start gap-0.5 px-5 py-3 text-start" data-testid="link-cta-find">
                 <span className="flex items-center gap-2 text-base">{t.home.ctaFind} <ArrowRight size={18} aria-hidden className="rtl:-scale-x-100" /></span>
-                <span className="text-[13px] font-normal">{t.home.ctaFindSub}</span>
+                <span className="text-[13px] font-normal opacity-90">{t.home.ctaFindSub}</span>
               </Link>
               <Link href={R("/create")} className="btn btn-outline min-h-16 w-full flex-col !items-start gap-0.5 px-5 py-3 text-start" data-testid="link-cta-create">
                 <span className="flex items-center gap-2 text-base"><Plus size={18} aria-hidden /> {t.home.ctaCreate}</span>
@@ -55,7 +55,7 @@ export default function HomePage() {
         </Page>
       </section>
       <section aria-labelledby="near-far-title">
-        <Page className="mt-4 sm:mt-12">
+        <Page className="mt-4 sm:mt-6">
           <Kicker>{t.home.nearFar.kicker}</Kicker>
           <h2 id="near-far-title" className="font-display mt-2 text-3xl sm:text-4xl font-semibold">{t.home.nearFar.title}</h2>
           <ul className="mt-5 grid grid-cols-1 md:grid-cols-2 gap-4">

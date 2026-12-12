@@ -290,7 +290,7 @@ export default function CreatePage() {
             <div className="paper-card p-4 mb-5" data-testid="section-templates">
               <p className="kicker">{t.maker.templateTitle}</p>
               <p className="text-xs text-[hsl(var(--muted-foreground))] mt-1">{t.maker.templateHint}</p>
-              <div className="mt-3 flex flex-wrap gap-2">
+              <div className="-mx-4 mt-3 flex flex-wrap gap-2 px-4 sm:mx-0 sm:px-0">
                 {NEUTRAL_TEMPLATES.map((tpl) => (
                   <button
                     key={tpl.id}
@@ -331,7 +331,7 @@ export default function CreatePage() {
                 <button className="btn btn-primary flex-1" disabled={create.isPending} onClick={() => (canPublish ? submit(true) : showMissing())} data-testid="button-publish">
                   {create.isPending ? t.common.loading : signedIn ? t.maker.publish : t.maker.signInToPublish}
                 </button>
-                {signedIn && <button className="btn btn-outline" disabled={!canPublish || create.isPending} onClick={() => submit(false)} data-testid="button-save-draft">{t.maker.saveDraftServer}</button>}
+                {signedIn && <button className="btn btn-outline min-h-11" disabled={!canPublish || create.isPending} onClick={() => submit(false)} data-testid="button-save-draft">{t.maker.saveDraftServer}</button>}
               </div>
             </div>
           </div>

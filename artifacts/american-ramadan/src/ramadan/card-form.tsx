@@ -201,6 +201,24 @@ function Group({ id, title, n: num, children }: { id: SectionId; title: string; 
   );
 }
 
+function OptionalFields({ children, defaultOpen = false }: { children: ReactNode; defaultOpen?: boolean }) {
+  const [open, setOpen] = useState(defaultOpen);
+  return (
+    <details
+      className="sm:col-span-2 min-w-0"
+      open={open}
+      onToggle={(event) => {
+        if (event.currentTarget.open !== open) setOpen(event.currentTarget.open);
+      }}
+    >
+      <summary className="flex min-h-11 cursor-pointer items-center border-t border-[hsl(var(--rule))] pt-2 text-sm font-medium text-[hsl(var(--muted-foreground))]">
+        {t.maker.optionalDetails}
+      </summary>
+      <div className="grid min-w-0 gap-4 pt-2 sm:grid-cols-2">{children}</div>
+    </details>
+  );
+}
+
 // Section index: jump links with done/remaining per section. Plain links, no wizard.
 // Scrolling uses the page scroll-behavior, so Display "reduce motion" makes jumps instant.
 function SectionIndex({ value }: { value: CardFormState }) {
@@ -319,6 +337,12 @@ export function CardForm({ value, onChange, attempted = false, onTouch }: {
     set("startsAt", `${date.toISOString().slice(0, 10)}${value.startsAt.slice(10)}`);
   };
   const co = COUNTRY_OPTIONS[value.country];
+  const hasOptionalValue = (...keys: (keyof CardFormState)[]) => keys.some((key) => {
+    const item = value[key];
+    if (typeof item === "string") return !!item.trim() && !["unknown", "not_set", "not_yet_confirmed"].includes(item);
+    if (Array.isArray(item)) return item.length > 0;
+    return item === true;
+  });
   const changeCountry = (c: CardCountry) => {
     const zones = COUNTRY_OPTIONS[c].timezones;
     onChange({ ...value, country: c, timezone: zones.includes(value.timezone) ? value.timezone : zones[0]!, region: "", postalCode: "" });
@@ -393,26 +417,28 @@ export function CardForm({ value, onChange, attempted = false, onTouch }: {
           <span>{t.maker.fridayWarning}</span>
           <button type="button" className="btn btn-outline btn-sm" onClick={moveStartToFriday} data-testid="button-move-card-to-friday">{t.maker.moveToFriday}</button>
         </div>}
-        {txt("endsAt", f.endsAt, { type: "datetime-local", error: endOk(value) || !showError("endsAt") ? undefined : t.maker.endsAtError })}
         {sel("timezone", f.timezone, Object.fromEntries(Array.from(new Set([value.timezone, ...co.timezones])).map((z) => [z, zoneLabel(z)])))}
-        {approvedLangs.length > 0 && (
-          <div>
-            <label className="field-label" htmlFor="f-secondaryLanguage">{t.maker.secondLanguage} <span className="text-sm font-normal text-[hsl(var(--muted-foreground))]">(Optional)</span></label>
-            <select
-              id="f-secondaryLanguage"
-              className="field"
-              value={value.secondaryLanguage}
-              onChange={(e) => set("secondaryLanguage", e.target.value)}
-              data-testid="select-secondaryLanguage"
-            >
-              <option value="">{t.maker.englishOnly}</option>
-              {approvedLangs.map((lang) => (
-                <option key={lang.locale} value={lang.locale}>{lang.label}</option>
-              ))}
-            </select>
-            <p className="field-hint">{t.maker.secondLanguageHint}</p>
-          </div>
-        )}
+        <OptionalFields defaultOpen={hasOptionalValue("endsAt", "secondaryLanguage")}>
+          {txt("endsAt", f.endsAt, { type: "datetime-local", error: endOk(value) || !showError("endsAt") ? undefined : t.maker.endsAtError })}
+          {approvedLangs.length > 0 && (
+            <div>
+              <label className="field-label" htmlFor="f-secondaryLanguage">{t.maker.secondLanguage} <span className="text-sm font-normal text-[hsl(var(--muted-foreground))]">{t.common.optional}</span></label>
+              <select
+                id="f-secondaryLanguage"
+                className="field"
+                value={value.secondaryLanguage}
+                onChange={(e) => set("secondaryLanguage", e.target.value)}
+                data-testid="select-secondaryLanguage"
+              >
+                <option value="">{t.maker.englishOnly}</option>
+                {approvedLangs.map((lang) => (
+                  <option key={lang.locale} value={lang.locale}>{lang.label}</option>
+                ))}
+              </select>
+              <p className="field-hint">{t.maker.secondLanguageHint}</p>
+            </div>
+          )}
+        </OptionalFields>
       </Group>
       <Group id="welcome" n="02" title={t.maker.sections.welcome}>
         <fieldset className="sm:col-span-2">
@@ -430,38 +456,46 @@ export function CardForm({ value, onChange, attempted = false, onTouch }: {
           </div>
         </fieldset>
         {sel("costType", f.costType, { unknown: t.common.notYetConfirmed, free: t.card.costTypes.free, suggested_donation: t.card.costTypes.suggested_donation, ticketed: t.card.costTypes.ticketed })}
-        {sel("capacityStatus", t.card.capacity, { "": t.card.notSet, space_available: t.card.spaceAvailable, filling_up: t.card.fillingUp, full: t.card.full }, { optional: true })}
-        {txt("costNote", f.costNote, { type: "text", inputMode: "text", autoComplete: "off" })}
         {sel("registrationType", f.registrationType, { unknown: t.common.notYetConfirmed, none: t.card.regTypes.none, link: t.card.regTypes.link, requests: t.card.regTypes.requests })}
         {txt("registrationUrl", f.registrationUrl, { type: "url", inputMode: "url", autoComplete: "url", required: value.registrationType === "link", error: registrationOk(value) || !showError("registrationUrl") ? undefined : t.maker.registrationUrlError })}
-        <label className="sm:col-span-2 flex items-center gap-3">
-          <input type="checkbox" className="h-5 w-5 accent-[hsl(var(--madder))]" checked={value.requestsEnabled} onChange={(e) => set("requestsEnabled", e.target.checked)} data-testid="checkbox-requests" />
-          <span>{f.requestsEnabled} <span className="text-sm text-[hsl(var(--muted-foreground))]">{t.common.optional}</span></span>
-        </label>
-        {sel("childrenPolicy", f.childrenPolicy, t.maker.childrenOptions, { optional: true })}
-        {txt("languages", f.languages)}
+        <OptionalFields defaultOpen={hasOptionalValue("capacityStatus", "costNote", "requestsEnabled", "childrenPolicy", "languages")}>
+          {sel("capacityStatus", t.card.capacity, { "": t.card.notSet, space_available: t.card.spaceAvailable, filling_up: t.card.fillingUp, full: t.card.full }, { optional: true })}
+          {txt("costNote", f.costNote, { type: "text", inputMode: "text", autoComplete: "off" })}
+          <label className="sm:col-span-2 flex min-h-11 items-center gap-3">
+            <input type="checkbox" className="h-5 w-5 accent-[hsl(var(--madder))]" checked={value.requestsEnabled} onChange={(e) => set("requestsEnabled", e.target.checked)} data-testid="checkbox-requests" />
+            <span>{f.requestsEnabled} <span className="text-sm text-[hsl(var(--muted-foreground))]">{t.common.optional}</span></span>
+          </label>
+          {sel("childrenPolicy", f.childrenPolicy, t.maker.childrenOptions, { optional: true })}
+          {txt("languages", f.languages)}
+        </OptionalFields>
       </Group>
       <Group id="arrive" n="03" title={t.maker.sections.arrive}>
         {txt("arrivalNote", f.arrivalNote, { area: true, hint: f.arrivalNoteHint })}
         {txt("entranceNote", f.entranceNote, { area: true })}
-        {txt("dressNote", f.dressNote)}
-        {txt("foodDietaryNote", f.foodDietaryNote, { hint: f.foodDietaryNoteHint })}
-        {sel("foodSource", t.maker.foodSource, t.maker.foodSourceOptions, { optional: true })}
-        {txt("foodVendorName", t.maker.vendorName)}
-        {txt("foodCertifier", t.maker.certifier)}
         {txt("comingAloneNote", f.comingAloneNote, { area: true })}
+        {txt("foodDietaryNote", f.foodDietaryNote, { hint: f.foodDietaryNoteHint })}
+        <OptionalFields defaultOpen={hasOptionalValue("dressNote", "foodSource", "foodVendorName", "foodCertifier")}>
+          {txt("dressNote", f.dressNote)}
+          {sel("foodSource", t.maker.foodSource, t.maker.foodSourceOptions, { optional: true })}
+          {txt("foodVendorName", t.maker.vendorName)}
+          {txt("foodCertifier", t.maker.certifier)}
+        </OptionalFields>
       </Group>
       <Group id="help" n="04" title={t.maker.sections.help}>
         {txt("welcomeContactRole", f.welcomeContactRole, { full: true, hint: f.welcomeContactHint })}
-        {txt("helpNeeded", t.find.helpNeeded, { full: true })}
-        {txt("publicContactChannel", f.publicContactChannel, { full: true, type: "text", inputMode: "text", autoComplete: "off" })}
+        <OptionalFields defaultOpen={hasOptionalValue("helpNeeded", "publicContactChannel")}>
+          {txt("helpNeeded", t.find.helpNeeded, { full: true })}
+          {txt("publicContactChannel", f.publicContactChannel, { full: true, type: "text", inputMode: "text", autoComplete: "off" })}
+        </OptionalFields>
       </Group>
       <Group id="access" n="05" title={t.maker.sections.access}>
-        <div className="sm:col-span-2 grid gap-2">
-          {access("accessibilityStepFree", f.stepFree)}
-          {access("accessibilityRestroom", f.restroom)}
-          {access("accessibilitySeating", f.seating)}
-        </div>
+        <OptionalFields defaultOpen={hasOptionalValue("accessibilityStepFree", "accessibilityRestroom", "accessibilitySeating")}>
+          <div className="sm:col-span-2 grid gap-2">
+            {access("accessibilityStepFree", f.stepFree)}
+            {access("accessibilityRestroom", f.restroom)}
+            {access("accessibilitySeating", f.seating)}
+          </div>
+        </OptionalFields>
       </Group>
       <Group id="logistics" n="06" title={t.maker.sections.logistics}>
         <div>
@@ -477,7 +511,9 @@ export function CardForm({ value, onChange, attempted = false, onTouch }: {
         {txt("city", f.city)}
         {txt("region", co.region)}
         {txt("postalCode", co.postal, { pattern: co.postalPattern, placeholder: co.postalPlaceholder, title: co.postalHint, hint: co.postalHint, autoComplete: "postal-code" })}
-        {txt("parkingTransitNote", f.parkingTransitNote, { area: true })}
+        <OptionalFields defaultOpen={hasOptionalValue("parkingTransitNote")}>
+          {txt("parkingTransitNote", f.parkingTransitNote, { area: true })}
+        </OptionalFields>
       </Group>
       <p className="text-sm text-[hsl(var(--muted-foreground))]">{t.maker.privacyNote}</p>
     </div>

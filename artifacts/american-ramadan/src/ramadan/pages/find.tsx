@@ -1,4 +1,4 @@
-import { useMemo, useRef, useState, type FormEvent } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState, type FormEvent } from "react";
 import { Link } from "wouter";
 import { LocateFixed, Search, MapPin, Share2, SlidersHorizontal, ChevronDown } from "lucide-react";
 import {
@@ -9,11 +9,15 @@ import { t } from "@/i18n";
 import { GATHERING_TYPE_OPTIONS, R, fmtShortDate, fmtTime, formatClockTime, typeLabel } from "../lib";
 import { Shell, Page, PageHead, TrustBadge, SampleBadge, ErrorState, EmptyState, CardSkeleton, Bone, CapacityBand } from "../components";
 import { NearYouInHistory } from "./history";
-import { FIND_COUNTRIES, countryForCity, parseFindCountry, classifyFindQuery, readFindCountry, saveFindCountry, type FindCountry } from "../find-country";
+import { FIND_COUNTRIES, classifyFindQuery, readFindSearch, saveFindCountry, type FindCountry } from "../find-country";
 
 type Loc = { zip?: string; city?: string; near?: string; label?: string } | null;
 const LANGS = ["English", "Arabic", "Spanish", "Urdu", "Somali", "Bengali", "French"];
-const SAMPLE_CITIES = ["Seattle, WA", "Chicago, IL", "London"] as const;
+const SAMPLE_CITIES = [
+  { city: "Seattle, WA", country: "US" },
+  { city: "Chicago, IL", country: "US" },
+  { city: "London", country: "GB" },
+] as const;
 
 function ResultCard({ c }: { c: WelcomeCard }) {
   return (
@@ -82,13 +86,10 @@ function OsmSection({ loc, expanded }: { loc: Loc; expanded: boolean }) {
 
 export default function FindPage() {
   // A shared link such as /find?city=London opens with that city searched.
-  const initialCity = typeof window === "undefined" ? "" : (new URLSearchParams(window.location.search).get("city") ?? "").trim().slice(0, 80);
-  const [text, setText] = useState(initialCity);
-  const [loc, setLoc] = useState<Loc>(initialCity ? { city: initialCity } : null);
-  const [country, setCountry] = useState<FindCountry>(() => {
-    const hint = typeof window !== "undefined" && new URLSearchParams(window.location.search).get("country");
-    return hint ? parseFindCountry(hint) : countryForCity(initialCity, readFindCountry());
-  });
+  const [initialSearch] = useState(() => typeof window === "undefined" ? { city: "", country: "US" as FindCountry } : readFindSearch(window.location.search));
+  const [text, setText] = useState(initialSearch.city);
+  const [loc, setLoc] = useState<Loc>(initialSearch.city && initialSearch.country === "US" ? { city: initialSearch.city } : null);
+  const [country, setCountry] = useState<FindCountry>(initialSearch.country);
   const [resolving, setResolving] = useState(false);
   const searchSeq = useRef(0);
   const [geoState, setGeoState] = useState<"idle" | "locating" | "denied">("idle");
@@ -116,13 +117,23 @@ export default function FindPage() {
   const geo = useGeocodeLocation(geoParams, { query: { enabled: !!loc?.zip, queryKey: getGeocodeLocationQueryKey(geoParams) } });
   const center = loc?.label ?? q.data?.searchCenter?.label ?? geo.data?.label;
 
-  const submit = (e: FormEvent) => {
-    e.preventDefault();
+  const searchForText = useCallback((raw: string, selectedCountry: FindCountry, writeUrl = true) => {
     const seq = ++searchSeq.current;
-    const query = classifyFindQuery(text, country);
+    const query = classifyFindQuery(raw, selectedCountry);
+    if (writeUrl) {
+      const url = new URL(window.location.href);
+      if (raw.trim()) {
+        url.searchParams.set("city", raw.trim().slice(0, 80));
+        url.searchParams.set("country", selectedCountry);
+      } else {
+        url.searchParams.delete("city");
+        url.searchParams.delete("country");
+      }
+      window.history.replaceState(window.history.state, "", url.toString());
+    }
     if (query.kind === "none") { setResolving(false); return setLoc(null); }
-    if (query.kind === "zip") return setLoc({ zip: query.zip });
-    if (query.kind === "city") return setLoc({ city: query.city });
+    if (query.kind === "zip") { setResolving(false); return setLoc({ zip: query.zip }); }
+    if (query.kind === "city") { setResolving(false); return setLoc({ city: query.city }); }
     setResolving(true);
     fetch(query.url)
       .then((res) => (res.ok ? (res.json() as Promise<{ lat: number; lon: number; label?: string }>) : null))
@@ -132,13 +143,41 @@ export default function FindPage() {
       })
       .catch(() => { if (seq === searchSeq.current) setLoc(query.fallback); })
       .finally(() => { if (seq === searchSeq.current) setResolving(false); });
+  }, []);
+  useEffect(() => {
+    if (initialSearch.city && initialSearch.country !== "US") {
+      searchForText(initialSearch.city, initialSearch.country, false);
+    }
+  }, [initialSearch.city, initialSearch.country, searchForText]);
+  const submit = (e: FormEvent) => {
+    e.preventDefault();
+    searchForText(text, country);
   };
-  const changeCountry = (next: FindCountry) => { setCountry(next); saveFindCountry(next); };
+  const changeCountry = (next: FindCountry) => {
+    setCountry(next);
+    saveFindCountry(next);
+    const url = new URL(window.location.href);
+    if (text.trim()) {
+      url.searchParams.set("city", text.trim().slice(0, 80));
+    }
+    url.searchParams.set("country", next);
+    window.history.replaceState(window.history.state, "", url.toString());
+  };
   const locate = () => {
     if (!navigator.geolocation) return setGeoState("denied");
     setGeoState("locating");
     navigator.geolocation.getCurrentPosition(
-      (pos) => { searchSeq.current++; setResolving(false); setGeoState("idle"); setText(""); setLoc({ near: `${pos.coords.latitude.toFixed(4)},${pos.coords.longitude.toFixed(4)}` }); },
+      (pos) => {
+        searchSeq.current++;
+        setResolving(false);
+        setGeoState("idle");
+        setText("");
+        setLoc({ near: `${pos.coords.latitude.toFixed(4)},${pos.coords.longitude.toFixed(4)}` });
+        const url = new URL(window.location.href);
+        url.searchParams.delete("city");
+        url.searchParams.delete("country");
+        window.history.replaceState(window.history.state, "", url.toString());
+      },
       () => setGeoState("denied"),
       { timeout: 10000 },
     );
@@ -172,12 +211,17 @@ export default function FindPage() {
         {geoState === "denied" && <p role="alert" className="text-sm mt-2 text-[hsl(var(--destructive))]">{t.find.locationDenied}</p>}
         {(!loc || geoState === "denied") && (
           <div className="mt-3 flex flex-wrap items-center gap-2" role="group" aria-label={t.find.tryCityLabel}>
-            {SAMPLE_CITIES.map((city) => (
+            {SAMPLE_CITIES.map(({ city, country: cityCountry }) => (
               <button
                 key={city}
                 type="button"
                 className="chip cursor-pointer min-h-11 border-[hsl(var(--rule))] px-3 hover:bg-[hsl(var(--paper))]"
-                onClick={() => { searchSeq.current++; setResolving(false); setCountry(countryForCity(city, country)); setText(city); setLoc({ city }); }}
+                onClick={() => {
+                  setText(city);
+                  setCountry(cityCountry);
+                  saveFindCountry(cityCountry);
+                  searchForText(city, cityCountry);
+                }}
                 data-testid={`button-sample-city-${city.split(",")[0].toLowerCase().replaceAll(" ", "-")}`}
               >
                 {t.find.tryCity(city)}
@@ -232,7 +276,7 @@ export default function FindPage() {
         )}
 
         <div className="mt-6" aria-live="polite">
-          {q.isLoading ? <div className="grid md:grid-cols-2 gap-4" role="status"><span className="sr-only">{t.common.loading}</span><CardSkeleton silent /><CardSkeleton silent /><CardSkeleton silent /></div> : q.isError ? <ErrorState onRetry={() => q.refetch()} /> : (
+          {resolving || q.isLoading ? <div className="grid md:grid-cols-2 gap-4"><CardSkeleton /><CardSkeleton /><CardSkeleton /></div> : q.isError ? <ErrorState onRetry={() => q.refetch()} /> : (
             <>
               <p className="kicker mb-4" data-testid="text-result-count">{t.find.results(q.data?.total ?? 0)}{center ? ` ${t.find.near} ${center}` : ""}</p>
               {!q.data?.cards.length ? (
