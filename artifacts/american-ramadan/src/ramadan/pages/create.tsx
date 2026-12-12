@@ -223,8 +223,8 @@ export default function CreatePage() {
               <section className="paper-card p-4 mb-5" aria-label="Saved card draft" data-testid="banner-resume-draft">
                 <p className="font-medium">Continue your card from {resumeDate}?</p>
                 <div className="mt-3 flex flex-wrap gap-2">
-                  <button type="button" className="btn btn-primary" onClick={continueDraft} data-testid="button-continue-draft">Continue</button>
-                  <button type="button" className="btn btn-outline" onClick={startFresh} data-testid="button-start-fresh">Start fresh</button>
+                  <button type="button" className="btn btn-primary" onClick={continueDraft} data-testid="button-continue-draft">Continue this draft</button>
+                  <button type="button" className="btn btn-outline" onClick={startFresh} data-testid="button-start-fresh">Discard draft and start over</button>
                 </div>
               </section>
             )}
