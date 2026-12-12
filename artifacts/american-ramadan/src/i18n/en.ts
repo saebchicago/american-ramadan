@@ -151,12 +151,12 @@ export const en = {
     spotlight: "Spotlight",
     paths: {
       title: "Reading paths",
-      lede: "Ramadan Map gathers sourced records of how people care for one another, organize community life and welcome strangers during a shared month of worship. Each path gathers sourced records around one question.",
+      lede: "Ramadan Map gathers sourced records of how people care for one another, organize community life and welcome strangers during a shared month of worship. Each path groups records around one question.",
       count: (n: number) => `${n} records`,
       items: {
         institutions: { title: "Ramadan inside institutions", question: "How do hospitals, campuses, jails and prisons adapt to the fast?" },
         welcome: { title: "Making room at the table", question: "What lets a newcomer, a neighbor or a Deaf guest take part?" },
-        service: { title: "Service beyond the iftar", question: "How do people serve their neighbors during the month, apart from hosting a meal?" },
+        service: { title: "Service beyond the iftar", question: "How do people serve their neighbors during the month, beyond hosting an iftar?" },
         cooks: { title: "Who cooks the meal", question: "Whose work makes a shared table possible?" },
         surplus: { title: "Leftovers and waste", question: "What happens to the extra food, bottles and plates after iftar?" },
       },
