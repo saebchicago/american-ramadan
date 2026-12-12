@@ -53,7 +53,7 @@ router.post("/auth/register", authRateLimiter, async (req, res) => {
   }
 
   const email = parsed.data.email.trim().toLowerCase();
-  const orgName = parsed.data.organizationName.trim();
+  const orgName = parsed.data.organizationName.trim().slice(0, 120);
 
   const [existing] = await db
     .select({ id: hostUsersTable.id })
@@ -273,7 +273,7 @@ router.post("/auth/code/verify", authRateLimiter, async (req, res) => {
     return;
   }
 
-  const orgName = parsed.data.organizationName?.trim();
+  const orgName = parsed.data.organizationName?.trim().slice(0, 120);
   if (!orgName || orgName.length < 2) {
     // The code stays valid so the new host can add an organization name and send it again.
     res.json({ status: "needs_organization", user: null });

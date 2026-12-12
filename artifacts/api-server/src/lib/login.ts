@@ -180,7 +180,7 @@ export async function claimVerifiedEmail(user: { id: string; emailVerifiedAt: Da
 }
 
 export async function createHostAccount(email: string, organizationName: string, passwordHash: string | null) {
-  const orgName = organizationName.trim();
+  const orgName = organizationName.trim().slice(0, 120);
   const [host] = await db
     .insert(hostsTable)
     .values({
