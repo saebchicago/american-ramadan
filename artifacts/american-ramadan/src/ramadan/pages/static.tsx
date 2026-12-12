@@ -280,11 +280,13 @@ export function JudgesPage() {
   const q = useListCards(params, { query: { queryKey: getListCardsQueryKey(params) } });
   const records = q.data?.cards ?? [];
   const FEATURED = "2027-gb-uow-world-in-westminster-iftar-marylebone";
-  const featuredSlug = records.find((c) => c.slug === FEATURED)?.slug ?? records[0]?.slug ?? FEATURED;
+  const featuredCard = records.find((c) => c.slug === FEATURED) ?? records[0];
+  const featuredSlug = featuredCard?.slug ?? FEATURED;
+  const featuredCta = featuredCard && featuredCard.slug !== FEATURED ? "Open a current announcement" : "Open the Westminster card";
 
   const pathSteps = [
     { label: "1. Find a table in London", cta: "Search London", href: `${R("/find")}?city=London`, detail: "No account, no location prompt. Current cards first, last Ramadan's programs below, clearly labeled." },
-    { label: "2. Read a Welcome Card", cta: "Open the Westminster card", href: R(`/c/${featuredSlug}`), detail: "Source, ticket requirement and registration link. What is unknown says Not yet confirmed." },
+    { label: "2. Read a Welcome Card", cta: featuredCta, href: R(`/c/${featuredSlug}`), detail: "Source, ticket requirement and registration link. What is unknown says Not yet confirmed." },
     { label: "3. Make a Welcome Card", cta: "Open the card maker", href: R("/create"), detail: "Start with what you know. Blank answers stay unknown, never guessed." },
   ];
   const moreSteps = [
@@ -372,7 +374,7 @@ export function JudgesPage() {
             <h2 className="font-display text-2xl font-semibold">Real records, not samples</h2>
             <dl className="mt-3 space-y-3 text-sm">
               <div>
-                <dt className="font-semibold">Ramadan 2026 programs ({records.length})</dt>
+                <dt className="font-semibold">Current public announcements ({records.length})</dt>
                 <dd className="text-[hsl(var(--muted-foreground))] mt-1">
                   {t.judges.samplesBody} Fields the organizer did not state show Not yet confirmed.
                 </dd>

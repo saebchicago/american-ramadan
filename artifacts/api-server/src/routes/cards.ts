@@ -221,7 +221,13 @@ router.post("/cards", cardCreateRateLimiter, async (req, res) => {
     res.status(400).json({ error: "Every Friday gatherings must start on a Friday." });
     return;
   }
+  if (data.endsAt && new Date(data.endsAt).getTime() <= new Date(data.startsAt).getTime()) {
+    res.status(400).json({ error: "Enter an end time after the gathering starts. For an overnight gathering, select the following date." });
+    return;
+  }
   const user = await getSessionUser(req);
+  // Demo status comes from the signed-in identity, never the request body.
+  const isDemo = Boolean(user?.isDemo);
 
   const shouldPublish = Boolean(data.publish) && Boolean(user);
   if (data.publish && !user) {
@@ -288,13 +294,15 @@ router.post("/cards", cardCreateRateLimiter, async (req, res) => {
       lat,
       lon,
       whoIsWelcome: data.whoIsWelcome ?? [],
-      registrationType: data.registrationType || "none",
+      registrationType: data.registrationType || "unknown",
       registrationUrl: data.registrationUrl || null,
+      // Demo cards never take real place requests.
       requestsEnabled:
-        Boolean(data.requestsEnabled) ||
-        data.registrationType === "requests" ||
-        data.registrationType === "request_a_place",
-      costType: data.costType || "free",
+        !isDemo &&
+        (Boolean(data.requestsEnabled) ||
+          data.registrationType === "requests" ||
+          data.registrationType === "request_a_place"),
+      costType: data.costType || "unknown",
       costNote: data.costNote || null,
       arrivalNote: data.arrivalNote || null,
       entranceNote: data.entranceNote || null,
@@ -315,7 +323,7 @@ router.post("/cards", cardCreateRateLimiter, async (req, res) => {
       publicContactChannel: data.publicContactChannel || null,
       capacityStatus: data.capacityStatus ?? null,
       status: shouldPublish ? "published" : "draft",
-      isDemo: false,
+      isDemo,
       confirmedAt: null,
     })
     .returning();
@@ -409,6 +417,12 @@ router.post("/cards/:id/events", async (req, res) => {
   const card = await findCardByIdOrSlug(req.params.id);
   if (!card) {
     res.status(404).json({ error: "Welcome Card not found." });
+    return;
+  }
+
+  // Demo cards are not counted.
+  if (card.isDemo) {
+    res.json({ views: 0, shares: 0, calendarAdds: 0, invitesCreated: 0 });
     return;
   }
 

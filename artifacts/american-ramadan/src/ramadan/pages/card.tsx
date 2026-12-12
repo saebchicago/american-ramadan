@@ -552,7 +552,16 @@ function ConfirmThisCard({ card }: { card: WelcomeCard }) {
   const start = () => {
     const prefill: Partial<CardFormState> = {
       ...fromCard(card),
-      ...(past ? { startsAt: "", endsAt: "" } : {}),
+      // Reusing last Ramadan's program keeps who, what and where. Details that change each year start blank.
+      ...(past
+        ? {
+            startsAt: "", endsAt: "",
+            registrationType: "unknown", registrationUrl: "", costType: "unknown", costNote: "",
+            capacityStatus: "", helpNeeded: "", childrenPolicy: "unknown",
+            foodDietaryNote: "", foodSource: "", foodVendorName: "", foodCertifier: "",
+            whoIsWelcome: [], requestsEnabled: false,
+          }
+        : {}),
     };
     navigate(R("/create"), { state: { arPrefill: prefill } });
   };

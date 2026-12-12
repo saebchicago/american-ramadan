@@ -126,9 +126,12 @@ export function previewCard(f: CardFormState): WelcomeCard {
 /** A link-required gathering needs a working https link. */
 export const registrationOk = (f: Pick<CardFormState, "registrationType" | "registrationUrl">) => f.registrationType !== "link" || /^https:\/\/\S+\.\S+/.test(f.registrationUrl.trim());
 
+/** End must come after start. Both are venue-local "YYYY-MM-DDTHH:mm", so string order is time order. */
+export const endOk = (f: Pick<CardFormState, "startsAt" | "endsAt">) => !f.endsAt || !f.startsAt || f.endsAt > f.startsAt;
+
 export function isPublishable(f: CardFormState) {
   const fridayMatches = f.recurrenceOption !== "every_friday_ramadan" || isFridayAt(f);
-  return registrationOk(f) && f.gatheringType && f.title.trim().length >= 2 && f.hostOrganization.trim().length >= 2 && f.startsAt && fridayMatches && f.venueName.trim().length >= 2 && (f.venueType === "private_home" || f.publicAddress.trim().length >= 4);
+  return registrationOk(f) && endOk(f) && f.gatheringType && f.title.trim().length >= 2 && f.hostOrganization.trim().length >= 2 && f.startsAt && fridayMatches && f.venueName.trim().length >= 2 && (f.venueType === "private_home" || f.publicAddress.trim().length >= 4);
 }
 
 export type SectionId = "basics" | "welcome" | "arrive" | "help" | "access" | "logistics";
@@ -143,6 +146,7 @@ export function requiredStatus(f: CardFormState) {
     { section: "basics", ok: f.title.trim().length >= 2 },
     { section: "basics", ok: f.hostOrganization.trim().length >= 2 },
     { section: "basics", ok: !!f.startsAt && fridayOk },
+    { section: "basics", ok: endOk(f) },
     { section: "logistics", ok: f.venueName.trim().length >= 2 },
   ];
   if (f.venueType === "public_venue") checks.push({ section: "logistics", ok: f.publicAddress.trim().length >= 4 });
@@ -367,7 +371,7 @@ export function CardForm({ value, onChange, attempted = false, onTouch }: {
           <span>{t.maker.fridayWarning}</span>
           <button type="button" className="btn btn-outline btn-sm" onClick={moveStartToFriday} data-testid="button-move-card-to-friday">{t.maker.moveToFriday}</button>
         </div>}
-        {txt("endsAt", f.endsAt, { type: "datetime-local" })}
+        {txt("endsAt", f.endsAt, { type: "datetime-local", error: endOk(value) || !showError("endsAt") ? undefined : t.maker.endsAtError })}
         {sel("timezone", f.timezone, Object.fromEntries(Array.from(new Set([value.timezone, ...co.timezones])).map((z) => [z, zoneLabel(z)])))}
         {approvedLangs.length > 0 && (
           <div>

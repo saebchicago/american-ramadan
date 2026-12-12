@@ -17,7 +17,7 @@ import { placeSourceName } from "../lib/place-source";
 import { formatOsmPlaceAddress, isMosqueListing, isWelcomeDirectoryPlace, milesBoundingBox, parsePlacesLimit } from "../lib/osm";
 import { dateInTimeZone } from "../lib/local-date";
 import { hashDeviceToken, isDeviceTokenHash } from "../lib/belonging";
-import { getShareImageVenueText } from "../lib/share-image";
+import { getShareImageAudienceText, getShareImageStatusText, getShareImageVenueText } from "../lib/share-image";
 import { hasHelpNote, isCurrentCardResult, sortCardResults } from "../lib/card-list";
 import { extractPostal, normalizeCountryCode, parsePostal } from "../lib/postal";
 import { CURATED_INTL_CITIES, lookupCuratedIntlCity, lookupCuratedPostal } from "../lib/intl-places";
@@ -343,6 +343,57 @@ test("private-home share images use the city and region instead of a street addr
   assert.equal(venueText, "Main Hall - Chicago, IL");
   assert.ok(!venueText.includes("100 Civic Plaza"));
   assert.ok(getShareImageVenueText(makeCard()).includes("100 Civic Plaza"));
+});
+
+test("share image status text reflects each trust state", () => {
+  const now = new Date("2027-02-10T12:00:00Z");
+  const start = new Date("2027-02-15T23:00:00Z");
+  const end = new Date("2027-02-16T02:00:00Z");
+  const base = { startsAt: start, endsAt: end };
+  assert.equal(
+    getShareImageStatusText(makeCard({ ...base, adminTrustStatus: "previous_ramadan" }), now),
+    "Previous Ramadan. Not a current invitation.",
+  );
+  assert.equal(
+    getShareImageStatusText(makeCard({ ...base, status: "cancelled" }), now),
+    "Gathering canceled.",
+  );
+  assert.equal(
+    getShareImageStatusText(
+      makeCard({ startsAt: new Date("2027-02-01T23:00:00Z"), endsAt: new Date("2027-02-02T02:00:00Z") }),
+      now,
+    ),
+    "This gathering has ended.",
+  );
+  assert.equal(
+    getShareImageStatusText(
+      makeCard({ ...base, adminTrustStatus: "public_source", publicSourceUrl: "https://example.org/iftar", confirmedAt: null }),
+      now,
+    ),
+    "Public source. Not yet confirmed by host.",
+  );
+  assert.equal(
+    getShareImageStatusText(makeCard({ ...base, confirmedAt: null }), now),
+    "Check current details with the host.",
+  );
+  assert.equal(getShareImageStatusText(makeCard({ ...base, isDemo: true }), now), "Sample gathering.");
+  assert.equal(
+    getShareImageStatusText(
+      makeCard({ ...base, confirmedAt: new Date("2027-02-03T18:00:00Z"), keyFieldsUpdatedAt: null }),
+      now,
+    ),
+    "Host-confirmed Feb 3, 2027",
+  );
+});
+
+test("share image audience text uses human labels and passes unknown keys through", () => {
+  assert.equal(
+    getShareImageAudienceText(["everyone", "newcomers", "all_faiths", "converts"]),
+    "Everyone / Newcomers and first-timers / Neighbors of all faiths / New Muslims",
+  );
+  assert.equal(getShareImageAudienceText(["muslims", "families", "students", "women"]), "Muslims / Families / Students / Women");
+  assert.equal(getShareImageAudienceText(["neighbors_nearby"]), "neighbors_nearby");
+  assert.equal(getShareImageAudienceText([]), "Not yet confirmed");
 });
 
 test("welcome-card.schema.json validates required fields and gathering types", () => {

@@ -114,8 +114,20 @@ export async function runSeed(): Promise<void> {
 
     const passwordHash = await hashPassword(adminPassword);
     if (!existingAdmin) {
+      // A new admin gets its own host, never the demo host, so its cards are not demo records.
+      let [adminHost] = await db
+        .select()
+        .from(hostsTable)
+        .where(eq(hostsTable.slug, "field-guide-admin"))
+        .limit(1);
+      if (!adminHost) {
+        [adminHost] = await db
+          .insert(hostsTable)
+          .values({ name: "Field Guide admin", slug: "field-guide-admin", isDemo: false })
+          .returning();
+      }
       await db.insert(hostUsersTable).values({
-        hostId: demoHost.id,
+        hostId: adminHost.id,
         email: adminEmail,
         passwordHash,
         role: "admin",
@@ -126,12 +138,27 @@ export async function runSeed(): Promise<void> {
         .update(hostUsersTable)
         .set({ role: "admin", passwordHash })
         .where(eq(hostUsersTable.id, existingAdmin.id));
+      if (existingAdmin.hostId === demoHost.id) {
+        logger.warn("Admin account is linked to the demo host. Its cards are kept; move it to its own host by hand.");
+      }
     }
     logger.info("Admin account synced from environment secrets");
   }
 
-  // On every server start, reset the demo host's cards to the seed so edits by visitors do not persist
-  await db.delete(cardsTable).where(eq(cardsTable.hostId, demoHost.id));
+  // On every server start, clear demo cards. If a non-demo user (an admin) shares the demo host,
+  // its cards are kept; otherwise every card on the demo host came from the judge account.
+  const [realUserOnDemoHost] = await db
+    .select({ id: hostUsersTable.id })
+    .from(hostUsersTable)
+    .where(and(eq(hostUsersTable.hostId, demoHost.id), eq(hostUsersTable.isDemo, false)))
+    .limit(1);
+  await db
+    .delete(cardsTable)
+    .where(
+      realUserOnDemoHost
+        ? and(eq(cardsTable.hostId, demoHost.id), eq(cardsTable.isDemo, true))
+        : eq(cardsTable.hostId, demoHost.id),
+    );
 
   // 2. Retire the old fictional sample cards and seed real programs from
   //    organizers' public announcements. Each card is labeled Previous Ramadan, links to its

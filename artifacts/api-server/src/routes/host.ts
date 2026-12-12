@@ -147,6 +147,10 @@ router.patch("/host/cards/:id", async (req, res) => {
   }
   const historyCheckStartsAt = data.startsAt ? new Date(data.startsAt) : new Date(existing.startsAt);
   const nextEndsAt = data.endsAt !== undefined ? (data.endsAt ? new Date(data.endsAt) : null) : existing.endsAt;
+  if (nextEndsAt && nextEndsAt.getTime() <= historyCheckStartsAt.getTime()) {
+    res.status(400).json({ error: "Enter an end time after the gathering starts. For an overnight gathering, select the following date." });
+    return;
+  }
   const eventEndsAt = nextEndsAt ?? new Date(historyCheckStartsAt.getTime() + 4 * 60 * 60 * 1000);
   if (nextAdminTrustStatus === "previous_ramadan" && eventEndsAt.getTime() >= Date.now()) {
     res.status(400).json({ error: "Previous Ramadan is only for past programs." });
