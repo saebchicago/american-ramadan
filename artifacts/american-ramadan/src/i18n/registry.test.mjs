@@ -86,3 +86,17 @@ test("pending packs never persist and a stale saved pending pack is ignored", ()
   assert.deepEqual(resolveLocale({ search: "", stored: "yy" }, packs), { locale: "en", fromQuery: false });
   assert.deepEqual(resolveLocale({ search: "", stored: "ar" }), { locale: "en", fromQuery: false });
 });
+
+test("draft packs cover the Learn page, trust descriptions and map themes (no English left)", () => {
+  const leaves = (o, p = "") =>
+    Object.entries(o ?? {}).flatMap(([k, v]) => (v && typeof v === "object" && !Array.isArray(v) ? leaves(v, `${p}${k}.`) : [[`${p}${k}`, v]]));
+  const pick = (o, path) => path.split(".").reduce((x, k) => x?.[k], o);
+  for (const code of ["es", "ar", "ur"]) {
+    const s = buildStrings(code);
+    for (const section of ["learn", "trust.descriptions", "map.themes", "map.regions", "map.suggest"]) {
+      const english = leaves(pick(en, section)).filter(([, v]) => typeof v === "string");
+      const left = english.filter(([k, v]) => pick(pick(s, section), k) === v).map(([k]) => k);
+      assert.deepEqual(left, [], `${code} ${section} still English: ${left.join(", ")}`);
+    }
+  }
+});

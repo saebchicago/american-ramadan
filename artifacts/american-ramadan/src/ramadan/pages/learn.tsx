@@ -1,5 +1,6 @@
 import { Link } from "wouter";
 import { ArrowRight, BookOpen, Compass, History, Map, ScrollText, Sprout } from "lucide-react";
+import { useListGuides, getListGuidesQueryKey } from "@workspace/api-client-react";
 import { t } from "@/i18n";
 import { R } from "../lib";
 import { Shell, Page, PageHead } from "../components";
@@ -14,12 +15,16 @@ const ITEMS = [
 ] as const;
 
 export default function LearnPage() {
+  // Guides stay hidden until an editor approves one, matching the footer.
+  const guidesQ = useListGuides({ query: { queryKey: getListGuidesQueryKey(), staleTime: 5 * 60_000 } });
+  const hasGuides = (guidesQ.data ?? []).some((g) => g.status === "approved");
+  const items = ITEMS.filter((i) => i.key !== "guides" || hasGuides);
   return (
     <Shell>
       <Page>
         <PageHead kicker={t.learn.kicker} title={t.learn.title} lede={t.learn.lede} />
         <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-          {ITEMS.map(({ key, href, Icon }) => (
+          {items.map(({ key, href, Icon }) => (
             <li key={key}>
               <Link href={R(href)} className="paper-card group flex h-full flex-col gap-2 p-5 transition-shadow hover:shadow-md" data-testid={`link-learn-${key}`}>
                 <Icon size={22} aria-hidden className="text-[hsl(var(--madder))]" />
