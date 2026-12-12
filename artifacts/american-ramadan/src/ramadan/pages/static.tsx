@@ -269,7 +269,7 @@ export function MethodsPage() {
             <li>It can show that a practice or event was reported, where, and by whom.</li>
             <li>It cannot show how common a practice is or what effect it had. Coverage follows what English-language news, public radio and Wikipedia have reported, so some places and periods are thin.</li>
             <li>73% of records are placed at a city or area point, not the exact site. 18% rest on a Wikipedia article. 76% of moments date from 2001 or later.</li>
-            <li>Source check, December 12, 2026: each record's linked page was fetched again and compared with its text. In the main pass of 1,043 records, 605 matched in full, 273 were corrected and 1 was removed. Corrections took out an outlet the record did not link or a detail the page does not state; no page contradicted its record. Another 164 pages would not open, and with earlier rounds 186 records remain unchecked.</li>
+            <li>Source check, December 12, 2026: every record not already spot-checked had its linked page fetched again and compared with its text. In that pass of 1,043 records, 605 matched in full, 273 were corrected and 1 was removed. Corrections took out an outlet the record did not link or a detail the page does not state; no page contradicted its record. 164 pages would not open. With 22 that would not open in earlier rounds, 186 records remain unchecked.</li>
             <li>Reading paths are hand-picked groups of records around one question. They add no facts and make no claim of impact.</li>
           </ul>
         </section>

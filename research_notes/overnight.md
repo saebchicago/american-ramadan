@@ -542,14 +542,14 @@ Typical corrections: a sentence credited to an outlet the record does not link; 
 
 Removed
 - badshahi-mosque-lahore-eid-ramadan: the linked article never mentions Ramadan or Eid.
-- malacca-sultanate-laylat-al-qadr-procession: its year, 1424, was the start of a 20-year reign, not a date the page gives for the procession. Inferred year.
+- malacca-sultanate-laylat-al-qadr-procession: its year, 1424, was the start of a 20-year reign, not a date the page gives for the procession. Inferred year. Removed in review after the pass; the table counts it under matched, so the table shows 1 removed and this list shows 2 source-driven removals.
 - al-sadiq-mosque-chicago: removed at the owner's direction.
 
-Relabeled: 11 moments whose page and text carry no Ramadan or Eid link now open with "Related Muslim heritage." (Wilmington 1957, Kent Island 1731, Natchez 1828, Newark 1913, Louisville 2016, Hawaii 1844, Cooper v. Pate 1964, Malcolm X 1948, Bridgeport 2002, Hartford 2004, Shangri La 1937).
+Relabeled: 18 moments whose page and text carry no Ramadan or Eid link now open with "Related Muslim heritage." (Wilmington 1957, Kent Island 1731, Natchez 1828, Newark 1913, Louisville 2016, Hawaii 1844, Cooper v. Pate 1964, Malcolm X 1948, Bridgeport 2002, Hartford 2004, Shangri La 1937, Biddeford 1915, Phoenix 1982, Plainfield 1981, Fairfax 1992, Anchorage 2010, Yarrow Mamout 1800, Windsor adhan 2020).
 
 Cut for an unreachable second page (restore if the page opens and supports it): SOAS claims in open-iftar-london, Banglapedia claims in sehri-qasida-old-dhaka, scholar-page claims in ramazon-songs-tashkent, maankyk-cape-town, geylang-serai-ramadan-bazaar, lakemba-nights-sydney, haq-al-laila-uae, and the second-page details in abdallah-mosque-iftar-havana.
 
-Unchecked: 186 records whose page would not open from this environment. Listed in research_notes/unchecked-sources.md.
+Unchecked: 186 records whose page would not open from this environment: 164 from this pass and 22 from earlier rounds (17 from the sample audit and 6 from the second-source pass, less 1 record no longer live). Listed in research_notes/unchecked-sources.md.
 
 Counts after this round: 768 customs, 409 moments, 1,177 records.
 
