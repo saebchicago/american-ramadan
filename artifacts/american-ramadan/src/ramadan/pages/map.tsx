@@ -3,6 +3,7 @@ import { Link } from "wouter";
 import { useListCards, getListCardsQueryKey, listMapCauses, type ListCardsParams, type MapCause, type WelcomeCard } from "@workspace/api-client-react";
 import { t } from "@/i18n";
 import { R, fmtShortDate, fmtTime, typeLabel } from "../lib";
+import { isHeritageMapPlace } from "../place-filters";
 import { Shell, Page, PageHead } from "../components";
 import { SuggestPinDialog } from "../suggest-pin";
 import { MILESTONES, type Milestone } from "../milestones";
@@ -93,11 +94,12 @@ function cardPopup(c: WelcomeCard, layer: LayerKey): string {
     <a href="${BASE}${R(`/c/${c.slug}`)}" data-internal="1">${escapeHtml(t.map.openCard)}</a></div>`;
 }
 
-function causePopup(c: MapCause): string {
+function causePopup(c: MapCause & { attribution?: string }): string {
   const kicker = [t.map.causesKicker, c.location, c.approximate ? t.map.cityLevel : null].filter(Boolean).join(" · ");
   return `<div class="map-popup"><p class="map-popup-kicker">${escapeHtml(kicker)}</p>
     <p class="map-popup-title">${escapeHtml(c.title)}</p>
     ${c.tagline ? `<p>${escapeHtml(c.tagline)}</p>` : ""}
+    ${c.attribution ? `<p style="font-size:12px">${escapeHtml(c.attribution)}</p>` : ""}
     <p><a href="${escapeHtml(c.url)}" target="_blank" rel="noopener noreferrer">${escapeHtml(t.map.viewOnLaunchGood)}</a></p></div>`;
 }
 
@@ -109,7 +111,7 @@ function httpUrlOrNull(url: string): string | null {
 }
 
 function mosquePopup(p: MosquePlace): string {
-  const where = [p.address, p.city, p.region].filter(Boolean).join(", ");
+  const where = p.address?.trim() ?? "";
   return `<div class="map-popup"><p class="map-popup-kicker">${escapeHtml(t.map.mosquesKicker)}</p>
     <p class="map-popup-title">${escapeHtml(p.name)}</p>
     ${where ? `<p>${escapeHtml(where)}</p>` : ""}
@@ -257,6 +259,7 @@ const roundedCenter = (map: LeafletApi) => {
 // Heritage queries use a fixed 10 km radius, so they only make sense when zoomed in to roughly that scale.
 const HERITAGE_MIN_ZOOM = 11;
 const MOSQUE_MAX_MILES = 100;
+const MOSQUE_MIN_ZOOM = 8;
 
 async function fetchMosques(map: LeafletApi): Promise<MosquePlace[]> {
   const c = map.getCenter();
@@ -275,7 +278,13 @@ async function fetchHeritage(map: LeafletApi): Promise<HeritagePlace[]> {
   if (!res.ok) throw new Error("nearby failed");
   const body = (await res.json()) as { groups?: { historic_register?: NearbyApiItem[]; wikidata_places?: NearbyApiItem[] } };
   const items = [...(body.groups?.historic_register ?? []), ...(body.groups?.wikidata_places ?? [])];
-  return items.filter((i): i is HeritagePlace => typeof i.lat === "number" && typeof i.lon === "number" && Number.isFinite(i.lat) && Number.isFinite(i.lon));
+  return items.filter((i): i is HeritagePlace =>
+    typeof i.lat === "number" &&
+    typeof i.lon === "number" &&
+    Number.isFinite(i.lat) &&
+    Number.isFinite(i.lon) &&
+    isHeritageMapPlace(i),
+  );
 }
 type NearbyApiItem = Omit<HeritagePlace, "lat" | "lon"> & { lat?: number | null; lon?: number | null };
 
@@ -517,7 +526,9 @@ export default function MapPage() {
       listMapCauses({ lat: c.lat, lon: c.lng, distanceKm: radiusKmFor(map) })
         .then((r) => {
           if (cancelled || mine !== seq) return;
-          const next = new Map<string, MapCause>(r.campaigns.map((x) => [x.id, x]));
+          const next = new Map<string, MapCause & { attribution?: string }>(
+            r.campaigns.map((x) => [x.id, { ...x, attribution: r.attribution }]),
+          );
           causeMarkersRef.current.forEach((mk, id) => {
             if (!next.has(id) && !mk.isPopupOpen()) {
               group.removeLayer(mk);
@@ -552,6 +563,7 @@ export default function MapPage() {
   }, [status, causesConfigured, show.causes]);
 
   const mosques = useViewportLayer<MosquePlace>(show.mosques, status === "ready", mapRef, mosquesGroupRef, {
+    minZoom: MOSQUE_MIN_ZOOM,
     cacheKey: (map) => `${roundedCenter(map)}|${radiusKmFor(map)}`,
     fetchItems: fetchMosques,
     id: (p) => p.osmId,
@@ -734,7 +746,7 @@ export default function MapPage() {
             <span className="flex items-center gap-2 px-1 text-sm text-[hsl(var(--muted-foreground))]" role="status" data-testid="legend-map-mosques">
               <span aria-hidden className="inline-block h-3 w-3 rotate-45 border-2 border-white" style={{ background: COLORS.mosques, boxShadow: "0 0 0 1px rgba(0,0,0,.35)" }} />
               {t.map.mosquesLegend}
-              {mosques.note === "empty" ? ` ${t.map.layerEmpty}` : mosques.note === "error" ? ` ${t.map.layerError}` : ""}
+              {mosques.note === "zoom" ? ` ${t.map.mosquesZoomHint}` : mosques.note === "empty" ? ` ${t.map.layerEmpty}` : mosques.note === "error" ? ` ${t.map.layerError}` : ""}
             </span>
           )}
           {show.heritage && (

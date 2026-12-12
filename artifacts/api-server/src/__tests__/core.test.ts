@@ -5,7 +5,7 @@ import path from "node:path";
 import http from "node:http";
 import express from "express";
 import type { Card } from "@workspace/db";
-import { deriveTrustStatus, FOURTEEN_DAYS_MS } from "../lib/trust";
+import { deriveTrustStatus, FOURTEEN_DAYS_MS, matchesGatheringType } from "../lib/trust";
 import { generateCardIcs } from "../lib/ics";
 import { authRateLimiter, cardCreateRateLimiter, interactionRateLimiter } from "../lib/rate-limit";
 import { getWikimediaUserAgent, wikimediaFetch } from "../lib/wikimedia";
@@ -14,11 +14,11 @@ import { buildPlaceQuery, normalizePlaceKey, pickPoint, sparqlLiteral } from "..
 import { mapViewKey } from "../lib/launchgood";
 import { roundCellKey } from "../lib/wikipedia";
 import { placeSourceName } from "../lib/place-source";
-import { isMosqueListing, milesBoundingBox, parsePlacesLimit } from "../lib/osm";
+import { formatOsmPlaceAddress, isMosqueListing, isWelcomeDirectoryPlace, milesBoundingBox, parsePlacesLimit } from "../lib/osm";
 import { dateInTimeZone } from "../lib/local-date";
 import { hashDeviceToken, isDeviceTokenHash } from "../lib/belonging";
 import { getShareImageVenueText } from "../lib/share-image";
-import { hasHelpNote, sortCardResults } from "../lib/card-list";
+import { hasHelpNote, isCurrentCardResult, sortCardResults } from "../lib/card-list";
 import { extractPostal, normalizeCountryCode, parsePostal } from "../lib/postal";
 import { CURATED_INTL_CITIES, lookupCuratedIntlCity, lookupCuratedPostal } from "../lib/intl-places";
 import { COUNTRIES, defaultCardRamadanStartBasis, getEnabledCountryConfig, resolveCardRamadanStartBasis } from "../config/countries";
@@ -188,6 +188,77 @@ test("deriveTrustStatus handles all trust states accurately", () => {
     ),
     "needs_reconfirmation",
   );
+});
+
+test("unconfirmed published cards are not host-confirmed until the host confirms them", () => {
+  const now = new Date("2027-02-10T18:00:00Z");
+  const futureStart = new Date("2027-02-20T23:00:00Z");
+  const futureEnd = new Date("2027-02-21T01:00:00Z");
+  assert.equal(
+    deriveTrustStatus(makeCard({ startsAt: futureStart, endsAt: futureEnd, confirmedAt: null }), now),
+    "needs_reconfirmation",
+  );
+  assert.equal(
+    deriveTrustStatus(makeCard({
+      startsAt: futureStart,
+      endsAt: futureEnd,
+      confirmedAt: new Date(now.getTime() - 60_000),
+    }), now),
+    "host_confirmed",
+  );
+});
+
+test("current card results exclude cancelled and past cards unless explicitly requested", () => {
+  const now = new Date("2027-02-10T18:00:00Z");
+  assert.equal(isCurrentCardResult(makeCard({ status: "cancelled" }), undefined, now), false);
+  assert.equal(isCurrentCardResult(makeCard({ status: "cancelled" }), "cancelled_expired", now), true);
+  assert.equal(
+    isCurrentCardResult(makeCard({ startsAt: new Date("2027-02-01T23:00:00Z") }), undefined, now),
+    false,
+  );
+});
+
+test("legacy gathering aliases match their canonical filter values", () => {
+  assert.equal(matchesGatheringType("iftar", "community_iftar"), true);
+  assert.equal(matchesGatheringType("interfaith_iftar", "open_iftar"), true);
+  assert.equal(matchesGatheringType("community_iftar", "iftar"), false);
+});
+
+test("OSM display addresses remove repeated city and state components", () => {
+  assert.equal(
+    formatOsmPlaceAddress("Dearborn, MI, Dearborn, MI", "Dearborn", "MI"),
+    "Dearborn, MI",
+  );
+  assert.equal(
+    formatOsmPlaceAddress("1311 W Warren Ave, Dearborn, MI 48126", "Dearborn", "MI"),
+    "1311 W Warren Ave, Dearborn, MI 48126",
+  );
+  assert.equal(formatOsmPlaceAddress("MI, MI", null, "MI"), "");
+});
+
+test("Find OSM places include Muslim worship sites and community centres only", () => {
+  assert.equal(isWelcomeDirectoryPlace({
+    kind: "place_of_worship",
+    name: "Islamic Center of America",
+    tags: { religion: "muslim" },
+  }), true);
+  assert.equal(isWelcomeDirectoryPlace({
+    kind: "place_of_worship",
+    name: "Masjid Example",
+    tags: {},
+  }), true);
+  assert.equal(isWelcomeDirectoryPlace({
+    kind: "community_centre",
+    name: "Dearborn Community Centre",
+    tags: { amenity: "community_centre" },
+  }), true);
+  for (const kind of ["park", "school", "church", "place_of_worship"]) {
+    assert.equal(isWelcomeDirectoryPlace({
+      kind,
+      name: kind === "church" ? "Saint Barbara's Church" : "A nearby place",
+      tags: {},
+    }), false);
+  }
 });
 
 test("admin source and history labels remain distinct from host confirmation", () => {

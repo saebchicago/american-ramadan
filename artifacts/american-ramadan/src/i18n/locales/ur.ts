@@ -107,6 +107,7 @@ export const ur: LocalePack = {
       note: "کارڈ پڑھنے کے لیے اکاؤنٹ ضروری نہیں۔ محفوظ کردہ چیزیں آپ کی ڈیوائس پر رہتی ہیں۔",
     },
     trust: {
+      notConfirmedByHost: "میزبان نے تصدیق نہیں کی",
       labels: {
         listed_osm_unconfirmed: "فہرست میں شامل، غیر تصدیق شدہ",
         sample: "نمونہ",

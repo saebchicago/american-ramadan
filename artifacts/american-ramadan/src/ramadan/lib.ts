@@ -18,6 +18,20 @@ export function humanize(s: string) {
 export function typeLabel(k: string) {
   return t.types[k] ?? humanize(k);
 }
+export const LEGACY_GATHERING_TYPE_ALIASES: Record<string, string> = {
+  iftar: "community_iftar",
+  interfaith_iftar: "open_iftar",
+  convert_support: "new_muslim_iftar",
+  community_meal: "free_meal_distribution",
+  jummah: "jumuah_welcome",
+  eid: "eid_celebration",
+};
+export const GATHERING_TYPE_OPTIONS = Object.fromEntries(
+  Object.entries(t.types).filter(([id]) => !(id in LEGACY_GATHERING_TYPE_ALIASES)),
+);
+export const RECURRENCE_OPTIONS = Object.fromEntries(
+  Object.entries(t.recurrence).filter(([id]) => id !== "none"),
+);
 function safeTz(tz?: string) {
   try {
     if (tz) new Intl.DateTimeFormat(intlLocale, { timeZone: tz });

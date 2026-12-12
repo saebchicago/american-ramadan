@@ -107,6 +107,7 @@ export const es: LocalePack = {
       note: "No se necesita cuenta para leer una tarjeta. Lo guardado se queda en tu dispositivo.",
     },
     trust: {
+      notConfirmedByHost: "No confirmado por el anfitrión",
       labels: {
         listed_osm_unconfirmed: "Listado, no confirmado",
         sample: "Ejemplo",

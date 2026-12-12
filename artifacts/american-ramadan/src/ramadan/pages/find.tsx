@@ -6,7 +6,7 @@ import {
   type ListCardsParams, type WelcomeCard,
 } from "@workspace/api-client-react";
 import { t } from "@/i18n";
-import { R, fmtShortDate, fmtTime, formatClockTime, typeLabel } from "../lib";
+import { GATHERING_TYPE_OPTIONS, R, fmtShortDate, fmtTime, formatClockTime, typeLabel } from "../lib";
 import { Shell, Page, PageHead, TrustBadge, SampleBadge, ErrorState, EmptyState, CardSkeleton, Bone, CapacityBand } from "../components";
 import { NearYouInHistory } from "./history";
 import { FIND_COUNTRIES, classifyFindQuery, readFindCountry, saveFindCountry, type FindCountry } from "../find-country";
@@ -58,7 +58,7 @@ function OsmSection({ loc, expanded }: { loc: Loc; expanded: boolean }) {
               <li key={p.osmId} className="py-4 border-b border-[hsl(var(--rule))] grid sm:grid-cols-[1fr_auto] gap-2 items-center" data-testid={`item-osm-${p.osmId}`}>
                 <div>
                   <p className="font-semibold">{p.name}</p>
-                  <p className="text-sm text-[hsl(var(--muted-foreground))]">{[p.address, p.city, p.region].filter(Boolean).join(", ")}{p.distanceMiles != null ? ` · ${p.distanceMiles.toFixed(1)} ${t.common.miles}` : ""}</p>
+                  <p className="text-sm text-[hsl(var(--muted-foreground))]">{p.address}{p.distanceMiles != null ? ` · ${p.distanceMiles.toFixed(1)} ${t.common.miles}` : ""}</p>
                   <p className="mt-1"><TrustBadge status={p.trustStatus} /></p>
                   <p className="text-xs mt-1 text-[hsl(var(--muted-foreground))]">{t.trust.osmLabel}</p>
                 </div>
@@ -189,7 +189,7 @@ export default function FindPage() {
             <div><label className="field-label" htmlFor="from">{t.find.from} <span className="text-sm font-normal text-[hsl(var(--muted-foreground))]">(Optional)</span></label><input id="from" type="date" className="field" value={f.from} onChange={(e) => setF({ ...f, from: e.target.value })} data-testid="input-from" /></div>
             <div><label className="field-label" htmlFor="to">{t.find.to} <span className="text-sm font-normal text-[hsl(var(--muted-foreground))]">(Optional)</span></label><input id="to" type="date" className="field" value={f.to} onChange={(e) => setF({ ...f, to: e.target.value })} data-testid="input-to" /></div>
             <div><label className="field-label" htmlFor="type">{t.find.type} <span className="text-sm font-normal text-[hsl(var(--muted-foreground))]">(Optional)</span></label>
-              <select id="type" className="field" value={f.type} onChange={(e) => setF({ ...f, type: e.target.value })} data-testid="select-type"><option value="">{t.find.anyType}</option>{Object.entries(t.types).map(([k, l]) => <option key={k} value={k}>{l}</option>)}</select></div>
+              <select id="type" className="field" value={f.type} onChange={(e) => setF({ ...f, type: e.target.value })} data-testid="select-type"><option value="">{t.find.anyType}</option>{Object.entries(GATHERING_TYPE_OPTIONS).map(([k, l]) => <option key={k} value={k}>{l}</option>)}</select></div>
             <div><label className="field-label" htmlFor="lang">{t.find.language} <span className="text-sm font-normal text-[hsl(var(--muted-foreground))]">(Optional)</span></label>
               <select id="lang" className="field" value={f.language} onChange={(e) => setF({ ...f, language: e.target.value })} data-testid="select-language"><option value="">{t.find.anyLanguage}</option>{LANGS.map((l) => <option key={l} value={l}>{l}</option>)}</select></div>
             <div><label className="field-label" htmlFor="trust-status">{t.find.trustStatus} <span className="text-sm font-normal text-[hsl(var(--muted-foreground))]">(Optional)</span></label>

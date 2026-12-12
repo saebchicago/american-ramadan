@@ -46,6 +46,13 @@ test("missing keys fall back to English", () => {
   assert.equal(buildStrings("en"), en);
 });
 
+test("host confirmation status is translated in English, Spanish, Arabic, and Urdu", () => {
+  assert.equal(en.trust.notConfirmedByHost, "Not confirmed by host");
+  assert.equal(PACKS.es.strings.trust.notConfirmedByHost, "No confirmado por el anfitrión");
+  assert.equal(PACKS.ar.strings.trust.notConfirmedByHost, "لم يؤكده المضيف");
+  assert.equal(PACKS.ur.strings.trust.notConfirmedByHost, "میزبان نے تصدیق نہیں کی");
+});
+
 function walk(obj, ref, path, out) {
   for (const [k, v] of Object.entries(obj)) {
     const here = `${path}.${k}`;
