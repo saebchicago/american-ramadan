@@ -294,7 +294,7 @@ export function JudgesPage() {
     { label: "3. Make a Welcome Card", cta: "Open the card maker", href: R("/create"), detail: "Start with what you know. Blank answers stay unknown, never guessed." },
   ];
   const moreSteps = [
-    { label: "Ramadan Field Guide", cta: "Open the Field Guide", href: R("/field-guide"), detail: "768 place-specific customs and 405 moments, 107 of them across faiths. Each line links its source." },
+    { label: "Ramadan Field Guide", cta: "Open the Field Guide", href: R("/field-guide"), detail: "767 place-specific customs and 405 moments, 107 of them across faiths. Each line links its source." },
     { label: "Gatherings near a pin", cta: "Open the map", href: `${R("/map")}?region=north-america`, detail: "Each tradition or history pin lists up to three real gatherings within 100 miles." },
     { label: "Printable flyer and door sign", cta: "Open the flyer", href: R(`/c/${featuredSlug}/flyer`), detail: "One page for a noticeboard, with a QR code to the card." },
     { label: "Roots of the fast", cta: "Read Roots of the fast", href: R("/roots"), detail: "Fasting in Judaism, Christianity and Islam, each with its text and a source." },

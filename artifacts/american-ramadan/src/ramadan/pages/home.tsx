@@ -12,6 +12,11 @@ function daysUntilRamadan(): number {
   return Math.max(0, Math.round((RAMADAN_2027_START.getTime() - today.getTime()) / 86_400_000));
 }
 
+/** Ramadan lasts 29 or 30 days; after that the countdown line is hidden rather than left at "has begun". */
+function ramadan2027Over(): boolean {
+  return Date.now() > RAMADAN_2027_START.getTime() + 30 * 86_400_000;
+}
+
 export default function HomePage() {
   return (
     <Shell>
@@ -44,7 +49,7 @@ export default function HomePage() {
             </p>
             <p className="mt-5 flex items-center gap-2 text-xs text-[hsl(var(--muted-foreground))]" data-testid="text-ramadan-2027">
               <Calendar size={14} className="shrink-0" aria-hidden />
-              <span><bdi dir="auto" className="font-semibold">{t.home.countdown(daysUntilRamadan())}</bdi> <bdi dir="auto">{t.ramadan.notice2027}</bdi></span>
+              <span>{!ramadan2027Over() && <><bdi dir="auto" className="font-semibold">{t.home.countdown(daysUntilRamadan())}</bdi> </>}<bdi dir="auto">{t.ramadan.notice2027}</bdi></span>
             </p>
           </div>
         </Page>
