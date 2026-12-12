@@ -48,7 +48,7 @@ export type PublicRecord = {
   publicContactChannel: string | null;
   languages: string[];
   publicSourceUrl: string;
-  /** ISO 3166-1 alpha-2. Defaults to US. Non-US records carry coordinates from a cited source (Wikidata or the event page). */
+  /** ISO 3166-1 alpha-2. Defaults to US. Non-US records carry coordinates from a cited source. */
   country?: string;
   lat?: number | null;
   lon?: number | null;
@@ -2218,13 +2218,17 @@ export const PUBLIC_RECORDS: PublicRecord[] = [
     registrationUrl: "https://westminster.cventevents.com/hub/events/c7355397-2664-468a-9a88-4b30397af83f/landing",
     costType: "free",
     costNote: "Free; ticketed event, bring your ticket on arrival.",
-    arrivalNote: "Ticketed: have your ticket ready on arrival. Listed on the university's current-students events; the page does not say who may attend.",
+    arrivalNote: "Ticketed: have your ticket ready on arrival. The pin shows the approximate campus postcode location. Listed on the university's current-students events; the page does not say who may attend.",
     childrenPolicy: null,
     parkingTransitNote: "University visit page: nearest bus stop Baker Street Station (stops D and E); meter parking on surrounding roads; London Marylebone Road pay-and-display car park nearby.",
     publicContactChannel: null,
     languages: [],
     publicSourceUrl: "https://www.westminster.ac.uk/current-students/events/world-in-westminster-festival-iftar-0",
     country: "GB",
+    // Campus address: https://www.westminster.ac.uk/about-us/visit-us/marylebone
+    // NW1 5LS postcode point, not an entrance: https://api.postcodes.io/postcodes/NW15LS
+    lat: 51.522025,
+    lon: -0.154574,
     trust: "public_source",
   },
   {
@@ -2254,6 +2258,10 @@ export const PUBLIC_RECORDS: PublicRecord[] = [
     languages: [],
     publicSourceUrl: "https://events.islamicreliefcanada.org/event/grand-iftar-2027-winnipeg-5227/register",
     country: "CA",
+    // Venue address: https://cabotocentre.com/contact-us/
+    // City of Winnipeg: https://data.winnipeg.ca/resource/cam2-ii3u.json?street_number=1055&street_name=WILKES
+    lat: 49.84770978614603,
+    lon: -97.19246845908182,
     trust: "public_source",
   },
   {
