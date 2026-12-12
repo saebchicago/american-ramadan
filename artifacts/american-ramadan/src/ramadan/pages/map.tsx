@@ -106,7 +106,7 @@ function causePopup(c: MapCause & { attribution?: string }): string {
     <p class="map-popup-title">${escapeHtml(c.title)}</p>
     ${c.tagline ? `<p>${escapeHtml(c.tagline)}</p>` : ""}
     ${c.attribution ? `<p style="font-size:12px">${escapeHtml(c.attribution)}</p>` : ""}
-    <p><a href="${escapeHtml(c.url)}" target="_blank" rel="noopener noreferrer">${escapeHtml(t.map.viewOnLaunchGood)}</a></p></div>`;
+    ${httpUrlOrNull(c.url) ? `<p><a href="${escapeHtml(c.url)}" target="_blank" rel="noopener noreferrer">${escapeHtml(t.map.viewOnLaunchGood)}</a></p>` : ""}</div>`;
 }
 
 type MosquePlace = { osmId: string; name: string; lat: number; lon: number; address?: string | null; city?: string | null; region?: string | null; trustLabel: string; attribution: string };

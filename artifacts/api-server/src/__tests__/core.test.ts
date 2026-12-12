@@ -872,3 +872,27 @@ test("Mosques layer keeps only mosques from mixed OSM rows", () => {
   assert.equal(isMosqueListing("school", { religion: "muslim" }, "Islamic Center School"), false);
   assert.equal(isMosqueListing("library", {}, "Mosque Street Library"), false);
 });
+
+test("card input guards reject bad time zones, non-web links and oversize text", async () => {
+  const { cardInputError, isUuid, publicBaseUrl } = await import("../lib/input-guards");
+  const { dateInTimeZone } = await import("../lib/local-date");
+  assert.equal(cardInputError({ timezone: "America/Detroit", registrationUrl: "https://example.org/rsvp" }), null);
+  assert.match(cardInputError({ timezone: "Not/AZone" }) ?? "", /time zone/);
+  assert.match(cardInputError({ timezone: "America/Detroit\r\nX-EVIL:1" }) ?? "", /time zone/);
+  assert.match(cardInputError({ registrationUrl: "javascript:alert(1)" }) ?? "", /web address/);
+  assert.match(cardInputError({ title: "x".repeat(201) }) ?? "", /too long/);
+  assert.match(cardInputError({ languages: Array(31).fill("en") }) ?? "", /too long/);
+  assert.doesNotThrow(() => dateInTimeZone(new Date("2027-02-08T12:00:00Z"), "Not/AZone"));
+  assert.equal(isUuid("not-a-uuid"), false);
+  const req = { protocol: "http", get: () => "evil.example" };
+  const before = process.env.PUBLIC_APP_URL;
+  process.env.PUBLIC_APP_URL = "https://ramadanmap.example/";
+  assert.equal(publicBaseUrl(req), "https://ramadanmap.example");
+  if (before === undefined) delete process.env.PUBLIC_APP_URL; else process.env.PUBLIC_APP_URL = before;
+});
+
+test("calendar files cannot be given extra lines through card text", () => {
+  const ics = generateCardIcs({ ...({} as Card), id: "c1", slug: "s", title: "Iftar\rATTENDEE:mailto:x@example.com", timezone: "America/Detroit\r\nX-EVIL:1", startsAt: new Date("2027-02-20T23:00:00Z"), endsAt: null } as Card, "https://example.org");
+  assert.ok(!/^ATTENDEE/m.test(ics.replace(/\r\n/g, "\n").replace(/\r/g, "\n")));
+  assert.ok(!/^X-EVIL/m.test(ics.replace(/\r\n/g, "\n")));
+});

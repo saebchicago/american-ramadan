@@ -676,3 +676,6 @@ html[lang="ar"] body, html[lang="ur"] body { font-size: calc(1.125rem * 1.08); }
   .scroll-fade-end { -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 1rem), transparent); mask-image: linear-gradient(to right, #000 calc(100% - 1rem), transparent); }
   [dir="rtl"] .scroll-fade-end { -webkit-mask-image: linear-gradient(to left, #000 calc(100% - 1rem), transparent); mask-image: linear-gradient(to left, #000 calc(100% - 1rem), transparent); }
 }
+
+/* Keyboard focus on chip-style checkboxes and radios (input is visually hidden). */
+.chip:has(input:focus-visible) { outline: 2px solid hsl(var(--ink)); outline-offset: 2px; }

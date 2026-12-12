@@ -110,7 +110,7 @@ function Causes({ card, enabled }: { card: WelcomeCard; enabled: boolean }) {
     <section aria-label={t.card.causesTitle}>
       <p className="text-sm text-[hsl(var(--muted-foreground))] mt-2">{t.card.causesBody}</p>
       <ul className="mt-4 grid sm:grid-cols-2 gap-3">
-        {data.causes.map((c) => (
+        {data.causes.filter((c) => /^https?:\/\//i.test(c.url)).map((c) => (
           <li key={c.id} className="paper-card p-4"><a href={c.url} target="_blank" rel="noopener" className="font-semibold link-u inline-flex gap-1 items-center" data-testid={`link-cause-${c.id}`}>{c.title}<ExternalLink size={13} aria-hidden /></a>
             {c.summary && <p className="text-sm mt-1 text-[hsl(var(--muted-foreground))]">{c.summary}</p>}{c.location && <p className="kicker mt-2">{c.location}</p>}</li>
         ))}

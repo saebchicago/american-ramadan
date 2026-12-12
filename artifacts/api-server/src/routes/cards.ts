@@ -1,5 +1,5 @@
 import { Router, type IRouter } from "express";
-import { eq, isNull, or, sql } from "drizzle-orm";
+import { and, eq, isNull, or, sql } from "drizzle-orm";
 import { db, cardsTable, cardEventsTable, cardReportsTable, translationPacksTable, belongingResponsesTable } from "@workspace/db";
 import { getBilingualPack } from "../lib/bilingual";
 import {
@@ -17,11 +17,15 @@ import { hashDeviceToken } from "../lib/belonging";
 import { generateQrSvg } from "../lib/qr";
 import { renderShareImagePng } from "../lib/share-image";
 import { deriveTrustStatus, haversineMiles, matchesGatheringType, slugify } from "../lib/trust";
+import { cardInputError, publicBaseUrl } from "../lib/input-guards";
 import { hasHelpNote, isCurrentCardResult, sortCardResults } from "../lib/card-list";
-import { cardCreateRateLimiter, interactionRateLimiter } from "../lib/rate-limit";
+import { cardCreateRateLimiter, eventRateLimiter, heavyReadRateLimiter, interactionRateLimiter, publicReadRateLimiter, reportRateLimiter } from "../lib/rate-limit";
 import { getEnabledCountryConfig, resolveCardRamadanStartBasis } from "../config/countries";
 
 const router: IRouter = Router();
+
+const REPORTS_TO_HIDE = 3;
+const MAX_OPEN_REPORTS_PER_CARD = 20;
 
 const UUID_REGEX = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
@@ -34,7 +38,7 @@ async function findCardByIdOrSlug(idOrSlug: string) {
   return card ?? null;
 }
 
-router.get("/cards", async (req, res) => {
+router.get("/cards", publicReadRateLimiter, async (req, res) => {
   const near = typeof req.query.near === "string" ? req.query.near : undefined;
   const radius = req.query.radius ? Number(req.query.radius) : 50;
   const zip = typeof req.query.zip === "string" ? req.query.zip.trim() : undefined;
@@ -95,7 +99,10 @@ router.get("/cards", async (req, res) => {
     .select({ cardId: cardReportsTable.cardId })
     .from(cardReportsTable)
     .where(isNull(cardReportsTable.clearedAt));
-  const reportedCardIds = new Set(activeReports.map((r) => r.cardId));
+  // One anonymous report must not hide a card. It takes several open reports; every report still reaches review.
+  const reportCounts = new Map<string, number>();
+  for (const r of activeReports) reportCounts.set(r.cardId, (reportCounts.get(r.cardId) ?? 0) + 1);
+  const reportedCardIds = new Set([...reportCounts].filter(([, n]) => n >= REPORTS_TO_HIDE).map(([id]) => id));
 
   // When a host publishes their own card for a gathering that is also listed from a
   // public announcement (same venue address, same local date), show only the host's card.
@@ -199,6 +206,11 @@ router.post("/cards", cardCreateRateLimiter, async (req, res) => {
   }
 
   const data = parsed.data;
+  const inputError = cardInputError(data as Record<string, unknown>);
+  if (inputError) {
+    res.status(400).json({ error: inputError });
+    return;
+  }
   const legacyCountryCode = (data.country ?? "US").trim().toUpperCase();
   const countryCode = (data.countryCode ?? legacyCountryCode).trim().toUpperCase();
   if (data.countryCode !== undefined && data.country !== undefined && legacyCountryCode !== countryCode) {
@@ -354,15 +366,15 @@ router.get("/cards/:idOrSlug/ics", async (req, res) => {
     return;
   }
 
-  const baseUrl = `${req.protocol}://${req.get("host")}`;
+  const baseUrl = publicBaseUrl(req);
   const ics = generateCardIcs(card, baseUrl);
   res.setHeader("Content-Type", "text/calendar; charset=utf-8");
   res.setHeader("Content-Disposition", `attachment; filename="${card.slug}.ics"`);
   res.send(ics);
 });
 
-router.get("/cards/:idOrSlug/image", async (req, res) => {
-  const card = await findCardByIdOrSlug(req.params.idOrSlug);
+router.get("/cards/:idOrSlug/image", heavyReadRateLimiter, async (req, res) => {
+  const card = await findCardByIdOrSlug(String(req.params.idOrSlug));
   if (!card) {
     res.status(404).json({ error: "Welcome Card not found." });
     return;
@@ -399,7 +411,7 @@ router.get("/cards/:idOrSlug/qr", async (req, res) => {
     return;
   }
 
-  const baseUrl = `${req.protocol}://${req.get("host")}`;
+  const baseUrl = publicBaseUrl(req);
   const targetUrl = `${baseUrl}/ramadan/c/${card.slug}`;
   const svg = await generateQrSvg(targetUrl);
   res.setHeader("Content-Type", "image/svg+xml; charset=utf-8");
@@ -407,14 +419,14 @@ router.get("/cards/:idOrSlug/qr", async (req, res) => {
   res.send(svg);
 });
 
-router.post("/cards/:id/events", async (req, res) => {
+router.post("/cards/:id/events", eventRateLimiter, async (req, res) => {
   const parsed = RecordCardEventBody.safeParse(req.body);
   if (!parsed.success) {
     res.status(400).json({ error: "Invalid event type." });
     return;
   }
 
-  const card = await findCardByIdOrSlug(req.params.id);
+  const card = await findCardByIdOrSlug(String(req.params.id));
   if (!card) {
     res.status(404).json({ error: "Welcome Card not found." });
     return;
@@ -481,7 +493,7 @@ router.post("/cards/:id/belonging", interactionRateLimiter, async (req, res) => 
   res.status(201).json({ accepted: true });
 });
 
-router.post("/cards/:id/report", interactionRateLimiter, async (req, res) => {
+router.post("/cards/:id/report", reportRateLimiter, async (req, res) => {
   const card = await findCardByIdOrSlug(String(req.params.id));
   if (!card) {
     res.status(404).json({ error: "Welcome Card not found." });
@@ -497,15 +509,18 @@ router.post("/cards/:id/report", interactionRateLimiter, async (req, res) => {
       ? req.body.note.trim().slice(0, 500)
       : null;
 
-  await db.insert(cardReportsTable).values({
-    cardId: card.id,
-    reason,
-    note,
-  });
+  // Cap open reports per card so the review queue cannot be flooded.
+  const open = await db
+    .select({ id: cardReportsTable.id })
+    .from(cardReportsTable)
+    .where(and(eq(cardReportsTable.cardId, card.id), isNull(cardReportsTable.clearedAt)));
+  if (open.length < MAX_OPEN_REPORTS_PER_CARD) {
+    await db.insert(cardReportsTable).values({ cardId: card.id, reason, note });
+  }
 
   res.status(201).json({
     ok: true,
-    message: "Thank you. This card has been hidden from search until an administrator reviews it.",
+    message: "Thank you. A reviewer will look at this card.",
   });
 });
 

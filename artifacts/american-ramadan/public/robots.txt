@@ -1,2 +1,5 @@
 User-agent: *
 Allow: /
+Disallow: /ramadan/invite/
+Disallow: /ramadan/host
+Disallow: /ramadan/plan

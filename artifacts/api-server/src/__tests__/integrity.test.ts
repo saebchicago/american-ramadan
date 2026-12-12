@@ -75,3 +75,43 @@ test("expired guest requests and invites are deleted; current ones are kept", { 
   const invites = await db.select().from(invitesTable).where(eq(invitesTable.cardId, anyCard.id));
   assert.ok(invites.every((i) => i.expiresAt.getTime() > Date.now()) && invites.length >= 1);
 });
+
+test("one report does not hide a card, three do; a bad time zone is refused", { skip }, async () => {
+  await runSeed();
+  const { default: app } = await import("../app");
+  const { cardsTable, cardReportsTable } = await import("@workspace/db");
+  const server = app.listen(0);
+  try {
+    const base = `http://127.0.0.1:${(server.address() as AddressInfo).port}/api`;
+    const login = await fetch(`${base}/auth/login`, {
+      method: "POST", headers: { "content-type": "application/json" },
+      body: JSON.stringify({ email: DEMO_HOST_EMAIL, password: DEMO_HOST_PASSWORD }),
+    });
+    const cookie = (login.headers.getSetCookie?.() ?? []).map((c) => c.split(";")[0]).join("; ");
+    const post = (path: string, data: unknown, auth = true) =>
+      fetch(`${base}${path}`, { method: "POST", headers: { "content-type": "application/json", ...(auth ? { cookie } : {}) }, body: JSON.stringify(data) });
+
+    const badZone = await post("/cards", { ...body("2027-02-21T02:00:00Z"), timezone: "Not/AZone" });
+    assert.equal(badZone.status, 400, "an unknown time zone is rejected");
+
+    const made = await post("/cards", { ...body("2027-02-21T02:00:00Z"), title: "Report threshold test" });
+    assert.equal(made.status, 201);
+    const card = (await made.json()) as { id: string };
+    // Make it an ordinary card so it appears in search.
+    await db.update(cardsTable).set({ isDemo: false, lat: 41.88, lon: -87.63 }).where(eq(cardsTable.id, card.id));
+    const visible = async () => {
+      const r = await fetch(`${base}/cards?near=41.88,-87.63&radius=25`);
+      assert.equal(r.status, 200);
+      return ((await r.json()) as { cards: { id: string }[] }).cards.some((c) => c.id === card.id);
+    };
+    assert.equal(await visible(), true, "card is in search before any report");
+    const report = () => db.insert(cardReportsTable).values({ cardId: card.id, reason: "inaccurate_or_unsafe" });
+    await report();
+    assert.equal(await visible(), true, "one report does not hide a card");
+    await report(); await report();
+    assert.equal(await visible(), false, "three open reports hide a card");
+        await db.delete(cardsTable).where(eq(cardsTable.id, card.id));
+  } finally {
+    server.close();
+  }
+});

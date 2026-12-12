@@ -38,7 +38,7 @@ function ResultCard({ c }: { c: WelcomeCard }) {
         </div>
         {c.iftarTime && <p className="mt-3 text-sm bg-[hsl(var(--neutral-accent-wash))] rounded px-3 py-2"><span className="font-semibold">{t.ramadan.iftarTitle} {formatClockTime(c.iftarTime.maghribTime)}</span></p>}
       </Link>
-      {c.trustStatus === "public_source" && c.publicSourceUrl && (
+      {c.trustStatus === "public_source" && c.publicSourceUrl && /^https?:\/\//i.test(c.publicSourceUrl) && (
         <a className="mt-2 inline-block text-sm underline underline-offset-4" href={c.publicSourceUrl} target="_blank" rel="noopener noreferrer">
           {t.trust.organizerAnnouncement}
         </a>

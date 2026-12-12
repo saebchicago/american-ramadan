@@ -38,3 +38,30 @@ export const mapLayerRateLimiter = createIpRateLimiter({
   limit: 200,
   message: "Too many map requests from this address. Please wait a few minutes and try again.",
 });
+
+// Search and other public reads. Generous: a person browsing never reaches it.
+export const publicReadRateLimiter = createIpRateLimiter({
+  windowMs: 15 * 60 * 1000,
+  limit: 600,
+  message: "Too many requests from this address. Please wait a few minutes and try again.",
+});
+
+// View, share and calendar counters.
+export const eventRateLimiter = createIpRateLimiter({
+  windowMs: 15 * 60 * 1000,
+  limit: 120,
+  message: "Too many requests from this address. Please wait a few minutes and try again.",
+});
+
+// Share images are rendered on the server, and address lookups call an outside service.
+export const heavyReadRateLimiter = createIpRateLimiter({
+  windowMs: 15 * 60 * 1000,
+  limit: 60,
+  message: "Too many requests from this address. Please wait a few minutes and try again.",
+});
+
+export const reportRateLimiter = createIpRateLimiter({
+  windowMs: 60 * 60 * 1000,
+  limit: 5,
+  message: "Too many reports from this address. Please try again later.",
+});

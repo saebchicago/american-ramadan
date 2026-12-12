@@ -12,6 +12,7 @@ import { CreateInviteBody, CreatePlaceRequestBody } from "@workspace/api-zod";
 import { generateToken } from "../lib/auth";
 import { serializeCard } from "../lib/card-serializer";
 import { interactionRateLimiter } from "../lib/rate-limit";
+import { isUuid } from "../lib/input-guards";
 import { dateInTimeZone } from "../lib/local-date";
 
 const router: IRouter = Router();
@@ -26,10 +27,10 @@ router.post("/cards/:id/invites", interactionRateLimiter, async (req, res) => {
   const [card] = await db
     .select()
     .from(cardsTable)
-    .where(eq(cardsTable.id, String(req.params.id)))
+    .where(eq(cardsTable.id, isUuid(req.params.id) ? req.params.id : "00000000-0000-4000-8000-000000000000"))
     .limit(1);
 
-  if (!card) {
+  if (!card || card.status !== "published") {
     res.status(404).json({ error: "Welcome Card not found." });
     return;
   }
@@ -170,11 +171,16 @@ router.post("/cards/:id/requests", interactionRateLimiter, async (req, res) => {
   const [card] = await db
     .select()
     .from(cardsTable)
-    .where(eq(cardsTable.id, String(req.params.id)))
+    .where(eq(cardsTable.id, isUuid(req.params.id) ? req.params.id : "00000000-0000-4000-8000-000000000000"))
     .limit(1);
 
   if (!card) {
     res.status(404).json({ error: "Welcome Card not found." });
+    return;
+  }
+
+  if (card.status !== "published") {
+    res.status(400).json({ error: "This card is not taking place requests." });
     return;
   }
 

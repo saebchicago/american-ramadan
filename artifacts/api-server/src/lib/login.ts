@@ -1,5 +1,5 @@
 import crypto from "crypto";
-import { and, desc, eq, gt, isNull, sql } from "drizzle-orm";
+import { and, desc, eq, gt, isNull, lt, sql } from "drizzle-orm";
 import { db, hostsTable, hostUsersTable, loginCodesTable } from "@workspace/db";
 import { slugify } from "./trust";
 import { logger } from "./logger";
@@ -126,11 +126,18 @@ export async function checkEmailCode(email: string, code: string): Promise<CodeC
     .orderBy(desc(loginCodesTable.createdAt))
     .limit(1);
   if (!row) return { ok: false, reason: "expired" };
-  if (row.attempts >= MAX_CODE_ATTEMPTS) return { ok: false, reason: "locked" };
+  // Claim one attempt in the database before comparing, so parallel guesses cannot exceed the limit.
+  const [claimed] = await db
+    .update(loginCodesTable)
+    .set({ attempts: sql`${loginCodesTable.attempts} + 1` })
+    .where(and(eq(loginCodesTable.id, row.id), lt(loginCodesTable.attempts, MAX_CODE_ATTEMPTS)))
+    .returning({ attempts: loginCodesTable.attempts });
+  if (!claimed) return { ok: false, reason: "locked" };
   if (!codesMatch(email, code, row.codeHash)) {
-    await db.update(loginCodesTable).set({ attempts: row.attempts + 1 }).where(eq(loginCodesTable.id, row.id));
-    return { ok: false, reason: row.attempts + 1 >= MAX_CODE_ATTEMPTS ? "locked" : "wrong" };
+    return { ok: false, reason: claimed.attempts >= MAX_CODE_ATTEMPTS ? "locked" : "wrong" };
   }
+  // A correct code does not use up an attempt: it may be checked again with the organization name.
+  await db.update(loginCodesTable).set({ attempts: sql`${loginCodesTable.attempts} - 1` }).where(eq(loginCodesTable.id, row.id));
   return { ok: true, id: row.id };
 }
 

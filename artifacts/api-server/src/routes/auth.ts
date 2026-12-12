@@ -41,6 +41,7 @@ import {
   takeGooglePending,
 } from "../lib/login";
 
+import { publicBaseUrl } from "../lib/input-guards";
 const router: IRouter = Router();
 
 router.post("/auth/register", authRateLimiter, async (req, res) => {
@@ -170,7 +171,7 @@ router.post("/auth/magic-link", authRateLimiter, async (req, res) => {
 
   if (user) {
     const rawToken = await createMagicLinkToken(user.id);
-    const verifyUrl = `${req.protocol}://${req.get("host")}/api/auth/magic-link/verify?token=${rawToken}`;
+    const verifyUrl = `${publicBaseUrl(req)}/api/auth/magic-link/verify?token=${rawToken}`;
     await mailer.sendMagicLink(email, verifyUrl);
   }
 
