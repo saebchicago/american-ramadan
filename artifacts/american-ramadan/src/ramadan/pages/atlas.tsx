@@ -237,7 +237,7 @@ export default function AtlasPage() {
           lede={t.atlas.lede(TRADITIONS.length, MILESTONES.length, COUNTRY_COUNT)}
         />
 
-        <section className="paper-card mb-4 p-4 sm:p-5" aria-labelledby="atlas-glance" data-testid="atlas-at-a-glance">
+        <section className="paper-card mb-4 p-4 sm:p-5" aria-labelledby="atlas-glance" data-testid="glance-atlas">
           <h2 id="atlas-glance" className="font-display text-lg font-semibold">{t.numbers.reachTitle}</h2>
           <DotWorld className="mt-3" />
           <div className="mt-3"><Legend /></div>
