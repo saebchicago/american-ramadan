@@ -43,6 +43,7 @@ export default function RootsPage() {
                           <a href={l.url} target="_blank" rel="noopener noreferrer" className="link-u">
                             {l.label}
                           </a>
+                          {l.note ? <span className="text-[hsl(var(--muted-foreground))]"> {l.note}</span> : null}
                         </p>
                       ))}
                       <p className="mt-1 text-sm">
