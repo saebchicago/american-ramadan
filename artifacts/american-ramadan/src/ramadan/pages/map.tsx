@@ -10,6 +10,9 @@ import { MILESTONES, type Milestone } from "../milestones";
 import { reducedMotion } from "@/lib/display";
 import { TRADITIONS, type Tradition } from "../traditions";
 import { COUNTRIES, JERUSALEM } from "../atlasMeta";
+import { ROOTS } from "../roots";
+import { buildSpotlightPool, themeOfDay, type SpotlightItem } from "../spotlight";
+import { SpotlightCard } from "../spotlight-card";
 import { ATLAS_PINS, THEMES, countryPinCount, milesBetween, nearbyPins, pinsWithTheme, sameThemeElsewhere, themesOf, type ThemeKey } from "../related";
 
 // Leaflet is vendored in public/vendor/leaflet (BSD-2-Clause) and loaded only on this page,
@@ -431,6 +434,41 @@ export default function MapPage() {
   const pendingPinRef = useRef<string | null>(null);
   const dataSettled = !upcomingQ.isLoading && !pastQ.isLoading;
 
+  // Today's spotlight: built once gathering data has settled, so the pick does not flicker.
+  const spotlightPool = useMemo(
+    () => (dataSettled ? buildSpotlightPool({ customs: TRADITIONS, moments: MILESTONES, roots: ROOTS, cards: [...(upcomingQ.data?.cards ?? []), ...(pastQ.data?.cards ?? [])] }) : []),
+    [dataSettled, upcomingQ.data, pastQ.data],
+  );
+  const themeToday = useMemo(() => themeOfDay(new Date(), THEME_KEYS), []);
+  const ringRef = useRef<LeafletApi>(null);
+  /** Move the map to a spotlight item and ring its pin. Fly and pulse are off under Reduce motion. */
+  const showOnMap = (item: SpotlightItem): boolean => {
+    const L = window.L;
+    const map = mapRef.current;
+    if (!L || !map || item.lat == null || item.lon == null) return false;
+    const layer: LayerKey = item.kind === "custom" ? "traditions" : item.kind === "moment" ? "history" : item.kind === "card" ? "upcoming" : "past";
+    const mk = markersRef.current.get(item.id);
+    const latlng = mk ? mk.getLatLng() : L.latLng(item.lat, item.lon);
+    if (ringRef.current) map.removeLayer(ringRef.current);
+    ringRef.current = L.circleMarker(latlng, { radius: 20, color: RING, weight: 4, fill: false, interactive: false, className: "spotlight-ring" }).addTo(map);
+    if (!show[layer]) {
+      // The layer is off: turn it on and open the pin once its markers rebuild.
+      pendingPinRef.current = item.id;
+      setShow((s) => ({ ...s, [layer]: true }));
+    } else {
+      const zoom = Math.max(map.getZoom(), 9);
+      if (reducedMotion()) {
+        map.setView(latlng, zoom);
+        mk?.openPopup();
+      } else {
+        map.once("moveend", () => mk?.openPopup());
+        map.flyTo(latlng, zoom, { duration: 1.2 });
+      }
+    }
+    mapEl.current?.scrollIntoView({ block: "nearest", behavior: reducedMotion() ? "auto" : "smooth" });
+    return true;
+  };
+
   const pickTheme = (key: ThemeKey | null) => {
     setTheme(key);
     const url = new URL(window.location.href);
@@ -642,8 +680,20 @@ export default function MapPage() {
       causes: causesGroupRef.current,
       mosques: mosquesGroupRef.current,
       heritage: heritageGroupRef.current,
-      upcoming: L.layerGroup(upcoming.map((c) => marker(c.lat as number, c.lon as number, "upcoming", { title: c.title }).bindPopup(cardPopup(c, "upcoming")))),
-      past: L.layerGroup(past.map((c) => marker(c.lat as number, c.lon as number, "past", { title: c.title }).bindPopup(cardPopup(c, "past")))),
+      upcoming: L.layerGroup(
+        upcoming.map((c) => {
+          const mk = marker(c.lat as number, c.lon as number, "upcoming", { title: c.title }).bindPopup(cardPopup(c, "upcoming"));
+          pinMarkers.set(`card-${c.slug}`, mk);
+          return mk;
+        }),
+      ),
+      past: L.layerGroup(
+        past.map((c) => {
+          const mk = marker(c.lat as number, c.lon as number, "past", { title: c.title }).bindPopup(cardPopup(c, "past"));
+          pinMarkers.set(`card-${c.slug}`, mk);
+          return mk;
+        }),
+      ),
       history: L.layerGroup(
         MILESTONES.map((m) => {
           const mk = marker(m.lat, m.lon, "history", { id: m.id, title: m.title, interfaith: !!m.interfaith }).bindPopup(milestonePopup(m, nearbyTo(m.lat, m.lon)), { maxWidth: 300, maxHeight: 420 });
@@ -776,6 +826,7 @@ export default function MapPage() {
               data-testid={`button-map-theme-${key}`}
             >
               {t.map.themes[key]} ({pinsWithTheme(key).length})
+              {themeToday === key && <span className="chip ms-2 !py-0 !text-[.68rem]" data-testid="badge-theme-today">{t.map.spotlight.themeToday}</span>}
             </button>
           ))}
         </nav>
@@ -794,6 +845,7 @@ export default function MapPage() {
             </button>
           ))}
         </nav>
+        {spotlightPool.length > 0 && <SpotlightCard pool={spotlightPool} onShowOnMap={showOnMap} />}
         <a href="#after-map" className="sr-only focus:not-sr-only focus:inline-block focus:mt-3 btn btn-outline" data-testid="link-skip-map">{t.map.skipMap}</a>
         <div
           ref={mapEl}
