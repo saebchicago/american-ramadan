@@ -29,6 +29,7 @@ import {
   checkEmailCode,
   codeMailer,
   createGooglePending,
+  claimVerifiedEmail,
   createHostAccount,
   findUserByEmail,
   googleAuthUrl,
@@ -214,6 +215,8 @@ router.get("/auth/magic-link/verify", async (req, res) => {
     .set({ usedAt: now })
     .where(eq(authTokensTable.id, tokenRow.id));
 
+  const [linkUser] = await db.select().from(hostUsersTable).where(eq(hostUsersTable.id, tokenRow.hostUserId)).limit(1);
+  if (linkUser) await claimVerifiedEmail(linkUser);
   await createSession(tokenRow.hostUserId, res);
   res.redirect("/ramadan/host/dashboard");
 });
@@ -264,7 +267,7 @@ router.post("/auth/code/verify", authRateLimiter, async (req, res) => {
   const existing = await findUserByEmail(email);
   if (existing) {
     await markCodeUsed(check.id);
-    await db.update(hostUsersTable).set({ lastLoginAt: new Date() }).where(eq(hostUsersTable.id, existing.user.id));
+    await claimVerifiedEmail(existing.user);
     await createSession(existing.user.id, res);
     res.json({ status: "signed_in", user: authUserJson(existing.user, existing.host) });
     return;
@@ -327,7 +330,7 @@ router.get("/auth/google/callback", authRateLimiter, async (req, res) => {
   }
   const existing = await findUserByEmail(email);
   if (existing) {
-    await db.update(hostUsersTable).set({ lastLoginAt: new Date() }).where(eq(hostUsersTable.id, existing.user.id));
+    await claimVerifiedEmail(existing.user);
     await createSession(existing.user.id, res);
     res.redirect("/ramadan/host/dashboard");
     return;
@@ -356,6 +359,7 @@ router.post("/auth/google/finish", authRateLimiter, async (req, res) => {
     return;
   }
   const already = await findUserByEmail(email);
+  if (already) await claimVerifiedEmail(already.user);
   const { user, host } = already ?? (await createHostAccount(email, parsed.data.organizationName, null));
   await createSession(user.id, res);
   res.status(201).json(authUserJson(user, host));

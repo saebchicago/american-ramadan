@@ -3,6 +3,7 @@ import {
   db,
   hostsTable,
   hostUsersTable,
+  authTokensTable,
   cardsTable,
   firstTimeGuidesTable,
   translationPacksTable,
@@ -132,12 +133,17 @@ export async function runSeed(): Promise<void> {
         passwordHash,
         role: "admin",
         isDemo: false,
+        emailVerifiedAt: new Date(),
       });
     } else {
       await db
         .update(hostUsersTable)
-        .set({ role: "admin", passwordHash })
+        .set({ role: "admin", passwordHash, emailVerifiedAt: existingAdmin.emailVerifiedAt ?? new Date() })
         .where(eq(hostUsersTable.id, existingAdmin.id));
+      if (!existingAdmin.emailVerifiedAt) {
+        // Someone may have registered this address before it was made the admin: end their sessions.
+        await db.delete(authTokensTable).where(eq(authTokensTable.hostUserId, existingAdmin.id));
+      }
       if (existingAdmin.hostId === demoHost.id) {
         logger.warn("Admin account is linked to the demo host. Its cards are kept; move it to its own host by hand.");
       }

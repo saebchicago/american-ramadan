@@ -25,6 +25,8 @@ export const hostUsersTable = pgTable("host_users", {
   isDemo: boolean("is_demo").notNull().default(false),
   createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
   lastLoginAt: timestamp("last_login_at", { withTimezone: true }),
+  // Set the first time the person proves they receive mail at this address (code, link or Google).
+  emailVerifiedAt: timestamp("email_verified_at", { withTimezone: true }),
 });
 
 export const authTokensTable = pgTable("auth_tokens", {

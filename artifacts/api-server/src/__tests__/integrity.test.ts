@@ -115,3 +115,41 @@ test("one report does not hide a card, three do; a bad time zone is refused", { 
     server.close();
   }
 });
+
+test("an account someone else registered is reclaimed when the owner proves the email", { skip }, async () => {
+  const { issueEmailCode } = await import("../lib/login");
+  const { default: app } = await import("../app");
+  const server = app.listen(0);
+  try {
+    const base = `http://127.0.0.1:${(server.address() as AddressInfo).port}/api`;
+    const post = (path: string, data: unknown, cookie = "") =>
+      fetch(`${base}${path}`, { method: "POST", headers: { "content-type": "application/json", ...(cookie ? { cookie } : {}) }, body: JSON.stringify(data) });
+    const cookieOf = (r: Response) => (r.headers.getSetCookie?.() ?? []).map((c) => c.split(";")[0]).join("; ");
+    const me = async (cookie: string) => ((await (await fetch(`${base}/auth/me`, { headers: { cookie } })).json()) as { user: { email: string } | null }).user;
+    const email = `owner-${Date.now()}@example.com`;
+    const password = "attacker-chosen-pass";
+
+    const reg = await post("/auth/register", { email, password, organizationName: "Look-alike Org" });
+    assert.equal(reg.status, 201);
+    const attacker = cookieOf(reg);
+    assert.equal((await me(attacker))?.email, email);
+
+    const code = await issueEmailCode(email);
+    assert.ok(code, "a code was issued");
+    const verify = await post("/auth/code/verify", { email, code });
+    assert.equal(verify.status, 200);
+    const owner = cookieOf(verify);
+
+    assert.equal(await me(attacker), null, "the earlier session is ended");
+    assert.equal((await post("/auth/login", { email, password })).status, 401, "the earlier password no longer works");
+    assert.equal((await me(owner))?.email, email, "the owner is signed in");
+
+    // A second proof leaves the owner's own session alone.
+    const code2 = await issueEmailCode(email);
+    const again = await post("/auth/code/verify", { email, code: code2 });
+    assert.equal(again.status, 200);
+    assert.equal((await me(owner))?.email, email, "a verified owner keeps other sessions");
+  } finally {
+    server.close();
+  }
+});
