@@ -8,6 +8,16 @@ import { WELCOME_CARD_JSON_SCHEMA } from "./lib/welcome-card-schema";
 
 const app: Express = express();
 
+// One reverse proxy sits in front of the app in production. Trusting it gives each visitor their own
+// address for rate limits; without it every request shares the proxy's address and one shared limit.
+app.set("trust proxy", 1);
+app.disable("x-powered-by");
+app.use((_req, res, next) => {
+  res.setHeader("X-Content-Type-Options", "nosniff");
+  res.setHeader("Referrer-Policy", "strict-origin-when-cross-origin");
+  next();
+});
+
 app.use(
   pinoHttp({
     logger,
@@ -27,7 +37,19 @@ app.use(
     },
   }),
 );
-app.use(cors({ origin: true, credentials: true }));
+// The public read API stays open to other sites, but only this site's own pages may send the session cookie.
+app.use(
+  cors((req, cb) => {
+    const origin = req.headers.origin;
+    let sameSite = false;
+    try {
+      sameSite = !!origin && new URL(origin).host === req.headers.host;
+    } catch {
+      sameSite = false;
+    }
+    cb(null, { origin: true, credentials: sameSite });
+  }),
+);
 app.use(cookieParser());
 app.use(express.json({ limit: "1mb" }));
 app.use(express.urlencoded({ extended: true }));
