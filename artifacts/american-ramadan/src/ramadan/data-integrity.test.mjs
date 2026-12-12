@@ -71,3 +71,23 @@ test("no custom lists the same link twice", () => {
   const atlas = read("./pages/atlas.tsx");
   assert.match(atlas, /tr\.scholarUrl === tr\.readUrl \? \[\]/);
 });
+
+test("judges page lines on the spotlight, the Causes layer and email codes match the code", () => {
+  const judges = read("./pages/static.tsx");
+  const map = read("./pages/map.tsx");
+  const spotlight = read("./spotlight.ts");
+  const login = read("../../../api-server/src/lib/login.ts");
+  // Today's spotlight: one a day, same for everyone, midnight Eastern.
+  assert.match(judges, /One sourced record a day above the map, the same for every visitor\. It changes at midnight Eastern Time\./);
+  assert.match(spotlight, /SLOTS_PER_DAY: 1 \| 3 = 1;/);
+  assert.match(spotlight, /SPOTLIGHT_TIME_ZONE = "America\/Detroit"/);
+  assert.match(map, /<SpotlightCard pool=\{spotlightPool\}/);
+  // Causes layer: offered only when the server reports LaunchGood as configured; link-outs only.
+  assert.match(judges, /When LaunchGood access is set up on the server, the map offers a Causes layer that links out to LaunchGood campaigns\. Ramadan Map takes no payments\./);
+  assert.match(map, /key === "causes" \? causesConfigured/);
+  for (const pkg of ["../../package.json", "../../../api-server/package.json"]) assert.doesNotMatch(read(pkg), /stripe|paypal|braintree/i);
+  // Email codes: 6 digits, 10 minutes.
+  assert.match(judges, /6-digit code sent by email, good for 10 minutes, when email delivery is set up/);
+  assert.match(login, /CODE_TTL_MS = 10 \* 60 \* 1000/);
+  assert.match(login, /padStart\(6, "0"\)|\\d\{6\}/);
+});
