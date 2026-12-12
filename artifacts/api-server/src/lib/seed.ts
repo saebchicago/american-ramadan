@@ -1,4 +1,4 @@
-import { and, eq, inArray, notInArray } from "drizzle-orm";
+import { and, eq, inArray, notInArray, sql } from "drizzle-orm";
 import {
   db,
   hostsTable,
@@ -49,7 +49,20 @@ function zonedLocalTimeToUtc(
 // (2 ISNA, 3 Muslim World League, 15 Moonsighting Committee Worldwide).
 const PRAYER_METHOD_BY_COUNTRY: Record<string, number> = { US: 2, CA: 2, GB: 15 };
 
+/**
+ * Runs the seed one process at a time. Two servers starting together on an empty
+ * database would otherwise both try to create the demo host and one would fail.
+ */
 export async function runSeed(): Promise<void> {
+  await db.transaction(async (tx) => {
+    // Wait at most a minute for another process; the caller starts the server either way.
+    await tx.execute(sql`set local lock_timeout = '60s'`);
+    await tx.execute(sql`select pg_advisory_xact_lock(727027)`);
+    await seedOnce();
+  });
+}
+
+async function seedOnce(): Promise<void> {
   // 1. Seed one demo host account for judges (is_demo=true). It publishes no gatherings;
   //    cards made with it are labeled Sample and reset on every server start.
   let [demoHost] = await db
