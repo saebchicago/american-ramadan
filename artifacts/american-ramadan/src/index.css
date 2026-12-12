@@ -683,3 +683,28 @@ html[lang="ar"] body, html[lang="ur"] body { font-size: calc(1.125rem * 1.08); }
 
 /* Keyboard focus on chip-style checkboxes and radios (input is visually hidden). */
 .chip:has(input:focus-visible) { outline: 2px solid hsl(var(--ink)); outline-offset: 2px; }
+
+/* Night map: the basemap is dimmed to a night sky so each record reads as a light. Same OpenStreetMap tiles. */
+.map-night { background: #0b1320; border: 1px solid #1c2a44; box-shadow: 0 22px 60px -24px rgba(11, 19, 32, .6); overflow: hidden; }
+.map-night.leaflet-container { background: #0b1320; }
+@media (min-width: 1024px) {
+  .map-night { width: min(100vw - 3rem, 1500px); margin-inline: calc((100% - min(100vw - 3rem, 1500px)) / 2); }
+}
+html:not([data-contrast="more"]) .map-night .leaflet-tile-pane { filter: invert(1) hue-rotate(205deg) saturate(.75) brightness(.78) contrast(.95); }
+.map-night .map-pin-icon svg { filter: drop-shadow(0 0 1px rgba(0, 0, 0, .85)) drop-shadow(0 0 5px currentColor); overflow: visible; }
+.map-night .map-glow { box-shadow: 0 0 0 1.5px rgba(11, 19, 32, .55), 0 0 12px 2px currentColor; }
+.map-night .map-glow-on { box-shadow: 0 0 0 3px #fff, 0 0 22px 6px currentColor; }
+.map-night .leaflet-control-zoom a { background: #101b30; color: #f4ead7; border-color: #22324f; }
+.map-night .leaflet-control-zoom a:hover { background: #18284a; }
+.map-night.leaflet-container .leaflet-control-attribution { background: rgba(11, 19, 32, .82); color: #dbe3ef; }
+.map-night.leaflet-container .leaflet-control-attribution a { color: #ffd277; }
+.map-legend-shape svg { filter: drop-shadow(0 0 .6px #1d2733) drop-shadow(0 0 .6px #1d2733); }
+html[data-contrast="more"] .map-night .map-pin-icon svg { filter: drop-shadow(0 0 1px #000) drop-shadow(0 0 1px #000); }
+html[data-contrast="more"] .map-night .map-glow { box-shadow: 0 0 0 2px #000; }
+@media (forced-colors: active) { .map-night .map-glow { forced-color-adjust: none; border: 2px solid CanvasText; box-shadow: none; } }
+@keyframes lantern-breathe { 0%, 100% { opacity: .8; } 50% { opacity: 1; } }
+@media (prefers-reduced-motion: no-preference) {
+  html:not([data-motion="reduce"]) .map-night .map-pin-cluster .map-glow { animation: lantern-breathe 4.5s ease-in-out infinite; }
+  html:not([data-motion="reduce"]) .map-night .map-pin-cluster:nth-child(3n) .map-glow { animation-delay: -1.5s; }
+  html:not([data-motion="reduce"]) .map-night .map-pin-cluster:nth-child(3n + 1) .map-glow { animation-delay: -3s; }
+}
