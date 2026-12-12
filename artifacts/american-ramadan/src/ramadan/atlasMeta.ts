@@ -37,7 +37,7 @@ export const COUNTRIES: Record<string, { name: string; region: AtlasRegion }> = 
   BG: { name: "Bulgaria", region: E }, GR: { name: "Greece", region: E }, CY: { name: "Cyprus", region: E },
   AZ: { name: "Azerbaijan", region: E }, RO: { name: "Romania", region: E }, RS: { name: "Serbia", region: E },
   UA: { name: "Ukraine", region: E }, SK: { name: "Slovakia", region: E }, SI: { name: "Slovenia", region: E },
-  TR: { name: "Turkey", region: M }, IL: { name: "Israel", region: M }, MA: { name: "Morocco", region: M }, DZ: { name: "Algeria", region: M },
+  TR: { name: "Turkey", region: M }, IL: { name: "Occupied Palestine", region: M }, MA: { name: "Morocco", region: M }, DZ: { name: "Algeria", region: M },
   TN: { name: "Tunisia", region: M }, LY: { name: "Libya", region: M }, EG: { name: "Egypt", region: M },
   MR: { name: "Mauritania", region: M }, SD: { name: "Sudan", region: M }, LB: { name: "Lebanon", region: M },
   SY: { name: "Syria", region: M }, JO: { name: "Jordan", region: M }, PS: { name: "Palestine", region: M },
