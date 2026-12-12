@@ -456,3 +456,10 @@ Not covered: the 102 public-record event cards.
 ## Dec 12 heritage pins
 - Shipped: durbar-in-kano-unesco-2024 (restored with the UNESCO element page as source), ibn-al-shatir-umayyad-mosque-sundial-1371.
 - Not pinned: UNESCO "Iftar/Eftari/Iftar/Iftor" (2023). Multi-country element; the page names no single place.
+
+## Dec 12 source conflict: Ridgefield Park Welcome Ramadan
+
+- Record: `2026-ridgefield-park-welcome-ramadan-iftar`, dated 2026-02-19.
+- Reported by an external E2E audit (not re-fetched here; ridgefieldpark.org is blocked from this environment): the calendar heading reads Thursday, February 19, 2026, and the body text reads February 19, 2025.
+- Kept 2026: the heading and the weekday agree (February 19, 2026 was a Thursday; February 19, 2025 was a Wednesday). The conflict is unresolved until corroborated by a second source.
+- Entrance (Park Street, third floor, elevator or stairs) is consistent in both parts of the page and stays.

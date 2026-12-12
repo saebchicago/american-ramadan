@@ -248,6 +248,7 @@ export const es: LocalePack = {
       timeRangeTo: (end: string) => ` a ${end}`,
       foodTitle: "Comida",
       readyTitle: "Tu tarjeta de bienvenida está lista",
+      readyConfirm: "Ya está publicada. Los invitados verán «No confirmado por el anfitrión» hasta que selecciones Confirmar detalles en tu panel.",
       regLinkCta: "Regístrate con el organizador",
       regLinkMissing: "Se requiere registro. Enlace aún sin confirmar.",
       shareRecordTitle: "Comparte este registro",
