@@ -429,11 +429,11 @@ export default function HistoryPage() {
 
         {!isLoading && !isError && sections.length === 0 && (
           <EmptyState
-            title="No public records loaded yet"
-            body="Run the NRHP, GNIS, and Wikidata importers to populate sourced places."
+            title="No public records for this area yet"
+            body="The map holds sourced moments and customs from around the world."
           >
-            <Link href={R("/find")} className="btn btn-primary">
-              Find a gathering
+            <Link href={R("/map")} className="btn btn-primary">
+              Open the map
             </Link>
           </EmptyState>
         )}

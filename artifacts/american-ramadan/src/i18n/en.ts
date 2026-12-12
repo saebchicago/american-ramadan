@@ -306,12 +306,18 @@ export const en = {
     ctaCreateSub: "Hosting? Start with what you know.",
     ctaFindSub: "Open iftars and gatherings, with what to expect.",
     nearFar: {
-      kicker: "One month, many tables",
-      title: "Ramadan, near and far",
+      kicker: "From the Field Guide",
+      title: "Nobody breaks the fast alone",
       note: "Customs vary by family and city.",
-      moreTraditions: "Browse the Ramadan Field Guide: 690 customs and 362 moments",
+      moreTraditions: "Browse the Ramadan Field Guide: 690 customs and 365 moments",
       roots: "Read how fasting runs through Judaism, Christianity and Islam",
       items: [
+        {
+          place: "Damascus, 1326",
+          name: "Ibn Battuta's Ramadan",
+          caption: "Ibn Battuta wrote that in Damascus no one broke the fast alone. A Maliki professor hosted him for iftar every night of the month.",
+          url: "https://worldhistorycommons.org/node/2387",
+        },
         {
           place: "Dearborn and Detroit, Michigan",
           name: "After the meal",
@@ -347,12 +353,6 @@ export const en = {
           name: "The mesaharati",
           caption: "A drummer walks the streets before dawn, waking neighbors for suhoor.",
           url: "https://m.gulfnews.com/uae/ramadan/in-photos--ramadan-drummers-wake-muslims-up-for-suhoor-1.1679658392824",
-        },
-        {
-          place: "UAE and Qatar",
-          name: "The iftar cannon",
-          caption: "A single cannon shot at sunset tells the whole city it is time to eat.",
-          url: "https://www.thenationalnews.com/weekend/2023/03/24/timeframe-uaes-ramadan-cannon-tradition",
         },
         {
           place: "Indonesia",

@@ -202,8 +202,8 @@ export function MethodsPage() {
     <Shell><Page>
       <PageHead
         kicker="Methods"
-        title="How trust, data, privacy, and limits work here."
-        lede="Plain documentation of our trust labels, public data sources, privacy boundaries, and known limitations."
+        title="How we check what is on the map."
+        lede="Trust labels, sources, privacy and known gaps."
       />
       <div className="space-y-12 max-w-4xl">
         <section>
@@ -265,13 +265,41 @@ export function MethodsPage() {
         <section data-testid="methods-evidence">
           <h2 className="font-display text-3xl font-semibold">What the Field Guide can and cannot show</h2>
           <ul className="mt-3 space-y-2 list-disc ps-5 text-base">
-            <li>The Field Guide holds 1,052 records: 690 customs and 362 moments. Each links to the page it draws on.</li>
+            <li>The Field Guide holds 1,055 records: 690 customs and 365 moments. Each links to the page it draws on.</li>
             <li>It can show that a practice or event was reported, where, and by whom.</li>
             <li>It cannot show how common a practice is or what effect it had. Coverage follows what English-language news, public radio and Wikipedia have reported, so some places and periods are thin.</li>
-            <li>73% of records are placed at a city or area point, not the exact site. 19% rest on a Wikipedia article. 77% of moments date from 2001 or later.</li>
+            <li>73% of records are placed at a city or area point, not the exact site. 19% rest on a Wikipedia article. 76% of moments date from 2001 or later.</li>
             <li>The December 12, 2026 source check covered 1,043 records. Of these, 604 matched the source, 266 were corrected, 9 were removed and 164 could not be checked. A separate review revisited 185 unresolved entries from this and earlier checks. We kept 71 after comparing them with the reporting and set aside 114 pending further review.</li>
             <li>Reading paths are hand-picked groups of records around one question. They add no facts and make no claim of impact.</li>
           </ul>
+        </section>
+
+        <section id="sources-weighed">
+          <h2 className="font-display text-3xl font-semibold">How we weigh a source</h2>
+          <p className="mt-3">Each record is placed by how close it stands to what it describes.</p>
+          <ul className="mt-3 space-y-2 list-disc ps-5 text-base">
+            <li>Scripture is quoted as text, with its reference.</li>
+            <li>Hadith are reports gathered in later collections. We cite the collection and number.</li>
+            <li>Chroniclers and travelers are named and dated. When one copies another, we say so: parts of Ibn Battuta's Mecca and Damascus chapters repeat Ibn Jubayr, who wrote about 140 years earlier.</li>
+            <li>Customs come from news reporting and fieldwork, and are pinned where they were seen.</li>
+          </ul>
+          <p className="mt-3">
+            Historian Abdullah al-Ahsan sets out this approach in{" "}
+            <a href="https://www.islamicity.org/107025/history-myth-and-miracle-historical-methodology-in-seeking-divine-guidance/" target="_blank" rel="noopener" className="link-u">History, Myth, and Miracle</a>{" "}
+            (IslamiCity, 2026): history rests on converging evidence, and later chronicles need reading for back-projection.
+          </p>
+        </section>
+
+        <section id="further-reading">
+          <h2 className="font-display text-3xl font-semibold">Further reading</h2>
+          <ul className="mt-3 space-y-3 text-base">
+            <li><a href="https://www.gutenberg.org/ebooks/70796" target="_blank" rel="noopener" className="link-u">Edward William Lane, An Account of the Manners and Customs of the Modern Egyptians (1836)</a>. Cairo's Ramadan as he saw it, from the pre-dawn caller to the end of the fast.</li>
+            <li><a href="https://openlibrary.org/works/OL2832387W" target="_blank" rel="noopener" className="link-u">Marjo Buitelaar, Fasting and Feasting in Morocco: Women's Participation in Ramadan (Berg, 1993)</a>. Fieldwork on the part women play in the month.</li>
+            <li><a href="https://www.brandeis.edu/near-eastern-judaic/faculty/singer.html" target="_blank" rel="noopener" className="link-u">Amy Singer, Constructing Ottoman Beneficence: An Imperial Soup Kitchen in Jerusalem (SUNY Press, 2002)</a>. The endowed kitchen that still serves iftar.</li>
+            <li><a href="https://doi.org/10.1111/j.1467-9655.2009.01540.x" target="_blank" rel="noopener" className="link-u">Samuli Schielke, Being Good in Ramadan (Journal of the Royal Anthropological Institute, 2009)</a>. Young Egyptians, and the distance between the month's ideals and everyday life.</li>
+            <li><a href="https://doi.org/10.31436/id.v14i2.101" target="_blank" rel="noopener" className="link-u">Irfan Ahmad Khan, Reflections on the Qur'an: Understanding Surahs al-Fatihah and al-Baqarah (Islamic Foundation, 2005)</a>. A study of the surah that holds the fasting verses (2:183 to 187), by a Chicago scholar who read each surah as a structured whole.</li>
+          </ul>
+          <p className="mt-4 text-sm text-[hsl(var(--muted-foreground))]">Disclosure: Abdullah al-Ahsan is the builder's father.</p>
         </section>
 
         <section>
@@ -314,7 +342,7 @@ export function JudgesPage() {
     { label: "3. Make a Welcome Card", cta: "Open the card maker", href: R("/create"), detail: "Start with what you know. Blank answers stay unknown, never guessed." },
   ];
   const moreSteps = [
-    { label: "Ramadan Field Guide", cta: "Open the Field Guide", href: R("/field-guide"), detail: "690 place-specific customs and 362 moments, 92 of them across faiths. Each line links its source." },
+    { label: "Ramadan Field Guide", cta: "Open the Field Guide", href: R("/field-guide"), detail: "690 place-specific customs and 365 moments, 93 of them across faiths. Each line links its source." },
     { label: "Reading paths", cta: "Open a path", href: `${R("/field-guide")}?story=institutions`, detail: "Six questions, each answered with sourced records, such as how hospitals, campuses, jails and prisons adapt to the fast and who cooks the meal." },
     { label: "Gatherings near a pin", cta: "Open the map", href: `${R("/map")}?region=north-america`, detail: "Each tradition or history pin lists up to three real gatherings within 100 miles." },
     { label: "Printable flyer and door sign", cta: "Open the flyer", href: R(`/c/${featuredSlug}/flyer`), detail: "One page for a noticeboard, with a QR code to the card." },
