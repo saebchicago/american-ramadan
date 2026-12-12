@@ -265,11 +265,11 @@ export function MethodsPage() {
         <section data-testid="methods-evidence">
           <h2 className="font-display text-3xl font-semibold">What the Field Guide can and cannot show</h2>
           <ul className="mt-3 space-y-2 list-disc ps-5 text-base">
-            <li>The Field Guide holds 1,178 records: 768 customs and 410 moments. Each links to the page it draws on.</li>
+            <li>The Field Guide holds 1,177 records: 768 customs and 409 moments. Each links to the page it draws on.</li>
             <li>It can show that a practice or event was reported, where, and by whom.</li>
             <li>It cannot show how common a practice is or what effect it had. Coverage follows what English-language news, public radio and Wikipedia have reported, so some places and periods are thin.</li>
-            <li>73% of records are placed at a city or area point, not the exact site. 18% rest on a Wikipedia article. 75% of moments date from 2001 or later.</li>
-            <li>Spot check, December 12, 2026: 66 records with a news or institutional source were drawn at random. 49 source pages opened. 29 matched in full, 19 needed corrections (an outlet the record did not link, or a detail the page does not state) and 1 was removed. The other 17 pages could not be opened and remain unchecked. About 900 news-sourced records were not sampled.</li>
+            <li>73% of records are placed at a city or area point, not the exact site. 18% rest on a Wikipedia article. 76% of moments date from 2001 or later.</li>
+            <li>Source check, December 12, 2026: each record's linked page was fetched again and compared with its text. In the main pass of 1,043 records, 605 matched in full, 273 were corrected and 1 was removed. Corrections took out an outlet the record did not link or a detail the page does not state; no page contradicted its record. Another 164 pages would not open, and with earlier rounds 186 records remain unchecked.</li>
             <li>Reading paths are hand-picked groups of records around one question. They add no facts and make no claim of impact.</li>
           </ul>
         </section>
@@ -306,7 +306,7 @@ export function JudgesPage() {
     { label: "3. Make a Welcome Card", cta: "Open the card maker", href: R("/create"), detail: "Start with what you know. Blank answers stay unknown, never guessed." },
   ];
   const moreSteps = [
-    { label: "Ramadan Field Guide", cta: "Open the Field Guide", href: R("/field-guide"), detail: "768 place-specific customs and 410 moments, 107 of them across faiths. Each line links its source." },
+    { label: "Ramadan Field Guide", cta: "Open the Field Guide", href: R("/field-guide"), detail: "768 place-specific customs and 409 moments, 107 of them across faiths. Each line links its source." },
     { label: "Reading paths", cta: "Open a path", href: `${R("/field-guide")}?story=institutions`, detail: "Six questions, each answered with sourced records, such as how hospitals, campuses, jails and prisons adapt to the fast and who cooks the meal." },
     { label: "Gatherings near a pin", cta: "Open the map", href: `${R("/map")}?region=north-america`, detail: "Each tradition or history pin lists up to three real gatherings within 100 miles." },
     { label: "Printable flyer and door sign", cta: "Open the flyer", href: R(`/c/${featuredSlug}/flyer`), detail: "One page for a noticeboard, with a QR code to the card." },

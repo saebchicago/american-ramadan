@@ -528,3 +528,28 @@ Open, for a decision
 
 Counts after this round: 769 customs, 411 moments, 1,180 records.
 
+## Dec 12 full source re-check
+
+After the sample, every record not yet checked was re-fetched: 865 with a news or institutional source (9 batches) and 178 with a Wikipedia source (2 batches). Each checker compared every claim with the linked page and proposed the smallest cut or rewording.
+
+| Pass | Records | Matched | Corrected | Removed | Contradicted | Would not open |
+|---|---|---|---|---|---|---|
+| News and institutional | 865 | 499 | 202 | 0 | 0 | 164 |
+| Wikipedia | 178 | 106 | 71 | 1 | 0 | 0 |
+| Total | 1,043 | 605 | 273 | 1 | 0 | 164 |
+
+Typical corrections: a sentence credited to an outlet the record does not link; a year, district or cause the page does not state; "each Ramadan" or "annual" where the page reports one occasion; a quote given to the wrong speaker; more than about 12 words copied from a Wikipedia article. One minor's name was taken out (des-moines-american-iftar-dinner-2018).
+
+Removed
+- badshahi-mosque-lahore-eid-ramadan: the linked article never mentions Ramadan or Eid.
+- malacca-sultanate-laylat-al-qadr-procession: its year, 1424, was the start of a 20-year reign, not a date the page gives for the procession. Inferred year.
+- al-sadiq-mosque-chicago: removed at the owner's direction.
+
+Relabeled: 11 moments whose page and text carry no Ramadan or Eid link now open with "Related Muslim heritage." (Wilmington 1957, Kent Island 1731, Natchez 1828, Newark 1913, Louisville 2016, Hawaii 1844, Cooper v. Pate 1964, Malcolm X 1948, Bridgeport 2002, Hartford 2004, Shangri La 1937).
+
+Cut for an unreachable second page (restore if the page opens and supports it): SOAS claims in open-iftar-london, Banglapedia claims in sehri-qasida-old-dhaka, scholar-page claims in ramazon-songs-tashkent, maankyk-cape-town, geylang-serai-ramadan-bazaar, lakemba-nights-sydney, haq-al-laila-uae, and the second-page details in abdallah-mosque-iftar-havana.
+
+Unchecked: 186 records whose page would not open from this environment. Listed in research_notes/unchecked-sources.md.
+
+Counts after this round: 768 customs, 409 moments, 1,177 records.
+
