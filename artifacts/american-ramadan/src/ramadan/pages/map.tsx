@@ -15,7 +15,7 @@ import { buildSpotlightPool, themeOfDay, type SpotlightItem } from "../spotlight
 import { SpotlightCard } from "../spotlight-card";
 import { useIsMobile } from "@/hooks/use-mobile";
 import { ATLAS_PINS, THEMES, countryPinCount, milesBetween, nearbyPins, pinsWithTheme, sameThemeElsewhere, themesOf, type ThemeKey } from "../related";
-import { groupNearbyRecords } from "../map-clusters";
+import { groupByGrid } from "../map-clusters";
 
 // Leaflet is vendored in public/vendor/leaflet (BSD-2-Clause) and loaded only on this page,
 // so a map failure can never break Find or the cards. Tiles: OpenStreetMap, with attribution.
@@ -49,9 +49,11 @@ function loadLeaflet(): Promise<LeafletApi> {
   return leafletPromise;
 }
 
-const COLORS = { upcoming: "#9b2f1f", past: "#3a4a55", history: "#2d5b52", traditions: "#a2681a", causes: "#6b3fa0", mosques: "#0b5fa5", heritage: "#a03a74" } as const;
+// Lantern colors, chosen to read on the night basemap: coral for gatherings you can attend, gold for
+// customs, jade for history, moonlight for last Ramadan. Shapes differ too, so color is never the only cue.
+const COLORS = { upcoming: "#ff6a4d", past: "#a9bdd6", history: "#4fd1b5", traditions: "#f5b83d", causes: "#b993f5", mosques: "#5db0ff", heritage: "#f284bd" } as const;
 // Interfaith history pins get a gold ring instead of the white one.
-const RING = "#d4a62a";
+const RING = "#ffe08a";
 const THEME_KEYS = Object.keys(THEMES) as ThemeKey[];
 // Distinct from the gold ring that marks across-faiths pins.
 const SPOTLIGHT_RING = "#b3261e";
@@ -161,15 +163,29 @@ const PIN_SIZE: Record<"upcoming" | "traditions" | "history" | "past", number> =
 function pinShapeSvg(layer: "upcoming" | "traditions" | "history" | "past", opts: { interfaith?: boolean; size: number; scale?: string }): string {
   const c = COLORS[layer];
   let body: string;
-  if (layer === "upcoming") body = `<circle cx="10" cy="10" r="9" fill="none" stroke="${c}" stroke-width="1.5"/><circle cx="10" cy="10" r="6" fill="${c}" stroke="#fff" stroke-width="1.5"/>`;
+  if (layer === "upcoming") body = `<circle cx="10" cy="10" r="9" fill="none" stroke="${c}" stroke-width="1.5"/><circle cx="10" cy="10" r="6" fill="${c}" stroke="#fff7e8" stroke-width="1.5"/>`;
   else if (layer === "traditions") body = `<polygon points="10,1 18,5.5 18,14.5 10,19 2,14.5 2,5.5" fill="${c}" stroke="#fff" stroke-width="2"/>`;
-  else if (layer === "history") body = `${opts.interfaith ? `<circle cx="10" cy="10" r="9" fill="none" stroke="${RING}" stroke-width="2"/>` : ""}<circle cx="10" cy="10" r="6" fill="#f3f7f5" stroke="${c}" stroke-width="3"/>`;
+  else if (layer === "history") body = `${opts.interfaith ? `<circle cx="10" cy="10" r="9" fill="none" stroke="${RING}" stroke-width="2"/>` : ""}<circle cx="10" cy="10" r="6" fill="#0f1b2d" stroke="${c}" stroke-width="3"/>`;
   else body = `<circle cx="10" cy="10" r="7" fill="${c}" fill-opacity=".75" stroke="#fff" stroke-width="1.5"/>`;
-  return `<svg width="${opts.size}" height="${opts.size}" viewBox="0 0 20 20" aria-hidden="true" focusable="false" style="display:block;filter:drop-shadow(0 0 1px rgba(0,0,0,.55));${opts.scale ? `transform:scale(${opts.scale});` : ""}">${body}</svg>`;
+  return `<svg width="${opts.size}" height="${opts.size}" viewBox="0 0 20 20" aria-hidden="true" focusable="false" style="display:block;color:${c};${opts.scale ? `transform:scale(${opts.scale});` : ""}">${body}</svg>`;
 }
 
 // A divIcon whose wrapper is the touch target: at least 28px across (32px for gatherings), whatever the drawn size.
-function pinIcon(L: LeafletApi, layer: LayerKey, o: { count: number; interfaith: boolean; grow: boolean }): LeafletApi {
+function pinIcon(L: LeafletApi, layer: LayerKey, o: { count: number; interfaith: boolean; grow: boolean; cluster?: boolean }): LeafletApi {
+  if (o.cluster && o.count > 1) {
+    // Zoomed out, several records share one light. Its size grows slowly with the count.
+    const c = COLORS[layer];
+    const d = Math.min(46, Math.round(16 + 5.5 * Math.log2(o.count)));
+    const box = Math.max(28, d + 8);
+    const label = d >= 24 ? `<span aria-hidden="true" style="font:700 ${d >= 34 ? 12 : 11}px/1 system-ui,sans-serif;color:#0b1320">${o.count}</span>` : "";
+    return L.divIcon({
+      className: "map-pin-icon map-pin-cluster",
+      html: `<span style="display:flex;width:${box}px;height:${box}px;align-items:center;justify-content:center;cursor:pointer"><span class="map-glow${o.grow ? " map-glow-on" : ""}" style="display:flex;align-items:center;justify-content:center;width:${d}px;height:${d}px;border-radius:50%;background:${c};color:${c}">${label}</span></span>`,
+      iconSize: [box, box],
+      iconAnchor: [box / 2, box / 2],
+      popupAnchor: [0, -d / 2],
+    });
+  }
   const core = (PIN_PRIORITY as string[]).includes(layer) ? (layer as "upcoming" | "traditions" | "history" | "past") : "past";
   const size = PIN_SIZE[core];
   const box = core === "upcoming" ? 32 : 28;
@@ -590,7 +606,7 @@ export default function MapPage() {
         if (cancelled || !mapEl.current || mapRef.current) return;
         // Keep an opened popup clear of the zoom control (top left) and the sticky header above the map.
         L.Popup.mergeOptions({ autoPanPaddingTopLeft: L.point(16, 80), autoPanPaddingBottomRight: L.point(16, 16) });
-        const map = L.map(mapEl.current, { worldCopyJump: true, scrollWheelZoom: false, ...(reducedMotion() ? { zoomAnimation: false, fadeAnimation: false, markerZoomAnimation: false, inertia: false } : {}) }).setView([39.5, -98.35], 4);
+        const map = L.map(mapEl.current, { worldCopyJump: true, scrollWheelZoom: false, minZoom: 2, ...(reducedMotion() ? { zoomAnimation: false, fadeAnimation: false, markerZoomAnimation: false, inertia: false } : {}) }).setView([24, 10], 2);
         if (reducedMotion()) {
           // Leaflet pans and flies with its own animation unless told otherwise.
           const setView = map.setView.bind(map);
@@ -802,14 +818,17 @@ export default function MapPage() {
     const pinsGroup = L.layerGroup();
     const pinMarkers = new Map<string, LeafletApi>();
     const uniqueMarkers: LeafletApi[] = [];
-    const visibleGroups = zoom <= 6
-      ? groupNearbyRecords(
+    // Zoomed out, records share a light only when they fall in the same small screen cell, so the
+    // world view stays a field of separate points. Zoomed in, only identical coordinates share a pin.
+    const clustered = zoom <= 6;
+    const visibleGroups = clustered
+      ? groupByGrid(
           recs,
           (record) => {
             const point = map.latLngToContainerPoint([record.lat, record.lon]);
             return [point.x, point.y];
           },
-          42,
+          zoom <= 3 ? 26 : 32,
         )
       : [...byPoint.values()];
     visibleGroups.forEach((list) => {
@@ -829,7 +848,7 @@ export default function MapPage() {
           })()
         : [lead.lat, lead.lon];
       const mk = L.marker(markerPosition, {
-        icon: pinIcon(L, lead.layer, { count: list.length, interfaith, grow: !!theme && match }),
+        icon: pinIcon(L, lead.layer, { count: list.length, interfaith, grow: !!theme && match, cluster: clustered }),
         title: label,
         keyboard: true,
         opacity: match ? 1 : 0.15,
@@ -937,7 +956,7 @@ export default function MapPage() {
                   data-testid={`checkbox-map-layer-${key}`}
                 />
                 {key === "upcoming" || key === "traditions" || key === "history" || key === "past" ? (
-                  <span aria-hidden className="me-2 inline-flex" data-testid={`legend-shape-${key}`} dangerouslySetInnerHTML={{ __html: pinShapeSvg(key, { size: 18 }) }} />
+                  <span aria-hidden className="map-legend-shape me-2 inline-flex" data-testid={`legend-shape-${key}`} dangerouslySetInnerHTML={{ __html: pinShapeSvg(key, { size: 18 }) }} />
                 ) : (
                   <span aria-hidden className={`inline-block h-3 w-3 me-2 ${key === "heritage" ? "" : "border-2 border-white"} ${key === "mosques" ? "rotate-45" : key === "causes" || key === "heritage" ? "" : "rounded-full"}`} style={{ background: COLORS[key], ...(key === "heritage" ? { clipPath: "polygon(50% 0, 100% 100%, 0 100%)" } : {}) }} />
                 )}
@@ -945,7 +964,7 @@ export default function MapPage() {
               </label>
             ))}
           <span className="flex items-center gap-2 px-1 text-sm text-[hsl(var(--muted-foreground))]">
-            <span aria-hidden className="inline-flex" dangerouslySetInnerHTML={{ __html: pinShapeSvg("history", { size: 18, interfaith: true }) }} />
+            <span aria-hidden className="map-legend-shape inline-flex" dangerouslySetInnerHTML={{ __html: pinShapeSvg("history", { size: 18, interfaith: true }) }} />
             {t.map.ringLegend}
           </span>
           {causesConfigured && show.causes && (
@@ -979,6 +998,49 @@ export default function MapPage() {
           </p>
         )}
         <SuggestPinDialog open={suggestOpen} onOpenChange={setSuggestOpen} />
+        {status === "ready" && tileState !== "loaded" && (
+          <p role="status" aria-live="polite" className="mt-2 text-sm text-[hsl(var(--muted-foreground))]" data-testid="map-tiles-status">
+            {tileState === "loading" ? t.map.tilesLoading : t.map.tilesError}
+          </p>
+        )}
+        <a href="#after-map" className="sr-only focus:not-sr-only focus:inline-block focus:mt-3 btn btn-outline" data-testid="link-skip-map">{t.map.skipMap}</a>
+        <div
+          ref={mapEl}
+          dir="ltr"
+          className="map-canvas map-night relative z-0 isolate mt-3 h-[72vh] min-h-[360px] rounded-lg"
+          style={isMobile ? { height: "min(64dvh, 560px)" } : undefined}
+          role="region"
+          aria-label={t.map.mapLabel}
+          data-testid="map-canvas"
+          onClick={(e) => {
+            const target = e.target as HTMLElement;
+            const pinLinkEl = target.closest("a[data-pin]") as HTMLAnchorElement | null;
+            if (pinLinkEl) {
+              e.preventDefault();
+              const id = pinLinkEl.getAttribute("data-pin") ?? "";
+              const kind = PIN_BY_ID.get(id)?.kind;
+              const mk = markersRef.current.get(id);
+              const url = new URL(window.location.href);
+              url.searchParams.set("pin", id);
+              window.history.replaceState(null, "", url.toString());
+              if (kind && !show[kind]) {
+                pendingPinRef.current = id;
+                setShow((s) => ({ ...s, [kind]: true }));
+              } else if (mk && mapRef.current) {
+                mapRef.current.setView(mk.getLatLng(), Math.max(mapRef.current.getZoom(), 9));
+                openPin(mk, id);
+              }
+              return;
+            }
+            const link = target.closest("a[data-internal]") as HTMLAnchorElement | null;
+            if (link) {
+              e.preventDefault();
+              window.history.pushState(null, "", link.getAttribute("href") ?? "");
+              window.dispatchEvent(new PopStateEvent("popstate"));
+            }
+          }}
+        />
+        {status === "error" && <p role="alert" className="mt-3 text-sm">{t.map.loadError}</p>}
         <button type="button" className="flex min-h-11 items-center text-sm underline underline-offset-[3px] sm:hidden" aria-expanded={moreOpen} aria-controls="map-more-filters" onClick={() => setMoreOpen((v) => !v)} data-testid="button-map-more-filters">
           {t.map.moreFilters}{theme ? `: ${t.map.themes[theme]}` : ""}
         </button>
@@ -1019,49 +1081,6 @@ export default function MapPage() {
         </nav>
         </div>
         {!isMobile && spotlight}
-        {status === "ready" && tileState !== "loaded" && (
-          <p role="status" aria-live="polite" className="mt-2 text-sm text-[hsl(var(--muted-foreground))]" data-testid="map-tiles-status">
-            {tileState === "loading" ? t.map.tilesLoading : t.map.tilesError}
-          </p>
-        )}
-        <a href="#after-map" className="sr-only focus:not-sr-only focus:inline-block focus:mt-3 btn btn-outline" data-testid="link-skip-map">{t.map.skipMap}</a>
-        <div
-          ref={mapEl}
-          dir="ltr"
-          className="map-canvas relative z-0 isolate mt-2 h-[68vh] min-h-[360px] w-full rounded border border-[hsl(var(--rule))] bg-[hsl(var(--paper))]"
-          style={isMobile ? { height: "min(64dvh, 560px)" } : undefined}
-          role="region"
-          aria-label={t.map.mapLabel}
-          data-testid="map-canvas"
-          onClick={(e) => {
-            const target = e.target as HTMLElement;
-            const pinLinkEl = target.closest("a[data-pin]") as HTMLAnchorElement | null;
-            if (pinLinkEl) {
-              e.preventDefault();
-              const id = pinLinkEl.getAttribute("data-pin") ?? "";
-              const kind = PIN_BY_ID.get(id)?.kind;
-              const mk = markersRef.current.get(id);
-              const url = new URL(window.location.href);
-              url.searchParams.set("pin", id);
-              window.history.replaceState(null, "", url.toString());
-              if (kind && !show[kind]) {
-                pendingPinRef.current = id;
-                setShow((s) => ({ ...s, [kind]: true }));
-              } else if (mk && mapRef.current) {
-                mapRef.current.setView(mk.getLatLng(), Math.max(mapRef.current.getZoom(), 9));
-                openPin(mk, id);
-              }
-              return;
-            }
-            const link = target.closest("a[data-internal]") as HTMLAnchorElement | null;
-            if (link) {
-              e.preventDefault();
-              window.history.pushState(null, "", link.getAttribute("href") ?? "");
-              window.dispatchEvent(new PopStateEvent("popstate"));
-            }
-          }}
-        />
-        {status === "error" && <p role="alert" className="mt-3 text-sm">{t.map.loadError}</p>}
         {isMobile && spotlight}
         <p id="after-map" tabIndex={-1} className="mt-3 text-sm text-[hsl(var(--muted-foreground))]">
           {t.map.note}{" "}

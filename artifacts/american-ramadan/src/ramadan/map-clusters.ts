@@ -60,3 +60,30 @@ export function groupNearbyRecords<T>(
   });
   return [...groups.values()];
 }
+
+/**
+ * Groups records by a fixed screen grid. Unlike groupNearbyRecords, a group never grows past
+ * one cell, so a dense continent stays a field of separate points instead of chaining into one.
+ * The returned groups preserve input order and every input record.
+ */
+export function groupByGrid<T>(
+  records: readonly T[],
+  position: (record: T) => ProjectedPosition,
+  cell = 30,
+): T[][] {
+  if (cell <= 0) return records.map((record) => [record]);
+  const groups = new Map<string, T[]>();
+  const loose: T[][] = [];
+  records.forEach((record) => {
+    const [x, y] = position(record);
+    if (!Number.isFinite(x) || !Number.isFinite(y)) {
+      loose.push([record]);
+      return;
+    }
+    const key = `${Math.floor(x / cell)},${Math.floor(y / cell)}`;
+    const group = groups.get(key);
+    if (group) group.push(record);
+    else groups.set(key, [record]);
+  });
+  return [...groups.values(), ...loose];
+}

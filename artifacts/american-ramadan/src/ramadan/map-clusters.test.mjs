@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { groupNearbyRecords } from "./map-clusters.ts";
+import { groupByGrid, groupNearbyRecords } from "./map-clusters.ts";
 
 test("nearby projected records group without dropping records", () => {
   const records = [
@@ -22,4 +22,20 @@ test("nearby points across grid cells still group", () => {
 test("zero radius keeps separate records distinct", () => {
   const records = [{ id: "one", x: 0, y: 0 }, { id: "two", x: 0, y: 0 }];
   assert.equal(groupNearbyRecords(records, (record) => [record.x, record.y], 0).length, 2);
+});
+
+test("grid grouping never chains: a long row of close points stays many groups", () => {
+  const row = Array.from({ length: 40 }, (_, i) => ({ id: i, x: i * 20, y: 5 }));
+  const chained = groupNearbyRecords(row, (r) => [r.x, r.y], 42);
+  assert.equal(chained.length, 1);
+  const grid = groupByGrid(row, (r) => [r.x, r.y], 30);
+  assert.ok(grid.length >= 20, `expected many groups, got ${grid.length}`);
+  assert.equal(grid.flat().length, row.length);
+  assert.ok(grid.every((g) => g.length <= 2));
+});
+
+test("grid grouping keeps every record, including ones with no screen position", () => {
+  const recs = [{ id: "a", x: 1, y: 1 }, { id: "b", x: 2, y: 2 }, { id: "c", x: NaN, y: 0 }];
+  const grid = groupByGrid(recs, (r) => [r.x, r.y], 30);
+  assert.deepEqual(grid.map((g) => g.map((r) => r.id)), [["a", "b"], ["c"]]);
 });
