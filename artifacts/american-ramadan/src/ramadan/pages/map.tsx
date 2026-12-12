@@ -80,8 +80,15 @@ const REGIONS = {
 } as const;
 type RegionKey = keyof typeof REGIONS;
 
+const MERGED_PINS: Record<string, string> = {
+  "tashkent-ramadan-caroling-children": "ramazon-songs-tashkent",
+  "mildura-turkish-mosque-free-iftar": "mildura-turkish-mosque-iftar",
+};
+
 function pinFromUrl(): string | null {
-  const id = new URLSearchParams(window.location.search).get("pin");
+  const raw = new URLSearchParams(window.location.search).get("pin");
+  // Two duplicate records were merged; keep their shared links working.
+  const id = raw && Object.hasOwn(MERGED_PINS, raw) ? MERGED_PINS[raw]! : raw;
   return id && /^[a-z0-9-]{1,120}$/.test(id) ? id : null;
 }
 
