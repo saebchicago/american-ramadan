@@ -12,6 +12,8 @@ import {
   useFinishGoogleSignUp,
   getGetCurrentUserQueryKey,
   useGetCurrentUser,
+  useListGuides,
+  getListGuidesQueryKey,
   type WelcomeCard,
   type TrustStatus,
   type AccessibilityValue,
@@ -129,12 +131,15 @@ export function LanguageSwitcher({ locales = switcherLocales, current = activeLo
 }
 
 export function Footer() {
+  // Guides stay hidden until an editor has approved at least one, so the footer never links to an empty page.
+  const guidesQ = useListGuides({ query: { queryKey: getListGuidesQueryKey(), staleTime: 5 * 60_000 } });
+  const hasGuides = (guidesQ.data ?? []).some((g) => g.status === "approved");
   const links = [
-    { href: R("/history"), l: "History" },
+    { href: R("/history"), l: t.footer.history },
     { href: R("/field-guide"), l: t.atlas.navLabel },
     { href: R("/roots"), l: t.roots.navLabel },
-    { href: R("/guides"), l: "Guides" },
-    { href: R("/methods"), l: "Methods" },
+    ...(hasGuides ? [{ href: R("/guides"), l: t.footer.guides }] : []),
+    { href: R("/methods"), l: t.footer.methods },
     { href: R("/privacy"), l: t.footer.privacy },
     { href: "/judges", l: t.footer.judges },
     { href: R("/developers"), l: t.footer.developers },

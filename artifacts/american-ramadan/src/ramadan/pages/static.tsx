@@ -286,9 +286,16 @@ export function JudgesPage() {
     { label: "3. View a Welcome Card and its share image", href: R(`/c/${firstSampleSlug}`), detail: "See the three first-timer questions, the share images, and the Bring someone invite." },
     { label: "4. Make a Welcome Card (60 seconds)", href: R("/create"), detail: "Draft as a guest or pick a neutral workplace, campus, or civic template." },
     { label: "5. Open Printable Flyer and QR Door Sign", href: R(`/c/${firstSampleSlug}/flyer`), detail: "One-page print sheet and entrance sign, each with a QR code to the card." },
-    { label: "6. Find by city (Seattle, Chicago, or London)", href: R("/map"), detail: "Welcome Cards, last Ramadan's real programs, and unconfirmed OpenStreetMap places." },
+    { label: "6. Find by city (Seattle, Chicago, or London)", href: R("/find"), detail: "Welcome Cards, last Ramadan's real programs, and unconfirmed OpenStreetMap places." },
     { label: "7. Read Roots of the fast", href: R("/roots"), detail: "Fasting in Judaism, Christianity and Islam, plus taraweeh and Laylat al-Qadr, each with its text and a source." },
     { label: "8. Read Methods & Trust Rules", href: R("/methods"), detail: "Trust labels, data licenses, privacy boundaries, and known limits." },
+  ];
+
+  // One line each. Every statement is checked by a test in data-integrity.test.mjs.
+  const alsoHere = [
+    { label: "Today's spotlight", href: `${R("/map")}#spotlight`, detail: "One sourced record a day above the map, the same for every visitor. It changes at midnight Eastern Time." },
+    { label: "Causes layer (LaunchGood)", href: R("/map"), detail: "When LaunchGood access is configured, the map shows a Causes layer that links to LaunchGood campaigns. Ramadan Map takes no payments." },
+    { label: "Email sign-in codes", href: R("/host"), detail: "Hosts can sign in with a 6-digit code sent by email, good for 10 minutes, when email delivery is set up. The demo login here uses a password." },
   ];
 
   return (
@@ -314,6 +321,20 @@ export function JudgesPage() {
               </li>
             ))}
           </ol>
+          <h3 className="mt-6 font-display text-xl font-semibold">Also in this build</h3>
+          <ul className="mt-2 divide-y divide-[hsl(var(--rule))]" data-testid="list-judges-also">
+            {alsoHere.map((item) => (
+              <li key={item.label} className="py-3 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+                <div>
+                  <p className="font-semibold text-sm">{item.label}</p>
+                  <p className="text-xs text-[hsl(var(--muted-foreground))]">{item.detail}</p>
+                </div>
+                <Link href={item.href} className="btn btn-outline btn-sm shrink-0" aria-label={`Open: ${item.label}`}>
+                  Open
+                </Link>
+              </li>
+            ))}
+          </ul>
         </section>
 
         <div className="space-y-6">

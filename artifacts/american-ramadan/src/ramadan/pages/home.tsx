@@ -39,6 +39,8 @@ export default function HomePage() {
             </div>
             <p className="mt-2 text-sm reveal reveal-4">
               <Link href={R("/map")} className="link-u !inline-flex !min-h-11 items-center font-medium" data-testid="link-cta-map">{t.home.ctaMap}</Link>
+              <span aria-hidden className="px-2 text-[hsl(var(--muted-foreground))]">·</span>
+              <Link href={R("/map") + "#spotlight"} className="link-u !inline-flex !min-h-11 items-center font-medium" data-testid="link-home-spotlight">{t.home.spotlightTeaser}</Link>
             </p>
             <p className="mt-5 flex items-center gap-2 text-xs text-[hsl(var(--muted-foreground))]" data-testid="text-ramadan-2027">
               <Calendar size={14} className="shrink-0" aria-hidden />
@@ -62,9 +64,9 @@ export default function HomePage() {
                   href={item.url}
                   target="_blank"
                   rel="noopener noreferrer"
-                  aria-label={`Source for ${item.name}`}
+                  aria-label={`${t.home.raSource}: ${item.name}`}
                 >
-                  Source
+                  {t.home.raSource}
                   <ExternalLink size={14} aria-hidden />
                 </a>
               </li>

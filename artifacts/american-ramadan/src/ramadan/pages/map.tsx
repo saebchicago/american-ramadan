@@ -10,6 +10,9 @@ import { MILESTONES, type Milestone } from "../milestones";
 import { reducedMotion } from "@/lib/display";
 import { TRADITIONS, type Tradition } from "../traditions";
 import { COUNTRIES, JERUSALEM } from "../atlasMeta";
+import { ROOTS } from "../roots";
+import { buildSpotlightPool, themeOfDay, type SpotlightItem } from "../spotlight";
+import { SpotlightCard } from "../spotlight-card";
 import { ATLAS_PINS, THEMES, countryPinCount, milesBetween, nearbyPins, pinsWithTheme, sameThemeElsewhere, themesOf, type ThemeKey } from "../related";
 
 // Leaflet is vendored in public/vendor/leaflet (BSD-2-Clause) and loaded only on this page,
@@ -48,6 +51,8 @@ const COLORS = { upcoming: "#9b2f1f", past: "#3a4a55", history: "#2d5b52", tradi
 // Interfaith history pins get a gold ring instead of the white one.
 const RING = "#d4a62a";
 const THEME_KEYS = Object.keys(THEMES) as ThemeKey[];
+// Distinct from the gold ring that marks across-faiths pins.
+const SPOTLIGHT_RING = "#b3261e";
 // Pins shrink at world zoom so dense regions read as a field of points, then grow as you zoom in.
 // Touch target: every pin answers taps within 22px of its center (44px across) without changing its drawn size.
 const HIT_RADIUS = 22;
@@ -385,7 +390,7 @@ function traditionPopup(tr: Tradition, nearby: Nearby[]): string {
     <p class="map-popup-title">${escapeHtml(tr.name)}</p>
     <p>${escapeHtml(tr.line)}</p>
     <details class="map-popup-more"><summary>${escapeHtml(t.map.goDeeper)}</summary><p>${escapeHtml(tr.depth)}</p>${scholar}
-    <p><a href="${escapeHtml(tr.readUrl)}" target="_blank" rel="noopener noreferrer">${escapeHtml(t.map.readMore)}: ${escapeHtml(hostOf(tr.readUrl))}</a></p></details>${connectionsHtml(tr.id)}${nearbyHtml(nearby)}</div>`;
+    ${tr.scholarUrl === tr.readUrl ? "" : `<p><a href="${escapeHtml(tr.readUrl)}" target="_blank" rel="noopener noreferrer">${escapeHtml(t.map.readMore)}: ${escapeHtml(hostOf(tr.readUrl))}</a></p>`}</details>${connectionsHtml(tr.id)}${nearbyHtml(nearby)}</div>`;
 }
 
 export default function MapPage() {
@@ -430,6 +435,61 @@ export default function MapPage() {
   const allMarkersRef = useRef<LeafletApi[]>([]);
   const pendingPinRef = useRef<string | null>(null);
   const dataSettled = !upcomingQ.isLoading && !pastQ.isLoading;
+
+  // Today's spotlight: built once gathering data has settled, so the pick does not flicker.
+  const spotlightPool = useMemo(
+    () => (dataSettled ? buildSpotlightPool({ customs: TRADITIONS, moments: MILESTONES, roots: ROOTS, cards: [...(upcomingQ.data?.cards ?? []), ...(pastQ.data?.cards ?? [])] }) : []),
+    [dataSettled, upcomingQ.data, pastQ.data],
+  );
+  const themeToday = useMemo(() => themeOfDay(new Date(), THEME_KEYS), []);
+  const ringRef = useRef<{ ring: LeafletApi; layer: LayerKey } | null>(null);
+  const flightRef = useRef<(() => void) | null>(null);
+  const clearRing = () => {
+    if (ringRef.current && mapRef.current) mapRef.current.removeLayer(ringRef.current.ring);
+    ringRef.current = null;
+  };
+  /** Move the map to a spotlight item and ring its pin. Fly and pulse are off under Reduce motion. */
+  const showOnMap = (item: SpotlightItem): boolean => {
+    const L = window.L;
+    const map = mapRef.current;
+    if (!L || !map || item.lat == null || item.lon == null) return false;
+    const layer: LayerKey = item.kind === "custom" ? "traditions" : item.kind === "moment" ? "history" : item.kind === "card" ? "upcoming" : "past";
+    const mk = markersRef.current.get(item.id);
+    const latlng = mk ? mk.getLatLng() : L.latLng(item.lat, item.lon);
+    clearRing();
+    if (flightRef.current) map.off("moveend", flightRef.current);
+    flightRef.current = null;
+    ringRef.current = { ring: L.circleMarker(latlng, { radius: 20, color: SPOTLIGHT_RING, weight: 4, fill: false, interactive: false, className: "spotlight-ring" }).addTo(map), layer };
+    if (!show[layer]) {
+      // The layer is off: turn it on and open the pin once its markers rebuild.
+      pendingPinRef.current = item.id;
+      setShow((s) => ({ ...s, [layer]: true }));
+    } else {
+      const zoom = Math.max(map.getZoom(), 9);
+      // Honor the system preference too, in case the Display setting was never applied.
+      const still = reducedMotion() || (!document.documentElement.hasAttribute("data-motion") && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
+      if (still) {
+        map.setView(latlng, zoom, { animate: false });
+        mk?.openPopup();
+      } else {
+        // Look the marker up again when the flight ends: markers rebuild when data or layers change.
+        const landed = () => {
+          flightRef.current = null;
+          markersRef.current.get(item.id)?.openPopup();
+        };
+        flightRef.current = landed;
+        map.once("moveend", landed);
+        map.flyTo(latlng, zoom, { duration: 1.2 });
+      }
+    }
+    mapEl.current?.scrollIntoView({ block: "nearest", behavior: reducedMotion() ? "auto" : "smooth" });
+    return true;
+  };
+
+  // The ring goes away when its layer is turned off.
+  useEffect(() => {
+    if (ringRef.current && !show[ringRef.current.layer]) clearRing();
+  }, [show]);
 
   const pickTheme = (key: ThemeKey | null) => {
     setTheme(key);
@@ -642,8 +702,20 @@ export default function MapPage() {
       causes: causesGroupRef.current,
       mosques: mosquesGroupRef.current,
       heritage: heritageGroupRef.current,
-      upcoming: L.layerGroup(upcoming.map((c) => marker(c.lat as number, c.lon as number, "upcoming", { title: c.title }).bindPopup(cardPopup(c, "upcoming")))),
-      past: L.layerGroup(past.map((c) => marker(c.lat as number, c.lon as number, "past", { title: c.title }).bindPopup(cardPopup(c, "past")))),
+      upcoming: L.layerGroup(
+        upcoming.map((c) => {
+          const mk = marker(c.lat as number, c.lon as number, "upcoming", { title: c.title }).bindPopup(cardPopup(c, "upcoming"));
+          pinMarkers.set(`card-${c.slug}`, mk);
+          return mk;
+        }),
+      ),
+      past: L.layerGroup(
+        past.map((c) => {
+          const mk = marker(c.lat as number, c.lon as number, "past", { title: c.title }).bindPopup(cardPopup(c, "past"));
+          pinMarkers.set(`card-${c.slug}`, mk);
+          return mk;
+        }),
+      ),
       history: L.layerGroup(
         MILESTONES.map((m) => {
           const mk = marker(m.lat, m.lon, "history", { id: m.id, title: m.title, interfaith: !!m.interfaith }).bindPopup(milestonePopup(m, nearbyTo(m.lat, m.lon)), { maxWidth: 300, maxHeight: 420 });
@@ -776,6 +848,7 @@ export default function MapPage() {
               data-testid={`button-map-theme-${key}`}
             >
               {t.map.themes[key]} ({pinsWithTheme(key).length})
+              {themeToday === key && <span className="chip ms-2 !py-0 !text-[.68rem]" data-testid="badge-theme-today">{t.map.spotlight.themeToday}</span>}
             </button>
           ))}
         </nav>
@@ -794,6 +867,7 @@ export default function MapPage() {
             </button>
           ))}
         </nav>
+        {spotlightPool.length > 0 && <SpotlightCard pool={spotlightPool} mapReady={status === "ready"} onShowOnMap={showOnMap} />}
         <a href="#after-map" className="sr-only focus:not-sr-only focus:inline-block focus:mt-3 btn btn-outline" data-testid="link-skip-map">{t.map.skipMap}</a>
         <div
           ref={mapEl}

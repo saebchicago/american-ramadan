@@ -57,3 +57,37 @@ test("pin text states facts directly, never 'Wikipedia says'", () => {
   const bad = ALL.filter((p) => /wikipedia/i.test(visible(p))).map((p) => p.id);
   assert.deepEqual(bad, []);
 });
+
+test("judges page claims about nearby gatherings match the map code", () => {
+  const stat = read("./pages/static.tsx");
+  const map = read("./pages/map.tsx");
+  assert.match(stat, /up to three real gatherings within 100 miles/);
+  assert.match(map, /\.filter\(\(n\) => n\.miles <= 100\)/);
+  assert.match(map, /\.slice\(0, 3\);\n    const historyPoints/);
+});
+
+test("no custom lists the same link twice", () => {
+  // The Field Guide and map popups skip the read-more link when it equals the reference link.
+  const atlas = read("./pages/atlas.tsx");
+  assert.match(atlas, /tr\.scholarUrl === tr\.readUrl \? \[\]/);
+});
+
+test("judges page lines on the spotlight, the Causes layer and email codes match the code", () => {
+  const judges = read("./pages/static.tsx");
+  const map = read("./pages/map.tsx");
+  const spotlight = read("./spotlight.ts");
+  const login = read("../../../api-server/src/lib/login.ts");
+  // Today's spotlight: one a day, same for everyone, midnight Eastern.
+  assert.match(judges, /One sourced record a day above the map, the same for every visitor\. It changes at midnight Eastern Time\./);
+  assert.match(spotlight, /SLOTS_PER_DAY: 1 \| 3 = 1;/);
+  assert.match(spotlight, /SPOTLIGHT_TIME_ZONE = "America\/Detroit"/);
+  assert.match(map, /<SpotlightCard pool=\{spotlightPool\}/);
+  // Causes layer: offered only when the server reports LaunchGood as configured; link-outs only.
+  assert.match(judges, /When LaunchGood access is configured, the map shows a Causes layer that links to LaunchGood campaigns\. Ramadan Map takes no payments\./);
+  assert.match(map, /key === "causes" \? causesConfigured/);
+  for (const pkg of ["../../package.json", "../../../api-server/package.json"]) assert.doesNotMatch(read(pkg), /stripe|paypal|braintree/i);
+  // Email codes: 6 digits, 10 minutes.
+  assert.match(judges, /6-digit code sent by email, good for 10 minutes, when email delivery is set up/);
+  assert.match(login, /CODE_TTL_MS = 10 \* 60 \* 1000/);
+  assert.match(login, /padStart\(6, "0"\)|\\d\{6\}/);
+});

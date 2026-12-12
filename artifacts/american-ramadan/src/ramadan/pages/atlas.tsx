@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { Link } from "wouter";
 import { Shell, Page, PageHead } from "../components";
 import { R } from "../lib";
@@ -55,7 +55,8 @@ const ENTRIES: Entry[] = [
       approximate: tr.approximate,
       links: [
         ...(tr.scholarUrl ? [{ label: `${t.map.reference}: ${tr.scholarCitation ?? hostOf(tr.scholarUrl)}`, url: tr.scholarUrl }] : []),
-        { label: `${t.map.readMore}: ${hostOf(tr.readUrl)}`, url: tr.readUrl },
+        // When the reference is the same page as the read-more link, list it once.
+        ...(tr.scholarUrl === tr.readUrl ? [] : [{ label: `${t.map.readMore}: ${hostOf(tr.readUrl)}`, url: tr.readUrl }]),
       ],
       country: w.name,
       region: w.region,
@@ -181,8 +182,15 @@ export default function AtlasPage() {
   }, [visible]);
 
   const s = ENTRIES[spot];
+  // Regions start collapsed and their entries are not rendered until opened, which keeps the
+  // page light on phones. A search, filter or scope opens every region that has a match.
+  const narrowed = q.trim() !== "" || filter !== "all" || scope !== null;
+  const [regionOpen, setRegionOpen] = useState<Partial<Record<AtlasRegion, boolean>>>({});
+  // A new search, filter or scope starts fresh, so a region closed earlier cannot hide a match.
+  useEffect(() => setRegionOpen({}), [q, filter, scope]);
   const setAll = (v: boolean) => {
     setOpenAll(v);
+    setRegionOpen(Object.fromEntries(ATLAS_REGIONS.map((r) => [r, v])));
     setOpenKey((k) => k + 1);
   };
   const filters: { key: Filter; label: string }[] = [
@@ -263,12 +271,22 @@ export default function AtlasPage() {
           const countries = byRegion.get(region)!;
           if (!countries.size) return null;
           const n = [...countries.values()].reduce((a, l) => a + l.length, 0);
+          const isOpen = regionOpen[region] ?? narrowed;
           return (
-            <details key={`${region}-${openKey}`} open className="mt-8" data-testid={`atlas-region-${region}`}>
+            <details
+              key={`${region}-${openKey}`}
+              open={isOpen}
+              onToggle={(ev) => {
+                const next = ev.currentTarget.open;
+                if (next !== isOpen) setRegionOpen((m) => ({ ...m, [region]: next }));
+              }}
+              className="mt-8"
+              data-testid={`atlas-region-${region}`}
+            >
               <summary className="cursor-pointer font-display text-xl">
                 {region} <span className="text-sm text-[hsl(var(--muted-foreground))]">({n})</span>
               </summary>
-              {[...countries.keys()].sort((a, b) => a.localeCompare(b)).map((country) => (
+              {isOpen && [...countries.keys()].sort((a, b) => a.localeCompare(b)).map((country) => (
                 <section key={country} className="mt-4" aria-label={country}>
                   <h2 className="text-sm font-semibold uppercase tracking-wide font-sans">{country}</h2>
                   <ul className="mt-2 space-y-3">
