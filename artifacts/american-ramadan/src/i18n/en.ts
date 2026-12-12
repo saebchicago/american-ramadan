@@ -64,6 +64,7 @@ export const en = {
     beforeRamadan: "Before Ramadan",
     reference: "Reference",
     readMore: "Read more",
+    alsoFrom: "Also from",
     goDeeper: "Go deeper",
     alsoNearby: "Also in the Field Guide nearby",
     sameThemeElsewhere: (theme: string) => `${theme} elsewhere`,
@@ -159,7 +160,14 @@ export const en = {
         service: { title: "Service beyond the iftar", question: "How do people serve their neighbors during the month, beyond hosting an iftar?" },
         cooks: { title: "Who cooks the meal", question: "Whose work makes a shared table possible?" },
         surplus: { title: "Leftovers and waste", question: "What happens to the extra food, bottles and plates after iftar?" },
+        alone: { title: "When the fast is broken alone", question: "Who ends up breaking the fast alone, and how have others responded?" },
       },
+      cardLead: "On a Welcome Card:",
+      cardCta: "Make a Welcome Card",
+      card: {
+        welcome: "hosts state who is welcome, the languages spoken and whether the entrance is step-free.",
+        alone: "hosts can say what to expect if you are coming alone and who will greet you.",
+      } as Partial<Record<string, string>>,
     },
     another: "Show another",
     showOnMap: "Show on map",
@@ -294,7 +302,7 @@ export const en = {
       kicker: "One month, many tables",
       title: "Ramadan, near and far",
       note: "Customs vary by family and city.",
-      moreTraditions: "Browse the Ramadan Field Guide: 770 customs and 411 moments",
+      moreTraditions: "Browse the Ramadan Field Guide: 769 customs and 411 moments",
       roots: "Read how fasting runs through Judaism, Christianity and Islam",
       items: [
         {
@@ -465,7 +473,7 @@ export const en = {
     sampleNotice: "Sample card from the judge demo account. Not a real gathering.",
     reportCard: "Report this card",
     reportTitle: "Report this card",
-    reportBody: "Reporting hides this card from search until an administrator reviews it.",
+    reportBody: "Your report goes to a reviewer. A card with three open reports is hidden from search until it is reviewed.",
     reportReason: "Reason",
     reportReasons: {
       inaccurate: "Incorrect date, address, or details",

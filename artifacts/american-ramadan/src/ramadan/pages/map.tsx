@@ -431,7 +431,13 @@ function milestonePopup(m: Milestone, nearby: Nearby[]): string {
     <p class="map-popup-title">${escapeHtml(m.title)}</p>
     <p>${escapeHtml(m.caption)}</p>
     <details class="map-popup-more"><summary>${escapeHtml(t.map.goDeeper)}</summary>${m.whyItMatters ? `<p><em>${escapeHtml(m.whyItMatters)}</em></p>` : ""}
-    <p><a href="${escapeHtml(m.sourceUrl)}" target="_blank" rel="noopener noreferrer">${escapeHtml(t.map.source)}: ${escapeHtml(m.sourceTitle)}</a></p></details>${connectionsHtml(m.id)}${near}</div>`;
+    <p><a href="${escapeHtml(m.sourceUrl)}" target="_blank" rel="noopener noreferrer">${escapeHtml(t.map.source)}: ${escapeHtml(m.sourceTitle)}</a></p>${alsoHtml(m.alsoUrl)}</details>${connectionsHtml(m.id)}${near}</div>`;
+}
+
+// A second page a record draws on, shown only for http(s) links.
+function alsoHtml(url?: string): string {
+  if (!url || !/^https?:\/\//.test(url)) return "";
+  return `<p><a href="${escapeHtml(url)}" target="_blank" rel="noopener noreferrer">${escapeHtml(t.map.alsoFrom)}: ${escapeHtml(hostOf(url))}</a></p>`;
 }
 
 function hostOf(url: string): string {
@@ -451,7 +457,7 @@ function traditionPopup(tr: Tradition, nearby: Nearby[]): string {
     <p class="map-popup-title">${escapeHtml(tr.name)}</p>
     <p>${escapeHtml(tr.line)}</p>
     <details class="map-popup-more"><summary>${escapeHtml(t.map.goDeeper)}</summary><p>${escapeHtml(tr.depth)}</p>${scholar}
-    ${tr.scholarUrl === tr.readUrl ? "" : `<p><a href="${escapeHtml(tr.readUrl)}" target="_blank" rel="noopener noreferrer">${escapeHtml(t.map.readMore)}: ${escapeHtml(hostOf(tr.readUrl))}</a></p>`}</details>${connectionsHtml(tr.id)}${nearbyHtml(nearby, !!tr.approximate)}</div>`;
+    ${tr.scholarUrl === tr.readUrl ? "" : `<p><a href="${escapeHtml(tr.readUrl)}" target="_blank" rel="noopener noreferrer">${escapeHtml(t.map.readMore)}: ${escapeHtml(hostOf(tr.readUrl))}</a></p>`}${alsoHtml(tr.alsoUrl)}</details>${connectionsHtml(tr.id)}${nearbyHtml(nearby, !!tr.approximate)}</div>`;
 }
 
 export default function MapPage() {

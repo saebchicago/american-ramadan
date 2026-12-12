@@ -58,6 +58,7 @@ const ENTRIES: Entry[] = [
         ...(tr.scholarUrl ? [{ label: `${t.map.reference}: ${tr.scholarCitation ?? hostOf(tr.scholarUrl)}`, url: tr.scholarUrl }] : []),
         // When the reference is the same page as the read-more link, list it once.
         ...(tr.scholarUrl === tr.readUrl ? [] : [{ label: `${t.map.readMore}: ${hostOf(tr.readUrl)}`, url: tr.readUrl }]),
+        ...(tr.alsoUrl ? [{ label: `${t.map.alsoFrom}: ${hostOf(tr.alsoUrl)}`, url: tr.alsoUrl }] : []),
       ],
       country: w.name,
       region: w.region,
@@ -76,7 +77,10 @@ const ENTRIES: Entry[] = [
       interfaith: !!m.interfaith,
       beforeRamadan: false,
       approximate: m.approximate,
-      links: [{ label: `${t.map.source}: ${m.sourceTitle}`, url: m.sourceUrl }],
+      links: [
+        { label: `${t.map.source}: ${m.sourceTitle}`, url: m.sourceUrl },
+        ...(m.alsoUrl ? [{ label: `${t.map.alsoFrom}: ${hostOf(m.alsoUrl)}`, url: m.alsoUrl }] : []),
+      ],
       country: w.name,
       region: w.region,
     };
@@ -302,6 +306,12 @@ export default function AtlasPage() {
               <button type="button" className="link-u" onClick={clearScope} data-testid="atlas-scope-clear">
                 {t.atlas.clearFilter}
               </button>
+            </p>
+          ) : null}
+          {scope?.story && t.atlas.paths.card[scope.story] ? (
+            <p className="max-w-2xl text-sm leading-6" data-testid="path-card-note">
+              <span className="font-semibold">{t.atlas.paths.cardLead}</span> {t.atlas.paths.card[scope.story]}{" "}
+              <Link href={R("/create")} className="link-u">{t.atlas.paths.cardCta}</Link>
             </p>
           ) : null}
           <p className="text-sm text-[hsl(var(--muted-foreground))]" aria-live="polite">{t.atlas.showing(visible.length)}</p>

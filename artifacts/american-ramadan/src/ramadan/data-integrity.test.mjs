@@ -42,6 +42,19 @@ test("counts quoted in copy match the data", () => {
   assert.match(stat, new RegExp(`"${customs} place-specific customs and ${moments} moments, ${interfaith} of them across faiths`));
 });
 
+test("the evidence profile on Methods matches the data", () => {
+  const all = [...TRADITIONS, ...MILESTONES];
+  const pct = (n, d) => Math.round((100 * n) / d);
+  const stat = read("./pages/static.tsx");
+  const wiki = all.filter((r) => /wikipedia\.org/.test(r.readUrl ?? r.sourceUrl)).length;
+  const area = all.filter((r) => r.approximate).length;
+  const recent = MILESTONES.filter((m) => m.year >= 2001).length;
+  assert.ok(stat.includes(`holds ${all.length.toLocaleString("en-US")} records: ${TRADITIONS.length} customs and ${MILESTONES.length} moments`));
+  assert.ok(stat.includes(`${pct(area, all.length)}% of records are placed at a city or area point`));
+  assert.ok(stat.includes(`${pct(wiki, all.length)}% rest on a Wikipedia article`));
+  assert.ok(stat.includes(`${pct(recent, MILESTONES.length)}% of moments date from 2001 or later`));
+});
+
 test("heritage map keeps designated sites and excludes ordinary parks and institutions", () => {
   assert.equal(isHeritageMapPlace({ id: "wikidata:Q1", kind: "park" }), false);
   assert.equal(isHeritageMapPlace({ id: "wikidata:Q2", kind: "school" }), false);

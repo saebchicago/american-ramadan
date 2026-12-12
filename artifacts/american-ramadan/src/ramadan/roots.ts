@@ -152,7 +152,7 @@ export const ROOTS: RootEntry[] = [
     tradition: "Islam",
     era: "Medina",
     line: "Hadith praises standing in prayer through Ramadan nights, and records Umar gathering Medina's scattered prayer groups behind one reciter.",
-    depth: "Whoever prays at night in Ramadan out of faith and hope of reward is promised forgiveness of past sins (Bukhari 2009). Umar chose Ubayy ibn Ka'b to lead the joined prayer (Bukhari 2010). Hadith collections file these under night prayer in Ramadan, known as taraweeh.",
+    depth: "A hadith in Bukhari (2009) says that whoever prays at night in Ramadan out of faith and hope of reward will be forgiven past sins. Umar chose Ubayy ibn Ka'b to lead the joined prayer (Bukhari 2010). Hadith collections file these under night prayer in Ramadan, known as taraweeh.",
     primaryRef: "Sahih al-Bukhari 2009, 2010",
     sourceUrl: "https://sunnah.com/bukhari/31",
     sourceTitle: "Sahih al-Bukhari, Book 31: Praying at Night in Ramadan (Taraweeh) (Sunnah.com)",
