@@ -302,7 +302,7 @@ export const en = {
       kicker: "One month, many tables",
       title: "Ramadan, near and far",
       note: "Customs vary by family and city.",
-      moreTraditions: "Browse the Ramadan Field Guide: 768 customs and 409 moments",
+      moreTraditions: "Browse the Ramadan Field Guide: 764 customs and 407 moments",
       roots: "Read how fasting runs through Judaism, Christianity and Islam",
       items: [
         {
