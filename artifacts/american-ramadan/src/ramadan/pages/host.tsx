@@ -104,7 +104,7 @@ function AdminTrustControls({ c }: { c: WelcomeCard }) {
         );
       }}
     >
-      <label className="field-label" htmlFor={`admin-trust-${c.id}`}>Public card label</label>
+      <label className="field-label" htmlFor={`admin-trust-${c.id}`}>{t.dash.publicCardLabel}</label>
       <select
         id={`admin-trust-${c.id}`}
         className="field"
@@ -112,13 +112,13 @@ function AdminTrustControls({ c }: { c: WelcomeCard }) {
         onChange={(event) => setLabel(event.target.value as typeof label)}
         data-testid={`select-admin-trust-${c.id}`}
       >
-        <option value="">No special label</option>
-        <option value="public_source">Public source</option>
-        <option value="previous_ramadan">Previous Ramadan</option>
+        <option value="">{t.dash.noSpecialLabel}</option>
+        <option value="public_source">{t.find.publicSource}</option>
+        <option value="previous_ramadan">{t.find.previousRamadan}</option>
       </select>
       {label === "public_source" && (
         <div className="mt-3">
-          <label className="field-label" htmlFor={`source-url-${c.id}`}>Organizer announcement URL</label>
+          <label className="field-label" htmlFor={`source-url-${c.id}`}>{t.dash.announcementUrl}</label>
           <input
             id={`source-url-${c.id}`}
             className="field"
@@ -130,14 +130,14 @@ function AdminTrustControls({ c }: { c: WelcomeCard }) {
             onChange={(event) => setSourceUrl(event.target.value)}
             data-testid={`input-source-url-${c.id}`}
           />
-          {!validSource && <p className="mt-1 text-sm text-[hsl(var(--destructive))]">Enter the full web address of the announcement, starting with https://</p>}
+          {!validSource && <p className="mt-1 text-sm text-[hsl(var(--destructive))]">{t.dash.announcementUrlError}</p>}
         </div>
       )}
       {label === "previous_ramadan" && !isPast && (
-        <p className="mt-2 text-sm text-[hsl(var(--destructive))]">Previous Ramadan is only for past programs.</p>
+        <p className="mt-2 text-sm text-[hsl(var(--destructive))]">{t.dash.previousOnlyPast}</p>
       )}
       <button className="btn btn-outline btn-sm mt-3" type="submit" disabled={!canSave} data-testid={`button-save-admin-trust-${c.id}`}>
-        Save label
+        {t.dash.saveLabel}
       </button>
     </form>
   );
@@ -171,8 +171,8 @@ function CardRow({ c, admin = false }: { c: WelcomeCard; admin?: boolean }) {
       )}
       {c.belongingSummary && (
         <p className="mt-3 text-sm" data-testid={`text-belonging-summary-${c.id}`}>
-          {c.belongingSummary.responseCount} responses. Welcomed and included: {c.belongingSummary.welcomeAverage}/5. Felt like I belonged: {c.belongingSummary.belongingAverage}/5.
-          {" "}<span className="text-xs text-[hsl(var(--muted-foreground))]">adapted items, not a validated score</span>
+          {t.dash.belongingSummary(c.belongingSummary.responseCount, c.belongingSummary.welcomeAverage, c.belongingSummary.belongingAverage)}
+          {" "}<span className="text-xs text-[hsl(var(--muted-foreground))]">{t.dash.belongingNote}</span>
         </p>
       )}
       <div className="flex flex-wrap gap-2 mt-4">
@@ -187,7 +187,7 @@ function CardRow({ c, admin = false }: { c: WelcomeCard; admin?: boolean }) {
             <AlertDialogContent className="bg-[hsl(var(--ivory))]">
               <AlertDialogHeader><AlertDialogTitle className="font-display text-2xl">{t.dash.cancelTitle}</AlertDialogTitle><AlertDialogDescription>{t.dash.cancelBody}</AlertDialogDescription></AlertDialogHeader>
               <AlertDialogFooter>
-                <AlertDialogCancel>Keep gathering</AlertDialogCancel>
+                <AlertDialogCancel>{t.dash.keepGathering}</AlertDialogCancel>
                 <AlertDialogAction className="bg-[hsl(var(--destructive))]" onClick={() => canc.mutate({ id: c.id }, inv)} data-testid={`button-confirm-cancel-${c.id}`}>{t.dash.cancelCard}</AlertDialogAction>
               </AlertDialogFooter>
             </AlertDialogContent>
@@ -262,8 +262,8 @@ function SeriesSection({ series }: { series: CardSeries[] }) {
         <div><label className="field-label" htmlFor="s-start">{t.dash.startDate}</label><input id="s-start" type="date" className="field" required value={f.startDate} onChange={(e) => setF({ ...f, startDate: e.target.value })} data-testid="input-series-start" /></div>
         <div><label className="field-label" htmlFor="s-end">{t.dash.endDate}</label><input id="s-end" type="date" className="field" required value={f.endDate} onChange={(e) => setF({ ...f, endDate: e.target.value })} data-testid="input-series-end" /></div>
         {weeklyStartMismatch && <div className="sm:col-span-2 lg:col-span-5 flex flex-wrap items-center gap-3 text-sm" role="alert">
-          <span>Start date is not a Friday. Move to next Friday?</span>
-          <button type="button" className="btn btn-outline btn-sm" onClick={() => setF({ ...f, startDate: nextFriday(f.startDate) })} data-testid="button-move-series-to-friday">Move to next Friday</button>
+          <span>{t.dash.seriesFridayWarning}</span>
+          <button type="button" className="btn btn-outline btn-sm" onClick={() => setF({ ...f, startDate: nextFriday(f.startDate) })} data-testid="button-move-series-to-friday">{t.maker.moveToFriday}</button>
         </div>}
         <button className="btn btn-primary sm:col-span-2 lg:col-span-5" disabled={create.isPending || weeklyStartMismatch} data-testid="button-create-series"><Plus size={16} aria-hidden />{t.dash.createSeries}</button>
         {create.isError && <p role="alert" className="text-sm text-[hsl(var(--destructive))] sm:col-span-2 lg:col-span-5">{t.common.errorTitle}</p>}
@@ -278,7 +278,7 @@ function GuideAdmin({ guides }: { guides: FirstTimeGuide[] }) {
   const qc = useQueryClient();
   return (
     <section className="mt-14" aria-labelledby="gadmin">
-      <Kicker>Admin</Kicker>
+      <Kicker>{t.dash.admin}</Kicker>
       <h2 id="gadmin" className="font-display text-3xl font-semibold mt-1">{t.dash.guidesAdmin}</h2>
       <p className="text-[hsl(var(--muted-foreground))]">{t.dash.guidesAdminBody}</p>
       <ul className="mt-4 divide-y divide-[hsl(var(--rule))] border-y border-[hsl(var(--rule))]">
@@ -286,9 +286,9 @@ function GuideAdmin({ guides }: { guides: FirstTimeGuide[] }) {
           const on = g.status === "approved";
           return (
             <li key={g.slug} className="py-3 flex items-center justify-between gap-4" data-testid={`row-guide-${g.slug}`}>
-              <div><p className="font-semibold">{g.title}</p><p className="text-xs text-[hsl(var(--muted-foreground))]">{on ? "Published" : t.guides.pending}</p></div>
+              <div><p className="font-semibold">{g.title}</p><p className="text-xs text-[hsl(var(--muted-foreground))]">{on ? t.dash.published : t.guides.pending}</p></div>
               <label className="flex items-center gap-2 text-sm cursor-pointer">
-                <span>{on ? "Published" : t.dash.approve}</span>
+                <span>{on ? t.dash.published : t.dash.approve}</span>
                 <input type="checkbox" role="switch" aria-checked={on} className="h-5 w-5 accent-[hsl(var(--verdigris))]" checked={on} disabled={upd.isPending} data-testid={`switch-guide-${g.slug}`}
                   onChange={() => upd.mutate({ slug: g.slug, data: { status: on ? "editor_review_pending" : "approved" } }, { onSuccess: () => { qc.invalidateQueries({ queryKey: getListHostCardsQueryKey() }); qc.invalidateQueries({ queryKey: getListGuidesQueryKey() }); } })} />
               </label>
@@ -351,7 +351,7 @@ export function DashboardPage() {
   if (!user) return <Shell><Page><EmptyState title={t.dash.signedOut}><Link href={R("/host")} className="btn btn-primary" data-testid="link-signin">{t.host.login}</Link></EmptyState></Page></Shell>;
 
   const d = dash.data;
-  const embed = `<iframe src="${window.location.origin}${R(`/embed/host/${user.hostSlug}`)}" title="${user.hostName} Welcome Cards" width="100%" height="520" style="border:0"></iframe>`;
+  const embed = `<iframe src="${window.location.origin}${R(`/embed/host/${user.hostSlug}`)}" title="${t.dash.embedTitle(user.hostName)}" width="100%" height="520" style="border:0"></iframe>`;
   return (
     <Shell>
       <Page>
@@ -379,7 +379,7 @@ export function DashboardPage() {
         <section className="mt-14 max-w-3xl" aria-labelledby="embed">
           <h2 id="embed" className="font-display text-3xl font-semibold mb-3">{t.dash.embed}</h2>
           <CopyField label="iframe" value={embed} testId="embed-code" />
-          <p className="text-sm mt-2"><a className="link-u" href={`/api/hosts/${user.hostSlug}/ics`} data-testid="link-host-ics">{t.card.addToCalendar} (.ics feed)</a></p>
+          <p className="text-sm mt-2"><a className="link-u" href={`/api/hosts/${user.hostSlug}/ics`} data-testid="link-host-ics">{t.card.addToCalendar} {t.dash.icsFeed}</a></p>
         </section>
       </Page>
     </Shell>

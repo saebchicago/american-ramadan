@@ -47,7 +47,7 @@ function RequestDialog({ card, open, onOpenChange }: { card: WelcomeCard; open: 
             <div><label className="field-label" htmlFor="rq-name">{t.card.guestName}</label><input id="rq-name" type="text" autoComplete="name" className="field" required maxLength={80} value={name} onChange={(e) => setName(e.target.value)} data-testid="input-guest-name" /></div>
             <div><label className="field-label" htmlFor="rq-contact">{t.card.contact}</label><input id="rq-contact" type="text" inputMode="text" autoComplete="off" className="field" required minLength={3} maxLength={120} value={contact} onChange={(e) => setContact(e.target.value)} data-testid="input-guest-contact" /></div>
             <div><label className="field-label" htmlFor="rq-size">{t.card.partySize}</label><input id="rq-size" type="number" inputMode="numeric" autoComplete="off" min={1} max={10} className="field" value={size} onChange={(e) => setSize(e.target.value)} data-testid="input-party-size" /></div>
-            <div><label className="field-label" htmlFor="rq-note">{t.card.note} <span className="text-sm font-normal text-[hsl(var(--muted-foreground))]">(Optional)</span></label><textarea id="rq-note" className="field" maxLength={280} rows={2} value={note} onChange={(e) => setNote(e.target.value)} data-testid="input-request-note" /></div>
+            <div><label className="field-label" htmlFor="rq-note">{t.card.note} <span className="text-sm font-normal text-[hsl(var(--muted-foreground))]">{t.common.optional}</span></label><textarea id="rq-note" className="field" maxLength={280} rows={2} value={note} onChange={(e) => setNote(e.target.value)} data-testid="input-request-note" /></div>
             <label className="flex gap-3 items-start text-sm"><input type="checkbox" className="h-5 w-5 mt-0.5 accent-[hsl(var(--madder))]" required checked={ack} onChange={(e) => setAck(e.target.checked)} data-testid="checkbox-purpose" />{t.card.purpose}</label>
             {req.isError && <p role="alert" className="text-sm text-[hsl(var(--destructive))]">{apiErrorMessage(req.error, t.common.errorTitle)}</p>}
             <button className="btn btn-primary w-full" disabled={!ack || req.isPending} data-testid="button-submit-request">{req.isPending ? t.common.loading : t.card.submitRequest}</button>
@@ -81,8 +81,8 @@ function BringSomeone({
       <p className="text-sm text-[hsl(var(--muted-foreground))] mt-1">{t.card.bringBody}</p>
       <form className="mt-4 space-y-3" onSubmit={(e) => { e.preventDefault(); invite.mutate({ id: card.id, data: { senderFirstName: name.trim(), note: note.trim() || null, guideSlug: guide || null } }, { onSuccess: onCreated }); }}>
         <div><label className="field-label" htmlFor="inv-name">{t.card.senderName}</label><input id="inv-name" type="text" autoComplete="given-name" className="field" required maxLength={60} value={name} onChange={(e) => setName(e.target.value)} data-testid="input-sender-name" /></div>
-        <div><label className="field-label" htmlFor="inv-note">{t.card.inviteNote} <span className="text-sm font-normal text-[hsl(var(--muted-foreground))]">(Optional)</span></label><textarea id="inv-note" rows={2} maxLength={280} className="field" value={note} onChange={(e) => setNote(e.target.value)} data-testid="input-invite-note" /></div>
-        <div><label className="field-label" htmlFor="inv-guide">{t.card.guide} <span className="text-sm font-normal text-[hsl(var(--muted-foreground))]">(Optional)</span></label>
+        <div><label className="field-label" htmlFor="inv-note">{t.card.inviteNote} <span className="text-sm font-normal text-[hsl(var(--muted-foreground))]">{t.common.optional}</span></label><textarea id="inv-note" rows={2} maxLength={280} className="field" value={note} onChange={(e) => setNote(e.target.value)} data-testid="input-invite-note" /></div>
+        <div><label className="field-label" htmlFor="inv-guide">{t.card.guide} <span className="text-sm font-normal text-[hsl(var(--muted-foreground))]">{t.common.optional}</span></label>
           <select id="inv-guide" className="field" value={guide} onChange={(e) => setGuide(e.target.value)} data-testid="select-invite-guide">
             <option value="">{t.card.guideAuto}</option>
             {approved.map((g) => <option key={g.slug} value={g.slug}>{g.title}</option>)}
@@ -90,7 +90,7 @@ function BringSomeone({
         {invite.isError && <p role="alert" className="text-sm text-[hsl(var(--destructive))]">{t.common.errorTitle}</p>}
         <button className="btn btn-ink w-full" disabled={invite.isPending} data-testid="button-make-invite"><Send size={16} aria-hidden />{invite.isPending ? t.common.loading : t.card.makeInvite}</button>
         <p role="status" aria-live="polite" className="text-sm" data-testid="status-bring-feedback">
-          {feedback === "bring" ? "Invite link ready. Copy it and send it to your guest." : ""}
+          {feedback === "bring" ? t.card.inviteLinkReady : ""}
         </p>
       </form>
       {invite.data && <div className="mt-4 reveal"><CopyField label={t.card.inviteReady} value={`${window.location.origin}${invite.data.sharePath.startsWith("/") ? "" : "/"}${invite.data.sharePath}`} testId="invite-link" /></div>}
@@ -147,8 +147,8 @@ function GettingThere({ card }: { card: WelcomeCard }) {
   return (
     <div className="space-y-3">
       {card.parkingTransitNote && <p className="text-sm">{card.parkingTransitNote}</p>}
-      {!card.parkingTransitNote && card.venueType === "private_home" && <p className="text-sm">Ask the host for arrival details.</p>}
-      {!card.parkingTransitNote && card.venueType !== "private_home" && <p className="text-sm text-[hsl(var(--muted-foreground))]">No parking or transit details listed.</p>}
+      {!card.parkingTransitNote && card.venueType === "private_home" && <p className="text-sm">{t.card.askHostArrival}</p>}
+      {!card.parkingTransitNote && card.venueType !== "private_home" && <p className="text-sm text-[hsl(var(--muted-foreground))]">{t.card.noParkingDetails}</p>}
       {!card.isDemo && card.venueType === "public_venue" && card.publicAddress?.trim() && (
         <div className="flex flex-wrap gap-2">
           <a
@@ -158,7 +158,7 @@ function GettingThere({ card }: { card: WelcomeCard }) {
             className="btn btn-outline btn-sm"
             data-testid="link-directions"
           >
-            Directions in Google Maps
+            {t.card.directionsGoogle}
           </a>
           <a
             href={`https://maps.apple.com/?daddr=${encodeURIComponent(card.publicAddress)}`}
@@ -178,11 +178,11 @@ function GettingThere({ card }: { card: WelcomeCard }) {
 function HalalSourcing({ card }: { card: WelcomeCard }) {
   return (
     <div className="space-y-1" data-testid="text-halal-sourcing">
-      <p className="text-sm">Food: {card.foodSource && card.foodSource !== "not_stated" ? card.foodSource.replaceAll("_", " ") : "not stated"}.</p>
-      {card.foodVendorName && <p className="text-sm">Vendor: {card.foodVendorName}.</p>}
-      <p className="text-sm">Halal sourcing as stated by host: {card.foodCertifier?.trim() || "not stated"}.</p>
+      <p className="text-sm">{t.card.foodLine(card.foodSource && card.foodSource !== "not_stated" ? card.foodSource.replaceAll("_", " ") : t.card.notStated)}</p>
+      {card.foodVendorName && <p className="text-sm">{t.card.vendorLine(card.foodVendorName)}</p>}
+      <p className="text-sm">{t.card.halalLine(card.foodCertifier?.trim() || t.card.notStated)}</p>
       <p className="flex flex-wrap gap-x-3 text-xs pt-1">
-        <span>Look up halal listings:</span>
+        <span>{t.card.halalLookup}</span>
         <a className="link-u" href="https://zabihah.com" target="_blank" rel="noopener noreferrer">Zabihah.com</a>
         <a className="link-u" href="https://hmsusa.org" target="_blank" rel="noopener noreferrer">HMS directory (hmsusa.org)</a>
       </p>
@@ -240,7 +240,7 @@ function ReportDialog({ card, open, onOpenChange }: { card: WelcomeCard; open: b
               </select>
             </div>
             <div>
-              <label className="field-label" htmlFor="rp-note">{t.card.reportNote} <span className="text-sm font-normal text-[hsl(var(--muted-foreground))]">(Optional)</span></label>
+              <label className="field-label" htmlFor="rp-note">{t.card.reportNote} <span className="text-sm font-normal text-[hsl(var(--muted-foreground))]">{t.common.optional}</span></label>
               <textarea id="rp-note" className="field" rows={3} maxLength={500} value={note} onChange={(e) => setNote(e.target.value)} data-testid="input-report-note" />
             </div>
             {status === "error" && <p role="alert" className="text-sm text-[hsl(var(--destructive))]">{errorMsg}</p>}
@@ -303,19 +303,19 @@ function BelongingCheck({ card }: { card: WelcomeCard }) {
         localStorage.setItem(respondedKey(card.id), "yes");
         setResponded(true);
       } else {
-        setError("We could not save your response. Try again.");
+        setError(t.card.belongingError);
       }
     }
   };
 
   return (
     <section className="paper-card p-5 sm:p-6 mt-8" aria-labelledby="belonging-title" data-testid={`section-belonging-${card.id}`}>
-      <h2 id="belonging-title" className="font-display text-2xl font-semibold">Belonging check</h2>
-      {responded ? <p className="text-sm mt-3" role="status">Thank you for sharing your feedback.</p> : (
+      <h2 id="belonging-title" className="font-display text-2xl font-semibold">{t.card.belongingTitle}</h2>
+      {responded ? <p className="text-sm mt-3" role="status">{t.card.belongingThanks}</p> : (
         <form className="mt-4 space-y-5" onSubmit={onSubmit}>
           {[
-            "People at this gathering welcomed and included me.",
-            "When I was with people at this gathering, I felt like I truly belonged.",
+            t.card.belongingQ1,
+            t.card.belongingQ2,
           ].map((question, questionIndex) => (
             <fieldset key={question} className="space-y-2">
               <legend className="font-medium">{question}</legend>
@@ -341,10 +341,10 @@ function BelongingCheck({ card }: { card: WelcomeCard }) {
             </fieldset>
           ))}
           <button className="btn btn-primary" disabled={submitResponse.isPending || answers.some((answer) => answer == null)} data-testid="button-submit-belonging">
-            {submitResponse.isPending ? t.common.loading : "Send feedback"}
+            {submitResponse.isPending ? t.common.loading : t.card.belongingSend}
           </button>
           {error && <p role="alert" className="text-sm text-[hsl(var(--destructive))]">{error}</p>}
-          <p className="text-xs text-[hsl(var(--muted-foreground))]">Adapted from the Belonging Barometer (American Immigration Council and Over Zero, 2024).</p>
+          <p className="text-xs text-[hsl(var(--muted-foreground))]">{t.card.belongingSource}</p>
         </form>
       )}
     </section>
@@ -411,7 +411,7 @@ export default function CardPage() {
         return;
       }
     }
-    toast({ title: "Copied" });
+    toast({ title: t.common.copied });
     record("share");
   };
 
@@ -419,37 +419,37 @@ export default function CardPage() {
     <Shell>
       <Page>
         <div className="max-w-4xl min-w-0 mx-auto">
-          {justPublished && <h1 className="font-display text-3xl sm:text-4xl font-semibold mb-5" data-testid="heading-card-ready">Your Welcome Card is ready</h1>}
+          {justPublished && <h1 className="font-display text-3xl sm:text-4xl font-semibold mb-5" data-testid="heading-card-ready">{t.card.readyTitle}</h1>}
           <div className={justPublished ? "ready-card-in" : "reveal"}>
             <WelcomeCardView card={full} compact titleAs="h1" />
           </div>
 
           {(card.trustStatus === "public_source" || card.trustStatus === "previous_ramadan") && <ConfirmThisCard card={card} />}
           <section className="paper-card p-4 sm:p-5 mt-5 reveal reveal-1" aria-labelledby="share-actions">
-            <h2 id="share-actions" className="font-display text-xl font-semibold">Share this card</h2>
+            <h2 id="share-actions" className="font-display text-xl font-semibold">{t.card.shareTitle}</h2>
             <div className="mt-3 grid grid-cols-1 sm:grid-cols-3 gap-2">
               <a className="btn btn-primary w-full" href={`https://wa.me/?text=${encodeURIComponent(whatsappText)}`} target="_blank" rel="noopener noreferrer" onClick={() => { setActionFeedback(""); record("share"); }} data-testid="link-open-whatsapp">
-                <Send size={16} aria-hidden />Send on WhatsApp
+                <Send size={16} aria-hidden />{t.card.sendWhatsApp}
               </a>
               <button type="button" className="btn btn-outline w-full" onClick={copyCardLink} data-testid="button-copy-card-link">
-                <Copy size={16} aria-hidden />Copy link
+                <Copy size={16} aria-hidden />{t.card.copyLinkShort}
               </button>
               <div>
                 <a href={`/api/cards/${card.slug}/ics`} className="btn btn-outline w-full" onClick={() => { setActionFeedback("calendar"); record("calendar_add"); }} data-testid="link-ics">
                   <CalendarPlus size={17} aria-hidden />{t.card.addToCalendar}
                 </a>
                 <p role="status" aria-live="polite" className="text-sm mt-1" data-testid="status-calendar-add">
-                  {actionFeedback === "calendar" ? "Calendar file ready. Open it to add this gathering to your calendar." : ""}
+                  {actionFeedback === "calendar" ? t.card.calendarReady : ""}
                 </p>
               </div>
             </div>
             <details className="mt-3 group" data-testid="details-more-ways-to-share">
               <summary className="flex min-h-12 cursor-pointer list-none items-center gap-2 font-medium [&::-webkit-details-marker]:hidden">
-                More ways to share
+                {t.card.moreWays}
                 <ChevronDown size={17} className="ms-auto shrink-0 transition-transform group-open:rotate-180" aria-hidden />
               </summary>
               <div className="mt-2 flex flex-wrap gap-2">
-                {[{ f: "social", label: "Portrait image" }, { f: "og", label: "Landscape image" }].map((image) => (
+                {[{ f: "social", label: t.card.portraitImage }, { f: "og", label: t.card.landscapeImage }].map((image) => (
                   <a
                     key={image.f}
                     href={`/api/cards/${card.slug}/image?format=${image.f}`}
@@ -473,10 +473,10 @@ export default function CardPage() {
             </details>
             {justPublished && (
               <div className="mt-4 space-y-2 text-sm" data-testid="text-card-ready-next">
-                <p>What happens next: guests open your link to see this card.</p>
-                <p>You can change the details any time.</p>
-                <p><Link href={R(`/host/cards/${card.id}/edit`)} className="link-u">Save this link to edit your card later.</Link></p>
-                <p className="text-[hsl(var(--muted-foreground))]">Thank you for opening your table.</p>
+                <p>{t.card.nextHappens}</p>
+                <p>{t.card.nextChange}</p>
+                <p><Link href={R(`/host/cards/${card.id}/edit`)} className="link-u">{t.card.nextSave}</Link></p>
+                <p className="text-[hsl(var(--muted-foreground))]">{t.card.nextThanks}</p>
               </div>
             )}
             <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-2 border-t border-[hsl(var(--rule))] pt-3 text-sm">
@@ -485,7 +485,7 @@ export default function CardPage() {
                 {saved ? <BookmarkCheck size={15} aria-hidden /> : <Bookmark size={15} aria-hidden />}{saved ? t.card.savedToPlan : t.card.saveToPlan}
               </button>
               <button type="button" className="link-u" aria-expanded={bringOpen} onClick={() => { setActionFeedback(""); setBringOpen((open) => !open); }} data-testid="button-toggle-bring-someone">
-                Bring someone
+                {t.card.bringTitle}
               </button>
               {card.requestsEnabled && <button className="link-u" onClick={() => { setActionFeedback(""); setReqOpen(true); }} data-testid="button-request-place">{t.card.requestPlace}</button>}
               <button type="button" onClick={() => { setActionFeedback(""); setReportOpen(true); }} className="inline-flex items-center gap-1 link-u" data-testid="button-report-card">
@@ -497,16 +497,16 @@ export default function CardPage() {
           {bringOpen && <div className="mt-3"><BringSomeone card={card} feedback={actionFeedback} onCreated={() => { setActionFeedback("bring"); record("invite_created"); }} /></div>}
 
           <div className="mt-5 space-y-2">
-            <DetailSection title="Getting there" testId="section-card-getting-there">
+            <DetailSection title={t.card.gettingThere} testId="section-card-getting-there">
               <GettingThere card={card} />
             </DetailSection>
-            <DetailSection title="Halal sourcing" testId="section-card-halal">
+            <DetailSection title={t.card.halalTitle} testId="section-card-halal">
               <HalalSourcing card={card} />
             </DetailSection>
-            <DetailSection title="Near you in history and place" testId="section-card-history" onToggle={(event) => setHistoryOpen(event.currentTarget.open)}>
+            <DetailSection title={t.card.historyTitle} testId="section-card-history" onToggle={(event) => setHistoryOpen(event.currentTarget.open)}>
               <NearYouInHistory lat={card.lat} lon={card.lon} enabled={historyOpen} embedded />
             </DetailSection>
-            <DetailSection title="Causes near you" testId="section-card-causes" onToggle={(event) => setCausesOpen(event.currentTarget.open)}>
+            <DetailSection title={t.card.causesNear} testId="section-card-causes" onToggle={(event) => setCausesOpen(event.currentTarget.open)}>
               <Causes card={card} enabled={causesOpen} />
             </DetailSection>
           </div>

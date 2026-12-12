@@ -26,7 +26,7 @@ export default function InvitePage() {
             <div className="grid lg:grid-cols-[1.5fr_1fr] gap-8 mt-8 items-start">
               <div className="reveal reveal-1">
                 <WelcomeCardView card={q.data.card} />
-                <Link href={R(`/c/${q.data.card.slug}`)} className="btn btn-primary mt-4 w-full sm:w-auto" data-testid="link-open-card">{t.common.open} {t.brand.name} card</Link>
+                <Link href={R(`/c/${q.data.card.slug}`)} className="btn btn-primary mt-4 w-full sm:w-auto" data-testid="link-open-card">{t.invite.openCard(t.brand.name)}</Link>
               </div>
               {q.data.guide && (
                 <aside className="paper-card p-6 reveal reveal-2" aria-labelledby="guide">

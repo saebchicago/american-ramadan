@@ -13,6 +13,7 @@ import { COUNTRIES, JERUSALEM } from "../atlasMeta";
 import { ROOTS } from "../roots";
 import { buildSpotlightPool, themeOfDay, type SpotlightItem } from "../spotlight";
 import { SpotlightCard } from "../spotlight-card";
+import { useIsMobile } from "@/hooks/use-mobile";
 import { ATLAS_PINS, THEMES, countryPinCount, milesBetween, nearbyPins, pinsWithTheme, sameThemeElsewhere, themesOf, type ThemeKey } from "../related";
 
 // Leaflet is vendored in public/vendor/leaflet (BSD-2-Clause) and loaded only on this page,
@@ -441,6 +442,9 @@ export default function MapPage() {
     () => (dataSettled ? buildSpotlightPool({ customs: TRADITIONS, moments: MILESTONES, roots: ROOTS, cards: [...(upcomingQ.data?.cards ?? []), ...(pastQ.data?.cards ?? [])] }) : []),
     [dataSettled, upcomingQ.data, pastQ.data],
   );
+  // On phones the theme and region rows stay folded so the map is closer to the top.
+  const [moreOpen, setMoreOpen] = useState(false);
+  const isMobile = useIsMobile();
   const themeToday = useMemo(() => themeOfDay(new Date(), THEME_KEYS), []);
   const ringRef = useRef<{ ring: LeafletApi; layer: LayerKey } | null>(null);
   const flightRef = useRef<(() => void) | null>(null);
@@ -781,6 +785,8 @@ export default function MapPage() {
   const counts: Record<LayerKey, number> = { upcoming: upcoming.length, past: past.length, history: MILESTONES.length, traditions: TRADITIONS.length, causes: causeCount, mosques: mosques.count, heritage: heritage.count };
   const layerLabels: Record<LayerKey, string> = { upcoming: t.map.layerUpcoming, past: t.map.layerPast, history: t.map.layerHistory, traditions: t.map.layerTraditions, causes: t.map.layerCauses, mosques: t.map.layerMosques, heritage: t.map.layerHeritage };
 
+  // Phones get the map first and the spotlight right after it.
+  const spotlight = spotlightPool.length > 0 && <SpotlightCard pool={spotlightPool} mapReady={status === "ready"} onShowOnMap={showOnMap} />;
   return (
     <Shell>
       <Page>
@@ -833,6 +839,10 @@ export default function MapPage() {
           </button>
         </fieldset>
         <SuggestPinDialog open={suggestOpen} onOpenChange={setSuggestOpen} />
+        <button type="button" className="flex min-h-11 items-center text-sm underline underline-offset-[3px] sm:hidden" aria-expanded={moreOpen} aria-controls="map-more-filters" onClick={() => setMoreOpen((v) => !v)} data-testid="button-map-more-filters">
+          {t.map.moreFilters}{theme ? `: ${t.map.themes[theme]}` : ""}
+        </button>
+        <div id="map-more-filters" className={moreOpen ? "" : "hidden sm:block"}>
         <nav className="mt-1 -mx-4 flex flex-nowrap items-center gap-x-1 overflow-x-auto px-4 text-sm sm:mx-0 sm:flex-wrap sm:px-0 [&>*]:shrink-0 scroll-fade-end" aria-label={t.map.themeLabel} data-testid="map-themes">
           <span className="text-[hsl(var(--muted-foreground))]">{t.map.themeLabel}:</span>
           <button type="button" className={`link-u !inline-flex !min-h-11 items-center px-2 ${theme === null ? "font-semibold" : ""}`} aria-pressed={theme === null} onClick={() => pickTheme(null)} data-testid="button-map-theme-all">
@@ -867,7 +877,8 @@ export default function MapPage() {
             </button>
           ))}
         </nav>
-        {spotlightPool.length > 0 && <SpotlightCard pool={spotlightPool} mapReady={status === "ready"} onShowOnMap={showOnMap} />}
+        </div>
+        {!isMobile && spotlight}
         <a href="#after-map" className="sr-only focus:not-sr-only focus:inline-block focus:mt-3 btn btn-outline" data-testid="link-skip-map">{t.map.skipMap}</a>
         <div
           ref={mapEl}
@@ -905,6 +916,7 @@ export default function MapPage() {
           }}
         />
         {status === "error" && <p role="alert" className="mt-3 text-sm">{t.map.loadError}</p>}
+        {isMobile && spotlight}
         <p id="after-map" tabIndex={-1} className="mt-3 text-sm text-[hsl(var(--muted-foreground))]">
           {t.map.note}{" "}
           <Link href={R("/find")} className="link-u" data-testid="link-map-to-find">{t.map.listLink}</Link>{" · "}

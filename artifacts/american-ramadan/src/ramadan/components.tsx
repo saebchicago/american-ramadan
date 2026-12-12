@@ -196,8 +196,8 @@ export function TrustBadge({ status, confirmedAt }: { status: TrustStatus; confi
 }
 export function cardStatusLabel(card: Pick<WelcomeCard, "trustStatus" | "confirmedAt" | "timezone" | "isDemo">): string {
   if (card.isDemo || card.trustStatus === "sample") return t.common.sample;
-  if (card.trustStatus === "public_source") return "Not yet confirmed by host";
-  if (card.trustStatus === "previous_ramadan") return "Not a current invitation.";
+  if (card.trustStatus === "public_source") return t.trust.notYetConfirmedByHost;
+  if (card.trustStatus === "previous_ramadan") return t.trust.notCurrentInvitation;
   if (card.trustStatus === "cancelled_expired") return t.trust.labels.cancelled_expired;
   if (card.trustStatus === "needs_reconfirmation") {
     return card.confirmedAt ? t.trust.labels.needs_reconfirmation : t.trust.notConfirmedByHost;
@@ -211,7 +211,7 @@ export function cardStatusLabel(card: Pick<WelcomeCard, "trustStatus" | "confirm
       day: "numeric",
       timeZone: card.timezone || "UTC",
     }).format(confirmedAt);
-    return `Host-confirmed on ${date}`;
+    return t.trust.confirmedOnDate(date);
   } catch {
     return t.trust.notConfirmedByHost;
   }
@@ -237,7 +237,7 @@ export function SampleBadge() {
   );
 }
 export function SampleBand({ className = "" }: { className?: string }) {
-  return <div className={`sample-band ${className}`} data-testid="band-sample-card">Sample card</div>;
+  return <div className={`sample-band ${className}`} data-testid="band-sample-card">{t.common.sampleCard}</div>;
 }
 export function CapacityBand({ status, className = "" }: { status: WelcomeCard["capacityStatus"]; className?: string }) {
   if (!status) return null;
@@ -419,7 +419,7 @@ export function WelcomeCardView({ card, compact = false, preview = false, titleA
           <CardStatusText card={card} />
           {(card.trustStatus === "public_source" || card.trustStatus === "previous_ramadan") && card.publicSourceUrl && (
             <a className="text-sm underline underline-offset-4" href={card.publicSourceUrl} target="_blank" rel="noopener noreferrer" data-testid="link-card-source">
-              Organizer's public announcement
+              {t.trust.organizerAnnouncement}
             </a>
           )}
         </div>
@@ -428,9 +428,9 @@ export function WelcomeCardView({ card, compact = false, preview = false, titleA
         <CapacityBand status={card.capacityStatus} className="mt-4" />
         <CardSeal className="mt-6 text-[hsl(var(--verdigris))]" />
         <Title className={`font-display mt-4 text-3xl sm:text-[2.6rem] max-[320px]:text-2xl font-semibold leading-[1.05] text-balance ${preview && isBlank(card.title) ? "text-[hsl(var(--muted-foreground))] font-normal" : ""}`} data-testid="text-card-title">
-          {isBlank(card.title) ? (preview ? "Your gathering's name" : t.common.notYetConfirmed) : card.title}
+          {isBlank(card.title) ? (preview ? t.maker.previewTitle : t.common.notYetConfirmed) : card.title}
         </Title>
-        <p className="mt-2 text-[hsl(var(--muted-foreground))]">{t.card.hostedBy} <span className={`font-semibold ${preview && isBlank(card.hostOrganization) ? "text-[hsl(var(--muted-foreground))] font-normal" : "text-[hsl(var(--ink))]"}`} data-testid="text-card-host">{preview && isBlank(card.hostOrganization) ? "Your organization" : orNYC(card.hostOrganization)}</span></p>
+        <p className="mt-2 text-[hsl(var(--muted-foreground))]">{t.card.hostedBy} <span className={`font-semibold ${preview && isBlank(card.hostOrganization) ? "text-[hsl(var(--muted-foreground))] font-normal" : "text-[hsl(var(--ink))]"}`} data-testid="text-card-host">{preview && isBlank(card.hostOrganization) ? t.maker.previewHost : orNYC(card.hostOrganization)}</span></p>
 
         <div className="mt-6 grid sm:grid-cols-2 gap-4 rule-double pt-5">
           <div className="flex gap-3">
@@ -439,7 +439,7 @@ export function WelcomeCardView({ card, compact = false, preview = false, titleA
               <p className="kicker">{t.card.when}</p>
               {bi && <p lang={bi.locale} dir={bi.dir} className="text-xs text-[hsl(var(--muted-foreground))]">{bi.when}</p>}
               <p className="font-semibold" data-testid="text-card-date">{fmtDate(card.startsAt, tz)}</p>
-              <p>{fmtTime(card.startsAt, tz)}{card.endsAt ? ` to ${fmtTime(card.endsAt, tz)}` : ""}</p>
+              <p>{fmtTime(card.startsAt, tz)}{card.endsAt ? t.card.timeRangeTo(fmtTime(card.endsAt, tz)) : ""}</p>
             </div>
           </div>
           <div className="flex gap-3">
@@ -448,7 +448,7 @@ export function WelcomeCardView({ card, compact = false, preview = false, titleA
               <p className="kicker">{t.card.where}</p>
               {bi && <p lang={bi.locale} dir={bi.dir} className="text-xs text-[hsl(var(--muted-foreground))]">{bi.where}</p>}
               <p className="font-semibold" data-testid="text-card-venue">{orNYC(card.venueName)}</p>
-              {card.venueType === "private_home" ? <p>Private home{card.city ? ` · ${card.city}${card.region ? `, ${card.region}` : ""}` : ""}</p> : <p className={isBlank(card.publicAddress) ? "italic text-[hsl(var(--muted-foreground))]" : ""}>{orNYC(card.publicAddress)}</p>}
+              {card.venueType === "private_home" ? <p>{t.maker.privateHome}{card.city ? ` · ${card.city}${card.region ? `, ${card.region}` : ""}` : ""}</p> : <p className={isBlank(card.publicAddress) ? "italic text-[hsl(var(--muted-foreground))]" : ""}>{orNYC(card.publicAddress)}</p>}
               {card.venueType !== "private_home" && cityRegion && !addressIncludesCity && (
                 <p>{cityRegion}{card.postalCode ? ` ${card.postalCode}` : ""}</p>
               )}
@@ -488,7 +488,7 @@ export function WelcomeCardView({ card, compact = false, preview = false, titleA
             <AccessRow label={t.card.seating} label2={bi?.seating} dir={bi?.dir} lang={bi?.locale} value={card.accessibilitySeating} testId="seating" />
           </ul>
         </section>
-        <Section level={sub} n="04" title="Food">
+        <Section level={sub} n="04" title={t.card.foodTitle}>
           <Row label={t.card.food} label2={bi?.food} dir={bi?.dir} lang={bi?.locale} value={card.foodDietaryNote} testId="food" />
         </Section>
         {!compact && (
