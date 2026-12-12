@@ -528,3 +528,31 @@ Open, for a decision
 
 Counts after this round: 769 customs, 411 moments, 1,180 records.
 
+## Dec 12 full source re-check
+
+After the sample, every record not yet checked was re-fetched: 865 with a news or institutional source (9 batches) and 178 with a Wikipedia source (2 batches). Each checker compared every claim with the linked page and proposed the smallest cut or rewording.
+
+| Pass | Records | Matched | Corrected | Removed | Contradicted | Would not open |
+|---|---|---|---|---|---|---|
+| News and institutional | 865 | 499 | 202 | 0 | 0 | 164 |
+| Wikipedia | 178 | 106 | 71 | 1 | 0 | 0 |
+| Total | 1,043 | 605 | 273 | 1 | 0 | 164 |
+
+Typical corrections: a sentence credited to an outlet the record does not link; a year, district or cause the page does not state; "each Ramadan" or "annual" where the page reports one occasion; a quote given to the wrong speaker; more than about 12 words copied from a Wikipedia article. One minor's name was taken out (des-moines-american-iftar-dinner-2018).
+
+Removed
+- badshahi-mosque-lahore-eid-ramadan: the linked article never mentions Ramadan or Eid.
+- malacca-sultanate-laylat-al-qadr-procession: its year, 1424, was the start of a 20-year reign, not a date the page gives for the procession. Inferred year. Removed in review after the pass; the table counts it under matched, so the table shows 1 removed and this list shows 2 source-driven removals.
+- al-sadiq-mosque-chicago: removed at the owner's direction.
+- Removed in review because the linked page names only a country or people, not the place pinned (country-level fact at a city point): tirana-roma-lodra-drummers-iftar, lipka-tatars-ramadan-bajram, bulgaria-pomak-ramazan-bayram, mzab-mlayin-baghrir-ninth-day, uzbekistan-eid-pardon-2019, canada-post-first-eid-stamp-2017, ramadan-war-crossing-10-ramadan-1973 (its page does not name 10th of Ramadan City, the point pinned).
+- Final tally for the pass after review: 604 matched, 266 corrected, 9 removed, 164 would not open (1,043). The table above shows the tally before review.
+- Place fixes in review: ameer-abdullah-lions-ramadan-2017 moved to the Detroit city point; city restored in the place of four named sites (Black Star Square, Admiral Maeda's residence, Illinois Executive Mansion, Shangri La) and the Brunei tomb record set to Bandar Seri Begawan.
+
+Relabeled: 18 moments whose page and text carry no Ramadan or Eid link now open with "Related Muslim heritage." (Wilmington 1957, Kent Island 1731, Natchez 1828, Newark 1913, Louisville 2016, Hawaii 1844, Cooper v. Pate 1964, Malcolm X 1948, Bridgeport 2002, Hartford 2004, Shangri La 1937, Biddeford 1915, Phoenix 1982, Plainfield 1981, Fairfax 1992, Anchorage 2010, Yarrow Mamout 1800, Windsor adhan 2020).
+
+Cut for an unreachable second page (restore if the page opens and supports it): SOAS claims in open-iftar-london, Banglapedia claims in sehri-qasida-old-dhaka, scholar-page claims in ramazon-songs-tashkent, maankyk-cape-town, geylang-serai-ramadan-bazaar, lakemba-nights-sydney, haq-al-laila-uae, and the second-page details in abdallah-mosque-iftar-havana.
+
+Unchecked: 186 records whose page would not open from this environment: 164 from this pass and 22 from earlier rounds (17 from the sample audit and 6 from the second-source pass, less 1 record no longer live). Listed in research_notes/unchecked-sources.md.
+
+Counts after this round and its review: 764 customs, 406 moments, 1,170 records.
+
