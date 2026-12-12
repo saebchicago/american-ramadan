@@ -522,7 +522,7 @@ Second-source pass: a scan found 38 more records naming an outlet they did not l
 Wording: three orphaned sentences repaired; "safe" and "certified" removed from three records.
 
 Open, for a decision
-- About 900 news-sourced records were not sampled. The sample suggests roughly one in five carries a detail its linked page does not state.
+- About 900 news-sourced records were not sampled. In the sample, 19 of the 49 pages that opened (about two in five) needed a correction, so the unsampled records likely hold more.
 - al-sadiq-mosque-chicago is sourced to WTTW, about an Ahmadiyya mosque. The rule bars Ahmadiyya sources; the subject itself needs a ruling.
 - Place labels for contested areas vary between records (Hebron, Nablus, Kashmir). Held as political.
 

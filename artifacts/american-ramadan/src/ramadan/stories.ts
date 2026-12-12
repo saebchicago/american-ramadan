@@ -54,9 +54,6 @@ export const STORIES = {
     "melbourne-ill-fast-with-you-converts-iftar",
     "northern-virginia-makespace-convert-first-ramadan",
     "gippsland-weekly-community-iftar",
-    "mildura-turkish-mosque-free-iftar",
-    "wuppertal-ditib-mosque-iftar-delivery-2020",
-    "tanners-mosque-tirana-ramadan-lockdown-2020",
   ],
 } as const satisfies Record<string, readonly string[]>;
 
