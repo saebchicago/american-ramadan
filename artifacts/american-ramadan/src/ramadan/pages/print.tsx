@@ -96,7 +96,7 @@ function FlyerSheet({ c }: { c: WelcomeCard }) {
       </div>
       <div className="flex items-end justify-between gap-6 mt-6 pt-4 border-t border-[hsl(var(--rule))]">
         <p className="text-[8.5pt] max-w-[4.6in] text-[hsl(var(--muted-foreground))]">{t.trust.legend}</p>
-        <div className="text-center shrink-0"><img src={`/api/cards/${c.slug}/qr`} alt="QR code to open this card" className="w-[1.3in] h-[1.3in]" /><p className="text-[8pt] mt-1">{t.flyer.scan}</p></div>
+        <div className="text-center shrink-0"><img src={`/api/cards/${c.slug}/qr`} alt={t.card.qrAlt} className="w-[1.3in] h-[1.3in]" /><p className="text-[8pt] mt-1">{t.flyer.scan}</p></div>
       </div>
     </article>
   );
@@ -118,7 +118,7 @@ function DoorSignSheet({ c }: { c: WelcomeCard }) {
       <p className="door-sign-detail mt-3 text-lg max-w-[5.5in] relative text-[hsl(var(--muted-foreground))]">{t.doorSign.sub}</p>
       {bi && <p lang={bi.locale} dir={bi.dir} className="door-sign-detail mt-1 text-base max-w-[5.5in] relative text-[hsl(var(--muted-foreground))]">{bi.doorSignSub}</p>}
       <div className="door-sign-qr-frame mt-8 p-4 bg-white border-4 border-black relative">
-        <img src={`/api/cards/${c.slug}/qr`} alt="QR code to open this card" className="door-sign-qr w-[3.4in] h-[3.4in] max-w-full" data-testid="img-qr" />
+        <img src={`/api/cards/${c.slug}/qr`} alt={t.card.qrAlt} className="door-sign-qr w-[3.4in] h-[3.4in] max-w-full" data-testid="img-qr" />
       </div>
       <p data-card-title className="door-sign-event-title font-display text-2xl mt-6 relative">{c.title}</p>
       <p className="door-sign-detail relative">{c.hostOrganization}</p>

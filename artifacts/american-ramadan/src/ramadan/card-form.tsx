@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState, type CSSProperties, type MouseEvent, type ReactNode } from "react";
 import { Check } from "lucide-react";
 import type { CardInput, WelcomeCard, AccessibilityValue } from "@workspace/api-client-react";
-import { t } from "@/i18n";
+import { t, intlLocale } from "@/i18n";
 import { useTranslations } from "@/i18n/bilingual";
 import { GATHERING_TYPE_OPTIONS, LEGACY_GATHERING_TYPE_ALIASES, RECURRENCE_OPTIONS } from "./lib";
 
@@ -163,12 +163,12 @@ export const COUNTRY_OPTIONS: Record<CardCountry, {
   postalPlaceholder: string;
   timezones: string[];
 }> = {
-  US: { name: "United States", locale: "en-US", prayerMethod: 2, region: "State", postal: "ZIP code", postalPattern: "\\d{5}(-\\d{4})?", postalHint: "5 digits, for example 48120", postalPlaceholder: "48120", timezones: TZS },
-  CA: { name: "Canada", locale: "en-CA", prayerMethod: 2, region: "Province", postal: "Postal code", postalPattern: "[A-Za-z]\\d[A-Za-z] ?\\d[A-Za-z]\\d", postalHint: "Format A1A 1A1", postalPlaceholder: "M5V 2T6", timezones: ["America/Toronto", "America/Vancouver", "America/Edmonton", "America/Winnipeg", "America/Halifax", "America/St_Johns", "America/Regina"] },
-  GB: { name: "United Kingdom", locale: "en-GB", prayerMethod: 15, region: "County or region", postal: "Postcode", postalPattern: "[A-Za-z]{1,2}\\d[A-Za-z\\d]? ?\\d[A-Za-z]{2}", postalHint: "For example SW1A 1AA", postalPlaceholder: "SW1A 1AA", timezones: ["Europe/London"] },
-  AU: { name: "Australia", locale: "en-AU", prayerMethod: 3, region: "State or territory", postal: "Postcode", postalPattern: "\\d{4}", postalHint: "4 digits, for example 2000", postalPlaceholder: "2000", timezones: ["Australia/Sydney", "Australia/Melbourne", "Australia/Brisbane", "Australia/Adelaide", "Australia/Perth", "Australia/Darwin", "Australia/Hobart"] },
-  NZ: { name: "New Zealand", locale: "en-NZ", prayerMethod: 3, region: "Region", postal: "Postcode", postalPattern: "\\d{4}", postalHint: "4 digits, for example 1010", postalPlaceholder: "1010", timezones: ["Pacific/Auckland"] },
-  IE: { name: "Ireland", locale: "en-IE", prayerMethod: 3, region: "County", postal: "Eircode", postalPattern: "(?:[A-Za-z]\\d{2}|[Dd]6[Ww])(?: ?[A-Za-z\\d]{4})?", postalHint: "For example D02 X285. The first 3 characters alone also work.", postalPlaceholder: "D02 X285", timezones: ["Europe/Dublin"] },
+  US: { name: t.maker.countries.US.name, locale: "en-US", prayerMethod: 2, region: t.maker.countries.US.region, postal: t.maker.countries.US.postal, postalPattern: "\\d{5}(-\\d{4})?", postalHint: t.maker.countries.US.postalHint, postalPlaceholder: "48120", timezones: TZS },
+  CA: { name: t.maker.countries.CA.name, locale: "en-CA", prayerMethod: 2, region: t.maker.countries.CA.region, postal: t.maker.countries.CA.postal, postalPattern: "[A-Za-z]\\d[A-Za-z] ?\\d[A-Za-z]\\d", postalHint: t.maker.countries.CA.postalHint, postalPlaceholder: "M5V 2T6", timezones: ["America/Toronto", "America/Vancouver", "America/Edmonton", "America/Winnipeg", "America/Halifax", "America/St_Johns", "America/Regina"] },
+  GB: { name: t.maker.countries.GB.name, locale: "en-GB", prayerMethod: 15, region: t.maker.countries.GB.region, postal: t.maker.countries.GB.postal, postalPattern: "[A-Za-z]{1,2}\\d[A-Za-z\\d]? ?\\d[A-Za-z]{2}", postalHint: t.maker.countries.GB.postalHint, postalPlaceholder: "SW1A 1AA", timezones: ["Europe/London"] },
+  AU: { name: t.maker.countries.AU.name, locale: "en-AU", prayerMethod: 3, region: t.maker.countries.AU.region, postal: t.maker.countries.AU.postal, postalPattern: "\\d{4}", postalHint: t.maker.countries.AU.postalHint, postalPlaceholder: "2000", timezones: ["Australia/Sydney", "Australia/Melbourne", "Australia/Brisbane", "Australia/Adelaide", "Australia/Perth", "Australia/Darwin", "Australia/Hobart"] },
+  NZ: { name: t.maker.countries.NZ.name, locale: "en-NZ", prayerMethod: 3, region: t.maker.countries.NZ.region, postal: t.maker.countries.NZ.postal, postalPattern: "\\d{4}", postalHint: t.maker.countries.NZ.postalHint, postalPlaceholder: "1010", timezones: ["Pacific/Auckland"] },
+  IE: { name: t.maker.countries.IE.name, locale: "en-IE", prayerMethod: 3, region: t.maker.countries.IE.region, postal: t.maker.countries.IE.postal, postalPattern: "(?:[A-Za-z]\\d{2}|[Dd]6[Ww])(?: ?[A-Za-z\\d]{4})?", postalHint: t.maker.countries.IE.postalHint, postalPlaceholder: "D02 X285", timezones: ["Europe/Dublin"] },
 };
 
 function Group({ id, title, n: num, children }: { id: SectionId; title: string; n: string; children: ReactNode }) {
@@ -315,7 +315,7 @@ export function CardForm({ value, onChange, attempted = false, onTouch }: {
       <label className="field-label" htmlFor={`f-${k}`}>
         {label}
         {opts.required && <span className="text-[hsl(var(--madder))]" aria-hidden> *</span>}
-        {!opts.required && <span className="text-sm font-normal text-[hsl(var(--muted-foreground))]"> (Optional)</span>}
+        {!opts.required && <span className="text-sm font-normal text-[hsl(var(--muted-foreground))]"> {t.common.optional}</span>}
       </label>
       {opts.area ? (
         <textarea id={`f-${k}`} rows={2} className="field" required={opts.required} onBlur={() => touch(k)} aria-invalid={opts.error ? true : undefined} aria-describedby={opts.error ? `error-${k}` : undefined} value={value[k] as string} onChange={(e) => set(k, e.target.value as never)} data-testid={`input-${k}`} />
@@ -328,7 +328,7 @@ export function CardForm({ value, onChange, attempted = false, onTouch }: {
   );
   const sel = (k: keyof CardFormState, label: string, options: Record<string, string>, opts: { optional?: boolean; selectedValue?: string } = {}) => (
     <div>
-      <label className="field-label" htmlFor={`f-${k}`}>{label}{opts.optional && <span className="text-sm font-normal text-[hsl(var(--muted-foreground))]"> (Optional)</span>}</label>
+      <label className="field-label" htmlFor={`f-${k}`}>{label}{opts.optional && <span className="text-sm font-normal text-[hsl(var(--muted-foreground))]"> {t.common.optional}</span>}</label>
       <select id={`f-${k}`} className="field" value={opts.selectedValue ?? (value[k] as string)} onChange={(e) => set(k, e.target.value as never)} data-testid={`select-${k}`}>
         {Object.entries(options).map(([v, l]) => <option key={v} value={v}>{l}</option>)}
       </select>
@@ -336,7 +336,7 @@ export function CardForm({ value, onChange, attempted = false, onTouch }: {
   );
   const access = (k: "accessibilityStepFree" | "accessibilityRestroom" | "accessibilitySeating", label: string) => (
     <label className="flex items-center justify-between gap-3 p-3 rounded border border-[hsl(var(--rule))] cursor-pointer hover:bg-[hsl(var(--paper))] transition-colors max-[320px]:flex-wrap">
-      <span className="font-medium">{label}<span className="text-sm font-normal text-[hsl(var(--muted-foreground))]"> (Optional)</span></span>
+      <span className="font-medium">{label}<span className="text-sm font-normal text-[hsl(var(--muted-foreground))]"> {t.common.optional}</span></span>
       <span className="flex items-center gap-2 text-sm">
         <span className="text-[hsl(var(--muted-foreground))]">{value[k] === "confirmed" ? t.common.confirmed : t.common.notYetConfirmed}</span>
         <input type="checkbox" className="h-5 w-5 accent-[hsl(var(--verdigris))]" checked={value[k] === "confirmed"} onChange={(e) => set(k, e.target.checked ? "confirmed" : "not_yet_confirmed")} data-testid={`checkbox-${k}`} />
@@ -363,14 +363,14 @@ export function CardForm({ value, onChange, attempted = false, onTouch }: {
         {txt("hostOrganization", f.hostOrganization, { full: true, required: true, autoComplete: "organization", error: value.hostOrganization.trim().length >= 2 || !showError("hostOrganization") ? undefined : t.maker.hostError })}
         {txt("startsAt", f.startsAt, { type: "datetime-local", required: true, error: value.startsAt || !showError("startsAt") ? undefined : t.maker.eventDateError })}
         {fridayStartWarning && <div className="sm:col-span-2 flex flex-wrap items-center gap-3 text-sm" role="alert">
-          <span>This card repeats every Friday, but the start date is not a Friday. Move it to the next Friday?</span>
-          <button type="button" className="btn btn-outline btn-sm" onClick={moveStartToFriday} data-testid="button-move-card-to-friday">Move to next Friday</button>
+          <span>{t.maker.fridayWarning}</span>
+          <button type="button" className="btn btn-outline btn-sm" onClick={moveStartToFriday} data-testid="button-move-card-to-friday">{t.maker.moveToFriday}</button>
         </div>}
         {txt("endsAt", f.endsAt, { type: "datetime-local" })}
         {sel("timezone", f.timezone, Object.fromEntries(Array.from(new Set([value.timezone, ...co.timezones])).map((z) => [z, zoneLabel(z)])))}
         {approvedLangs.length > 0 && (
           <div>
-            <label className="field-label" htmlFor="f-secondaryLanguage">Second language for fixed labels <span className="text-sm font-normal text-[hsl(var(--muted-foreground))]">(Optional)</span></label>
+            <label className="field-label" htmlFor="f-secondaryLanguage">{t.maker.secondLanguage} <span className="text-sm font-normal text-[hsl(var(--muted-foreground))]">(Optional)</span></label>
             <select
               id="f-secondaryLanguage"
               className="field"
@@ -378,12 +378,12 @@ export function CardForm({ value, onChange, attempted = false, onTouch }: {
               onChange={(e) => set("secondaryLanguage", e.target.value)}
               data-testid="select-secondaryLanguage"
             >
-              <option value="">English only</option>
+              <option value="">{t.maker.englishOnly}</option>
               {approvedLangs.map((lang) => (
                 <option key={lang.locale} value={lang.locale}>{lang.label}</option>
               ))}
             </select>
-            <p className="field-hint">Shows reviewed labels under English. Host-written notes stay as you wrote them.</p>
+            <p className="field-hint">{t.maker.secondLanguageHint}</p>
           </div>
         )}
       </Group>
@@ -409,7 +409,7 @@ export function CardForm({ value, onChange, attempted = false, onTouch }: {
         {txt("registrationUrl", f.registrationUrl, { type: "url", inputMode: "url", autoComplete: "url" })}
         <label className="sm:col-span-2 flex items-center gap-3">
           <input type="checkbox" className="h-5 w-5 accent-[hsl(var(--madder))]" checked={value.requestsEnabled} onChange={(e) => set("requestsEnabled", e.target.checked)} data-testid="checkbox-requests" />
-          <span>{f.requestsEnabled} <span className="text-sm text-[hsl(var(--muted-foreground))]">(Optional)</span></span>
+          <span>{f.requestsEnabled} <span className="text-sm text-[hsl(var(--muted-foreground))]">{t.common.optional}</span></span>
         </label>
         {sel("childrenPolicy", f.childrenPolicy, t.maker.childrenOptions, { optional: true })}
         {txt("languages", f.languages)}
@@ -419,14 +419,14 @@ export function CardForm({ value, onChange, attempted = false, onTouch }: {
         {txt("entranceNote", f.entranceNote, { area: true })}
         {txt("dressNote", f.dressNote)}
         {txt("foodDietaryNote", f.foodDietaryNote, { hint: f.foodDietaryNoteHint })}
-        {sel("foodSource", "Food source", { "": "Not stated", host_kitchen: "Host kitchen", caterer: "Caterer", restaurant: "Restaurant", potluck: "Potluck", not_stated: "Not stated" }, { optional: true })}
-        {txt("foodVendorName", "Vendor name")}
-        {txt("foodCertifier", "Halal source or certifier, as you state it")}
+        {sel("foodSource", t.maker.foodSource, t.maker.foodSourceOptions, { optional: true })}
+        {txt("foodVendorName", t.maker.vendorName)}
+        {txt("foodCertifier", t.maker.certifier)}
         {txt("comingAloneNote", f.comingAloneNote, { area: true })}
       </Group>
       <Group id="help" n="04" title={t.maker.sections.help}>
         {txt("welcomeContactRole", f.welcomeContactRole, { full: true, hint: f.welcomeContactHint })}
-        {txt("helpNeeded", "Help needed", { full: true })}
+        {txt("helpNeeded", t.find.helpNeeded, { full: true })}
         {txt("publicContactChannel", f.publicContactChannel, { full: true, type: "text", inputMode: "text", autoComplete: "off" })}
       </Group>
       <Group id="access" n="05" title={t.maker.sections.access}>
@@ -438,15 +438,15 @@ export function CardForm({ value, onChange, attempted = false, onTouch }: {
       </Group>
       <Group id="logistics" n="06" title={t.maker.sections.logistics}>
         <div>
-          <label className="field-label" htmlFor="f-country">Country</label>
+          <label className="field-label" htmlFor="f-country">{t.find.country}</label>
           <select id="f-country" className="field" value={value.country} onChange={(e) => changeCountry(e.target.value as CardCountry)} data-testid="select-country">
             {(Object.keys(COUNTRY_OPTIONS) as CardCountry[]).map((c) => <option key={c} value={c}>{COUNTRY_OPTIONS[c].name}</option>)}
           </select>
         </div>
-        {sel("venueType", "Venue type", { public_venue: "Public venue", private_home: "Private home" })}
+        {sel("venueType", t.maker.venueType, { public_venue: t.maker.publicVenue, private_home: t.maker.privateHome })}
         {txt("venueName", f.venueName, { full: true, required: true, error: value.venueName.trim().length >= 2 || !showError("venueName") ? undefined : t.maker.venueError })}
         {value.venueType === "public_venue" && txt("publicAddress", f.publicAddress, { full: true, required: true, autoComplete: "street-address", error: value.publicAddress.trim().length >= 4 || !showError("publicAddress") ? undefined : t.maker.addressError })}
-        {value.venueType === "private_home" && <p className="sm:col-span-2 text-sm text-[hsl(var(--muted-foreground))]">Street address stays private and is not shown to guests.</p>}
+        {value.venueType === "private_home" && <p className="sm:col-span-2 text-sm text-[hsl(var(--muted-foreground))]">{t.maker.privateAddressNote}</p>}
         {txt("city", f.city)}
         {txt("region", co.region)}
         {txt("postalCode", co.postal, { pattern: co.postalPattern, placeholder: co.postalPlaceholder, title: co.postalHint, hint: co.postalHint, autoComplete: "postal-code" })}

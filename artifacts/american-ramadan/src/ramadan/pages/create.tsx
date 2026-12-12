@@ -76,10 +76,9 @@ function loadIntakePrefill(): Partial<CardFormState> | null {
   return state?.arPrefill ?? null;
 }
 
-const NEUTRAL_TEMPLATES: { id: string; label: string; patch: Partial<CardFormState> }[] = [
+const NEUTRAL_TEMPLATES: { id: string; patch: Partial<CardFormState> }[] = [
   {
     id: "workplace_open_iftar",
-    label: "Open iftar at work",
     patch: {
       gatheringType: "workplace_open_iftar",
       whoIsWelcome: ["everyone", "all_faiths", "newcomers"],
@@ -90,7 +89,6 @@ const NEUTRAL_TEMPLATES: { id: string; label: string; patch: Partial<CardFormSta
   },
   {
     id: "school_campus_open_iftar",
-    label: "Open iftar at school or campus",
     patch: {
       gatheringType: "school_campus_open_iftar",
       whoIsWelcome: ["everyone", "students", "all_faiths", "newcomers"],
@@ -101,7 +99,6 @@ const NEUTRAL_TEMPLATES: { id: string; label: string; patch: Partial<CardFormSta
   },
   {
     id: "civic_interfaith_open_iftar",
-    label: "Civic or interfaith open iftar",
     patch: {
       gatheringType: "civic_interfaith_open_iftar",
       whoIsWelcome: ["everyone", "all_faiths", "families", "newcomers"],
@@ -258,17 +255,17 @@ export default function CreatePage() {
               {(savedAt || resumeDraft || hasEdited) && <DiscardDraft onConfirm={startFresh}><button className="btn btn-ghost btn-sm ms-auto min-h-11" data-testid="button-clear-draft"><Trash2 size={14} aria-hidden />{t.maker.clearDraft}</button></DiscardDraft>}
             </div>
             {resumeDraft && (
-              <section className="paper-card p-4 mb-5" aria-label="Saved card draft" data-testid="banner-resume-draft">
-                <p className="font-medium">Continue your card from {resumeDate}?</p>
+              <section className="paper-card p-4 mb-5" aria-label={t.maker.draftLabel} data-testid="banner-resume-draft">
+                <p className="font-medium">{t.maker.continueFrom(resumeDate)}</p>
                 <div className="mt-3 flex flex-wrap gap-2">
-                  <button type="button" className="btn btn-primary" onClick={continueDraft} data-testid="button-continue-draft">Continue this draft</button>
-                  <DiscardDraft onConfirm={startFresh}><button type="button" className="btn btn-outline" data-testid="button-start-fresh">Discard draft and start over</button></DiscardDraft>
+                  <button type="button" className="btn btn-primary" onClick={continueDraft} data-testid="button-continue-draft">{t.maker.continueDraft}</button>
+                  <DiscardDraft onConfirm={startFresh}><button type="button" className="btn btn-outline" data-testid="button-start-fresh">{t.maker.startOver}</button></DiscardDraft>
                 </div>
               </section>
             )}
             <div className="paper-card p-4 mb-5" data-testid="section-templates">
-              <p className="kicker">Start from a template (optional)</p>
-              <p className="text-xs text-[hsl(var(--muted-foreground))] mt-1">Sets the type and welcome wording.</p>
+              <p className="kicker">{t.maker.templateTitle}</p>
+              <p className="text-xs text-[hsl(var(--muted-foreground))] mt-1">{t.maker.templateHint}</p>
               <div className="-mx-4 mt-3 flex flex-nowrap gap-2 overflow-x-auto px-4 sm:mx-0 sm:flex-wrap sm:px-0 [&>*]:shrink-0 scroll-fade-end">
                 {NEUTRAL_TEMPLATES.map((tpl) => (
                   <button
@@ -278,7 +275,7 @@ export default function CreatePage() {
                     onClick={() => updateForm({ ...form, ...tpl.patch })}
                     data-testid={`button-template-${tpl.id}`}
                   >
-                    {tpl.label}
+                    {t.maker.templates[tpl.id]}
                   </button>
                 ))}
               </div>
@@ -286,8 +283,8 @@ export default function CreatePage() {
             <CardForm key={formKey} value={form} onChange={updateForm} attempted={attempted} onTouch={(k) => setTouched((prev) => (prev.has(k) ? prev : new Set(prev).add(k)))} />
             {form.whoIsWelcome.some((value) => value === "everyone" || value === "all_faiths") && (
               <p className="text-sm mt-4 text-[hsl(var(--muted-foreground))]">
-                Hosting an interfaith iftar? Also register it with{" "}
-                <a className="link-u" href="https://uscmo.org/national-interfaith-ramadan-iftar/" target="_blank" rel="noopener noreferrer">USCMO&apos;s national listing</a>.
+                {t.maker.interfaithRegister}{" "}
+                <a className="link-u" href="https://uscmo.org/national-interfaith-ramadan-iftar/" target="_blank" rel="noopener noreferrer">{t.maker.interfaithLink}</a>.
               </p>
             )}
             <div className="sticky bottom-0 mt-6 -mx-4 px-4 py-3 bg-[hsl(var(--paper))]/95 backdrop-blur border-t border-[hsl(var(--rule))] sm:static sm:mx-0 sm:px-0 sm:bg-transparent sm:border-0">

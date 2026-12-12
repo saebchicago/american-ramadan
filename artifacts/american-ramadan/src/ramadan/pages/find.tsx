@@ -26,8 +26,8 @@ function ResultCard({ c }: { c: WelcomeCard }) {
         <p className="kicker mt-3">{typeLabel(c.gatheringType)}</p>
         <h3 data-card-title className="font-display text-2xl font-semibold mt-1 group-hover:text-[hsl(var(--madder))] transition-colors">{c.title}</h3>
         <p className="text-sm text-[hsl(var(--muted-foreground))]">{c.hostOrganization}</p>
-        {c.trustStatus === "public_source" && <p className="mt-1 text-sm text-[hsl(var(--muted-foreground))]">Not yet confirmed by host</p>}
-        {c.trustStatus === "previous_ramadan" && <p className="mt-1 text-sm text-[hsl(var(--muted-foreground))]">Not a current invitation.</p>}
+        {c.trustStatus === "public_source" && <p className="mt-1 text-sm text-[hsl(var(--muted-foreground))]">{t.trust.notYetConfirmedByHost}</p>}
+        {c.trustStatus === "previous_ramadan" && <p className="mt-1 text-sm text-[hsl(var(--muted-foreground))]">{t.trust.notCurrentInvitation}</p>}
         <CapacityBand status={c.capacityStatus} className="mt-3" />
         <div className="mt-3 grid sm:grid-cols-2 gap-1 text-sm">
           <p><span className="font-semibold">{fmtShortDate(c.startsAt, c.timezone)}</span> {fmtTime(c.startsAt, c.timezone)}</p>
@@ -37,7 +37,7 @@ function ResultCard({ c }: { c: WelcomeCard }) {
       </Link>
       {c.trustStatus === "public_source" && c.publicSourceUrl && (
         <a className="mt-2 inline-block text-sm underline underline-offset-4" href={c.publicSourceUrl} target="_blank" rel="noopener noreferrer">
-          Organizer's public announcement
+          {t.trust.organizerAnnouncement}
         </a>
       )}
     </li>
@@ -63,7 +63,7 @@ function OsmSection({ loc, expanded }: { loc: Loc; expanded: boolean }) {
                   <p className="text-xs mt-1 text-[hsl(var(--muted-foreground))]">{t.trust.osmLabel}</p>
                 </div>
                 <a className="btn btn-outline btn-sm" data-testid={`link-osm-share-${p.osmId}`}
-                  href={`mailto:?subject=${encodeURIComponent("A Welcome Card for " + p.name)}&body=${encodeURIComponent(shareMaker)}`}
+                  href={`mailto:?subject=${encodeURIComponent(t.trust.osmShareSubject(p.name))}&body=${encodeURIComponent(shareMaker)}`}
                   onClick={(e) => { if (navigator.share) { e.preventDefault(); navigator.share({ title: t.maker.kicker, url: shareMaker }).catch(() => undefined); } }}>
                   <Share2 size={14} aria-hidden />{t.trust.osmShare}
                 </a>
@@ -163,7 +163,7 @@ export default function FindPage() {
         </form>
         {geoState === "denied" && <p role="alert" className="text-sm mt-2 text-[hsl(var(--destructive))]">{t.find.locationDenied}</p>}
         {(!loc || geoState === "denied") && (
-          <div className="mt-3 flex flex-wrap items-center gap-2" role="group" aria-label="Try a city">
+          <div className="mt-3 flex flex-wrap items-center gap-2" role="group" aria-label={t.find.tryCityLabel}>
             {SAMPLE_CITIES.map((city) => (
               <button
                 key={city}
@@ -172,7 +172,7 @@ export default function FindPage() {
                 onClick={() => { setText(city); setLoc({ city }); }}
                 data-testid={`button-sample-city-${city.split(",")[0].toLowerCase().replaceAll(" ", "-")}`}
               >
-                Try {city}
+                {t.find.tryCity(city)}
               </button>
             ))}
           </div>
@@ -186,13 +186,13 @@ export default function FindPage() {
         </div>
         {showFilters && (
           <div id="filters" className="paper-card p-5 mt-2 grid gap-4 sm:grid-cols-2 lg:grid-cols-4 reveal">
-            <div><label className="field-label" htmlFor="from">{t.find.from} <span className="text-sm font-normal text-[hsl(var(--muted-foreground))]">(Optional)</span></label><input id="from" type="date" className="field" value={f.from} onChange={(e) => setF({ ...f, from: e.target.value })} data-testid="input-from" /></div>
-            <div><label className="field-label" htmlFor="to">{t.find.to} <span className="text-sm font-normal text-[hsl(var(--muted-foreground))]">(Optional)</span></label><input id="to" type="date" className="field" value={f.to} onChange={(e) => setF({ ...f, to: e.target.value })} data-testid="input-to" /></div>
-            <div><label className="field-label" htmlFor="type">{t.find.type} <span className="text-sm font-normal text-[hsl(var(--muted-foreground))]">(Optional)</span></label>
+            <div><label className="field-label" htmlFor="from">{t.find.from} <span className="text-sm font-normal text-[hsl(var(--muted-foreground))]">{t.common.optional}</span></label><input id="from" type="date" className="field" value={f.from} onChange={(e) => setF({ ...f, from: e.target.value })} data-testid="input-from" /></div>
+            <div><label className="field-label" htmlFor="to">{t.find.to} <span className="text-sm font-normal text-[hsl(var(--muted-foreground))]">{t.common.optional}</span></label><input id="to" type="date" className="field" value={f.to} onChange={(e) => setF({ ...f, to: e.target.value })} data-testid="input-to" /></div>
+            <div><label className="field-label" htmlFor="type">{t.find.type} <span className="text-sm font-normal text-[hsl(var(--muted-foreground))]">{t.common.optional}</span></label>
               <select id="type" className="field" value={f.type} onChange={(e) => setF({ ...f, type: e.target.value })} data-testid="select-type"><option value="">{t.find.anyType}</option>{Object.entries(GATHERING_TYPE_OPTIONS).map(([k, l]) => <option key={k} value={k}>{l}</option>)}</select></div>
-            <div><label className="field-label" htmlFor="lang">{t.find.language} <span className="text-sm font-normal text-[hsl(var(--muted-foreground))]">(Optional)</span></label>
-              <select id="lang" className="field" value={f.language} onChange={(e) => setF({ ...f, language: e.target.value })} data-testid="select-language"><option value="">{t.find.anyLanguage}</option>{LANGS.map((l) => <option key={l} value={l}>{l}</option>)}</select></div>
-            <div><label className="field-label" htmlFor="trust-status">{t.find.trustStatus} <span className="text-sm font-normal text-[hsl(var(--muted-foreground))]">(Optional)</span></label>
+            <div><label className="field-label" htmlFor="lang">{t.find.language} <span className="text-sm font-normal text-[hsl(var(--muted-foreground))]">{t.common.optional}</span></label>
+              <select id="lang" className="field" value={f.language} onChange={(e) => setF({ ...f, language: e.target.value })} data-testid="select-language"><option value="">{t.find.anyLanguage}</option>{LANGS.map((l) => <option key={l} value={l}>{t.find.languageNames[l] ?? l}</option>)}</select></div>
+            <div><label className="field-label" htmlFor="trust-status">{t.find.trustStatus} <span className="text-sm font-normal text-[hsl(var(--muted-foreground))]">{t.common.optional}</span></label>
               <select id="trust-status" className="field" value={f.trust_status} onChange={(e) => setF({ ...f, trust_status: e.target.value as typeof f.trust_status })} data-testid="select-trust-status">
                 <option value="">{t.find.anyStatus}</option>
                 <option value="public_source">{t.find.publicSource}</option>
@@ -240,7 +240,7 @@ export default function FindPage() {
             <ul className="grid md:grid-cols-2 gap-4">{past.data.cards.map((c) => <ResultCard key={c.id} c={c} />)}</ul>
           </section>
         )}
-        <p className="mt-6 text-sm"><Link href={R("/methods")} className="link-u !inline-flex !min-h-11 items-center text-[hsl(var(--muted-foreground))]" data-testid="link-trust-labels">What the labels mean</Link></p>
+        <p className="mt-6 text-sm"><Link href={R("/methods")} className="link-u !inline-flex !min-h-11 items-center text-[hsl(var(--muted-foreground))]" data-testid="link-trust-labels">{t.trust.whatLabelsMean}</Link></p>
         <div className="mt-8 space-y-2">
           <details
             className="paper-card group"
