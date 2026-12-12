@@ -23,7 +23,6 @@ export const STORIES = {
     "prophets-mosque-deaf-ramadan-last-ten-nights",
     "sheikh-zayed-mosque-ramadan-2026-wheelchairs-accessible-parking",
     "ras-al-khaimah-emirati-home-iftar-non-muslims-2025",
-    "melbourne-ill-fast-with-you-converts-iftar",
   ],
   service: [
     "edinburgh-central-mosque-ramadan-health-fair-2002",
@@ -48,6 +47,13 @@ export const STORIES = {
     "green-lane-masjid-plastic-free-ramadan-2019",
     "atlanta-zero-waste-iftars",
     "daar-ul-islam-ballwin-zero-waste-iftar-2023",
+  ],
+  alone: [
+    "charlottetown-nightly-iftar-students",
+    "tampa-saudi-students-cook-iftar-together",
+    "melbourne-ill-fast-with-you-converts-iftar",
+    "northern-virginia-makespace-convert-first-ramadan",
+    "gippsland-weekly-community-iftar",
   ],
 } as const satisfies Record<string, readonly string[]>;
 

@@ -33,11 +33,11 @@ export function PrivacyPage() {
         <h2>Bring Someone invites</h2>
         <p>An invite stores the sender's first name and optional note so the recipient can see who invited them. Invites expire 24 hours after the gathering ends.</p>
         <h2>Pin suggestions</h2>
-        <p>A pin suggestion stores what you send. Your email is optional and used only to ask about the source.</p>
+        <p>A pin suggestion stores what you send. Your email is optional. It is stored with the suggestion and used only to ask about the source.</p>
         <h2>Location</h2>
-        <p>"Use my location" runs only when tapped. Coordinates are rounded and sent to search; they are not stored. A U.S. address you type is sent to the U.S. Census Bureau geocoder to find its coordinates.</p>
+        <p>"Use my location" runs only when tapped. Your coordinates are sent to our server to run the search and are not stored. Lookups of nearby history send Wikipedia coordinates rounded to about 1 km. A U.S. address you type is sent to the U.S. Census Bureau geocoder to find its coordinates.</p>
         <h2>Other services your browser contacts</h2>
-        <p>The map loads its tiles from OpenStreetMap, so OpenStreetMap receives your IP address and the area you view. If you choose Google sign-in, Google handles that sign-in. The site runs no advertising or analytics trackers.</p>
+        <p>The map loads its tiles from OpenStreetMap, so OpenStreetMap receives your IP address and the area you view. If you choose Google sign-in, Google handles that sign-in. Email sign-in codes are sent through Resend, an email delivery service, which receives your address. "Directions in Google Maps" is a link to Google. The site runs no advertising or analytics trackers.</p>
         <h2>The belonging check</h2>
         <p>The one-question check after a gathering stores your answer with a random token kept in your browser, so one device counts once. It is not linked to a name or an account.</p>
         <h2>Counts</h2>
@@ -262,13 +262,25 @@ export function MethodsPage() {
           </ul>
         </section>
 
+        <section data-testid="methods-evidence">
+          <h2 className="font-display text-3xl font-semibold">What the Field Guide can and cannot show</h2>
+          <ul className="mt-3 space-y-2 list-disc ps-5 text-base">
+            <li>The Field Guide holds 1,180 records: 769 customs and 411 moments. Each links to the page it draws on.</li>
+            <li>It can show that a practice or event was reported, where, and by whom.</li>
+            <li>It cannot show how common a practice is or what effect it had. Coverage follows what English-language news, public radio and Wikipedia have reported, so some places and periods are thin.</li>
+            <li>73% of records are placed at a city or area point, not the exact site. 18% rest on a Wikipedia article. 75% of moments date from 2001 or later.</li>
+            <li>Spot check, December 12, 2026: 66 records with a news or institutional source were drawn at random. 49 source pages opened. 29 matched in full, 19 needed corrections (an outlet the record did not link, or a detail the page does not state) and 1 was removed. The other 17 pages could not be opened and remain unchecked. About 900 news-sourced records were not sampled.</li>
+            <li>Reading paths are hand-picked groups of records around one question. They add no facts and make no claim of impact.</li>
+          </ul>
+        </section>
+
         <section>
           <h2 className="font-display text-3xl font-semibold">Known limits</h2>
           <ul className="mt-3 space-y-2 list-disc ps-5 text-base">
             <li>Sunset (iftar) times are calculated estimates and can differ from local host schedules.</li>
             <li>Ramadan 2027 dates are calculated; local moon sighting may differ by a day.</li>
             <li>OpenStreetMap place listings are community-mapped and unconfirmed unless a host publishes a Welcome Card.</li>
-            <li>Historical records from Wikidata are public records; always verify before citing.</li>
+            <li>Historical records from Wikidata are public records; check the source before citing.</li>
             <li>Blank fields always display as "{t.common.notYetConfirmed}" rather than being guessed or filled in automatically.</li>
             <li>Anyone can report a card. A card with three open reports is hidden from Find results until an administrator reviews it.</li>
           </ul>
@@ -294,8 +306,8 @@ export function JudgesPage() {
     { label: "3. Make a Welcome Card", cta: "Open the card maker", href: R("/create"), detail: "Start with what you know. Blank answers stay unknown, never guessed." },
   ];
   const moreSteps = [
-    { label: "Ramadan Field Guide", cta: "Open the Field Guide", href: R("/field-guide"), detail: "770 place-specific customs and 411 moments, 107 of them across faiths. Each line links its source." },
-    { label: "Reading paths", cta: "Open a path", href: `${R("/field-guide")}?story=institutions`, detail: "Five questions, each answered with sourced records: how hospitals, campuses, jails and prisons adapt to the fast, who cooks the meal, what happens to leftovers and waste." },
+    { label: "Ramadan Field Guide", cta: "Open the Field Guide", href: R("/field-guide"), detail: "769 place-specific customs and 411 moments, 107 of them across faiths. Each line links its source." },
+    { label: "Reading paths", cta: "Open a path", href: `${R("/field-guide")}?story=institutions`, detail: "Six questions, each answered with sourced records, such as how hospitals, campuses, jails and prisons adapt to the fast and who cooks the meal." },
     { label: "Gatherings near a pin", cta: "Open the map", href: `${R("/map")}?region=north-america`, detail: "Each tradition or history pin lists up to three real gatherings within 100 miles." },
     { label: "Printable flyer and door sign", cta: "Open the flyer", href: R(`/c/${featuredSlug}/flyer`), detail: "One page for a noticeboard, with a QR code to the card." },
     { label: "Roots of the fast", cta: "Read Roots of the fast", href: R("/roots"), detail: "Fasting in Judaism, Christianity and Islam, each with its text and a source." },
