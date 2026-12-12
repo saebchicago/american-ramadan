@@ -37,7 +37,7 @@ export function PrivacyPage() {
         <h2>Location</h2>
         <p>"Use my location" runs only when tapped. Coordinates are rounded and sent to search; they are not stored.</p>
         <h2>Counts</h2>
-        <p>Hosts see aggregate counts only: views, shares, calendar adds, and invites created. No per-person tracking.</p>
+        <p>Hosts see totals only: card views, share actions, calendar links opened, and invites created. These count clicks, not people or attendance. No per-person tracking.</p>
       </Prose>
     </Page></Shell>
   );
@@ -253,7 +253,7 @@ export function MethodsPage() {
             <li>We never ask whether a guest is Muslim, a convert, fasting, their health status, or their immigration status.</li>
             <li>Reading a card, saving to My Plan, and opening a registration link require no account and stay in browser local storage.</li>
             <li>Device location is used only when you tap "Use my location" and is never stored on the server.</li>
-            <li>Host dashboards show aggregate counts only (views, shares, calendar adds, invites created), never per-person tracking.</li>
+            <li>Host dashboards show totals only (card views, share actions, calendar links opened, invites created). They count clicks, not attendance, and never track a person.</li>
             <li>Optional "Request a place" submissions store only the fields needed for the host to reply and are scheduled for deletion after the gathering.</li>
           </ul>
         </section>
@@ -275,39 +275,43 @@ export function MethodsPage() {
 }
 
 export function JudgesPage() {
-  const params = useMemo(() => ({ trust_status: "previous_ramadan" as const }), []);
+  // The featured card is a current public announcement, never a past program.
+  const params = useMemo(() => ({ trust_status: "public_source" as const }), []);
   const q = useListCards(params, { query: { queryKey: getListCardsQueryKey(params) } });
   const records = q.data?.cards ?? [];
-  const firstSampleSlug = records[0]?.slug ?? "2026-downtown-islamic-center-iftar";
+  const FEATURED = "2027-gb-uow-world-in-westminster-iftar-marylebone";
+  const featuredSlug = records.find((c) => c.slug === FEATURED)?.slug ?? records[0]?.slug ?? FEATURED;
 
   const pathSteps = [
-    { label: "1. Learn: browse the Ramadan Field Guide", href: R("/field-guide"), detail: "768 place-specific customs and 405 moments, 107 of them across faiths. Filter, search, tap a line for depth, then Show on map." },
-    { label: "2. Then go: tap \"Gatherings near here\" on any pin", href: `${R("/map")}?region=north-america`, detail: "Each tradition or history pin lists up to three real gatherings within 100 miles." },
-    { label: "3. View a Welcome Card and its share image", href: R(`/c/${firstSampleSlug}`), detail: "See the three first-timer questions, the share images, and the Bring someone invite." },
-    { label: "4. Make a Welcome Card (60 seconds)", href: R("/create"), detail: "Draft as a guest or pick a neutral workplace, campus, or civic template." },
-    { label: "5. Open Printable Flyer and QR Door Sign", href: R(`/c/${firstSampleSlug}/flyer`), detail: "One-page print sheet and entrance sign, each with a QR code to the card." },
-    { label: "6. Find by city (Seattle, Chicago, or London)", href: R("/find"), detail: "Welcome Cards, last Ramadan's real programs, and unconfirmed OpenStreetMap places." },
-    { label: "7. Read Roots of the fast", href: R("/roots"), detail: "Fasting in Judaism, Christianity and Islam, plus taraweeh and Laylat al-Qadr, each with its text and a source." },
-    { label: "8. Read Methods & Trust Rules", href: R("/methods"), detail: "Trust labels, data licenses, privacy boundaries, and known limits." },
+    { label: "1. Find a table in London", cta: "Search London", href: `${R("/find")}?city=London`, detail: "No account, no location prompt. Current cards first, last Ramadan's programs below, clearly labeled." },
+    { label: "2. Read a Welcome Card", cta: "Open the Westminster card", href: R(`/c/${featuredSlug}`), detail: "Source, ticket requirement and registration link. What is unknown says Not yet confirmed." },
+    { label: "3. Make a Welcome Card", cta: "Open the card maker", href: R("/create"), detail: "Start with what you know. Blank answers stay unknown, never guessed." },
+  ];
+  const moreSteps = [
+    { label: "Ramadan Field Guide", cta: "Open the Field Guide", href: R("/field-guide"), detail: "768 place-specific customs and 405 moments, 107 of them across faiths. Each line links its source." },
+    { label: "Gatherings near a pin", cta: "Open the map", href: `${R("/map")}?region=north-america`, detail: "Each tradition or history pin lists up to three real gatherings within 100 miles." },
+    { label: "Printable flyer and door sign", cta: "Open the flyer", href: R(`/c/${featuredSlug}/flyer`), detail: "One page for a noticeboard, with a QR code to the card." },
+    { label: "Roots of the fast", cta: "Read Roots of the fast", href: R("/roots"), detail: "Fasting in Judaism, Christianity and Islam, each with its text and a source." },
+    { label: "Methods and trust rules", cta: "Read the methods", href: R("/methods"), detail: "Trust labels, data licenses, privacy limits and known gaps." },
   ];
 
   // One line each. Every statement is checked by a test in data-integrity.test.mjs.
   const alsoHere = [
-    { label: "Today's spotlight", href: `${R("/map")}#spotlight`, detail: "One sourced record a day above the map, the same for every visitor. It changes at midnight Eastern Time." },
-    { label: "Causes layer (LaunchGood)", href: R("/map"), detail: "When LaunchGood access is configured, the map shows a Causes layer that links to LaunchGood campaigns. Ramadan Map takes no payments." },
-    { label: "Email sign-in codes", href: R("/host"), detail: "Hosts can sign in with a 6-digit code sent by email, good for 10 minutes, when email delivery is set up. The demo login here uses a password." },
+    { label: "Today's spotlight", cta: "See the spotlight", href: `${R("/map")}#spotlight`, detail: "One sourced record a day above the map, the same for every visitor. It changes at midnight Eastern Time." },
+    { label: "Causes layer (LaunchGood)", cta: "Open the map", href: R("/map"), detail: "When LaunchGood access is configured, the map shows a Causes layer that links to LaunchGood campaigns. Ramadan Map takes no payments." },
+    { label: "Email sign-in codes", cta: "Open sign-in", href: R("/host"), detail: "Hosts can sign in with a 6-digit code sent by email, good for 10 minutes, when email delivery is set up. The demo login here uses a password." },
   ];
 
   return (
     <Shell><Page>
       <PageHead
         kicker="Judge guide"
-        title="Evaluate Ramadan Map in 60 seconds."
-        lede="Learn how the world keeps the fast, then find a table. One screen with the review path, a demo host login, and the real programs the cards are built from."
+        title="Evaluate Ramadan Map in three steps."
+        lede="Find a table, read a card, make one. Everything else is below."
       />
       <div className="grid lg:grid-cols-[1.25fr_1fr] gap-6 items-start">
         <section className="paper-card p-6">
-          <h2 className="font-display text-2xl font-semibold">60-second review path</h2>
+          <h2 className="font-display text-2xl font-semibold">Review path</h2>
           <ol className="mt-4 divide-y divide-[hsl(var(--rule))]">
             {pathSteps.map((step) => (
               <li key={step.label} className="py-3 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
@@ -316,11 +320,23 @@ export function JudgesPage() {
                   <p className="text-xs text-[hsl(var(--muted-foreground))]">{step.detail}</p>
                 </div>
                 <Link href={step.href} className="btn btn-outline btn-sm shrink-0">
-                  Open
+                  {step.cta}
                 </Link>
               </li>
             ))}
           </ol>
+          <h3 className="mt-6 font-display text-xl font-semibold">More to see</h3>
+          <ul className="mt-2 divide-y divide-[hsl(var(--rule))]">
+            {moreSteps.map((step) => (
+              <li key={step.label} className="py-3 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+                <div>
+                  <p className="font-semibold text-sm">{step.label}</p>
+                  <p className="text-xs text-[hsl(var(--muted-foreground))]">{step.detail}</p>
+                </div>
+                <Link href={step.href} className="btn btn-outline btn-sm shrink-0">{step.cta}</Link>
+              </li>
+            ))}
+          </ul>
           <h3 className="mt-6 font-display text-xl font-semibold">Also in this build</h3>
           <ul className="mt-2 divide-y divide-[hsl(var(--rule))]" data-testid="list-judges-also">
             {alsoHere.map((item) => (
@@ -329,8 +345,8 @@ export function JudgesPage() {
                   <p className="font-semibold text-sm">{item.label}</p>
                   <p className="text-xs text-[hsl(var(--muted-foreground))]">{item.detail}</p>
                 </div>
-                <Link href={item.href} className="btn btn-outline btn-sm shrink-0" aria-label={`Open: ${item.label}`}>
-                  Open
+                <Link href={item.href} className="btn btn-outline btn-sm shrink-0">
+                  {item.cta}
                 </Link>
               </li>
             ))}

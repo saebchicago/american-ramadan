@@ -8,7 +8,7 @@ import { useCreateCard, useGetCurrentUser, getListHostCardsQueryKey } from "@wor
 import { t, intlLocale } from "@/i18n";
 import { R, AR_CARD_DRAFT_KEY, apiErrorMessage } from "../lib";
 import { Shell, Page, PageHead, WelcomeCardView, AuthPanel } from "../components";
-import { CardForm, emptyForm, previewCard, toInput, isPublishable, requiredStatus, type CardFormState } from "../card-form";
+import { CardForm, emptyForm, previewCard, toInput, isPublishable, requiredStatus, registrationOk, type CardFormState } from "../card-form";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from "@/components/ui/dialog";
 
 const LEGACY_DRAFT_KEY = "american-ramadan.card-draft.v1";
@@ -82,9 +82,6 @@ const NEUTRAL_TEMPLATES: { id: string; patch: Partial<CardFormState> }[] = [
     patch: {
       gatheringType: "workplace_open_iftar",
       whoIsWelcome: ["everyone", "all_faiths", "newcomers"],
-      costType: "free",
-      registrationType: "none",
-      languages: "English",
     },
   },
   {
@@ -92,9 +89,6 @@ const NEUTRAL_TEMPLATES: { id: string; patch: Partial<CardFormState> }[] = [
     patch: {
       gatheringType: "school_campus_open_iftar",
       whoIsWelcome: ["everyone", "students", "all_faiths", "newcomers"],
-      costType: "free",
-      registrationType: "none",
-      languages: "English",
     },
   },
   {
@@ -102,9 +96,6 @@ const NEUTRAL_TEMPLATES: { id: string; patch: Partial<CardFormState> }[] = [
     patch: {
       gatheringType: "civic_interfaith_open_iftar",
       whoIsWelcome: ["everyone", "all_faiths", "families", "newcomers"],
-      costType: "free",
-      registrationType: "none",
-      languages: "English",
     },
   },
 ];
@@ -201,6 +192,7 @@ export default function CreatePage() {
       ["startsAt", !!form.startsAt],
       ["venueName", form.venueName.trim().length >= 2],
       ["publicAddress", form.venueType !== "public_venue" || form.publicAddress.trim().length >= 4],
+      ["registrationUrl", registrationOk(form)],
     ].find(([, ok]) => !ok)?.[0] as string | undefined;
     const el = document.getElementById(`f-${missing ?? "startsAt"}`);
     el?.scrollIntoView({ block: "center" });

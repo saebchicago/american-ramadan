@@ -78,8 +78,10 @@ function OsmSection({ loc, expanded }: { loc: Loc; expanded: boolean }) {
 }
 
 export default function FindPage() {
-  const [text, setText] = useState("");
-  const [loc, setLoc] = useState<Loc>(null);
+  // A shared link such as /find?city=London opens with that city searched.
+  const initialCity = typeof window === "undefined" ? "" : (new URLSearchParams(window.location.search).get("city") ?? "").trim().slice(0, 80);
+  const [text, setText] = useState(initialCity);
+  const [loc, setLoc] = useState<Loc>(initialCity ? { city: initialCity } : null);
   const [country, setCountry] = useState<FindCountry>(() => readFindCountry());
   const [resolving, setResolving] = useState(false);
   const searchSeq = useRef(0);

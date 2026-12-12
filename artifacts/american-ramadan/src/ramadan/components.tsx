@@ -1,7 +1,7 @@
 import { useEffect, useState, type ReactNode, type FormEvent } from "react";
 import { Link, useLocation } from "wouter";
 import { useQueryClient } from "@tanstack/react-query";
-import { AlertCircle, Check, Copy, Info, MapPin, Clock } from "lucide-react";
+import { AlertCircle, Check, Copy, ExternalLink, Info, MapPin, Clock } from "lucide-react";
 import {
   useLoginHost,
   useRegisterHost,
@@ -342,7 +342,7 @@ export function CopyField({ value, label, testId }: { value: string; label: stri
 }
 
 /* ---------- Welcome Card view ---------- */
-function Row({ label, label2, dir, lang, value, testId }: { label: string; label2?: string; dir?: "ltr" | "rtl"; lang?: string; value?: string | null; testId: string }) {
+function Row({ label, label2, dir, lang, value, testId, extra }: { label: string; label2?: string; dir?: "ltr" | "rtl"; lang?: string; value?: string | null; testId: string; extra?: ReactNode }) {
   const blank = isBlank(value);
   return (
     <div className="grid grid-cols-1 sm:grid-cols-[11rem_1fr] gap-x-4 gap-y-0.5 py-2.5 border-b border-dotted border-[hsl(var(--rule))] last:border-0">
@@ -350,7 +350,7 @@ function Row({ label, label2, dir, lang, value, testId }: { label: string; label
         {label}
         {label2 && <span lang={lang} dir={dir} className="block text-xs font-normal text-[hsl(var(--muted-foreground))]">{label2}</span>}
       </dt>
-      <dd className={blank ? "text-[hsl(var(--muted-foreground))] italic" : ""} data-testid={`text-${testId}`}>{orNYC(value)}</dd>
+      <dd className={blank ? "text-[hsl(var(--muted-foreground))] italic" : ""} data-testid={`text-${testId}`}>{orNYC(value)}{extra}</dd>
     </div>
   );
 }
@@ -392,11 +392,25 @@ export function welcomeList(card: Pick<WelcomeCard, "whoIsWelcome">) {
     .join(", ");
 }
 export function costText(card: Pick<WelcomeCard, "costType" | "costNote">) {
-  const base = t.card.costTypes[card.costType] ?? (card.costType ? card.costType : "");
+  const base = card.costType === "unknown" ? "" : t.card.costTypes[card.costType] ?? (card.costType ? card.costType : "");
   return [base, card.costNote].filter(Boolean).join(". ") || null;
 }
 export function regText(card: Pick<WelcomeCard, "registrationType">) {
-  return card.registrationType ? t.card.regTypes[card.registrationType] ?? card.registrationType : null;
+  if (!card.registrationType || card.registrationType === "unknown") return null;
+  return t.card.regTypes[card.registrationType] ?? card.registrationType;
+}
+
+const LINK_REG = new Set(["link", "required_link", "external"]);
+/** The organizer's own registration link, shown only for current cards that need one. */
+function RegistrationLink({ card }: { card: WelcomeCard }) {
+  if (!LINK_REG.has(card.registrationType) || card.trustStatus === "previous_ramadan" || card.trustStatus === "cancelled_expired") return null;
+  const url = card.registrationUrl?.trim();
+  if (!url || !/^https?:\/\//.test(url)) return <span className="block text-sm text-[hsl(var(--muted-foreground))] not-italic">{t.card.regLinkMissing}</span>;
+  return (
+    <a href={url} target="_blank" rel="noopener noreferrer" className="btn btn-outline btn-sm mt-2 !inline-flex not-italic" data-testid="link-register">
+      {t.card.regLinkCta}<ExternalLink size={14} aria-hidden />
+    </a>
+  );
 }
 
 export function WelcomeCardView({ card, compact = false, preview = false, titleAs = "h2" }: { card: WelcomeCard; compact?: boolean; preview?: boolean; titleAs?: "h1" | "h2" }) {
@@ -466,7 +480,7 @@ export function WelcomeCardView({ card, compact = false, preview = false, titleA
         <Section level={sub} n="01" title={t.card.canIcome} title2={bi?.canICome} dir={bi?.dir} lang={bi?.locale}>
           <Row label={t.card.whoIsWelcome} label2={bi?.whoIsWelcome} dir={bi?.dir} lang={bi?.locale} value={welcomeList(card)} testId="who" />
           <Row label={t.card.cost} label2={bi?.cost} dir={bi?.dir} lang={bi?.locale} value={costText(card)} testId="cost" />
-          <Row label={t.card.registration} label2={bi?.registration} dir={bi?.dir} lang={bi?.locale} value={regText(card)} testId="registration" />
+          <Row label={t.card.registration} label2={bi?.registration} dir={bi?.dir} lang={bi?.locale} value={regText(card)} testId="registration" extra={<RegistrationLink card={card} />} />
           <Row label={t.card.languages} label2={bi?.languages} dir={bi?.dir} lang={bi?.locale} value={card.languages.join(", ")} testId="languages" />
           <Row label={t.card.children} label2={bi?.children} dir={bi?.dir} lang={bi?.locale} value={childrenLabel(card.childrenPolicy) === t.common.notYetConfirmed ? null : childrenLabel(card.childrenPolicy)} testId="children" />
         </Section>

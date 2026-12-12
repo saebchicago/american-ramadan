@@ -41,6 +41,8 @@ export type PublicRecord = {
   costType: string;
   costNote: string | null;
   arrivalNote: string | null;
+  /** Which door to use, when the source names one. */
+  entranceNote?: string | null;
   childrenPolicy: string | null;
   parkingTransitNote: string | null;
   publicContactChannel: string | null;
@@ -2049,6 +2051,7 @@ export const PUBLIC_RECORDS: PublicRecord[] = [
     costType: "free",
     costNote: "Listed as 'Free and open to all.' Iftar and light refreshments provided.",
     arrivalNote: "Use the Park Street entrance; event is on the 3rd floor, reachable by elevator or stairs.",
+    entranceNote: "Park Street entrance.",
     childrenPolicy: "children_welcome",
     parkingTransitNote: "Use the Park Street entrance to the 3rd floor, accessible by elevator or stairs.",
     publicContactChannel: null,

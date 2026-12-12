@@ -8,12 +8,12 @@ import {
 } from "@workspace/api-client-react";
 import { t } from "@/i18n";
 import { R, useJsonLd, usePlan, newIdempotencyKey, apiErrorMessage, cardLocalDate } from "../lib";
-import { Shell, Page, WelcomeCardView, ErrorState, CardSkeleton, EmptyState, CopyField } from "../components";
+import { Shell, Page, WelcomeCardView, ErrorState, CardSkeleton, EmptyState, CopyField, cardStatusLabel } from "../components";
 import { NearYouInHistory } from "./history";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from "@/components/ui/dialog";
 import { useToast } from "@/hooks/use-toast";
 import { buildWhatsAppMessage } from "../share-message";
-import { emptyForm, fromCard, type CardFormState } from "../card-form";
+import { fromCard, type CardFormState } from "../card-form";
 
 function RequestDialog({ card, open, onOpenChange }: { card: WelcomeCard; open: boolean; onOpenChange: (o: boolean) => void }) {
   const [name, setName] = useState("");
@@ -387,7 +387,9 @@ export default function CardPage() {
   const saved = plan.get(card.slug)?.savedAt;
   const record = (eventType: "share" | "calendar_add" | "invite_created") => evRef.current({ id: card.id, data: { eventType } });
   const link = `${window.location.origin}${R(`/c/${card.slug}`)}`;
-  const whatsappText = buildWhatsAppMessage(card, link, t.card.who);
+  // A past program is a record, not an invitation: no attendance actions, no feedback.
+  const past = card.trustStatus === "previous_ramadan" || card.trustStatus === "cancelled_expired";
+  const whatsappText = buildWhatsAppMessage(card, link, t.card.who, card.trustStatus === "host_confirmed" ? undefined : cardStatusLabel(card));
   const copyCardLink = async () => {
     setActionFeedback("");
     try {
@@ -426,7 +428,17 @@ export default function CardPage() {
 
           {(card.trustStatus === "public_source" || card.trustStatus === "previous_ramadan") && <ConfirmThisCard card={card} />}
           <section className="paper-card p-4 sm:p-5 mt-5 reveal reveal-1" aria-labelledby="share-actions">
-            <h2 id="share-actions" className="font-display text-xl font-semibold">{t.card.shareTitle}</h2>
+            <h2 id="share-actions" className="font-display text-xl font-semibold">{past ? t.card.shareRecordTitle : t.card.shareTitle}</h2>
+            {past ? (
+              <div className="mt-3 flex flex-wrap gap-2">
+                <button type="button" className="btn btn-outline" onClick={copyCardLink} data-testid="button-copy-card-link">
+                  <Copy size={16} aria-hidden />{t.card.copyLinkShort}
+                </button>
+                <button type="button" onClick={() => setReportOpen(true)} className="btn btn-ghost inline-flex items-center gap-1" data-testid="button-report-card">
+                  <Flag size={13} aria-hidden />{t.card.reportCard}
+                </button>
+              </div>
+            ) : (<>
             <div className="mt-3 grid grid-cols-1 sm:grid-cols-3 gap-2">
               <a className="btn btn-primary w-full" href={`https://wa.me/?text=${encodeURIComponent(whatsappText)}`} target="_blank" rel="noopener noreferrer" onClick={() => { setActionFeedback(""); record("share"); }} data-testid="link-open-whatsapp">
                 <Send size={16} aria-hidden />{t.card.sendWhatsApp}
@@ -492,6 +504,7 @@ export default function CardPage() {
                 <Flag size={13} aria-hidden />{t.card.reportCard}
               </button>
             </div>
+            </>)}
           </section>
 
           {bringOpen && <div className="mt-3"><BringSomeone card={card} feedback={actionFeedback} onCreated={() => { setActionFeedback("bring"); record("invite_created"); }} /></div>}
@@ -511,7 +524,7 @@ export default function CardPage() {
             </DetailSection>
           </div>
         </div>
-        <BelongingCheck card={card} />
+        {!past && <BelongingCheck card={card} />}
       </Page>
       {card.requestsEnabled && <RequestDialog card={card} open={reqOpen} onOpenChange={setReqOpen} />}
       <ReportDialog card={card} open={reportOpen} onOpenChange={setReportOpen} />
@@ -524,11 +537,8 @@ function ConfirmThisCard({ card }: { card: WelcomeCard }) {
   const [, navigate] = useLocation();
   const past = card.trustStatus === "previous_ramadan";
   const start = () => {
-    const base = emptyForm();
     const prefill: Partial<CardFormState> = {
       ...fromCard(card),
-      costType: card.costType || base.costType,
-      registrationType: card.registrationType || base.registrationType,
       ...(past ? { startsAt: "", endsAt: "" } : {}),
     };
     navigate(R("/create"), { state: { arPrefill: prefill } });
