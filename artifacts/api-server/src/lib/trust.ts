@@ -41,6 +41,19 @@ export const GATHERING_TYPES = [
   { id: "other", label: "Community gathering" },
 ] as const;
 
+export const LEGACY_GATHERING_TYPE_ALIASES: Record<string, string> = {
+  iftar: "community_iftar",
+  interfaith_iftar: "open_iftar",
+  convert_support: "new_muslim_iftar",
+  community_meal: "free_meal_distribution",
+  jummah: "jumuah_welcome",
+  eid: "eid_celebration",
+};
+
+export function matchesGatheringType(storedType: string, selectedType: string): boolean {
+  return storedType === selectedType || LEGACY_GATHERING_TYPE_ALIASES[storedType] === selectedType;
+}
+
 export const KEY_CONFIRMATION_FIELDS = [
   "startsAt",
   "endsAt",

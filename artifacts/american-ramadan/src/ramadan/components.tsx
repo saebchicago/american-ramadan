@@ -11,6 +11,7 @@ import {
   useGetGooglePending,
   useFinishGoogleSignUp,
   getGetCurrentUserQueryKey,
+  useGetCurrentUser,
   type WelcomeCard,
   type TrustStatus,
   type AccessibilityValue,
@@ -54,6 +55,10 @@ const isActive = (loc: string, match: string[]) => match.some((m) => loc === m |
 
 export function Shell({ children }: { children: ReactNode }) {
   const [loc] = useLocation();
+  const me = useGetCurrentUser();
+  const nav = NAV.map((item) => item.href === R("/host") && me.data?.user
+    ? { ...item, label: t.dash.kicker }
+    : item);
   return (
     <div className="min-h-[100dvh] flex flex-col" dir={t.meta.dir} lang={t.meta.locale}>
       <a href="#main" className="sr-only focus:not-sr-only focus:absolute focus:top-2 focus:start-2 z-50 btn btn-ink btn-sm">{t.nav.skip}</a>
@@ -66,7 +71,7 @@ export function Shell({ children }: { children: ReactNode }) {
             </Link>
             <nav aria-label={t.nav.menu} className="hidden sm:block">
               <ul className="flex items-center gap-1">
-                {NAV.map((n) => (
+                {nav.map((n) => (
                   <li key={n.href}>
                     <Link href={n.href} aria-current={isActive(loc, n.match) ? "page" : undefined}
                       className={`px-3 py-2 rounded text-sm font-medium transition-colors ${isActive(loc, n.match) ? "text-[hsl(var(--madder))] underline underline-offset-8 decoration-2" : "hover:bg-[hsl(var(--muted))]"}`}
@@ -78,7 +83,7 @@ export function Shell({ children }: { children: ReactNode }) {
           </div>
           <nav aria-label={t.nav.menu} className="sm:hidden pb-2 min-w-0">
             <ul className="flex flex-wrap gap-1">
-              {NAV.map((n) => (
+              {nav.map((n) => (
                 <li key={n.href}>
                   <Link href={n.href} aria-current={isActive(loc, n.match) ? "page" : undefined}
                     className={`inline-flex min-h-11 items-center whitespace-nowrap px-4 rounded-full text-sm border ${isActive(loc, n.match) ? "bg-[hsl(var(--ink))] text-[hsl(var(--ivory))] border-transparent" : "border-[hsl(var(--rule))]"}`}>{n.label}</Link>
@@ -179,7 +184,7 @@ const TRUST_STYLE: Record<TrustStatus, string> = {
 export function TrustBadge({ status, confirmedAt }: { status: TrustStatus; confirmedAt?: string | null }) {
   return (
     <span className={`chip ${TRUST_STYLE[status]}`} data-testid={`status-trust-${status}`} title={t.trust.descriptions[status]}>
-      {t.trust.labels[status]}
+      {status === "needs_reconfirmation" && !confirmedAt ? "Not confirmed by host" : t.trust.labels[status]}
       {status === "host_confirmed" && confirmedAt && <span className="font-normal">{new Date(confirmedAt).toLocaleDateString(intlLocale, { month: "short", day: "numeric" })}</span>}
     </span>
   );
@@ -188,6 +193,10 @@ export function cardStatusLabel(card: Pick<WelcomeCard, "trustStatus" | "confirm
   if (card.isDemo || card.trustStatus === "sample") return "Sample";
   if (card.trustStatus === "public_source") return "Not yet confirmed by host";
   if (card.trustStatus === "previous_ramadan") return "Not a current invitation.";
+  if (card.trustStatus === "cancelled_expired") return t.trust.labels.cancelled_expired;
+  if (card.trustStatus === "needs_reconfirmation") {
+    return card.confirmedAt ? t.trust.labels.needs_reconfirmation : "Not confirmed by host";
+  }
   if (card.trustStatus !== "host_confirmed" || !card.confirmedAt) return "Not confirmed by host";
   const confirmedAt = new Date(card.confirmedAt);
   if (Number.isNaN(confirmedAt.getTime())) return "Not confirmed by host";

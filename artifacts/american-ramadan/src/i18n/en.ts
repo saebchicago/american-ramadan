@@ -43,6 +43,7 @@ export const en = {
     layerHeritage: "Heritage places",
     mosquesKicker: "Mosque",
     mosquesLegend: "Diamond: mosque listed on OpenStreetMap.",
+    mosquesZoomHint: "Zoom in to see mosques.",
     heritageLegend: "Triangle: historic or heritage place.",
     heritageZoomHint: "Zoom in to see heritage places.",
     heritageInception: (year: string) => `Dated ${year}`,

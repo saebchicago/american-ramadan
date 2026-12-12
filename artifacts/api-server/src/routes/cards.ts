@@ -16,8 +16,8 @@ import { dateInTimeZone } from "../lib/local-date";
 import { hashDeviceToken } from "../lib/belonging";
 import { generateQrSvg } from "../lib/qr";
 import { renderShareImagePng } from "../lib/share-image";
-import { deriveTrustStatus, haversineMiles, slugify } from "../lib/trust";
-import { hasHelpNote, sortCardResults } from "../lib/card-list";
+import { deriveTrustStatus, haversineMiles, matchesGatheringType, slugify } from "../lib/trust";
+import { hasHelpNote, isCurrentCardResult, sortCardResults } from "../lib/card-list";
 import { cardCreateRateLimiter, interactionRateLimiter } from "../lib/rate-limit";
 import { getEnabledCountryConfig, resolveCardRamadanStartBasis } from "../config/countries";
 
@@ -106,13 +106,14 @@ router.get("/cards", async (req, res) => {
   const filtered = allCards.filter((card) => {
     if (supersededPublicSource(card)) return false;
     if (card.status === "draft") return false;
+    if (!isCurrentCardResult(card, trustStatus)) return false;
     if (reportedCardIds.has(card.id)) return false;
     if (!includeSample && card.isDemo) return false;
     if (sampleOnly && !card.isDemo) return false;
     if (card.adminTrustStatus === "previous_ramadan" && trustStatus !== "previous_ramadan") return false;
     if (trustStatus && deriveTrustStatus(card) !== trustStatus) return false;
     if (helpNeeded && !hasHelpNote(card.helpNeeded)) return false;
-    if (type && type !== "all" && card.gatheringType !== type) return false;
+    if (type && type !== "all" && !matchesGatheringType(card.gatheringType, type)) return false;
     if (newcomers && !(card.whoIsWelcome ?? []).some((w) => w === "newcomers" || w === "converts")) return false;
     if (allFaiths && !(card.whoIsWelcome ?? []).some((w) => w === "everyone" || w === "all_faiths")) return false;
     if (free && card.costType !== "free") return false;
@@ -242,7 +243,6 @@ router.post("/cards", cardCreateRateLimiter, async (req, res) => {
   }
 
   const slug = `${slugify(data.title)}-${Math.random().toString(36).slice(2, 7)}`;
-  const now = new Date();
   const ramadanStartDate = data.ramadanStartDate ?? null;
 
   const [created] = await db
@@ -305,7 +305,7 @@ router.post("/cards", cardCreateRateLimiter, async (req, res) => {
       capacityStatus: data.capacityStatus ?? null,
       status: shouldPublish ? "published" : "draft",
       isDemo: false,
-      confirmedAt: shouldPublish ? now : null,
+      confirmedAt: null,
     })
     .returning();
 

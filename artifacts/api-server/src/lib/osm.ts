@@ -9,6 +9,47 @@ export const OSM_COPYRIGHT_URL = "https://www.openstreetmap.org/copyright";
 export const OSM_PLACES_DEFAULT_LIMIT = 30;
 export const OSM_PLACES_MAX_LIMIT = 200;
 
+export function formatOsmPlaceAddress(
+  address?: string | null,
+  city?: string | null,
+  region?: string | null,
+): string {
+  const parts: string[] = [];
+  const seen = new Set<string>();
+  for (const part of (address ?? "").split(",")) {
+    const value = part.trim();
+    const key = value.toLocaleLowerCase().replace(/\s+/g, " ");
+    if (value && !seen.has(key)) {
+      parts.push(value);
+      seen.add(key);
+    }
+  }
+
+  const contains = (value?: string | null) => {
+    const target = value?.trim().toLocaleLowerCase().replace(/\s+/g, " ");
+    return Boolean(target && parts.some((part) => {
+      const normalized = part.toLocaleLowerCase().replace(/\s+/g, " ");
+      return normalized === target || ` ${normalized} `.includes(` ${target} `);
+    }));
+  };
+
+  if (city?.trim() && !contains(city)) {
+    parts.push(city.trim());
+    seen.add(city.trim().toLocaleLowerCase().replace(/\s+/g, " "));
+  }
+  if (region?.trim() && !contains(region)) {
+    const regionKey = region.trim().toLocaleLowerCase().replace(/\s+/g, " ");
+    if (!seen.has(regionKey)) parts.push(region.trim());
+  }
+
+  if (!city?.trim() && parts.length === 1 && region?.trim()) {
+    const onlyPart = parts[0]!.toLocaleLowerCase().replace(/\s+/g, " ");
+    const regionKey = region.trim().toLocaleLowerCase().replace(/\s+/g, " ");
+    if (onlyPart === regionKey) return "";
+  }
+  return parts.join(", ");
+}
+
 // Optional `limit` query param for /osm-places. Missing, non-numeric, or below 1 falls back to the default; values above the max are capped.
 export function parsePlacesLimit(raw: unknown): number {
   if (typeof raw !== "string" || raw.trim() === "") return OSM_PLACES_DEFAULT_LIMIT;

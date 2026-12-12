@@ -3,6 +3,7 @@ import { Check } from "lucide-react";
 import type { CardInput, WelcomeCard, AccessibilityValue } from "@workspace/api-client-react";
 import { t } from "@/i18n";
 import { useTranslations } from "@/i18n/bilingual";
+import { GATHERING_TYPE_OPTIONS, LEGACY_GATHERING_TYPE_ALIASES, RECURRENCE_OPTIONS } from "./lib";
 
 export type CardCountry = "US" | "CA" | "GB" | "AU" | "NZ" | "IE";
 
@@ -53,7 +54,7 @@ const localTz = () => {
 };
 
 export const emptyForm = (): CardFormState => ({
-  country: "US", gatheringType: "iftar", title: "", hostOrganization: "", startsAt: "", endsAt: "", timezone: localTz(), recurrenceOption: "one_time",
+  country: "US", gatheringType: "community_iftar", title: "", hostOrganization: "", startsAt: "", endsAt: "", timezone: localTz(), recurrenceOption: "one_time",
   venueType: "public_venue", venueName: "", publicAddress: "", city: "", region: "", postalCode: "", whoIsWelcome: ["everyone"], registrationType: "none", registrationUrl: "",
   requestsEnabled: false, costType: "free", costNote: "", arrivalNote: "", entranceNote: "", comingAloneNote: "", welcomeContactRole: "", helpNeeded: "", dressNote: "",
   childrenPolicy: "unknown", accessibilityStepFree: "not_yet_confirmed", accessibilityRestroom: "not_yet_confirmed", accessibilitySeating: "not_yet_confirmed",
@@ -314,10 +315,10 @@ export function CardForm({ value, onChange, attempted = false, onTouch }: {
       {opts.hint && <p className="field-hint">{opts.hint}</p>}
     </div>
   );
-  const sel = (k: keyof CardFormState, label: string, options: Record<string, string>, opts: { optional?: boolean } = {}) => (
+  const sel = (k: keyof CardFormState, label: string, options: Record<string, string>, opts: { optional?: boolean; selectedValue?: string } = {}) => (
     <div>
       <label className="field-label" htmlFor={`f-${k}`}>{label}{opts.optional && <span className="text-sm font-normal text-[hsl(var(--muted-foreground))]"> (Optional)</span>}</label>
-      <select id={`f-${k}`} className="field" value={value[k] as string} onChange={(e) => set(k, e.target.value as never)} data-testid={`select-${k}`}>
+      <select id={`f-${k}`} className="field" value={opts.selectedValue ?? (value[k] as string)} onChange={(e) => set(k, e.target.value as never)} data-testid={`select-${k}`}>
         {Object.entries(options).map(([v, l]) => <option key={v} value={v}>{l}</option>)}
       </select>
     </div>
@@ -345,8 +346,8 @@ export function CardForm({ value, onChange, attempted = false, onTouch }: {
     <div className="space-y-5" style={headerH ? ({ "--form-top": `${Math.round(headerH)}px` } as CSSProperties) : undefined}>
       <SectionIndex value={value} />
       <Group id="basics" n="01" title={t.maker.sections.basics}>
-        {sel("gatheringType", f.gatheringType, t.types)}
-        {sel("recurrenceOption", f.recurrence, t.recurrence)}
+        {sel("gatheringType", f.gatheringType, GATHERING_TYPE_OPTIONS, { selectedValue: LEGACY_GATHERING_TYPE_ALIASES[value.gatheringType] ?? value.gatheringType })}
+        {sel("recurrenceOption", f.recurrence, RECURRENCE_OPTIONS, { selectedValue: value.recurrenceOption === "none" ? "one_time" : value.recurrenceOption })}
         {txt("title", f.title, { full: true, hint: f.titleHint, required: true })}
         {txt("hostOrganization", f.hostOrganization, { full: true, required: true, autoComplete: "organization" })}
         {txt("startsAt", f.startsAt, { type: "datetime-local", required: true, error: value.startsAt || !showError("startsAt") ? undefined : t.maker.eventDateError })}

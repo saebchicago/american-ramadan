@@ -20,7 +20,7 @@ import { getCachedIftarTime } from "../lib/iftar";
 import { dateInTimeZone } from "../lib/local-date";
 import { fetchLaunchGoodCampaignsForMap, fetchLaunchGoodCauses, isLaunchGoodConfigured } from "../lib/launchgood";
 import { mapLayerRateLimiter } from "../lib/rate-limit";
-import { milesBoundingBox, OSM_ATTRIBUTION, OSM_TRUST_LABEL, parsePlacesLimit } from "../lib/osm";
+import { formatOsmPlaceAddress, milesBoundingBox, OSM_ATTRIBUTION, OSM_TRUST_LABEL, parsePlacesLimit } from "../lib/osm";
 import { haversineMiles } from "../lib/trust";
 import { WELCOME_CARD_JSON_SCHEMA } from "../lib/welcome-card-schema";
 
@@ -146,7 +146,7 @@ router.get("/osm-places", async (req, res) => {
         name: p.name,
         lat: p.lat,
         lon: p.lon,
-        address: p.address,
+        address: formatOsmPlaceAddress(p.address, p.city, p.region),
         city: p.city,
         region: p.region,
         postalCode: p.postalCode,
