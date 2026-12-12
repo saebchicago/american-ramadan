@@ -15,6 +15,7 @@ import { buildSpotlightPool, themeOfDay, type SpotlightItem } from "../spotlight
 import { SpotlightCard } from "../spotlight-card";
 import { useIsMobile } from "@/hooks/use-mobile";
 import { ATLAS_PINS, THEMES, countryPinCount, milesBetween, nearbyPins, pinsWithTheme, sameThemeElsewhere, themesOf, type ThemeKey } from "../related";
+import { groupNearbyRecords } from "../map-clusters";
 
 // Leaflet is vendored in public/vendor/leaflet (BSD-2-Clause) and loaded only on this page,
 // so a map failure can never break Find or the cards. Tiles: OpenStreetMap, with attribution.
@@ -483,6 +484,8 @@ export default function MapPage() {
   const causeMarkersRef = useRef<Map<string, LeafletApi>>(new Map());
   const [theme, setTheme] = useState<ThemeKey | null>(() => themeFromUrl());
   const [status, setStatus] = useState<"loading" | "ready" | "error">("loading");
+  const [tileState, setTileState] = useState<"loading" | "loaded" | "error">("loading");
+  const [zoom, setZoom] = useState(4);
   const mapEl = useRef<HTMLDivElement | null>(null);
   const mapRef = useRef<LeafletApi>(null);
   const mosquesGroupRef = useRef<LeafletApi>(null);
@@ -573,6 +576,7 @@ export default function MapPage() {
 
   useEffect(() => {
     let cancelled = false;
+    let resizeHandler: (() => void) | undefined;
     loadLeaflet()
       .then((L) => {
         if (cancelled || !mapEl.current || mapRef.current) return;
@@ -584,10 +588,25 @@ export default function MapPage() {
           const setView = map.setView.bind(map);
           map.setView = (c: unknown, z: unknown, o: object) => setView(c, z, { ...o, animate: false });
         }
-        L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
+        const tileLayer = L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
           maxZoom: 18,
           attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors',
-        }).addTo(map);
+        });
+        let tileHadError = false;
+        tileLayer.on("loading", () => {
+          tileHadError = false;
+          if (!cancelled) setTileState("loading");
+        });
+        tileLayer.on("tileerror", () => {
+          tileHadError = true;
+          if (!cancelled) setTileState("error");
+        });
+        tileLayer.on("load", () => {
+          if (!cancelled) setTileState(tileHadError ? "error" : "loaded");
+        });
+        tileLayer.addTo(map);
+        const onZoomEnd = () => setZoom(map.getZoom());
+        map.on("zoomend", onZoomEnd);
         // Pin size follows zoom through one CSS variable, so no marker is redrawn on zoom.
         const applyScale = () => map.getContainer().style.setProperty("--pin-scale", String(zoomScale(map.getZoom())));
         applyScale();
@@ -632,11 +651,15 @@ export default function MapPage() {
           near[0]!.mk.openPopup();
         });
         mapRef.current = map;
+        setZoom(map.getZoom());
+        resizeHandler = () => map.invalidateSize({ pan: false });
+        window.addEventListener("resize", resizeHandler);
         setStatus("ready");
       })
       .catch(() => !cancelled && setStatus("error"));
     return () => {
       cancelled = true;
+      if (resizeHandler) window.removeEventListener("resize", resizeHandler);
       mapRef.current?.remove();
       mapRef.current = null;
     };
@@ -771,14 +794,33 @@ export default function MapPage() {
     const pinsGroup = L.layerGroup();
     const pinMarkers = new Map<string, LeafletApi>();
     const uniqueMarkers: LeafletApi[] = [];
-    byPoint.forEach((list) => {
+    const visibleGroups = zoom <= 6
+      ? groupNearbyRecords(
+          recs,
+          (record) => {
+            const point = map.latLngToContainerPoint([record.lat, record.lon]);
+            return [point.x, point.y];
+          },
+          42,
+        )
+      : [...byPoint.values()];
+    visibleGroups.forEach((list) => {
       list.sort((a, b) => PIN_PRIORITY.indexOf(a.layer) - PIN_PRIORITY.indexOf(b.layer));
       const lead = list[0]!;
       const match = list.some((r) => r.match);
       const interfaith = list.some((r) => r.interfaith);
       const label = list.length > 1 ? t.map.storiesHere(list.length) : lead.title;
       const render = (focusId?: string) => (list.length === 1 ? lead.html() : groupPopup(list, focusId));
-      const mk = L.marker([lead.lat, lead.lon], {
+      const markerPosition = list.length > 1 && zoom <= 6
+        ? (() => {
+            const projected = list.map((record) => map.latLngToContainerPoint([record.lat, record.lon]));
+            const x = projected.reduce((sum, point) => sum + point.x, 0) / projected.length;
+            const y = projected.reduce((sum, point) => sum + point.y, 0) / projected.length;
+            const center = map.containerPointToLatLng([x, y]);
+            return [center.lat, center.lng];
+          })()
+        : [lead.lat, lead.lon];
+      const mk = L.marker(markerPosition, {
         icon: pinIcon(L, lead.layer, { count: list.length, interfaith, grow: !!theme && match }),
         title: label,
         keyboard: true,
@@ -834,7 +876,11 @@ export default function MapPage() {
     const pinned = pin && !pinRef.current.done ? pinMarkers.get(pin) : undefined;
     if (pinned && pin) {
       if (!pinRef.current.viewed) {
-        map.setView(pinned.getLatLng(), 9);
+        const focusedRecord = recs.find((record) => record.id === pin);
+        map.setView(
+          focusedRecord ? [focusedRecord.lat, focusedRecord.lon] : pinned.getLatLng(),
+          9,
+        );
         pinRef.current.viewed = true;
         fittedRef.current = true;
       }
@@ -847,13 +893,16 @@ export default function MapPage() {
       fittedRef.current = true;
     }
     if (!fittedRef.current) {
-      const points: [number, number][] = (upcoming.length ? upcoming : past).map((c) => [c.lat as number, c.lon as number]);
+      const phoneView = window.matchMedia("(max-width: 639px)").matches;
+      const phoneUpcoming = phoneView ? upcoming.filter((c) => c.countryCode === "US") : [];
+      const focusCards = phoneUpcoming.length ? phoneUpcoming : upcoming.length ? upcoming : past;
+      const points: [number, number][] = focusCards.map((c) => [c.lat as number, c.lon as number]);
       if (points.length) {
-        map.fitBounds(L.latLngBounds(points), { padding: [32, 32], maxZoom: 10 });
+        map.fitBounds(L.latLngBounds(points), { padding: [24, 24], maxZoom: phoneView ? 7 : 10 });
         fittedRef.current = true;
       }
     }
-  }, [status, upcoming, past, show, dataSettled, theme]);
+  }, [status, upcoming, past, show, dataSettled, theme, zoom, isMobile]);
 
   const counts: Record<LayerKey, number> = { upcoming: upcoming.length, past: past.length, history: MILESTONES.length, traditions: TRADITIONS.length, causes: causeCount, mosques: mosques.count, heritage: heritage.count };
   const layerLabels: Record<LayerKey, string> = { upcoming: t.map.layerUpcoming, past: t.map.layerPast, history: t.map.layerHistory, traditions: t.map.layerTraditions, causes: t.map.layerCauses, mosques: t.map.layerMosques, heritage: t.map.layerHeritage };
@@ -864,7 +913,7 @@ export default function MapPage() {
     <Shell>
       <Page>
         <PageHead kicker={t.map.kicker} title={t.map.title} lede={t.map.lede} compact />
-        <fieldset className="flex flex-wrap items-center gap-2" aria-label={t.map.layersLabel}>
+        <fieldset className="flex min-w-0 max-w-full flex-nowrap items-center gap-2 overflow-x-auto scroll-fade-end [&>*]:shrink-0 sm:flex-wrap sm:overflow-visible" aria-label={t.map.layersLabel}>
           {(Object.keys(COLORS) as LayerKey[])
             .filter((key) => (key === "causes" ? causesConfigured : key === "mosques" || key === "heritage" ? true : counts[key] > 0 || key === "upcoming" || key === "past"))
             .map((key) => (
@@ -962,15 +1011,17 @@ export default function MapPage() {
         </nav>
         </div>
         {!isMobile && spotlight}
-        <p className="mt-2 flex flex-wrap items-center gap-x-4 sm:hidden" data-testid="map-list-links-mobile">
-          <Link href={R("/find")} className="link-u !inline-flex !min-h-11 items-center text-sm" data-testid="link-map-to-find-top">{t.map.listLink}</Link>
-          <Link href={R("/field-guide")} className="link-u !inline-flex !min-h-11 items-center text-sm" data-testid="link-map-to-field-guide-top">{t.map.fieldGuideLink}</Link>
-        </p>
+        {status === "ready" && tileState !== "loaded" && (
+          <p role="status" aria-live="polite" className="mt-2 text-sm text-[hsl(var(--muted-foreground))]" data-testid="map-tiles-status">
+            {tileState === "loading" ? t.map.tilesLoading : t.map.tilesError}
+          </p>
+        )}
         <a href="#after-map" className="sr-only focus:not-sr-only focus:inline-block focus:mt-3 btn btn-outline" data-testid="link-skip-map">{t.map.skipMap}</a>
         <div
           ref={mapEl}
           dir="ltr"
           className="map-canvas relative z-0 isolate mt-2 h-[68vh] min-h-[360px] w-full rounded border border-[hsl(var(--rule))] bg-[hsl(var(--paper))]"
+          style={isMobile ? { height: "min(64dvh, 560px)" } : undefined}
           role="region"
           aria-label={t.map.mapLabel}
           data-testid="map-canvas"
