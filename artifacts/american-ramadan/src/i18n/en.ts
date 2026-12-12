@@ -897,6 +897,7 @@ export const en = {
     openDash: "Open host dashboard",
     builtTitle: "Who built this",
     builtBody: "Built by Saeb A. Ahsan, working with AI tools: Replit Agent, Claude Code and Codex. Research was AI-assisted; each record links where it came from.",
+    aboutFounder: "About the founder, at michigans.me",
     otherTools: "Other civic tools by Saeb:",
   },
   display: {
