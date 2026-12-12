@@ -1,4 +1,5 @@
 import type { Card } from "@workspace/db";
+import { deriveTrustStatus } from "./trust";
 
 function escapeIcsText(value: string): string {
   return value
@@ -15,10 +16,21 @@ function formatUtcTimestamp(date: Date): string {
 
 function buildEventBlock(card: Card, baseUrl: string): string {
   const start = new Date(card.startsAt);
-  const end = card.endsAt ? new Date(card.endsAt) : new Date(start.getTime() + 2 * 60 * 60 * 1000);
+  // No end time is invented: without one, the entry marks the start only.
+  const end = card.endsAt ? new Date(card.endsAt) : null;
   const cardUrl = `${baseUrl}/ramadan/c/${card.slug}`;
+  const trust = deriveTrustStatus(card);
+  const trustLine =
+    trust === "public_source" ? "From the organizer's public announcement. Not yet confirmed by the host."
+    : trust === "previous_ramadan" ? "A past program, kept as a record. Not a current invitation."
+    : trust === "host_confirmed" ? ""
+    : "Not confirmed by the host. Check the Welcome Card before you go.";
 
   const descLines = [
+    trustLine,
+    card.recurrenceOption === "every_friday_ramadan" ? "Repeats every Friday of Ramadan. This entry is the first date; check the card for the rest." : "",
+    card.recurrenceOption === "nightly" ? "Repeats nightly in Ramadan. This entry is the first night; check the card for the rest." : "",
+    card.recurrenceOption === "weekly" ? "Repeats weekly. This entry is the first date; check the card for the rest." : "",
     `Hosted by ${card.hostOrganization}`,
     card.arrivalNote ? `Arrival: ${card.arrivalNote}` : "Arrival: Not yet confirmed",
     card.entranceNote ? `Entrance: ${card.entranceNote}` : "Entrance: Not yet confirmed",
@@ -34,13 +46,12 @@ function buildEventBlock(card: Card, baseUrl: string): string {
     `UID:${card.id}@americanramadan`,
     `DTSTAMP:${formatUtcTimestamp(new Date())}`,
     `DTSTART:${formatUtcTimestamp(start)}`,
-    `DTEND:${formatUtcTimestamp(end)}`,
-    ...(card.recurrenceOption === "every_friday_ramadan" ? ["RRULE:FREQ=WEEKLY;BYDAY=FR"] : []),
+    ...(end ? [`DTEND:${formatUtcTimestamp(end)}`] : []),
     `SUMMARY:${escapeIcsText(card.title)}`,
     `LOCATION:${escapeIcsText(location)}`,
     `DESCRIPTION:${escapeIcsText(descLines.join("\n"))}`,
     `URL:${cardUrl}`,
-    card.status === "cancelled" ? "STATUS:CANCELLED" : "STATUS:CONFIRMED",
+    card.status === "cancelled" ? "STATUS:CANCELLED" : trust === "host_confirmed" ? "STATUS:CONFIRMED" : "STATUS:TENTATIVE",
     "END:VEVENT",
   ].join("\r\n");
 }

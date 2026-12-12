@@ -12,7 +12,7 @@ type ShareCard = {
   helpNeeded?: string | null;
 };
 
-export function buildWhatsAppMessage(card: ShareCard, link: string, welcomeLabels: Record<string, string>): string {
+export function buildWhatsAppMessage(card: ShareCard, link: string, welcomeLabels: Record<string, string>, statusLine?: string): string {
   const clip = (value: string, limit: number) =>
     value.length > limit ? `${value.slice(0, Math.max(0, limit - 1)).trimEnd()}…` : value;
   const date = new Date(card.startsAt);
@@ -36,6 +36,7 @@ export function buildWhatsAppMessage(card: ShareCard, link: string, welcomeLabel
       : [card.venueName, card.publicAddress].filter(Boolean).join(", ");
   const lines = [
     clip(card.title, 110),
+    ...(statusLine ? [clip(statusLine, 80)] : []),
     clip(`${dateLabel}, ${timeLabel}`, 80),
     maghrib ? `Iftar about ${maghrib}, confirm with host` : "Iftar time not listed, confirm with host",
     clip(`Venue: ${venue}`, 140),

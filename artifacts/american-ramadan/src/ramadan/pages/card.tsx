@@ -3,17 +3,17 @@ import { Link, useLocation, useParams } from "wouter";
 import { CalendarPlus, ChevronDown, Copy, Download, ExternalLink, Flag, Printer, QrCode, Bookmark, BookmarkCheck, Send, UserPlus } from "lucide-react";
 import {
   useGetCard, getGetCardQueryKey, useRecordCardEvent, useCreateInvite, useCreatePlaceRequest, useListGuides, getListGuidesQueryKey,
-  useGetIftarTime, getGetIftarTimeQueryKey, useListNearbyCauses, getListNearbyCausesQueryKey, type WelcomeCard,
+  useGetIftarTime, getGetIftarTimeQueryKey, useListNearbyCauses, getListNearbyCausesQueryKey, useListMapCauses, type WelcomeCard,
   useSubmitBelongingResponse,
 } from "@workspace/api-client-react";
 import { t } from "@/i18n";
 import { R, useJsonLd, usePlan, newIdempotencyKey, apiErrorMessage, cardLocalDate } from "../lib";
-import { Shell, Page, WelcomeCardView, ErrorState, CardSkeleton, EmptyState, CopyField } from "../components";
+import { Shell, Page, WelcomeCardView, ErrorState, CardSkeleton, EmptyState, CopyField, cardStatusLabel } from "../components";
 import { NearYouInHistory } from "./history";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from "@/components/ui/dialog";
 import { useToast } from "@/hooks/use-toast";
 import { buildWhatsAppMessage } from "../share-message";
-import { emptyForm, fromCard, type CardFormState } from "../card-form";
+import { fromCard, type CardFormState } from "../card-form";
 
 function RequestDialog({ card, open, onOpenChange }: { card: WelcomeCard; open: boolean; onOpenChange: (o: boolean) => void }) {
   const [name, setName] = useState("");
@@ -100,8 +100,12 @@ function BringSomeone({
 
 function Causes({ card, enabled }: { card: WelcomeCard; enabled: boolean }) {
   const params = { lat: card.lat ?? undefined, lon: card.lon ?? undefined, city: card.city ?? undefined };
-  const { data } = useListNearbyCauses(params, { query: { enabled, queryKey: getListNearbyCausesQueryKey(params) } });
-  if (!data?.configured || data.causes.length === 0) return null;
+  const { data, isError, isLoading, refetch } = useListNearbyCauses(params, { query: { enabled, queryKey: getListNearbyCausesQueryKey(params) } });
+  if (!enabled) return null;
+  if (isError) return <p role="alert" className="text-sm text-[hsl(var(--muted-foreground))]">{t.card.causesError} <button type="button" className="link-u !inline-flex !min-h-11 items-center" onClick={() => refetch()}>{t.common.retry}</button></p>;
+  if (isLoading || !data) return <p role="status" className="text-sm text-[hsl(var(--muted-foreground))]">{t.common.loading}</p>;
+  if (!data.configured) return null;
+  if (data.causes.length === 0) return <p className="text-sm text-[hsl(var(--muted-foreground))]">{t.card.causesEmpty}</p>;
   return (
     <section aria-label={t.card.causesTitle}>
       <p className="text-sm text-[hsl(var(--muted-foreground))] mt-2">{t.card.causesBody}</p>
@@ -113,6 +117,17 @@ function Causes({ card, enabled }: { card: WelcomeCard; enabled: boolean }) {
       </ul>
       <p className="text-xs mt-3 text-[hsl(var(--muted-foreground))]">{data.attribution}</p>
     </section>
+  );
+}
+
+// Hidden entirely unless the LaunchGood integration is configured (same check the map uses; no upstream call without lat/lon).
+function CausesSection({ card, open, onToggle }: { card: WelcomeCard; open: boolean; onToggle: ReactEventHandler<HTMLDetailsElement> }) {
+  const cfg = useListMapCauses();
+  if (cfg.data?.configured !== true) return null;
+  return (
+    <DetailSection title={t.card.causesNear} testId="section-card-causes" onToggle={onToggle}>
+      <Causes card={card} enabled={open} />
+    </DetailSection>
   );
 }
 
@@ -387,7 +402,9 @@ export default function CardPage() {
   const saved = plan.get(card.slug)?.savedAt;
   const record = (eventType: "share" | "calendar_add" | "invite_created") => evRef.current({ id: card.id, data: { eventType } });
   const link = `${window.location.origin}${R(`/c/${card.slug}`)}`;
-  const whatsappText = buildWhatsAppMessage(card, link, t.card.who);
+  // A past program is a record, not an invitation: no attendance actions, no feedback.
+  const past = card.trustStatus === "previous_ramadan" || card.trustStatus === "cancelled_expired";
+  const whatsappText = buildWhatsAppMessage(card, link, t.card.who, card.trustStatus === "host_confirmed" ? undefined : cardStatusLabel(card));
   const copyCardLink = async () => {
     setActionFeedback("");
     try {
@@ -426,7 +443,17 @@ export default function CardPage() {
 
           {(card.trustStatus === "public_source" || card.trustStatus === "previous_ramadan") && <ConfirmThisCard card={card} />}
           <section className="paper-card p-4 sm:p-5 mt-5 reveal reveal-1" aria-labelledby="share-actions">
-            <h2 id="share-actions" className="font-display text-xl font-semibold">{t.card.shareTitle}</h2>
+            <h2 id="share-actions" className="font-display text-xl font-semibold">{past ? t.card.shareRecordTitle : t.card.shareTitle}</h2>
+            {past ? (
+              <div className="mt-3 flex flex-wrap gap-2">
+                <button type="button" className="btn btn-outline" onClick={copyCardLink} data-testid="button-copy-card-link">
+                  <Copy size={16} aria-hidden />{t.card.copyLinkShort}
+                </button>
+                <button type="button" onClick={() => setReportOpen(true)} className="btn btn-ghost inline-flex items-center gap-1" data-testid="button-report-card">
+                  <Flag size={13} aria-hidden />{t.card.reportCard}
+                </button>
+              </div>
+            ) : (<>
             <div className="mt-3 grid grid-cols-1 sm:grid-cols-3 gap-2">
               <a className="btn btn-primary w-full" href={`https://wa.me/?text=${encodeURIComponent(whatsappText)}`} target="_blank" rel="noopener noreferrer" onClick={() => { setActionFeedback(""); record("share"); }} data-testid="link-open-whatsapp">
                 <Send size={16} aria-hidden />{t.card.sendWhatsApp}
@@ -492,9 +519,10 @@ export default function CardPage() {
                 <Flag size={13} aria-hidden />{t.card.reportCard}
               </button>
             </div>
+            </>)}
           </section>
 
-          {bringOpen && <div className="mt-3"><BringSomeone card={card} feedback={actionFeedback} onCreated={() => { setActionFeedback("bring"); record("invite_created"); }} /></div>}
+          {bringOpen && <div className="mt-3"><BringSomeone card={card} feedback={actionFeedback} onCreated={() => setActionFeedback("bring")} /></div>}
 
           <div className="mt-5 space-y-2">
             <DetailSection title={t.card.gettingThere} testId="section-card-getting-there">
@@ -506,12 +534,10 @@ export default function CardPage() {
             <DetailSection title={t.card.historyTitle} testId="section-card-history" onToggle={(event) => setHistoryOpen(event.currentTarget.open)}>
               <NearYouInHistory lat={card.lat} lon={card.lon} enabled={historyOpen} embedded />
             </DetailSection>
-            <DetailSection title={t.card.causesNear} testId="section-card-causes" onToggle={(event) => setCausesOpen(event.currentTarget.open)}>
-              <Causes card={card} enabled={causesOpen} />
-            </DetailSection>
+            <CausesSection card={card} open={causesOpen} onToggle={(event) => setCausesOpen(event.currentTarget.open)} />
           </div>
         </div>
-        <BelongingCheck card={card} />
+        {!past && <BelongingCheck card={card} />}
       </Page>
       {card.requestsEnabled && <RequestDialog card={card} open={reqOpen} onOpenChange={setReqOpen} />}
       <ReportDialog card={card} open={reportOpen} onOpenChange={setReportOpen} />
@@ -524,12 +550,18 @@ function ConfirmThisCard({ card }: { card: WelcomeCard }) {
   const [, navigate] = useLocation();
   const past = card.trustStatus === "previous_ramadan";
   const start = () => {
-    const base = emptyForm();
     const prefill: Partial<CardFormState> = {
       ...fromCard(card),
-      costType: card.costType || base.costType,
-      registrationType: card.registrationType || base.registrationType,
-      ...(past ? { startsAt: "", endsAt: "" } : {}),
+      // Reusing last Ramadan's program keeps who, what and where. Details that change each year start blank.
+      ...(past
+        ? {
+            startsAt: "", endsAt: "",
+            registrationType: "unknown", registrationUrl: "", costType: "unknown", costNote: "",
+            capacityStatus: "", helpNeeded: "", childrenPolicy: "unknown",
+            foodDietaryNote: "", foodSource: "", foodVendorName: "", foodCertifier: "",
+            whoIsWelcome: [], requestsEnabled: false,
+          }
+        : {}),
     };
     navigate(R("/create"), { state: { arPrefill: prefill } });
   };

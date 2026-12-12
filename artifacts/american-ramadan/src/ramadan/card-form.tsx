@@ -66,29 +66,31 @@ const localTz = () => {
 
 export const emptyForm = (): CardFormState => ({
   country: "US", gatheringType: "community_iftar", title: "", hostOrganization: "", startsAt: "", endsAt: "", timezone: localTz(), recurrenceOption: "one_time",
-  venueType: "public_venue", venueName: "", publicAddress: "", city: "", region: "", postalCode: "", whoIsWelcome: ["everyone"], registrationType: "none", registrationUrl: "",
-  requestsEnabled: false, costType: "free", costNote: "", arrivalNote: "", entranceNote: "", comingAloneNote: "", welcomeContactRole: "", helpNeeded: "", dressNote: "",
+  venueType: "public_venue", venueName: "", publicAddress: "", city: "", region: "", postalCode: "", whoIsWelcome: [], registrationType: "unknown", registrationUrl: "",
+  requestsEnabled: false, costType: "unknown", costNote: "", arrivalNote: "", entranceNote: "", comingAloneNote: "", welcomeContactRole: "", helpNeeded: "", dressNote: "",
   childrenPolicy: "unknown", accessibilityStepFree: "not_yet_confirmed", accessibilityRestroom: "not_yet_confirmed", accessibilitySeating: "not_yet_confirmed",
-  foodDietaryNote: "", foodSource: "", foodVendorName: "", foodCertifier: "", languages: "English", secondaryLanguage: "", parkingTransitNote: "", publicContactChannel: "", capacityStatus: "",
+  foodDietaryNote: "", foodSource: "", foodVendorName: "", foodCertifier: "", languages: "", secondaryLanguage: "", parkingTransitNote: "", publicContactChannel: "", capacityStatus: "",
 });
 
-function toLocalInput(iso?: string | null) {
-  if (!iso) return "";
-  const d = new Date(iso);
-  if (isNaN(d.getTime())) return "";
-  const p = (n: number) => String(n).padStart(2, "0");
-  return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}T${p(d.getHours())}:${p(d.getMinutes())}`;
-}
+import { toLocalInput, localToUtc } from "./venue-time";
+export { toLocalInput, localToUtc };
+// The entered value is already the venue's wall clock, so its date part is the venue's date.
+const isFridayAt = (f: Pick<CardFormState, "startsAt">) => /^\d{4}-\d{2}-\d{2}/.test(f.startsAt) && new Date(`${f.startsAt.slice(0, 10)}T12:00:00Z`).getUTCDay() === 5;
+// Older records use other names for the same registration choices.
+const REG_ALIASES: Record<string, string> = { required_link: "link", external: "link", request_a_place: "requests" };
+export const normalizeRegistration = (v: string | null | undefined) => (v ? REG_ALIASES[v] ?? v : "unknown");
+const COST_ALIASES: Record<string, string> = { donation: "suggested_donation", paid: "ticketed" };
+export const normalizeCost = (v: string | null | undefined) => (v ? COST_ALIASES[v] ?? v : "unknown");
 const n = (s: string) => (s.trim() ? s.trim() : null);
 
 export function fromCard(c: WelcomeCard): CardFormState {
   return {
     ...emptyForm(),
     country: ((c.countryCode ?? "US") as CardCountry) in COUNTRY_OPTIONS ? ((c.countryCode ?? "US") as CardCountry) : "US",
-    gatheringType: c.gatheringType, title: c.title, hostOrganization: c.hostOrganization, startsAt: toLocalInput(c.startsAt), endsAt: toLocalInput(c.endsAt),
+    gatheringType: c.gatheringType, title: c.title, hostOrganization: c.hostOrganization, startsAt: toLocalInput(c.startsAt, c.timezone), endsAt: toLocalInput(c.endsAt, c.timezone),
     timezone: c.timezone, recurrenceOption: c.recurrenceOption, venueType: c.venueType, venueName: c.venueName, publicAddress: c.publicAddress, city: c.city ?? "", region: c.region ?? "",
-    postalCode: c.postalCode ?? "", whoIsWelcome: c.whoIsWelcome, registrationType: c.registrationType, registrationUrl: c.registrationUrl ?? "", requestsEnabled: c.requestsEnabled,
-    costType: c.costType, costNote: c.costNote ?? "", arrivalNote: c.arrivalNote ?? "", entranceNote: c.entranceNote ?? "", comingAloneNote: c.comingAloneNote ?? "",
+    postalCode: c.postalCode ?? "", whoIsWelcome: c.whoIsWelcome, registrationType: normalizeRegistration(c.registrationType), registrationUrl: c.registrationUrl ?? "", requestsEnabled: c.requestsEnabled,
+    costType: normalizeCost(c.costType), costNote: c.costNote ?? "", arrivalNote: c.arrivalNote ?? "", entranceNote: c.entranceNote ?? "", comingAloneNote: c.comingAloneNote ?? "",
     welcomeContactRole: c.welcomeContactRole ?? "", helpNeeded: c.helpNeeded ?? "", dressNote: c.dressNote ?? "", childrenPolicy: c.childrenPolicy ?? "unknown",
     accessibilityStepFree: c.accessibilityStepFree, accessibilityRestroom: c.accessibilityRestroom, accessibilitySeating: c.accessibilitySeating,
     foodDietaryNote: c.foodDietaryNote ?? "", foodSource: c.foodSource ?? "", foodVendorName: c.foodVendorName ?? "", foodCertifier: c.foodCertifier ?? "", languages: c.languages.join(", "), secondaryLanguage: (c as WelcomeCard & { secondaryLanguage?: string | null }).secondaryLanguage ?? "", parkingTransitNote: c.parkingTransitNote ?? "", publicContactChannel: c.publicContactChannel ?? "", capacityStatus: c.capacityStatus ?? "",
@@ -96,7 +98,7 @@ export function fromCard(c: WelcomeCard): CardFormState {
 }
 
 export function toInput(f: CardFormState): CardInput & { venueType: NonNullable<CardInput["venueType"]>; secondaryLanguage?: string | null } {
-  const iso = (v: string) => { const d = new Date(v); return isNaN(d.getTime()) ? v : d.toISOString(); };
+  const iso = (v: string) => localToUtc(v, f.timezone)?.toISOString() ?? v;
   return {
     gatheringType: f.gatheringType, title: f.title.trim(), hostOrganization: f.hostOrganization.trim(), startsAt: iso(f.startsAt), endsAt: f.endsAt ? iso(f.endsAt) : null,
     timezone: f.timezone, recurrenceOption: f.recurrenceOption, venueType: f.venueType, venueName: f.venueName.trim(), publicAddress: f.publicAddress.trim(), city: n(f.city), region: n(f.region),
@@ -121,10 +123,15 @@ export function previewCard(f: CardFormState): WelcomeCard {
   };
 }
 
+/** A link-required gathering needs a working https link. */
+export const registrationOk = (f: Pick<CardFormState, "registrationType" | "registrationUrl">) => f.registrationType !== "link" || /^https:\/\/\S+\.\S+/.test(f.registrationUrl.trim());
+
+/** End must come after start. Both are venue-local "YYYY-MM-DDTHH:mm", so string order is time order. */
+export const endOk = (f: Pick<CardFormState, "startsAt" | "endsAt">) => !f.endsAt || !f.startsAt || f.endsAt > f.startsAt;
+
 export function isPublishable(f: CardFormState) {
-  const fridayMatches = f.recurrenceOption !== "every_friday_ramadan" ||
-    (f.startsAt && new Intl.DateTimeFormat("en-US", { timeZone: f.timezone, weekday: "short" }).format(new Date(f.startsAt)) === "Fri");
-  return f.gatheringType && f.title.trim().length >= 2 && f.hostOrganization.trim().length >= 2 && f.startsAt && fridayMatches && f.venueName.trim().length >= 2 && (f.venueType === "private_home" || f.publicAddress.trim().length >= 4);
+  const fridayMatches = f.recurrenceOption !== "every_friday_ramadan" || isFridayAt(f);
+  return registrationOk(f) && endOk(f) && f.gatheringType && f.title.trim().length >= 2 && f.hostOrganization.trim().length >= 2 && f.startsAt && fridayMatches && f.venueName.trim().length >= 2 && (f.venueType === "private_home" || f.publicAddress.trim().length >= 4);
 }
 
 export type SectionId = "basics" | "welcome" | "arrive" | "help" | "access" | "logistics";
@@ -134,15 +141,16 @@ const SECTIONS: { id: SectionId; n: string }[] = [
 
 // Required fields, grouped by section. Same rules as isPublishable, so done === total means publishable.
 export function requiredStatus(f: CardFormState) {
-  const fridayOk = f.recurrenceOption !== "every_friday_ramadan" ||
-    (!!f.startsAt && new Intl.DateTimeFormat("en-US", { timeZone: f.timezone, weekday: "short" }).format(new Date(f.startsAt)) === "Fri");
+  const fridayOk = f.recurrenceOption !== "every_friday_ramadan" || isFridayAt(f);
   const checks: { section: SectionId; ok: boolean }[] = [
     { section: "basics", ok: f.title.trim().length >= 2 },
     { section: "basics", ok: f.hostOrganization.trim().length >= 2 },
     { section: "basics", ok: !!f.startsAt && fridayOk },
+    { section: "basics", ok: endOk(f) },
     { section: "logistics", ok: f.venueName.trim().length >= 2 },
   ];
   if (f.venueType === "public_venue") checks.push({ section: "logistics", ok: f.publicAddress.trim().length >= 4 });
+  if (f.registrationType === "link") checks.push({ section: "welcome", ok: registrationOk(f) });
   const bySection = {} as Record<SectionId, { done: number; total: number }>;
   for (const s of SECTIONS) bySection[s.id] = { done: 0, total: 0 };
   for (const c of checks) { bySection[c.section].total++; if (c.ok) bySection[c.section].done++; }
@@ -280,16 +288,13 @@ export function CardForm({ value, onChange, attempted = false, onTouch }: {
   const fridayStartWarning =
     value.recurrenceOption === "every_friday_ramadan" &&
     !!value.startsAt &&
-    new Intl.DateTimeFormat("en-US", { timeZone: value.timezone, weekday: "short" }).format(new Date(value.startsAt)) !== "Fri";
+    !isFridayAt(value);
   const moveStartToFriday = () => {
     if (!value.startsAt) return;
-    const dateKey = new Intl.DateTimeFormat("en-CA", { timeZone: value.timezone, year: "numeric", month: "2-digit", day: "2-digit" }).format(new Date(value.startsAt));
-    const date = new Date(`${dateKey}T12:00:00Z`);
-    const days = (5 - date.getUTCDay() + 7) % 7 || 7;
-    const next = new Date(value.startsAt);
-    next.setDate(next.getDate() + days);
-    const pad = (part: number) => String(part).padStart(2, "0");
-    set("startsAt", `${next.getFullYear()}-${pad(next.getMonth() + 1)}-${pad(next.getDate())}T${pad(next.getHours())}:${pad(next.getMinutes())}`);
+    const date = new Date(`${value.startsAt.slice(0, 10)}T12:00:00Z`);
+    if (isNaN(date.getTime())) return;
+    date.setUTCDate(date.getUTCDate() + ((5 - date.getUTCDay() + 7) % 7 || 7));
+    set("startsAt", `${date.toISOString().slice(0, 10)}${value.startsAt.slice(10)}`);
   };
   const co = COUNTRY_OPTIONS[value.country];
   const changeCountry = (c: CardCountry) => {
@@ -366,7 +371,7 @@ export function CardForm({ value, onChange, attempted = false, onTouch }: {
           <span>{t.maker.fridayWarning}</span>
           <button type="button" className="btn btn-outline btn-sm" onClick={moveStartToFriday} data-testid="button-move-card-to-friday">{t.maker.moveToFriday}</button>
         </div>}
-        {txt("endsAt", f.endsAt, { type: "datetime-local" })}
+        {txt("endsAt", f.endsAt, { type: "datetime-local", error: endOk(value) || !showError("endsAt") ? undefined : t.maker.endsAtError })}
         {sel("timezone", f.timezone, Object.fromEntries(Array.from(new Set([value.timezone, ...co.timezones])).map((z) => [z, zoneLabel(z)])))}
         {approvedLangs.length > 0 && (
           <div>
@@ -394,7 +399,7 @@ export function CardForm({ value, onChange, attempted = false, onTouch }: {
             {Object.entries(t.card.who).map(([k, l]) => {
               const on = value.whoIsWelcome.includes(k);
               return (
-                <label key={k} className={`chip cursor-pointer py-1.5 px-3 transition-colors ${on ? "bg-[hsl(var(--ink))] text-[hsl(var(--ivory))] border-transparent" : "border-[hsl(var(--rule))]"}`}>
+                <label key={k} className={`chip cursor-pointer py-1.5 px-3 transition-colors has-[:focus-visible]:outline has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-[hsl(var(--ink))] ${on ? "bg-[hsl(var(--ink))] text-[hsl(var(--ivory))] border-transparent" : "border-[hsl(var(--rule))]"}`}>
                   <input type="checkbox" className="sr-only" checked={on} onChange={() => set("whoIsWelcome", on ? value.whoIsWelcome.filter((x) => x !== k) : [...value.whoIsWelcome, k])} data-testid={`checkbox-who-${k}`} />
                   {l}
                 </label>
@@ -402,11 +407,11 @@ export function CardForm({ value, onChange, attempted = false, onTouch }: {
             })}
           </div>
         </fieldset>
-        {sel("costType", f.costType, t.card.costTypes)}
+        {sel("costType", f.costType, { unknown: t.common.notYetConfirmed, free: t.card.costTypes.free, suggested_donation: t.card.costTypes.suggested_donation, ticketed: t.card.costTypes.ticketed })}
         {sel("capacityStatus", t.card.capacity, { "": t.card.notSet, space_available: t.card.spaceAvailable, filling_up: t.card.fillingUp, full: t.card.full }, { optional: true })}
         {txt("costNote", f.costNote, { type: "text", inputMode: "text", autoComplete: "off" })}
-        {sel("registrationType", f.registrationType, { none: t.card.regTypes.none, link: t.card.regTypes.link, requests: t.card.regTypes.requests })}
-        {txt("registrationUrl", f.registrationUrl, { type: "url", inputMode: "url", autoComplete: "url" })}
+        {sel("registrationType", f.registrationType, { unknown: t.common.notYetConfirmed, none: t.card.regTypes.none, link: t.card.regTypes.link, requests: t.card.regTypes.requests })}
+        {txt("registrationUrl", f.registrationUrl, { type: "url", inputMode: "url", autoComplete: "url", required: value.registrationType === "link", error: registrationOk(value) || !showError("registrationUrl") ? undefined : t.maker.registrationUrlError })}
         <label className="sm:col-span-2 flex items-center gap-3">
           <input type="checkbox" className="h-5 w-5 accent-[hsl(var(--madder))]" checked={value.requestsEnabled} onChange={(e) => set("requestsEnabled", e.target.checked)} data-testid="checkbox-requests" />
           <span>{f.requestsEnabled} <span className="text-sm text-[hsl(var(--muted-foreground))]">{t.common.optional}</span></span>

@@ -29,6 +29,9 @@ function ResultCard({ c }: { c: WelcomeCard }) {
         {c.trustStatus === "public_source" && <p className="mt-1 text-sm text-[hsl(var(--muted-foreground))]">{t.trust.notYetConfirmedByHost}</p>}
         {c.trustStatus === "previous_ramadan" && <p className="mt-1 text-sm text-[hsl(var(--muted-foreground))]">{t.trust.notCurrentInvitation}</p>}
         <CapacityBand status={c.capacityStatus} className="mt-3" />
+        {c.helpNeeded?.trim() && c.trustStatus !== "previous_ramadan" && (
+          <p className="mt-3 text-sm" data-testid={`text-help-${c.slug}`}><span className="font-semibold">{t.card.howToHelp}:</span> {c.helpNeeded.trim()}</p>
+        )}
         <div className="mt-3 grid sm:grid-cols-2 gap-1 text-sm">
           <p><span className="font-semibold">{fmtShortDate(c.startsAt, c.timezone)}</span> {fmtTime(c.startsAt, c.timezone)}</p>
           <p className="flex gap-1"><MapPin size={14} className="mt-0.5 shrink-0" aria-hidden />{c.venueName}{c.city ? `, ${c.city}` : ""}</p>
@@ -78,8 +81,10 @@ function OsmSection({ loc, expanded }: { loc: Loc; expanded: boolean }) {
 }
 
 export default function FindPage() {
-  const [text, setText] = useState("");
-  const [loc, setLoc] = useState<Loc>(null);
+  // A shared link such as /find?city=London opens with that city searched.
+  const initialCity = typeof window === "undefined" ? "" : (new URLSearchParams(window.location.search).get("city") ?? "").trim().slice(0, 80);
+  const [text, setText] = useState(initialCity);
+  const [loc, setLoc] = useState<Loc>(initialCity ? { city: initialCity } : null);
   const [country, setCountry] = useState<FindCountry>(() => readFindCountry());
   const [resolving, setResolving] = useState(false);
   const searchSeq = useRef(0);
@@ -91,7 +96,7 @@ export default function FindPage() {
 
   const params = useMemo<ListCardsParams>(() => {
     const { label: _label, ...place } = loc ?? {};
-    const p: ListCardsParams = { include_sample: true, ...place };
+    const p: ListCardsParams = { ...place };
     if (f.from) p.from = f.from;
     if (f.to) p.to = f.to;
     if (f.type) p.type = f.type;
@@ -228,7 +233,7 @@ export default function FindPage() {
             <>
               <p className="kicker mb-4" data-testid="text-result-count">{t.find.results(q.data?.total ?? 0)}{center ? ` ${t.find.near} ${center}` : ""}</p>
               {!q.data?.cards.length ? (
-                <EmptyState title={t.find.emptyTitle} body={t.find.emptyBody}>{activeCount > 0 && <button type="button" className="btn btn-ink" onClick={() => setF({ from: "", to: "", type: "", newcomers: false, all_faiths: false, free: false, no_registration: false, step_free: false, language: "", trust_status: "", help_needed: false })} data-testid="button-empty-clear-filters">{t.find.clear}</button>}<Link href={R("/create")} className="btn btn-primary" data-testid="link-empty-create">{t.home.ctaCreate}</Link><Link href={R("/map")} className="btn btn-outline" data-testid="link-empty-map">{t.find.emptyMap}</Link></EmptyState>
+                <EmptyState title={(q.data as { unresolvedLocation?: boolean } | undefined)?.unresolvedLocation ? t.find.zipUnresolved : t.find.emptyTitle} body={t.find.emptyBody}>{activeCount > 0 && <button type="button" className="btn btn-ink" onClick={() => setF({ from: "", to: "", type: "", newcomers: false, all_faiths: false, free: false, no_registration: false, step_free: false, language: "", trust_status: "", help_needed: false })} data-testid="button-empty-clear-filters">{t.find.clear}</button>}<Link href={R("/create")} className="btn btn-primary" data-testid="link-empty-create">{t.home.ctaCreate}</Link><Link href={R("/map")} className="btn btn-outline" data-testid="link-empty-map">{t.find.emptyMap}</Link></EmptyState>
               ) : <ul className="grid md:grid-cols-2 gap-4">{q.data.cards.map((c) => <ResultCard key={c.id} c={c} />)}</ul>}
             </>
           )}

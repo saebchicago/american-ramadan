@@ -49,20 +49,53 @@ function formatDateInTz(iso: Date | string, timezone: string): string {
   }
 }
 
-function statusLine(card: Card, status: string): string {
-  if (card.isDemo || status === "sample") return "Sample";
-  if (status !== "host_confirmed" || !card.confirmedAt) return "Not confirmed by host";
-  const confirmedAt = new Date(card.confirmedAt);
-  if (Number.isNaN(confirmedAt.getTime())) return "Not confirmed by host";
-  try {
-    const date = new Intl.DateTimeFormat("en-US", {
-      month: "short",
-      day: "numeric",
-      timeZone: card.timezone || "UTC",
-    }).format(confirmedAt);
-    return `Host-confirmed on ${date}`;
-  } catch {
-    return "Not confirmed by host";
+const AUDIENCE_LABELS: Record<string, string> = {
+  everyone: "Everyone",
+  muslims: "Muslims",
+  newcomers: "Newcomers and first-timers",
+  all_faiths: "Neighbors of all faiths",
+  families: "Families",
+  students: "Students",
+  women: "Women",
+  converts: "New Muslims",
+};
+
+export function getShareImageAudienceText(whoIsWelcome: readonly string[] | null | undefined): string {
+  if (!whoIsWelcome || whoIsWelcome.length === 0) return "Not yet confirmed";
+  return whoIsWelcome.map((key) => AUDIENCE_LABELS[key] ?? key).join(" / ");
+}
+
+/** Plain-language trust line for the generated share image. */
+export function getShareImageStatusText(card: Card, now = new Date()): string {
+  const trust = deriveTrustStatus(card, now);
+  switch (trust) {
+    case "previous_ramadan":
+      return "Previous Ramadan. Not a current invitation.";
+    case "cancelled_expired":
+      return card.status === "cancelled" ? "Gathering canceled." : "This gathering has ended.";
+    case "public_source":
+      return "Public source. Not yet confirmed by host.";
+    case "needs_reconfirmation":
+      return "Check current details with the host.";
+    case "sample":
+      return "Sample gathering.";
+    case "host_confirmed": {
+      const confirmedAt = card.confirmedAt ? new Date(card.confirmedAt) : null;
+      if (!confirmedAt || Number.isNaN(confirmedAt.getTime())) return "Host-confirmed";
+      try {
+        const date = new Intl.DateTimeFormat("en-US", {
+          month: "short",
+          day: "numeric",
+          year: "numeric",
+          timeZone: card.timezone || "UTC",
+        }).format(confirmedAt);
+        return `Host-confirmed ${date}`;
+      } catch {
+        return "Host-confirmed";
+      }
+    }
+    default:
+      return "Not yet confirmed by host.";
   }
 }
 
@@ -81,14 +114,10 @@ export function renderShareImagePng(
 ): Buffer {
   const width = format === "og" ? 1200 : 1080;
   const height = format === "og" ? 630 : 1350;
-  const trust = deriveTrustStatus(card);
-  const status = statusLine(card, trust);
+  const status = getShareImageStatusText(card);
   const typeLabel = getGatheringTypeLabel(card.gatheringType).toUpperCase();
   const dateLabel = formatDateInTz(card.startsAt, card.timezone);
-  const welcomeText =
-    card.whoIsWelcome.length > 0
-      ? card.whoIsWelcome.join(" / ")
-      : "Not yet confirmed";
+  const welcomeText = getShareImageAudienceText(card.whoIsWelcome);
   const costLabel =
     card.costType === "free"
       ? "Free"

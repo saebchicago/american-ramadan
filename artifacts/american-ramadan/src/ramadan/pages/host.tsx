@@ -1,11 +1,11 @@
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Link, useLocation } from "wouter";
 import { useQueryClient } from "@tanstack/react-query";
 import { ExternalLink, Plus, Copy, Pencil, ShieldCheck, Ban, Inbox, AlertTriangle, LogOut } from "lucide-react";
 import {
   useGetCurrentUser, getGetCurrentUserQueryKey, useLogoutHost, useListHostCards, getListHostCardsQueryKey, useDuplicateHostCard, useConfirmHostCard,
   useCancelHostCard, useListHostCardRequests, getListHostCardRequestsQueryKey, useUpdateHostRequestStatus, useCreateCardSeries, useUpdateSeriesNights,
-  useUpdateGuideStatus, useRunIntakeAssist, getListGuidesQueryKey, useUpdateHostCard, getListCardsQueryKey, type WelcomeCard, type CardSeries, type FirstTimeGuide, type RequestStatusUpdateStatus,
+  useUpdateGuideStatus, useRunIntakeAssist, getListGuidesQueryKey, useUpdateHostCard, getListCardsQueryKey, type WelcomeCard, type HostPlaceRequest, type CardSeries, type FirstTimeGuide, type RequestStatusUpdateStatus,
 } from "@workspace/api-client-react";
 import { t, intlLocale } from "@/i18n";
 import { R, fmtShortDate, fmtTime, typeLabel } from "../lib";
@@ -36,30 +36,58 @@ export function HostPage() {
   );
 }
 
-function Requests({ cardId }: { cardId: string }) {
-  const q = useListHostCardRequests(cardId, { query: { enabled: !!cardId, queryKey: getListHostCardRequestsQueryKey(cardId) } });
+type HostRequest = HostPlaceRequest;
+const REQUEST_STATUSES = ["submitted", "confirmed", "waitlisted", "cancelled"] as const;
+
+function RequestRow({ r, cardId, announce }: { r: HostRequest; cardId: string; announce: (msg: string) => void }) {
   const upd = useUpdateHostRequestStatus();
   const qc = useQueryClient();
+  const ref = useRef<HTMLSelectElement>(null);
+  const [value, setValue] = useState<string>(r.status);
+  const [failed, setFailed] = useState(false);
+  useEffect(() => { setValue(r.status); }, [r.status]);
+  const headingId = `rh-${r.id}`;
+  const change = (next: string) => {
+    const previous = value;
+    setValue(next);
+    setFailed(false);
+    upd.mutate({ id: r.id, data: { status: next as RequestStatusUpdateStatus } }, {
+      onSuccess: () => { announce(t.dash.requestStatusUpdated); qc.invalidateQueries({ queryKey: getListHostCardRequestsQueryKey(cardId) }); ref.current?.focus(); },
+      onError: () => { setValue(previous); setFailed(true); announce(t.dash.requestStatusFailed); ref.current?.focus(); },
+    });
+  };
+  return (
+    <li className="py-3 grid sm:grid-cols-[1fr_auto] gap-2 items-center" data-testid={`row-request-${r.id}`}>
+      <div>
+        <p id={headingId} className="font-semibold">{r.guestName} <span className="font-normal text-sm text-[hsl(var(--muted-foreground))]">· {r.partySize}</span></p>
+        <p className="text-sm font-mono">{r.contactValue}</p>
+        {r.note && <p className="text-sm italic mt-1">{r.note}</p>}
+      </div>
+      <div>
+        <select ref={ref} id={`rs-${r.id}`} className="field btn-sm w-auto" value={value} aria-label={t.dash.requestStatusFor(r.guestName, r.partySize)} aria-busy={upd.isPending} data-testid={`select-request-status-${r.id}`}
+          onChange={(e) => change(e.target.value)}>
+          {REQUEST_STATUSES.map((s) => <option key={s} value={s}>{t.plan.states[s === "submitted" ? "request_submitted" : s]}</option>)}
+        </select>
+        {failed && <p className="text-sm mt-1 text-[hsl(var(--destructive))]">{t.dash.requestStatusFailed}</p>}
+      </div>
+    </li>
+  );
+}
+
+function Requests({ cardId }: { cardId: string }) {
+  const q = useListHostCardRequests(cardId, { query: { enabled: !!cardId, queryKey: getListHostCardRequestsQueryKey(cardId) } });
+  const [message, setMessage] = useState("");
   if (q.isLoading) return <Bone className="h-16 mt-3" />;
   if (q.isError) return <div className="mt-3"><ErrorState onRetry={() => q.refetch()} /></div>;
   if (!q.data?.length) return <p className="text-sm mt-3 text-[hsl(var(--muted-foreground))]">{t.dash.noRequests}</p>;
+  const announce = (msg: string) => { setMessage(""); window.setTimeout(() => setMessage(msg), 50); };
   return (
-    <ul className="mt-3 divide-y divide-[hsl(var(--rule))] border-y border-[hsl(var(--rule))]">
-      {q.data.map((r) => (
-        <li key={r.id} className="py-3 grid sm:grid-cols-[1fr_auto] gap-2 items-center" data-testid={`row-request-${r.id}`}>
-          <div>
-            <p className="font-semibold">{r.guestName} <span className="font-normal text-sm text-[hsl(var(--muted-foreground))]">· {r.partySize}</span></p>
-            <p className="text-sm font-mono">{r.contactValue}</p>
-            {r.note && <p className="text-sm italic mt-1">{r.note}</p>}
-          </div>
-          <label className="sr-only" htmlFor={`rs-${r.id}`}>{t.dash.requests}</label>
-          <select id={`rs-${r.id}`} className="field btn-sm w-auto" value={r.status} disabled={upd.isPending} data-testid={`select-request-status-${r.id}`}
-            onChange={(e) => upd.mutate({ id: r.id, data: { status: e.target.value as RequestStatusUpdateStatus } }, { onSuccess: () => qc.invalidateQueries({ queryKey: getListHostCardRequestsQueryKey(cardId) }) })}>
-            {(["submitted", "confirmed", "waitlisted", "cancelled"] as const).map((s) => <option key={s} value={s}>{t.plan.states[s === "submitted" ? "request_submitted" : s]}</option>)}
-          </select>
-        </li>
-      ))}
-    </ul>
+    <>
+      <p role="status" aria-live="polite" className="sr-only" data-testid={`status-requests-${cardId}`}>{message}</p>
+      <ul className="mt-3 divide-y divide-[hsl(var(--rule))] border-y border-[hsl(var(--rule))]">
+        {q.data.map((r) => <RequestRow key={r.id} r={r} cardId={cardId} announce={announce} />)}
+      </ul>
+    </>
   );
 }
 
@@ -200,11 +228,23 @@ function CardRow({ c, admin = false }: { c: WelcomeCard; admin?: boolean }) {
   );
 }
 
-function nightsBetween(a: string, b: string) {
+function addDays(date: string, days: number) {
+  const value = new Date(`${date}T12:00:00Z`);
+  value.setUTCDate(value.getUTCDate() + days);
+  return `${value.getUTCFullYear()}-${String(value.getUTCMonth() + 1).padStart(2, "0")}-${String(value.getUTCDate()).padStart(2, "0")}`;
+}
+
+// Real occurrences only. Weekdays come from the date string (UTC noon), never the browser zone.
+function seriesDates(start: string, end: string, pattern: string) {
   const out: string[] = [];
-  const d = new Date(`${a}T12:00:00`);
-  const end = new Date(`${b}T12:00:00`);
-  while (d <= end && out.length < 40) { out.push(`${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`); d.setDate(d.getDate() + 1); }
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(start) || !/^\d{4}-\d{2}-\d{2}$/.test(end)) return out;
+  const step = pattern === "weekly" ? 7 : 1;
+  let d = start;
+  if (pattern === "every_friday_ramadan") {
+    while (d <= end && !isFriday(d) && out.length < 400) d = addDays(d, 1);
+  }
+  const stride = pattern === "every_friday_ramadan" ? 7 : step;
+  while (d <= end && out.length < 60) { out.push(d); d = addDays(d, stride); }
   return out;
 }
 
@@ -221,6 +261,7 @@ function nextFriday(date: string) {
 
 function SeriesItem({ s }: { s: CardSeries }) {
   const [nights, setNights] = useState<Record<string, string>>(s.nightOverrides);
+  const dates = seriesDates(s.startDate, s.endDate, s.recurrencePattern);
   const upd = useUpdateSeriesNights();
   const qc = useQueryClient();
   const { toast } = useToast();
@@ -229,9 +270,9 @@ function SeriesItem({ s }: { s: CardSeries }) {
       <h4 className="font-display text-xl font-semibold">{s.title}</h4>
       <p className="text-sm text-[hsl(var(--muted-foreground))]">{s.recurrencePattern} · {s.startDate} to {s.endDate}</p>
       <ul className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-2 mt-4">
-        {nightsBetween(s.startDate, s.endDate).map((n) => (
+        {dates.map((n) => (
           <li key={n}>
-            <label className="text-xs font-mono block mb-0.5" htmlFor={`n-${s.id}-${n}`}>{new Date(`${n}T12:00:00`).toLocaleDateString(intlLocale, { weekday: "short", month: "short", day: "numeric" })}</label>
+            <label className="text-xs font-mono block mb-0.5" htmlFor={`n-${s.id}-${n}`}>{new Date(`${n}T12:00:00Z`).toLocaleDateString(intlLocale, { weekday: "short", month: "short", day: "numeric", timeZone: "UTC" })}</label>
             <select id={`n-${s.id}-${n}`} className={`field btn-sm ${nights[n] ? "border-[hsl(var(--madder))]" : ""}`} value={nights[n] ?? "scheduled"} data-testid={`select-night-${n}`}
               onChange={(e) => { const v = { ...nights }; if (e.target.value === "scheduled") delete v[n]; else v[n] = e.target.value; setNights(v); }}>
               {Object.entries(t.dash.nightOptions).map(([k, l]) => <option key={k} value={k}>{l}</option>)}
@@ -240,7 +281,7 @@ function SeriesItem({ s }: { s: CardSeries }) {
         ))}
       </ul>
       <button className="btn btn-ink btn-sm mt-4" disabled={upd.isPending} data-testid={`button-save-nights-${s.id}`}
-        onClick={() => upd.mutate({ id: s.id, data: { nightOverrides: nights } }, { onSuccess: () => { qc.invalidateQueries({ queryKey: getListHostCardsQueryKey() }); toast({ title: t.maker.saved }); } })}>{t.dash.saveNights}</button>
+        onClick={() => upd.mutate({ id: s.id, data: { nightOverrides: Object.fromEntries(Object.entries(nights).filter(([k]) => dates.includes(k))) } }, { onSuccess: () => { qc.invalidateQueries({ queryKey: getListHostCardsQueryKey() }); toast({ title: t.maker.saved }); } })}>{t.dash.saveNights}</button>
     </li>
   );
 }

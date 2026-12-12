@@ -91,38 +91,51 @@ export function childrenLabel(v?: string | null) {
   return orNYC(v && v !== "unknown" && v !== "not_specified" ? v : null);
 }
 
+export function buildEventJsonLd(card: WelcomeCard, href: string, origin: string): Record<string, unknown> | null {
+  if (card.isDemo || card.trustStatus === "sample" || card.trustStatus === "draft" || card.status === "draft") return null;
+  const hostCancelled = card.trustStatus === "cancelled_expired" && card.status === "cancelled";
+  const cost = card.costType;
+  const costKnown = cost === "free" || cost === "suggested_donation" || cost === "ticketed";
+  return {
+    "@context": "https://schema.org",
+    "@type": "Event",
+    name: card.title,
+    startDate: card.startsAt,
+    ...(card.endsAt ? { endDate: card.endsAt } : {}),
+    ...(card.trustStatus === "public_source" ? { description: "From the organizer's public announcement. Not yet confirmed by the host." } : {}),
+    eventStatus: hostCancelled ? "https://schema.org/EventCancelled" : "https://schema.org/EventScheduled",
+    eventAttendanceMode: "https://schema.org/OfflineEventAttendanceMode",
+    ...(costKnown ? { isAccessibleForFree: cost !== "ticketed" } : {}),
+    inLanguage: card.languages,
+    location: {
+      "@type": "Place",
+      name: card.venueName,
+      address: { "@type": "PostalAddress", ...(card.venueType === "private_home" ? {} : { streetAddress: card.publicAddress, postalCode: card.postalCode ?? undefined }), addressLocality: card.city ?? undefined, addressRegion: card.region ?? undefined, addressCountry: card.country },
+      ...(card.lat != null && card.lon != null ? { geo: { "@type": "GeoCoordinates", latitude: card.lat, longitude: card.lon } } : {}),
+    },
+    organizer: { "@type": "Organization", name: card.hostOrganization },
+    url: href,
+    image: `${origin}/api/cards/${card.slug}/image?format=og`,
+  };
+}
+
 export function useJsonLd(card?: WelcomeCard) {
   useEffect(() => {
     if (!card) return;
-    const el = document.createElement("script");
-    el.type = "application/ld+json";
-    el.id = "welcome-card-jsonld";
-    el.text = JSON.stringify({
-      "@context": "https://schema.org",
-      "@type": "Event",
-      name: card.title,
-      startDate: card.startsAt,
-      ...(card.endsAt ? { endDate: card.endsAt } : {}),
-      eventStatus: card.trustStatus === "cancelled_expired" ? "https://schema.org/EventCancelled" : "https://schema.org/EventScheduled",
-      eventAttendanceMode: "https://schema.org/OfflineEventAttendanceMode",
-      isAccessibleForFree: card.costType === "free" || card.costType === "donation",
-      inLanguage: card.languages,
-      location: {
-        "@type": "Place",
-        name: card.venueName,
-        address: { "@type": "PostalAddress", ...(card.venueType === "private_home" ? {} : { streetAddress: card.publicAddress, postalCode: card.postalCode ?? undefined }), addressLocality: card.city ?? undefined, addressRegion: card.region ?? undefined, addressCountry: card.country },
-        ...(card.lat != null && card.lon != null ? { geo: { "@type": "GeoCoordinates", latitude: card.lat, longitude: card.lon } } : {}),
-      },
-      organizer: { "@type": "Organization", name: card.hostOrganization },
-      url: window.location.href,
-      image: `${window.location.origin}/api/cards/${card.slug}/image?format=og`,
-    });
     document.getElementById("welcome-card-jsonld")?.remove();
-    document.head.appendChild(el);
+    const data = buildEventJsonLd(card, window.location.href, window.location.origin);
+    let el: HTMLScriptElement | null = null;
+    if (data) {
+      el = document.createElement("script");
+      el.type = "application/ld+json";
+      el.id = "welcome-card-jsonld";
+      el.text = JSON.stringify(data);
+      document.head.appendChild(el);
+    }
     const prevTitle = document.title;
     document.title = `${card.title} | ${t.brand.name}`;
     return () => {
-      el.remove();
+      el?.remove();
       document.title = prevTitle;
     };
   }, [card]);
@@ -137,6 +150,7 @@ export interface PlanItem {
   startsAt: string;
   timezone: string;
   isDemo?: boolean;
+  endsAt?: string | null;
   savedAt?: string;
   linkOpenedAt?: string;
   request?: { receiptToken: string; cardId: string; status: RequestStatus; submittedAt: string };
@@ -152,9 +166,24 @@ function readPlan(): PlanItem[] {
     return [];
   }
 }
-function writePlan(items: PlanItem[]) {
-  localStorage.setItem(PLAN_KEY, JSON.stringify(items));
+/** Returns true only when the write actually persisted. */
+function writePlan(items: PlanItem[]): boolean {
+  try {
+    localStorage.setItem(PLAN_KEY, JSON.stringify(items));
+  } catch {
+    return false;
+  }
   window.dispatchEvent(new Event(PLAN_EVENT));
+  return true;
+}
+
+const ENDED_FALLBACK_MS = 4 * 60 * 60 * 1000;
+/** A gathering counts as ended 4 hours after start when no end time is stored. */
+export function planItemEnded(item: Pick<PlanItem, "startsAt"> & { endsAt?: string | null }, now = Date.now()) {
+  const end = item.endsAt ? new Date(item.endsAt).getTime() : NaN;
+  if (!isNaN(end)) return now > end;
+  const start = new Date(item.startsAt).getTime();
+  return isNaN(start) ? false : now > start + ENDED_FALLBACK_MS;
 }
 
 export function usePlan() {
@@ -168,21 +197,21 @@ export function usePlan() {
       window.removeEventListener("storage", sync);
     };
   }, []);
-  const upsert = useCallback((card: Pick<WelcomeCard, "slug" | "title" | "hostOrganization" | "startsAt" | "timezone" | "isDemo">, patch: Partial<PlanItem>) => {
+  const upsert = useCallback((card: Pick<WelcomeCard, "slug" | "title" | "hostOrganization" | "startsAt" | "timezone" | "isDemo"> & { endsAt?: string | null }, patch: Partial<PlanItem>): boolean => {
     const all = readPlan();
     const i = all.findIndex((x) => x.slug === card.slug);
-    const base: PlanItem = i >= 0 ? all[i] : { slug: card.slug, title: card.title, hostOrganization: card.hostOrganization, startsAt: card.startsAt, timezone: card.timezone, isDemo: card.isDemo };
+    const base: PlanItem = i >= 0 ? all[i] : { slug: card.slug, title: card.title, hostOrganization: card.hostOrganization, startsAt: card.startsAt, timezone: card.timezone, isDemo: card.isDemo, endsAt: card.endsAt };
     const next = { ...base, ...patch };
     if (i >= 0) all[i] = next;
     else all.unshift(next);
-    writePlan(all);
+    return writePlan(all);
   }, []);
-  const remove = useCallback((slug: string) => writePlan(readPlan().filter((x) => x.slug !== slug)), []);
-  const unsave = useCallback((slug: string) => {
+  const remove = useCallback((slug: string): boolean => writePlan(readPlan().filter((x) => x.slug !== slug)), []);
+  const unsave = useCallback((slug: string): boolean => {
     const all = readPlan().map((x) => (x.slug === slug ? { ...x, savedAt: undefined } : x)).filter((x) => x.savedAt || x.linkOpenedAt || x.request);
-    writePlan(all);
+    return writePlan(all);
   }, []);
-  const clear = useCallback(() => writePlan([]), []);
+  const clear = useCallback((): boolean => writePlan([]), []);
   return { items, upsert, remove, unsave, clear, get: (slug: string) => items.find((x) => x.slug === slug) };
 }
 

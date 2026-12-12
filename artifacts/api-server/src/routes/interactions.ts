@@ -60,20 +60,22 @@ router.post("/cards/:id/invites", interactionRateLimiter, async (req, res) => {
     })
     .returning();
 
-  // Increment aggregate invite_created counter
-  const today = dateInTimeZone(new Date(), card.timezone);
-  await db
-    .insert(cardEventsTable)
-    .values({
-      cardId: card.id,
-      eventType: "invite_created",
-      eventDate: today,
-      count: 1,
-    })
-    .onConflictDoUpdate({
-      target: [cardEventsTable.cardId, cardEventsTable.eventType, cardEventsTable.eventDate],
-      set: { count: sql`${cardEventsTable.count} + 1` },
-    });
+  // Increment aggregate invite_created counter (demo cards are not counted)
+  if (!card.isDemo) {
+    const today = dateInTimeZone(new Date(), card.timezone);
+    await db
+      .insert(cardEventsTable)
+      .values({
+        cardId: card.id,
+        eventType: "invite_created",
+        eventDate: today,
+        count: 1,
+      })
+      .onConflictDoUpdate({
+        target: [cardEventsTable.cardId, cardEventsTable.eventType, cardEventsTable.eventDate],
+        set: { count: sql`${cardEventsTable.count} + 1` },
+      });
+  }
 
   res.status(201).json({
     token: invite.token,
@@ -173,6 +175,11 @@ router.post("/cards/:id/requests", interactionRateLimiter, async (req, res) => {
 
   if (!card) {
     res.status(404).json({ error: "Welcome Card not found." });
+    return;
+  }
+
+  if (card.isDemo) {
+    res.status(400).json({ error: "This is a demo card. It does not take place requests." });
     return;
   }
 

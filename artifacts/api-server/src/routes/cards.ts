@@ -49,7 +49,8 @@ router.get("/cards", async (req, res) => {
   const noRegistration = req.query.no_registration === "true";
   const stepFree = req.query.step_free === "true";
   const language = typeof req.query.language === "string" ? req.query.language.trim().toLowerCase() : undefined;
-  const includeSample = req.query.include_sample !== "false";
+  // Demo cards stay out of guest search unless a caller asks for them.
+  const includeSample = req.query.include_sample === "true";
   const sampleOnly = req.query.sample_only === "true";
   const helpNeeded = req.query.help_needed === "true";
 
@@ -80,6 +81,11 @@ router.get("/cards", async (req, res) => {
     }
   } else if (zip) {
     searchCenter = lookupZipCentroid(zip) || (await geocodeAddressWithCensus(zip));
+    // An unknown ZIP must not fall through to a worldwide list that looks local.
+    if (!searchCenter) {
+      res.json({ cards: [], total: 0, searchCenter: null, unresolvedLocation: true });
+      return;
+    }
   } else if (city) {
     searchCenter = lookupCityCentroid(city) || (await geocodeAddressWithCensus(city));
   }
@@ -95,13 +101,20 @@ router.get("/cards", async (req, res) => {
   // public announcement (same venue address, same local date), show only the host's card.
   const venueDayKey = (card: (typeof allCards)[number]) =>
     `${card.publicAddress.toLowerCase().replace(/[^a-z0-9]/g, "")}|${dateInTimeZone(new Date(card.startsAt), card.timezone || "UTC")}`;
-  const hostConfirmedKeys = new Set(
-    allCards
-      .filter((card) => !card.isDemo && card.status === "published" && !card.adminTrustStatus && card.confirmedAt)
-      .map(venueDayKey),
+  // A venue can hold several gatherings in a day, so the host's card must also match the
+  // organization or start within 90 minutes. A reported host card replaces nothing.
+  const norm = (s: string) => s.toLowerCase().replace(/[^a-z0-9]/g, "");
+  const hostConfirmed = allCards.filter(
+    (card) => !card.isDemo && card.status === "published" && !card.adminTrustStatus && card.confirmedAt && !reportedCardIds.has(card.id),
   );
   const supersededPublicSource = (card: (typeof allCards)[number]) =>
-    card.adminTrustStatus === "public_source" && hostConfirmedKeys.has(venueDayKey(card));
+    card.adminTrustStatus === "public_source" &&
+    hostConfirmed.some(
+      (host) =>
+        venueDayKey(host) === venueDayKey(card) &&
+        (norm(host.hostOrganization) === norm(card.hostOrganization) ||
+          Math.abs(new Date(host.startsAt).getTime() - new Date(card.startsAt).getTime()) <= 90 * 60 * 1000),
+    );
 
   const filtered = allCards.filter((card) => {
     if (supersededPublicSource(card)) return false;
@@ -110,7 +123,7 @@ router.get("/cards", async (req, res) => {
     if (reportedCardIds.has(card.id)) return false;
     if (!includeSample && card.isDemo) return false;
     if (sampleOnly && !card.isDemo) return false;
-    if (card.adminTrustStatus === "previous_ramadan" && trustStatus !== "previous_ramadan") return false;
+    if (deriveTrustStatus(card) === "previous_ramadan" && trustStatus !== "previous_ramadan") return false;
     if (trustStatus && deriveTrustStatus(card) !== trustStatus) return false;
     if (helpNeeded && !hasHelpNote(card.helpNeeded)) return false;
     if (type && type !== "all" && !matchesGatheringType(card.gatheringType, type)) return false;
@@ -125,14 +138,10 @@ router.get("/cards", async (req, res) => {
     ) {
       return false;
     }
-    if (from) {
-      const fromMs = new Date(from).getTime();
-      if (!Number.isNaN(fromMs) && new Date(card.startsAt).getTime() < fromMs) return false;
-    }
-    if (to) {
-      const toMs = new Date(to).getTime();
-      if (!Number.isNaN(toMs) && new Date(card.startsAt).getTime() > toMs) return false;
-    }
+    // Date filters compare whole calendar days at the venue, so the last day is included.
+    const localDay = dateInTimeZone(new Date(card.startsAt), card.timezone || "UTC");
+    if (from && /^\d{4}-\d{2}-\d{2}/.test(from) && localDay < from.slice(0, 10)) return false;
+    if (to && /^\d{4}-\d{2}-\d{2}/.test(to) && localDay > to.slice(0, 10)) return false;
     return true;
   });
 
@@ -148,8 +157,9 @@ router.get("/cards", async (req, res) => {
     })
     .filter((entry) => {
       if (searchCenter && !Number.isNaN(radius) && radius > 0) {
-        // A card with no known location is not "nearby": leave it out of location searches.
-        return entry.distanceMiles !== null && entry.distanceMiles <= radius;
+        // A card with no known location is not "nearby", except in a search for its own city.
+        if (entry.distanceMiles === null) return !!city && (entry.card.city || "").toLowerCase() === city.trim().toLowerCase();
+        return entry.distanceMiles <= radius;
       }
       if (city && !searchCenter) {
         const q = city.toLowerCase();
@@ -211,7 +221,13 @@ router.post("/cards", cardCreateRateLimiter, async (req, res) => {
     res.status(400).json({ error: "Every Friday gatherings must start on a Friday." });
     return;
   }
+  if (data.endsAt && new Date(data.endsAt).getTime() <= new Date(data.startsAt).getTime()) {
+    res.status(400).json({ error: "Enter an end time after the gathering starts. For an overnight gathering, select the following date." });
+    return;
+  }
   const user = await getSessionUser(req);
+  // Demo status comes from the signed-in identity, never the request body.
+  const isDemo = Boolean(user?.isDemo);
 
   const shouldPublish = Boolean(data.publish) && Boolean(user);
   if (data.publish && !user) {
@@ -231,8 +247,9 @@ router.post("/cards", cardCreateRateLimiter, async (req, res) => {
       ? (postalCode ? await geocodeIntl(postalCode, intlHint) : null) ||
         (await geocodeIntl(data.publicAddress, intlHint)) ||
         (city ? await geocodeIntl(city, intlHint) : null)
-      : (postalCode ? lookupZipCentroid(postalCode) : null) ||
-        (await geocodeAddressWithCensus(data.publicAddress));
+      : // The full street address first; a ZIP centroid only as an approximate fallback.
+        (await geocodeAddressWithCensus(data.publicAddress)) ||
+        (postalCode ? lookupZipCentroid(postalCode) : null);
     if (geo) {
       lat = geo.lat;
       lon = geo.lon;
@@ -277,13 +294,15 @@ router.post("/cards", cardCreateRateLimiter, async (req, res) => {
       lat,
       lon,
       whoIsWelcome: data.whoIsWelcome ?? [],
-      registrationType: data.registrationType || "none",
+      registrationType: data.registrationType || "unknown",
       registrationUrl: data.registrationUrl || null,
+      // Demo cards never take real place requests.
       requestsEnabled:
-        Boolean(data.requestsEnabled) ||
-        data.registrationType === "requests" ||
-        data.registrationType === "request_a_place",
-      costType: data.costType || "free",
+        !isDemo &&
+        (Boolean(data.requestsEnabled) ||
+          data.registrationType === "requests" ||
+          data.registrationType === "request_a_place"),
+      costType: data.costType || "unknown",
       costNote: data.costNote || null,
       arrivalNote: data.arrivalNote || null,
       entranceNote: data.entranceNote || null,
@@ -304,7 +323,7 @@ router.post("/cards", cardCreateRateLimiter, async (req, res) => {
       publicContactChannel: data.publicContactChannel || null,
       capacityStatus: data.capacityStatus ?? null,
       status: shouldPublish ? "published" : "draft",
-      isDemo: false,
+      isDemo,
       confirmedAt: null,
     })
     .returning();
@@ -398,6 +417,12 @@ router.post("/cards/:id/events", async (req, res) => {
   const card = await findCardByIdOrSlug(req.params.id);
   if (!card) {
     res.status(404).json({ error: "Welcome Card not found." });
+    return;
+  }
+
+  // Demo cards are not counted.
+  if (card.isDemo) {
+    res.json({ views: 0, shares: 0, calendarAdds: 0, invitesCreated: 0 });
     return;
   }
 

@@ -8,7 +8,7 @@ import { useCreateCard, useGetCurrentUser, getListHostCardsQueryKey } from "@wor
 import { t, intlLocale } from "@/i18n";
 import { R, AR_CARD_DRAFT_KEY, apiErrorMessage } from "../lib";
 import { Shell, Page, PageHead, WelcomeCardView, AuthPanel } from "../components";
-import { CardForm, emptyForm, previewCard, toInput, isPublishable, requiredStatus, type CardFormState } from "../card-form";
+import { CardForm, emptyForm, previewCard, toInput, isPublishable, requiredStatus, registrationOk, endOk, type CardFormState } from "../card-form";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from "@/components/ui/dialog";
 
 const LEGACY_DRAFT_KEY = "american-ramadan.card-draft.v1";
@@ -81,30 +81,18 @@ const NEUTRAL_TEMPLATES: { id: string; patch: Partial<CardFormState> }[] = [
     id: "workplace_open_iftar",
     patch: {
       gatheringType: "workplace_open_iftar",
-      whoIsWelcome: ["everyone", "all_faiths", "newcomers"],
-      costType: "free",
-      registrationType: "none",
-      languages: "English",
     },
   },
   {
     id: "school_campus_open_iftar",
     patch: {
       gatheringType: "school_campus_open_iftar",
-      whoIsWelcome: ["everyone", "students", "all_faiths", "newcomers"],
-      costType: "free",
-      registrationType: "none",
-      languages: "English",
     },
   },
   {
     id: "civic_interfaith_open_iftar",
     patch: {
       gatheringType: "civic_interfaith_open_iftar",
-      whoIsWelcome: ["everyone", "all_faiths", "families", "newcomers"],
-      costType: "free",
-      registrationType: "none",
-      languages: "English",
     },
   },
 ];
@@ -131,6 +119,8 @@ function DiscardDraft({ onConfirm, children }: { onConfirm: () => void; children
 export default function CreatePage() {
   // A prefill (from flyer intake or "Confirm this card") wins over an older local draft.
   const [prefill] = useState<Partial<CardFormState> | null>(loadIntakePrefill);
+  // A prefill never silently replaces a saved draft: ask first.
+  const [draftConflict, setDraftConflict] = useState<LocalCardDraft | null>(() => (prefill ? loadLocalDraft() : null));
   const [resumeDraft, setResumeDraft] = useState<LocalCardDraft | null>(() => (prefill ? null : loadLocalDraft()));
   const [form, setForm] = useState<CardFormState>(() => ({
     ...emptyForm(),
@@ -178,6 +168,14 @@ export default function CreatePage() {
     setHasEdited(true);
   };
 
+  const keepExistingDraft = () => {
+    if (!draftConflict) return;
+    setForm({ ...emptyForm(), ...safeDraftFields(draftConflict.fields) });
+    setSavedAt(new Date(draftConflict.saved_at));
+    setFormKey((k) => k + 1);
+    setDraftConflict(null);
+  };
+
   const startFresh = () => {
     window.clearTimeout(timer.current);
     removeLocalDraft();
@@ -199,8 +197,10 @@ export default function CreatePage() {
       ["title", form.title.trim().length >= 2],
       ["hostOrganization", form.hostOrganization.trim().length >= 2],
       ["startsAt", !!form.startsAt],
+      ["endsAt", endOk(form)],
       ["venueName", form.venueName.trim().length >= 2],
       ["publicAddress", form.venueType !== "public_venue" || form.publicAddress.trim().length >= 4],
+      ["registrationUrl", registrationOk(form)],
     ].find(([, ok]) => !ok)?.[0] as string | undefined;
     const el = document.getElementById(`f-${missing ?? "startsAt"}`);
     el?.scrollIntoView({ block: "center" });
@@ -246,6 +246,18 @@ export default function CreatePage() {
     <Shell>
       <Page>
         <PageHead kicker={t.maker.kicker} title={t.maker.title} lede={t.maker.lede} compact />
+        <AlertDialog open={!!draftConflict}>
+          <AlertDialogContent className="bg-[hsl(var(--ivory))]" data-testid="dialog-draft-conflict">
+            <AlertDialogHeader>
+              <AlertDialogTitle>{t.maker.replaceDraftTitle}</AlertDialogTitle>
+              <AlertDialogDescription>{t.maker.replaceDraftBody}</AlertDialogDescription>
+            </AlertDialogHeader>
+            <AlertDialogFooter>
+              <AlertDialogCancel onClick={keepExistingDraft} data-testid="button-keep-existing-draft">{t.maker.replaceDraftKeep}</AlertDialogCancel>
+              <AlertDialogAction onClick={() => setDraftConflict(null)} data-testid="button-replace-draft">{t.maker.replaceDraftConfirm}</AlertDialogAction>
+            </AlertDialogFooter>
+          </AlertDialogContent>
+        </AlertDialog>
         <div className="grid min-w-0 lg:grid-cols-[1fr_1fr] gap-8 items-start">
           <div className="min-w-0">
             <div className="flex flex-wrap items-center justify-between mb-2 text-sm empty:hidden">

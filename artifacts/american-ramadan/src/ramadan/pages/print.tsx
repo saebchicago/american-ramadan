@@ -53,7 +53,7 @@ function FlyerSheet({ c }: { c: WelcomeCard }) {
         <p className="kicker">{typeLabel(c.gatheringType)}</p>
         {!c.isDemo && <CardStatusText card={c} className="text-end" />}
       </div>
-      <p className="font-display italic text-2xl mt-6 text-[hsl(var(--madder))]">{t.flyer.everyoneWelcome}</p>
+      <p className="font-display italic text-2xl mt-6 text-[hsl(var(--madder))]">{c.trustStatus === "previous_ramadan" ? t.flyer.pastRecord : t.flyer.everyoneWelcome}</p>
       <h1 className="font-display text-[34pt] leading-[1.02] font-semibold mt-2">{c.title}</h1>
       <p className="mt-2 text-lg">{c.hostOrganization}</p>
       <div className="rule-double my-5" />
@@ -113,7 +113,7 @@ function DoorSignSheet({ c }: { c: WelcomeCard }) {
     <article className="print-sheet door-sign-sheet bg-[hsl(var(--ivory))] mx-auto w-full max-w-[8.5in] min-h-[10.2in] shadow-xl p-[0.6in] flex flex-col items-center text-center relative overflow-hidden" data-testid="sheet-door-sign">
       {c.isDemo && <SampleBand className="absolute inset-x-0 top-0 text-start" />}
       {!c.isDemo && <CardStatusText card={c} className="door-sign-status relative mt-3" />}
-      <h1 className="door-sign-welcome font-display text-[38pt] sm:text-[42pt] leading-[1.04] font-semibold mt-6 max-w-[6.5in] relative text-balance">{t.doorSign.heading}</h1>
+      <h1 className="door-sign-welcome font-display text-[38pt] sm:text-[42pt] leading-[1.04] font-semibold mt-6 max-w-[6.5in] relative text-balance">{c.trustStatus === "previous_ramadan" ? t.flyer.pastRecord : t.doorSign.heading}</h1>
       {bi && <p lang={bi.locale} dir={bi.dir} className="mt-3 text-2xl font-semibold max-w-[6in] relative text-[hsl(var(--madder))]">{bi.doorSignHeading}</p>}
       <p className="door-sign-detail mt-3 text-lg max-w-[5.5in] relative text-[hsl(var(--muted-foreground))]">{t.doorSign.sub}</p>
       {bi && <p lang={bi.locale} dir={bi.dir} className="door-sign-detail mt-1 text-base max-w-[5.5in] relative text-[hsl(var(--muted-foreground))]">{bi.doorSignSub}</p>}
