@@ -1,7 +1,7 @@
 // Run with: pnpm --filter @workspace/american-ramadan run test
 import assert from "node:assert/strict";
 import test from "node:test";
-import { classifyFindQuery, parseFindCountry, readFindCountry, readFindSearch, saveFindCountry, FIND_COUNTRY_KEY } from "./find-country.ts";
+import { countryForCity, classifyFindQuery, parseFindCountry, readFindCountry, readFindSearch, saveFindCountry, FIND_COUNTRY_KEY } from "./find-country.ts";
 
 test("US keeps the original ZIP and city behavior", () => {
   assert.deepEqual(classifyFindQuery("60602", "US"), { kind: "zip", zip: "60602" });
@@ -35,6 +35,12 @@ test("country choice is validated and remembered", () => {
   saveFindCountry("NZ", storage);
   assert.equal(mem.get(FIND_COUNTRY_KEY), "NZ");
   assert.equal(readFindCountry(storage), "NZ");
+});
+
+test("sample cities override stale preferences without guessing other cities", () => {
+  assert.equal(countryForCity("London", "US"), "GB");
+  assert.equal(countryForCity("Chicago, IL", "GB"), "US");
+  assert.equal(countryForCity("London, Ontario", "CA"), "CA");
 });
 
 test("shared London links select Great Britain while other links keep the saved or US default", () => {

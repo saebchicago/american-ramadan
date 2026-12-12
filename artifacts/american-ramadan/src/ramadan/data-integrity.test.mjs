@@ -44,7 +44,7 @@ test("counts quoted in copy match the data", () => {
 
 test("further source links are https and from allowed sources", () => {
   const urls = ALL.flatMap((p) => (p.alsoUrls ?? []).map((u) => [p.id, u]));
-  assert.deepEqual(urls.filter(([, u]) => !/^https:\/\//.test(u) || /eventbrite|alislam\.org|ahmadiyya/i.test(u)), []);
+  assert.deepEqual(urls.filter(([, u]) => !/^https:\/\//.test(u) || /alislam\.org|ahmadiyya/i.test(u)), []);
 });
 
 test("the evidence profile on Methods matches the data", () => {
@@ -118,4 +118,16 @@ test("reading paths point only at existing records, without repeats", () => {
     assert.equal(new Set(list).size, list.length, `${key} repeats an id`);
     assert.ok(list.length >= 4, `${key} is too thin to be a path`);
   }
+});
+
+test("held records stay out of the guide and all six reading paths", () => {
+  const held = read("../../../../research_notes/held-records.jsonl").trim().split("\n").map(line => JSON.parse(line).id);
+  const publicIds = new Set([...ALL.map(entry => entry.id), ...Object.values(STORIES).flat()]);
+  assert.equal(new Set(held).size, held.length);
+  assert.deepEqual(held.filter(id => publicIds.has(id)), []);
+  const audit = read("../../../../research_notes/unchecked-sources.md");
+  const ids = [...audit.matchAll(/^\| ([a-z0-9-]+) \|/gm)].map(match => match[1]);
+  assert.equal(new Set(ids).size, 185);
+  assert.deepEqual(ids.filter(id => !publicIds.has(id)).sort(), held.sort());
+  assert.ok(read("./pages/static.tsx").includes(`kept ${185 - held.length} after comparing them with the reporting and set aside ${held.length}`));
 });

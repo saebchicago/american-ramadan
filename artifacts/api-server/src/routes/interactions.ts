@@ -10,6 +10,7 @@ import {
 } from "@workspace/db";
 import { CreateInviteBody, CreatePlaceRequestBody } from "@workspace/api-zod";
 import { generateToken } from "../lib/auth";
+import { canAttend } from "../lib/trust";
 import { serializeCard } from "../lib/card-serializer";
 import { interactionRateLimiter } from "../lib/rate-limit";
 import { isUuid } from "../lib/input-guards";
@@ -32,6 +33,11 @@ router.post("/cards/:id/invites", interactionRateLimiter, async (req, res) => {
 
   if (!card || card.status !== "published") {
     res.status(404).json({ error: "Welcome Card not found." });
+    return;
+  }
+
+  if (!canAttend(card)) {
+    res.status(410).json({ error: "This gathering is over. Invitations are closed." });
     return;
   }
 
@@ -179,7 +185,7 @@ router.post("/cards/:id/requests", interactionRateLimiter, async (req, res) => {
     return;
   }
 
-  if (card.status !== "published") {
+  if (!canAttend(card)) {
     res.status(400).json({ error: "This card is not taking place requests." });
     return;
   }

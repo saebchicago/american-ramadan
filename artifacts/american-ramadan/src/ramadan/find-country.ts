@@ -17,6 +17,19 @@ export function parseFindCountry(value: string | null | undefined): FindCountry 
   return FIND_COUNTRIES.some((c) => c.code === code) ? (code as FindCountry) : DEFAULT_FIND_COUNTRY;
 }
 
+export function countryForCity(city: string, fallback: FindCountry): FindCountry {
+  switch (city.trim().toLowerCase()) {
+    case "london":
+    case "london, england":
+      return "GB";
+    case "seattle, wa":
+    case "chicago, il":
+      return "US";
+    default:
+      return fallback;
+  }
+}
+
 type StorageLike = Pick<Storage, "getItem" | "setItem">;
 
 export function readFindCountry(storage?: StorageLike | null): FindCountry {

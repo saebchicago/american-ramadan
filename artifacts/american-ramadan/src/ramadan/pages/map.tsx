@@ -16,6 +16,7 @@ import { SpotlightCard } from "../spotlight-card";
 import { useIsMobile } from "@/hooks/use-mobile";
 import { ATLAS_PINS, THEMES, countryPinCount, milesBetween, nearbyPins, pinsWithTheme, sameThemeElsewhere, themesOf, type ThemeKey } from "../related";
 import { groupNearbyRecords } from "../map-clusters";
+import { capturePopupSelection, popupFocusForGroup, positionForRecord, shouldClearPopupSelection, type PopupSelection } from "../map-selection";
 
 // Leaflet is vendored in public/vendor/leaflet (BSD-2-Clause) and loaded only on this page,
 // so a map failure can never break Find or the cards. Tiles: OpenStreetMap, with attribution.
@@ -202,6 +203,14 @@ function openPin(mk: LeafletApi | undefined, id: string): void {
   const render = mk.options.renderPopup as ((focusId?: string) => string) | undefined;
   if (render) mk.setPopupContent(render(id));
   mk.openPopup();
+}
+
+function expandedRecordIdFromPopup(marker: LeafletApi): string | null {
+  return marker
+    .getPopup?.()
+    ?.getElement?.()
+    ?.querySelector('details[data-record][open]')
+    ?.getAttribute("data-record") ?? null;
 }
 
 type ViewportNote = "zoom" | "empty" | "error" | null;
@@ -506,6 +515,9 @@ export default function MapPage() {
   const markersRef = useRef<Map<string, LeafletApi>>(new Map());
   const allMarkersRef = useRef<LeafletApi[]>([]);
   const pendingPinRef = useRef<string | null>(null);
+  const pinRecordsRef = useRef<Map<string, { id: string; lat: number; lon: number }>>(new Map());
+  const selectedPopupRef = useRef<PopupSelection | null>(null);
+  const rebuildingPinsRef = useRef(false);
   const dataSettled = !upcomingQ.isLoading && !pastQ.isLoading;
 
   // Today's spotlight: built once gathering data has settled, so the pick does not flicker.
@@ -530,7 +542,10 @@ export default function MapPage() {
     if (!L || !map || item.lat == null || item.lon == null) return false;
     const layer: LayerKey = item.kind === "custom" ? "traditions" : item.kind === "moment" ? "history" : item.kind === "card" ? "upcoming" : "past";
     const mk = markersRef.current.get(item.id);
-    const latlng = mk ? mk.getLatLng() : L.latLng(item.lat, item.lon);
+    const itemPosition = positionForRecord(item.id, [{ id: item.id, lat: item.lat, lon: item.lon }]);
+    if (!itemPosition) return false;
+    const latlng = L.latLng(itemPosition[0], itemPosition[1]);
+    selectedPopupRef.current = capturePopupSelection(true, item.id, item.id, selectedPopupRef.current);
     clearRing();
     if (flightRef.current) map.off("moveend", flightRef.current);
     flightRef.current = null;
@@ -766,7 +781,20 @@ export default function MapPage() {
     const L = window.L;
     const map = mapRef.current;
     if (status !== "ready" || !L || !map) return;
+    const openMarker = [...new Set(markersRef.current.values())].find((marker) => marker.isPopupOpen());
+    if (openMarker) {
+      const previous = selectedPopupRef.current;
+      const recordIds = openMarker.options.recordIds as string[] | undefined;
+      selectedPopupRef.current = capturePopupSelection(
+        true,
+        previous?.recordId ?? recordIds?.[0] ?? null,
+        expandedRecordIdFromPopup(openMarker),
+        previous,
+      );
+    }
+    rebuildingPinsRef.current = true;
     Object.values(layersRef.current).forEach((layer) => layer && map.removeLayer(layer));
+    rebuildingPinsRef.current = false;
     // Every record that is on a visible layer, one entry each. Records that share a displayed
     // coordinate are grouped into one marker below, so nothing is drawn on top of anything else.
     type Rec = { id: string; layer: LayerKey; lat: number; lon: number; title: string; interfaith: boolean; match: boolean; html: () => string };
@@ -836,10 +864,31 @@ export default function MapPage() {
         zIndexOffset: (theme && match ? 500 : 0) + PIN_Z[lead.layer],
         riseOnHover: true,
       });
+      mk.options.recordIds = list.map((record) => record.id);
       mk.bindPopup(render(), { maxWidth: 300, maxHeight: 420 });
       mk.options.renderPopup = render;
       // Content is rebuilt for a specific record when opened from a link, so reset it when closed.
-      mk.on("popupclose", () => mk.setPopupContent(render()));
+      mk.on("popupclose", () => {
+        if (shouldClearPopupSelection(rebuildingPinsRef.current)) selectedPopupRef.current = null;
+        mk.setPopupContent(render());
+      });
+      mk.on("popupopen", () => {
+        const popup = mk.getPopup?.()?.getElement?.();
+        const updateSelection = () => {
+          const expandedId = expandedRecordIdFromPopup(mk);
+          const previous = selectedPopupRef.current;
+          selectedPopupRef.current = capturePopupSelection(
+            true,
+            previous?.recordId ?? lead.id,
+            expandedId,
+            previous,
+          );
+        };
+        updateSelection();
+        popup?.querySelectorAll("details[data-record]").forEach((detail: HTMLDetailsElement) => {
+          detail.addEventListener("toggle", updateSelection);
+        });
+      });
       mk.on("add", () => {
         const el = (mk as unknown as { getElement?: () => HTMLElement | undefined }).getElement?.();
         if (!el) return;
@@ -868,13 +917,24 @@ export default function MapPage() {
     layersRef.current = groups;
     markersRef.current = pinMarkers;
     allMarkersRef.current = uniqueMarkers;
+    pinRecordsRef.current = new Map(recs.map((record) => [
+      record.id,
+      { id: record.id, lat: record.lat, lon: record.lon },
+    ]));
     // A connection link to a pin on a hidden layer turns the layer on; open it once markers rebuild.
     if (pendingPinRef.current) {
       const id = pendingPinRef.current;
       const pending = pinMarkers.get(id);
       pendingPinRef.current = null;
       if (pending) {
-        map.setView(pending.getLatLng(), Math.max(map.getZoom(), 9));
+        selectedPopupRef.current = capturePopupSelection(true, id, id, selectedPopupRef.current);
+        const atlasPin = PIN_BY_ID.get(id);
+        const position = positionForRecord(
+          id,
+          recs,
+          atlasPin ? [atlasPin.lat, atlasPin.lon] : null,
+        );
+        if (position) map.setView(position, Math.max(map.getZoom(), 9));
         openPin(pending, id);
       }
     }
@@ -884,16 +944,32 @@ export default function MapPage() {
     const pinned = pin && !pinRef.current.done ? pinMarkers.get(pin) : undefined;
     if (pinned && pin) {
       if (!pinRef.current.viewed) {
-        const focusedRecord = recs.find((record) => record.id === pin);
-        map.setView(
-          focusedRecord ? [focusedRecord.lat, focusedRecord.lon] : pinned.getLatLng(),
-          9,
+        const atlasPin = PIN_BY_ID.get(pin);
+        const position = positionForRecord(
+          pin,
+          recs,
+          atlasPin ? [atlasPin.lat, atlasPin.lon] : null,
         );
+        if (position) map.setView(position, 9);
         pinRef.current.viewed = true;
         fittedRef.current = true;
       }
+      selectedPopupRef.current = capturePopupSelection(true, pin, pin, selectedPopupRef.current);
       openPin(pinned, pin);
       if (dataSettled) pinRef.current.done = true;
+    }
+    const selected = selectedPopupRef.current;
+    if (selected) {
+      const marker = pinMarkers.get(selected.recordId);
+      if (!marker) {
+        selectedPopupRef.current = null;
+      } else {
+        const recordIds = marker.options.recordIds as string[];
+        const focusId = popupFocusForGroup(selected, recordIds);
+        const render = marker.options.renderPopup as ((focusId?: string) => string) | undefined;
+        if (render) marker.setPopupContent(render(focusId));
+        marker.openPopup();
+      }
     }
     // Frame the pins once, preferring upcoming gatherings so the first view shows what you can attend.
     if (!fittedRef.current && region) {
@@ -1041,6 +1117,8 @@ export default function MapPage() {
               const id = pinLinkEl.getAttribute("data-pin") ?? "";
               const kind = PIN_BY_ID.get(id)?.kind;
               const mk = markersRef.current.get(id);
+              const atlasPin = PIN_BY_ID.get(id);
+              selectedPopupRef.current = capturePopupSelection(true, id, id, selectedPopupRef.current);
               const url = new URL(window.location.href);
               url.searchParams.set("pin", id);
               window.history.replaceState(null, "", url.toString());
@@ -1048,7 +1126,12 @@ export default function MapPage() {
                 pendingPinRef.current = id;
                 setShow((s) => ({ ...s, [kind]: true }));
               } else if (mk && mapRef.current) {
-                mapRef.current.setView(mk.getLatLng(), Math.max(mapRef.current.getZoom(), 9));
+                const position = positionForRecord(
+                  id,
+                  pinRecordsRef.current.values(),
+                  atlasPin ? [atlasPin.lat, atlasPin.lon] : null,
+                );
+                if (position) mapRef.current.setView(position, Math.max(mapRef.current.getZoom(), 9));
                 openPin(mk, id);
               }
               return;
