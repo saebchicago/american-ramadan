@@ -51,3 +51,9 @@ test("heritage map keeps designated sites and excludes ordinary parks and instit
   assert.equal(isHeritageMapPlace({ id: "wikidata:Q6", kind: "museum" }), true);
   assert.equal(isHeritageMapPlace({ id: "wikidata:Q7", kind: "monument" }), true);
 });
+
+test("pin text states facts directly, never 'Wikipedia says'", () => {
+  const visible = (p) => [p.name, p.title, p.line, p.depth, p.caption, p.whyItMatters].filter(Boolean).join(" ");
+  const bad = ALL.filter((p) => /wikipedia/i.test(visible(p))).map((p) => p.id);
+  assert.deepEqual(bad, []);
+});

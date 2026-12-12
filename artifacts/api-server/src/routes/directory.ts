@@ -20,7 +20,7 @@ import { getCachedIftarTime } from "../lib/iftar";
 import { dateInTimeZone } from "../lib/local-date";
 import { fetchLaunchGoodCampaignsForMap, fetchLaunchGoodCauses, isLaunchGoodConfigured } from "../lib/launchgood";
 import { mapLayerRateLimiter } from "../lib/rate-limit";
-import { formatOsmPlaceAddress, isWelcomeDirectoryPlace, milesBoundingBox, OSM_ATTRIBUTION, OSM_TRUST_LABEL, parsePlacesLimit } from "../lib/osm";
+import { formatOsmPlaceAddress, isMosqueListing, isWelcomeDirectoryPlace, milesBoundingBox, MOSQUE_NAME_SQL_RE, OSM_ATTRIBUTION, OSM_TRUST_LABEL, parsePlacesLimit } from "../lib/osm";
 import { haversineMiles } from "../lib/trust";
 import { WELCOME_CARD_JSON_SCHEMA } from "../lib/welcome-card-schema";
 
@@ -106,7 +106,7 @@ router.get("/osm-places", async (req, res) => {
   }
 
   const limit = parsePlacesLimit(req.query.limit);
-  // religion=muslim limits results to OSM places of worship tagged religion=muslim (the map's Mosques layer).
+  // religion=muslim limits results to mosques (the map's Mosques layer); see isMosqueListing.
   const mosquesOnly = req.query.religion === "muslim";
   // With a center and a usable radius, let SQL drop everything outside a lat/lon box first.
   const box = near && center ? milesBoundingBox(center.lat, center.lon, radius) : null;
@@ -118,14 +118,19 @@ router.get("/osm-places", async (req, res) => {
           and(
             between(osmPlacesTable.lat, box.minLat, box.maxLat),
             between(osmPlacesTable.lon, box.minLon, box.maxLon),
-            ...(mosquesOnly ? [eq(osmPlacesTable.kind, "place_of_worship"), sql`${osmPlacesTable.tags}->>'religion' = 'muslim'`] : []),
+            ...(mosquesOnly
+              ? [
+                  eq(osmPlacesTable.kind, "place_of_worship"),
+                  sql`(${osmPlacesTable.tags}->>'religion' = 'muslim' OR (${osmPlacesTable.tags}->>'religion' IS NULL AND ${osmPlacesTable.name} ~* ${MOSQUE_NAME_SQL_RE}))`,
+                ]
+              : []),
           ),
         )
     : await db.select().from(osmPlacesTable);
 
   const mapped = allPlaces
     .filter((p) => {
-      if (mosquesOnly && (p.kind !== "place_of_worship" || (p.tags as Record<string, string> | null)?.religion !== "muslim")) return false;
+      if (mosquesOnly && !isMosqueListing(p.kind, p.tags as Record<string, string> | null, p.name)) return false;
       if (!mosquesOnly && !isWelcomeDirectoryPlace(p)) return false;
       if (state && (p.region || "").toUpperCase() !== state) return false;
       if (city && !center) {

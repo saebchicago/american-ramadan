@@ -14,7 +14,7 @@ import { buildPlaceQuery, normalizePlaceKey, pickPoint, sparqlLiteral } from "..
 import { mapViewKey } from "../lib/launchgood";
 import { roundCellKey } from "../lib/wikipedia";
 import { placeSourceName } from "../lib/place-source";
-import { formatOsmPlaceAddress, isWelcomeDirectoryPlace, milesBoundingBox, parsePlacesLimit } from "../lib/osm";
+import { formatOsmPlaceAddress, isMosqueListing, isWelcomeDirectoryPlace, milesBoundingBox, parsePlacesLimit } from "../lib/osm";
 import { dateInTimeZone } from "../lib/local-date";
 import { hashDeviceToken, isDeviceTokenHash } from "../lib/belonging";
 import { getShareImageVenueText } from "../lib/share-image";
@@ -797,4 +797,14 @@ test("osm-places bounding box covers the radius and skips unusable input", () =>
   assert.equal(milesBoundingBox(41.88, -87.63, Number.NaN), null);
   assert.equal(milesBoundingBox(89.9, 0, 10), null);
   assert.equal(milesBoundingBox(0, 179.9, 50), null);
+});
+
+test("Mosques layer keeps only mosques from mixed OSM rows", () => {
+  assert.equal(isMosqueListing("place_of_worship", { religion: "muslim" }, "Community Center"), true);
+  assert.equal(isMosqueListing("place_of_worship", { religion: "christian" }, "Islamic Center Road Church"), false);
+  assert.equal(isMosqueListing("place_of_worship", {}, "Masjid Al-Noor"), true);
+  assert.equal(isMosqueListing("place_of_worship", null, "Islamic Center of America"), true);
+  assert.equal(isMosqueListing("place_of_worship", {}, "First Baptist Church"), false);
+  assert.equal(isMosqueListing("school", { religion: "muslim" }, "Islamic Center School"), false);
+  assert.equal(isMosqueListing("library", {}, "Mosque Street Library"), false);
 });

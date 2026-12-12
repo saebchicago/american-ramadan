@@ -91,3 +91,17 @@ export function milesBoundingBox(
   if (box.minLat < -90 || box.maxLat > 90 || box.minLon < -180 || box.maxLon > 180) return null;
   return box;
 }
+
+// Words that mark an OSM place of worship as a mosque when the row has no religion tag
+// (rows imported before the importer kept that tag). Kept in step with MOSQUE_NAME_SQL_RE.
+const MOSQUE_NAME_RE = /\b(mosque|masjid|masjed|musalla|islamic (center|centre|society|association|foundation|institute))\b/i;
+export const MOSQUE_NAME_SQL_RE = "\\m(mosque|masjid|masjed|musalla|islamic (center|centre|society|association|foundation|institute))\\M";
+
+// The map's Mosques layer: an OSM place of worship tagged religion=muslim, or one with no
+// religion tag whose name says so. A row tagged with any other religion never matches.
+export function isMosqueListing(kind: string, tags: Record<string, string> | null | undefined, name: string): boolean {
+  if (kind !== "place_of_worship") return false;
+  const religion = tags?.religion;
+  if (religion) return religion === "muslim";
+  return MOSQUE_NAME_RE.test(name);
+}
