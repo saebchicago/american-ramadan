@@ -128,7 +128,7 @@ export const es: LocalePack = {
       limitations: "Limitaciones",
       dataSources: "Fuentes de datos",
       developers: "Desarrolladores",
-      judges: "Jueces",
+      judges: "Visita rápida",
       note: "No hace falta cuenta para leer una tarjeta. Lo guardado se queda en tu dispositivo.",
     },
     trust: {

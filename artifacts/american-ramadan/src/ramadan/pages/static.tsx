@@ -332,8 +332,8 @@ export function JudgesPage() {
   return (
     <Shell><Page>
       <PageHead
-        kicker="Judge guide"
-        title="Evaluate Ramadan Map in three steps."
+        kicker="Quick tour"
+        title="See Ramadan Map in three steps."
         lede="Find a table, read a card, make one. Everything else is below."
       />
       <div className="grid lg:grid-cols-[1.25fr_1fr] gap-6 items-start">

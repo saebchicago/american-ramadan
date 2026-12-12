@@ -128,7 +128,7 @@ export const ur: LocalePack = {
       limitations: "حدود",
       dataSources: "ڈیٹا کے ماخذ",
       developers: "ڈویلپرز",
-      judges: "جج",
+      judges: "مختصر تعارف",
       note: "کارڈ پڑھنے کے لیے اکاؤنٹ ضروری نہیں۔ محفوظ کردہ چیزیں آپ کی ڈیوائس پر رہتی ہیں۔",
     },
     trust: {
