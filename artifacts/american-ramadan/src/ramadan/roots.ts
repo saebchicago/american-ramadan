@@ -12,7 +12,7 @@ export type RootEntry = {
   sourceUrl: string;
   sourceTitle: string;
   /** Extra links, each placed beside the claim it supports. */
-  links?: { label: string; url: string }[];
+  links?: { label: string; url: string; note?: string }[];
   /** Optional short heading shown before the line. */
   title?: string;
   /** Editorial note, not scripture or sourced history. Rendered in a distinct style. */
@@ -124,7 +124,7 @@ export const ROOTS: RootEntry[] = [
     sourceTitle: "Al-Baqarah 2:183 (Quran.com)",
     links: [
       { label: "Qur'an 2:183 (Quran.com)", url: "https://quran.com/2/183" },
-      { label: "Further reading: Irfan Ahmad Khan, Reflections on the Qur'an: Understanding Surahs al-Fatihah and al-Baqarah (Islamic Foundation, 2005), reviewed in Intellectual Discourse", url: "https://doi.org/10.31436/id.v14i2.101" },
+      { label: "Further reading: Irfan Ahmad Khan, Reflections on the Qur'an: Understanding Surahs al-Fatihah and al-Baqarah (Islamic Foundation, 2005), reviewed in Intellectual Discourse", url: "https://doi.org/10.31436/id.v14i2.101", note: "Disclosure: the author is the builder's grandfather." },
     ],
   },
   {
@@ -138,7 +138,7 @@ export const ROOTS: RootEntry[] = [
     sourceTitle: "Al-Baqarah 2:185 (Quran.com)",
     links: [
       { label: "Qur'an 2:185 (Quran.com)", url: "https://quran.com/2/185" },
-      { label: "Further reading: Irfan Ahmad Khan, Reflections on the Qur'an: Understanding Surahs al-Fatihah and al-Baqarah (Islamic Foundation, 2005), reviewed in Intellectual Discourse", url: "https://doi.org/10.31436/id.v14i2.101" },
+      { label: "Further reading: Irfan Ahmad Khan, Reflections on the Qur'an: Understanding Surahs al-Fatihah and al-Baqarah (Islamic Foundation, 2005), reviewed in Intellectual Discourse", url: "https://doi.org/10.31436/id.v14i2.101", note: "Disclosure: the author is the builder's grandfather." },
     ],
   },
   {
