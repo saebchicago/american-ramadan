@@ -1,6 +1,6 @@
 import crypto from "crypto";
 import { and, desc, eq, gt, isNull, lt, sql } from "drizzle-orm";
-import { db, hostsTable, hostUsersTable, loginCodesTable } from "@workspace/db";
+import { db, authTokensTable, hostsTable, hostUsersTable, loginCodesTable } from "@workspace/db";
 import { slugify } from "./trust";
 import { logger } from "./logger";
 
@@ -157,6 +157,28 @@ export async function findUserByEmail(email: string) {
   return row ?? null;
 }
 
+/**
+ * Records that the person controls this email, and signs them in as its owner.
+ * A password account registered without that proof may have been set up by someone else,
+ * so the first proof clears the password and ends every earlier session.
+ */
+export async function claimVerifiedEmail(user: { id: string; emailVerifiedAt: Date | null; passwordHash: string | null }): Promise<void> {
+  const now = new Date();
+  if (user.emailVerifiedAt) {
+    await db.update(hostUsersTable).set({ lastLoginAt: now }).where(eq(hostUsersTable.id, user.id));
+    return;
+  }
+  const hadPassword = user.passwordHash !== null;
+  await db
+    .update(hostUsersTable)
+    .set({ emailVerifiedAt: now, lastLoginAt: now, ...(hadPassword ? { passwordHash: null } : {}) })
+    .where(eq(hostUsersTable.id, user.id));
+  if (hadPassword) {
+    await db.delete(authTokensTable).where(eq(authTokensTable.hostUserId, user.id));
+    logger.info("Unverified password cleared on first email proof");
+  }
+}
+
 export async function createHostAccount(email: string, organizationName: string, passwordHash: string | null) {
   const orgName = organizationName.trim();
   const [host] = await db
@@ -171,7 +193,7 @@ export async function createHostAccount(email: string, organizationName: string,
     .returning();
   const [user] = await db
     .insert(hostUsersTable)
-    .values({ hostId: host.id, email, passwordHash, role: "host", lastLoginAt: new Date() })
+    .values({ hostId: host.id, email, passwordHash, role: "host", lastLoginAt: new Date(), emailVerifiedAt: passwordHash === null ? new Date() : null })
     .returning();
   return { user, host };
 }
