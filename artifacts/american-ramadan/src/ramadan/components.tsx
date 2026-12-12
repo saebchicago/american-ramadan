@@ -135,7 +135,6 @@ export function Footer() {
   const guidesQ = useListGuides({ query: { queryKey: getListGuidesQueryKey(), staleTime: 5 * 60_000 } });
   const hasGuides = (guidesQ.data ?? []).some((g) => g.status === "approved");
   const links = [
-    { href: R("/history"), l: t.footer.history },
     { href: R("/field-guide"), l: t.atlas.navLabel },
     { href: R("/roots"), l: t.roots.navLabel },
     ...(hasGuides ? [{ href: R("/guides"), l: t.footer.guides }] : []),

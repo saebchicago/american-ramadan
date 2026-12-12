@@ -202,8 +202,8 @@ export function MethodsPage() {
     <Shell><Page>
       <PageHead
         kicker="Methods"
-        title="How trust, data, privacy, and limits work here."
-        lede="Plain documentation of our trust labels, public data sources, privacy boundaries, and known limitations."
+        title="How we check what is on the map."
+        lede="Trust labels, sources, privacy and known gaps."
       />
       <div className="space-y-12 max-w-4xl">
         <section>
