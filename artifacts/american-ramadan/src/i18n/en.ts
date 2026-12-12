@@ -64,6 +64,7 @@ export const en = {
     beforeRamadan: "Before Ramadan",
     reference: "Reference",
     readMore: "Read more",
+    alsoFrom: "Also from",
     goDeeper: "Go deeper",
     alsoNearby: "Also in the Field Guide nearby",
     sameThemeElsewhere: (theme: string) => `${theme} elsewhere`,
@@ -151,6 +152,25 @@ export const en = {
     lede: (customs: number, moments: number, countries: number) =>
       `${customs} customs and ${moments} moments across ${countries} countries and places. One line each. Tap for more.`,
     spotlight: "Spotlight",
+    paths: {
+      title: "Reading paths",
+      lede: "Ramadan Map gathers sourced records of how people care for one another, organize community life and welcome strangers during a shared month of worship. Each path groups records around one question.",
+      count: (n: number) => `${n} records`,
+      items: {
+        institutions: { title: "Ramadan inside institutions", question: "How do hospitals, campuses, jails and prisons adapt to the fast?" },
+        welcome: { title: "Making room at the table", question: "What lets a newcomer, a neighbor or a guest with a disability take part?" },
+        service: { title: "Service beyond the iftar", question: "How do people serve their neighbors during the month, beyond hosting an iftar?" },
+        cooks: { title: "Who cooks the meal", question: "Whose work makes a shared table possible?" },
+        surplus: { title: "Leftovers and waste", question: "What happens to the extra food, bottles and plates after iftar?" },
+        alone: { title: "When the fast is broken alone", question: "Who ends up breaking the fast alone, and how have others responded?" },
+      },
+      cardLead: "On a Welcome Card:",
+      cardCta: "Make a Welcome Card",
+      card: {
+        welcome: "hosts state who is welcome, the languages spoken and whether the entrance is step-free.",
+        alone: "hosts can say what to expect if you are coming alone and who will greet you.",
+      } as Partial<Record<string, string>>,
+    },
     another: "Show another",
     showOnMap: "Show on map",
     custom: "Custom",
@@ -284,7 +304,7 @@ export const en = {
       kicker: "One month, many tables",
       title: "Ramadan, near and far",
       note: "Customs vary by family and city.",
-      moreTraditions: "Browse the Ramadan Field Guide: 767 customs and 405 moments",
+      moreTraditions: "Browse the Ramadan Field Guide: 764 customs and 406 moments",
       roots: "Read how fasting runs through Judaism, Christianity and Islam",
       items: [
         {
@@ -455,7 +475,7 @@ export const en = {
     sampleNotice: "Sample card from the judge demo account. Not a real gathering.",
     reportCard: "Report this card",
     reportTitle: "Report this card",
-    reportBody: "Reporting hides this card from search until an administrator reviews it.",
+    reportBody: "Your report goes to a reviewer. A card with three open reports is hidden from search until it is reviewed.",
     reportReason: "Reason",
     reportReasons: {
       inaccurate: "Incorrect date, address, or details",

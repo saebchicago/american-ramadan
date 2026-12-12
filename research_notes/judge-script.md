@@ -33,3 +33,9 @@ Public announcements, host-confirmed details and past programs carry distinct la
 
 - Production must run the current main (Field Guide, not the old Atlas). Pull, restart, republish on Replit.
 - API running, map tiles loading, sign-in secrets set.
+
+## Value proposition (one sentence)
+
+Ramadan Map gathers sourced records of how people care for one another, organize community life and welcome strangers during a shared month of worship.
+
+Show it in 20 seconds: Field Guide, Reading paths, "Ramadan inside institutions" (hospital meals in Kansas City, dining-hall suhoor at Howard, a jail kitchen's daily fasting list), then one Welcome Card. The paths group existing sourced records; they claim no impact of their own.

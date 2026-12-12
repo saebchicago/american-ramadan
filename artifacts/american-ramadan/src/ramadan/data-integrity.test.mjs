@@ -6,6 +6,7 @@ import { readFileSync } from "node:fs";
 import { TRADITIONS } from "./traditions.ts";
 import { MILESTONES } from "./milestones.ts";
 import { isHeritageMapPlace } from "./place-filters.ts";
+import { STORIES } from "./stories.ts";
 
 const ALL = [...TRADITIONS, ...MILESTONES];
 const read = (p) => readFileSync(new URL(p, import.meta.url), "utf8");
@@ -39,6 +40,24 @@ test("counts quoted in copy match the data", () => {
   const stat = read("./pages/static.tsx");
   assert.match(en, new RegExp(`Field Guide: ${customs} customs and ${moments} moments`));
   assert.match(stat, new RegExp(`"${customs} place-specific customs and ${moments} moments, ${interfaith} of them across faiths`));
+});
+
+test("further source links are https and from allowed sources", () => {
+  const urls = ALL.flatMap((p) => (p.alsoUrls ?? []).map((u) => [p.id, u]));
+  assert.deepEqual(urls.filter(([, u]) => !/^https:\/\//.test(u) || /eventbrite|alislam\.org|ahmadiyya/i.test(u)), []);
+});
+
+test("the evidence profile on Methods matches the data", () => {
+  const all = [...TRADITIONS, ...MILESTONES];
+  const pct = (n, d) => Math.round((100 * n) / d);
+  const stat = read("./pages/static.tsx");
+  const wiki = all.filter((r) => /wikipedia\.org/.test(r.readUrl ?? r.sourceUrl)).length;
+  const area = all.filter((r) => r.approximate).length;
+  const recent = MILESTONES.filter((m) => m.year >= 2001).length;
+  assert.ok(stat.includes(`holds ${all.length.toLocaleString("en-US")} records: ${TRADITIONS.length} customs and ${MILESTONES.length} moments`));
+  assert.ok(stat.includes(`${pct(area, all.length)}% of records are placed at a city or area point`));
+  assert.ok(stat.includes(`${pct(wiki, all.length)}% rest on a Wikipedia article`));
+  assert.ok(stat.includes(`${pct(recent, MILESTONES.length)}% of moments date from 2001 or later`));
 });
 
 test("heritage map keeps designated sites and excludes ordinary parks and institutions", () => {
@@ -90,4 +109,13 @@ test("judges page lines on the spotlight, the Causes layer and email codes match
   assert.match(judges, /6-digit code sent by email, good for 10 minutes, when email delivery is set up/);
   assert.match(login, /CODE_TTL_MS = 10 \* 60 \* 1000/);
   assert.match(login, /padStart\(6, "0"\)|\\d\{6\}/);
+});
+
+test("reading paths point only at existing records, without repeats", () => {
+  const ids = new Set(ALL.map((p) => p.id));
+  for (const [key, list] of Object.entries(STORIES)) {
+    assert.deepEqual(list.filter((id) => !ids.has(id)), [], `${key} has unknown ids`);
+    assert.equal(new Set(list).size, list.length, `${key} repeats an id`);
+    assert.ok(list.length >= 4, `${key} is too thin to be a path`);
+  }
 });

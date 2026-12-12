@@ -463,3 +463,96 @@ Not covered: the 102 public-record event cards.
 - Reported by an external E2E audit (not re-fetched here; ridgefieldpark.org is blocked from this environment): the calendar heading reads Thursday, February 19, 2026, and the body text reads February 19, 2025.
 - Kept 2026: the heading and the weekday agree (February 19, 2026 was a Thursday; February 19, 2025 was a Wednesday). The conflict is unresolved until corroborated by a second source.
 - Entrance (Park Street, third floor, elevator or stairs) is consistent in both parts of the page and stays.
+
+## Dec 12 dropped: London Central Mosque sign-language Taraweeh
+
+- Record: `london-central-mosque-taraweeh-sign-language` (custom).
+- Reason: its only source was the Wikipedia article "Ramadan in the United Kingdom". A search for a dated primary or independent source tying sign-language interpretation of Taraweeh to this mosque found none.
+- Leads for a different, correctly attributed record (pages not opened, hosts blocked): the Muslim World League London Office says it offers live Taraweeh translation for the Deaf community; East London Mosque offers British Sign Language for the Friday sermon.
+- Counts after removal: 766 customs, 405 moments, 1,171 records.
+
+## Dec 12 not added: five proposed pins and four studies
+
+- None of the source pages could be opened from this environment, so nothing was added. Leads and open questions are in research-roadmap.md.
+- Singapore: the proposed "Ramadan Charity Fair, 1988" name matched no lead. The archive records found are titled as Hari Raya festive shopping.
+- Opened and confirmed: the MPR News page for the existing St. Paul Deaf iftar record (hosted by the Minnesota Deaf Muslim Community at the Wilder Foundation; guests "converse in ASL").
+
+## Dec 12 gap round: health, access, earlier history
+
+Sources limited to hosts this environment can open. Each candidate was researched by one agent, then every quote, fact and coordinate was re-fetched by a second agent. 17 candidates: 10 added, 7 dropped (one of them my call).
+
+Added (4 customs, 6 moments): malaysia-ramadan-blood-donation-suite-2024, bradford-hospital-fast-packs-2022, sls-dubai-fasting-staff-shifts, edmonton-queen-elizabeth-high-prayer-room-2024, london-ontario-louise-arbour-ramadan-club-2022, prophets-mosque-deaf-ramadan-last-ten-nights, ras-al-khaimah-emirati-home-iftar-non-muslims-2025, melbourne-ill-fast-with-you-converts-iftar, tampa-saudi-students-cook-iftar-together, sheikh-zayed-mosque-ramadan-2026-wheelchairs-accessible-parking.
+
+Fixed before adding
+- Malaysia blood suite: the page says the suite has run since April 2021 and the remarks came on March 2, 2024, before Ramadan. Line reworded to what the minister said.
+- Prophet's Mosque: "One hundred and fifty", not "about 150"; the 100-person room is a separate fact; article dated April 22, 2022.
+- Melbourne: a quote naming a 14-year-old was replaced.
+- Tampa: one student is quoted, so the text is narrowed to Tampa.
+- SLS Dubai: the source calls the site both Downtown Dubai and Business Bay, and the Wikidata point for the hotel (Q111150316) could not be cross-checked, so the record uses the Dubai city point (Wikidata Q612).
+
+Dropped
+- UAE blood banks open to midnight (Khaleej Times): the same page gives staff hours as 8am to 5pm; one pin stood for three emirates.
+- Saudi night blood donation (Arab News): opinion column; no city named, so only a country-level point was possible.
+- Hurrem Sultan soup kitchen waqf, Jerusalem, 1552 (AramcoWorld): the page would not open on the verification pass, so no quote could be re-checked. Worth retrying.
+- Cairo cannon 1467 account: duplicate of iftar-cannon-cairo-citadel.
+- Al-Muizz and the lanterns, 362 AH: year would be a conversion; story is hedged in the source; fanous-cairo already covers it.
+- Crescent Observers Society, Cape Town, 1946: duplicate of maankyk-cape-town.
+- Gautier sees mahya lights, Istanbul, 1854: Wikipedia was the only source; held for a stronger one.
+
+Not found from reachable hosts: childcare or nurseries at Taraweeh; Ramadan among enslaved African Muslims with a named place and year; early 20th-century US, UK or Australian records not already in the collection.
+
+Counts after this round: 770 customs, 411 moments, 1,181 records.
+
+## Dec 12 collection audit: sampled re-fetch of existing records
+
+Method: 66 records with a news or institutional source and 24 with a Wikipedia source were drawn at random (fixed seed). Independent agents re-fetched each linked page and checked every claim. A structural pass covered all records.
+
+Structural pass (all records): every record has an https source; no duplicate ids; no null coordinates; no em or en dashes; no Eventbrite links.
+
+News sample (66): 49 pages opened, 17 would not open here (blocked hosts) and stay unchecked.
+- 29 matched in full.
+- 19 corrected. The common fault was a sentence credited to a second outlet that the record did not link, or a detail added beyond the page (a district, a dish, a cause).
+- 1 removed: kota-kinabalu-city-mosque-tarawih. Its linked page never mentions tarawih or Ramadan; the Bernama report it cited is not linked and could not be opened.
+- 0 contradicted by the source.
+
+Wikipedia sample (24): 14 matched and cited, 3 matched but uncited in the article, 7 wording fixes, 0 unsupported, 0 wrong. Six records copied article wording too closely and were rewritten.
+
+Second-source pass: a scan found 38 more records naming an outlet they did not link. 11 were already supported by the linked page (5 reworded to name the right outlet), 20 gained a link to the second page after it was opened and checked (new field alsoUrls, shown as "Also from"), 1 was trimmed (triplicane-big-mosque-ramzan-overflow-nombu-kanji lost its nombu kanji sentence), 6 could not be opened and stay unchecked: ihop-suhoor-washington, iftar-juices-sonfonia-conakry, takiyya-ibrahimiyya-hebron, khatayim-seiyun, ramadan-markets-pattani, trinidad-iftar-boxes-national-eid.
+
+Wording: three orphaned sentences repaired; "safe" and "certified" removed from three records.
+
+Open, for a decision
+- About 900 news-sourced records were not sampled. In the sample, 19 of the 49 pages that opened (about two in five) needed a correction, so the unsampled records likely hold more.
+- al-sadiq-mosque-chicago is sourced to WTTW, about an Ahmadiyya mosque. The rule bars Ahmadiyya sources; the subject itself needs a ruling.
+- Place labels for contested areas vary between records (Hebron, Nablus, Kashmir). Held as political.
+
+Counts after this round: 769 customs, 411 moments, 1,180 records.
+
+## Dec 12 full source re-check
+
+After the sample, every record not yet checked was re-fetched: 865 with a news or institutional source (9 batches) and 178 with a Wikipedia source (2 batches). Each checker compared every claim with the linked page and proposed the smallest cut or rewording.
+
+| Pass | Records | Matched | Corrected | Removed | Contradicted | Would not open |
+|---|---|---|---|---|---|---|
+| News and institutional | 865 | 499 | 202 | 0 | 0 | 164 |
+| Wikipedia | 178 | 106 | 71 | 1 | 0 | 0 |
+| Total | 1,043 | 605 | 273 | 1 | 0 | 164 |
+
+Typical corrections: a sentence credited to an outlet the record does not link; a year, district or cause the page does not state; "each Ramadan" or "annual" where the page reports one occasion; a quote given to the wrong speaker; more than about 12 words copied from a Wikipedia article. One minor's name was taken out (des-moines-american-iftar-dinner-2018).
+
+Removed
+- badshahi-mosque-lahore-eid-ramadan: the linked article never mentions Ramadan or Eid.
+- malacca-sultanate-laylat-al-qadr-procession: its year, 1424, was the start of a 20-year reign, not a date the page gives for the procession. Inferred year. Removed in review after the pass; the table counts it under matched, so the table shows 1 removed and this list shows 2 source-driven removals.
+- al-sadiq-mosque-chicago: removed at the owner's direction.
+- Removed in review because the linked page names only a country or people, not the place pinned (country-level fact at a city point): tirana-roma-lodra-drummers-iftar, lipka-tatars-ramadan-bajram, bulgaria-pomak-ramazan-bayram, mzab-mlayin-baghrir-ninth-day, uzbekistan-eid-pardon-2019, canada-post-first-eid-stamp-2017, ramadan-war-crossing-10-ramadan-1973 (its page does not name 10th of Ramadan City, the point pinned).
+- Final tally for the pass after review: 604 matched, 266 corrected, 9 removed, 164 would not open (1,043). The table above shows the tally before review.
+- Place fixes in review: ameer-abdullah-lions-ramadan-2017 moved to the Detroit city point; city restored in the place of four named sites (Black Star Square, Admiral Maeda's residence, Illinois Executive Mansion, Shangri La) and the Brunei tomb record set to Bandar Seri Begawan.
+
+Relabeled: 18 moments whose page and text carry no Ramadan or Eid link now open with "Related Muslim heritage." (Wilmington 1957, Kent Island 1731, Natchez 1828, Newark 1913, Louisville 2016, Hawaii 1844, Cooper v. Pate 1964, Malcolm X 1948, Bridgeport 2002, Hartford 2004, Shangri La 1937, Biddeford 1915, Phoenix 1982, Plainfield 1981, Fairfax 1992, Anchorage 2010, Yarrow Mamout 1800, Windsor adhan 2020).
+
+Cut for an unreachable second page (restore if the page opens and supports it): SOAS claims in open-iftar-london, Banglapedia claims in sehri-qasida-old-dhaka, scholar-page claims in ramazon-songs-tashkent, maankyk-cape-town, geylang-serai-ramadan-bazaar, lakemba-nights-sydney, haq-al-laila-uae, and the second-page details in abdallah-mosque-iftar-havana.
+
+Unchecked: 186 records whose page would not open from this environment: 164 from this pass and 22 from earlier rounds (17 from the sample audit and 6 from the second-source pass, less 1 record no longer live). Listed in research_notes/unchecked-sources.md.
+
+Counts after this round and its review: 764 customs, 406 moments, 1,170 records.
+
