@@ -286,7 +286,8 @@ export function MethodsPage() {
           <p className="mt-3">
             Historian Abdullah al-Ahsan sets out this approach in{" "}
             <a href="https://www.islamicity.org/107025/history-myth-and-miracle-historical-methodology-in-seeking-divine-guidance/" target="_blank" rel="noopener" className="link-u">History, Myth, and Miracle</a>{" "}
-            (IslamiCity, 2026): history rests on converging evidence, and later chronicles need reading for back-projection.
+            (IslamiCity, 2026): history rests on converging evidence, and later chronicles need reading for back-projection.{" "}
+            <span className="text-sm text-[hsl(var(--muted-foreground))]">Disclosure: the author is the builder's father.</span>
           </p>
         </section>
 
@@ -299,7 +300,6 @@ export function MethodsPage() {
             <li><a href="https://doi.org/10.1111/j.1467-9655.2009.01540.x" target="_blank" rel="noopener" className="link-u">Samuli Schielke, Being Good in Ramadan (Journal of the Royal Anthropological Institute, 2009)</a>. Young Egyptians, and the distance between the month's ideals and everyday life.</li>
             <li><a href="https://doi.org/10.31436/id.v14i2.101" target="_blank" rel="noopener" className="link-u">Irfan Ahmad Khan, Reflections on the Qur'an: Understanding Surahs al-Fatihah and al-Baqarah (Islamic Foundation, 2005)</a>. A study of the surah that holds the fasting verses (2:183 to 187), by a Chicago scholar who read each surah as a structured whole.</li>
           </ul>
-          <p className="mt-4 text-sm text-[hsl(var(--muted-foreground))]">Disclosure: Abdullah al-Ahsan is the builder's father.</p>
         </section>
 
         <section>
