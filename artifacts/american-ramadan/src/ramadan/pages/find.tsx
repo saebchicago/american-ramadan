@@ -9,7 +9,7 @@ import { t } from "@/i18n";
 import { GATHERING_TYPE_OPTIONS, R, fmtShortDate, fmtTime, formatClockTime, typeLabel } from "../lib";
 import { Shell, Page, PageHead, TrustBadge, SampleBadge, ErrorState, EmptyState, CardSkeleton, Bone, CapacityBand } from "../components";
 import { NearYouInHistory } from "./history";
-import { FIND_COUNTRIES, classifyFindQuery, readFindCountry, saveFindCountry, type FindCountry } from "../find-country";
+import { FIND_COUNTRIES, countryForCity, parseFindCountry, classifyFindQuery, readFindCountry, saveFindCountry, type FindCountry } from "../find-country";
 
 type Loc = { zip?: string; city?: string; near?: string; label?: string } | null;
 const LANGS = ["English", "Arabic", "Spanish", "Urdu", "Somali", "Bengali", "French"];
@@ -85,7 +85,10 @@ export default function FindPage() {
   const initialCity = typeof window === "undefined" ? "" : (new URLSearchParams(window.location.search).get("city") ?? "").trim().slice(0, 80);
   const [text, setText] = useState(initialCity);
   const [loc, setLoc] = useState<Loc>(initialCity ? { city: initialCity } : null);
-  const [country, setCountry] = useState<FindCountry>(() => readFindCountry());
+  const [country, setCountry] = useState<FindCountry>(() => {
+    const hint = typeof window !== "undefined" && new URLSearchParams(window.location.search).get("country");
+    return hint ? parseFindCountry(hint) : countryForCity(initialCity, readFindCountry());
+  });
   const [resolving, setResolving] = useState(false);
   const searchSeq = useRef(0);
   const [geoState, setGeoState] = useState<"idle" | "locating" | "denied">("idle");
@@ -174,7 +177,7 @@ export default function FindPage() {
                 key={city}
                 type="button"
                 className="chip cursor-pointer min-h-11 border-[hsl(var(--rule))] px-3 hover:bg-[hsl(var(--paper))]"
-                onClick={() => { setText(city); setLoc({ city }); }}
+                onClick={() => { searchSeq.current++; setResolving(false); setCountry(countryForCity(city, country)); setText(city); setLoc({ city }); }}
                 data-testid={`button-sample-city-${city.split(",")[0].toLowerCase().replaceAll(" ", "-")}`}
               >
                 {t.find.tryCity(city)}
@@ -229,7 +232,7 @@ export default function FindPage() {
         )}
 
         <div className="mt-6" aria-live="polite">
-          {q.isLoading ? <div className="grid md:grid-cols-2 gap-4"><CardSkeleton /><CardSkeleton /><CardSkeleton /></div> : q.isError ? <ErrorState onRetry={() => q.refetch()} /> : (
+          {q.isLoading ? <div className="grid md:grid-cols-2 gap-4" role="status"><span className="sr-only">{t.common.loading}</span><CardSkeleton silent /><CardSkeleton silent /><CardSkeleton silent /></div> : q.isError ? <ErrorState onRetry={() => q.refetch()} /> : (
             <>
               <p className="kicker mb-4" data-testid="text-result-count">{t.find.results(q.data?.total ?? 0)}{center ? ` ${t.find.near} ${center}` : ""}</p>
               {!q.data?.cards.length ? (

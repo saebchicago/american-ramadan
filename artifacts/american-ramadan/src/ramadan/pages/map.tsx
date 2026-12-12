@@ -494,6 +494,7 @@ export default function MapPage() {
   const causeMarkersRef = useRef<Map<string, LeafletApi>>(new Map());
   const [theme, setTheme] = useState<ThemeKey | null>(() => themeFromUrl());
   const [status, setStatus] = useState<"loading" | "ready" | "error">("loading");
+  const [loadingTiles, setLoadingTiles] = useState(false);
   const mapEl = useRef<HTMLDivElement | null>(null);
   const mapRef = useRef<LeafletApi>(null);
   const mosquesGroupRef = useRef<LeafletApi>(null);
@@ -598,7 +599,9 @@ export default function MapPage() {
         L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
           maxZoom: 18,
           attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors',
-        }).addTo(map);
+        }).on("loading", () => setLoadingTiles(true))
+          .on("load", () => setLoadingTiles(false))
+          .addTo(map);
         // Pin size follows zoom through one CSS variable, so no marker is redrawn on zoom.
         const applyScale = () => map.getContainer().style.setProperty("--pin-scale", String(zoomScale(map.getZoom())));
         applyScale();
@@ -640,7 +643,7 @@ export default function MapPage() {
             map.setView(e.latlng, Math.min(map.getZoom() + 2, map.getMaxZoom()));
             return;
           }
-          near[0]!.mk.openPopup();
+          near[0]!.mk.fire("click", { latlng: near[0]!.mk.getLatLng() });
         });
         mapRef.current = map;
         setStatus("ready");
@@ -810,7 +813,8 @@ export default function MapPage() {
       mk.bindTooltip(escapeHtml(label), { direction: "top", offset: [0, -10], className: "map-tip" });
       list.forEach((r) => pinMarkers.set(r.id, mk));
       uniqueMarkers.push(mk);
-      pinsGroup.addLayer(mk);
+      mk.options.recordCount = list.length;
+      mk.options.pinLayer = lead.layer;
     });
     // The causes group is created once and kept across rebuilds so its markers survive.
     causesGroupRef.current ??= L.layerGroup();
@@ -822,13 +826,65 @@ export default function MapPage() {
       mosques: mosquesGroupRef.current,
       heritage: heritageGroupRef.current,
     };
+    // Retain individual marker references for linked records and keyboard popups.
+    // Only the display group changes when a zoom crosses a grid boundary.
+    const drawPins = () => {
+      const zoom = map.getZoom();
+      pinsGroup.clearLayers();
+      // Keep group anchors at actual locations. A fixed grid alone lets targets
+      // on opposite sides of a cell boundary overlap on small screens.
+      const groupsAtZoom: { x: number; y: number; members: LeafletApi[] }[] = [];
+      for (const marker of uniqueMarkers) {
+        const { x, y } = map.project(marker.getLatLng(), zoom);
+        const group = zoom < 9 && groupsAtZoom.find((g) =>
+          Math.abs(g.x - x) < 40 && Math.abs(g.y - y) < 40 &&
+          g.members[0]!.options.opacity === marker.options.opacity);
+        if (group) group.members.push(marker);
+        else groupsAtZoom.push({ x, y, members: [marker] });
+      }
+      for (const { members } of groupsAtZoom) {
+        const first = members[0]!;
+        if (members.length === 1) {
+          pinsGroup.addLayer(first);
+          continue;
+        }
+        const bounds = L.latLngBounds(members.map((m) => m.getLatLng()));
+        const count = members.reduce((total, m) => total + m.options.recordCount, 0);
+        const label = t.map.storiesHere(count);
+        const layer = members.some((m) => m.options.pinLayer === "upcoming") ? "upcoming" : first.options.pinLayer;
+        const cluster = L.marker(first.getLatLng(), {
+          title: label, keyboard: true, opacity: first.options.opacity,
+          icon: pinIcon(L, layer, { count, interfaith: false, grow: true }),
+        });
+        cluster.on("add", () => {
+          const el = cluster.getElement();
+          if (!el) return;
+          el.setAttribute("aria-label", label);
+          el.addEventListener("keydown", (event: KeyboardEvent) => {
+            if (event.key !== "Enter" && event.key !== " ") return;
+            event.preventDefault();
+            event.stopPropagation();
+            cluster.fire("click");
+          });
+        });
+        cluster.on("click", () => {
+          const next = Math.min(9, Math.max(zoom + 1, map.getBoundsZoom(bounds, false, L.point(70, 70))));
+          map.setView(bounds.getCenter(), next, { animate: false });
+          map.getContainer().focus({ preventScroll: true });
+        });
+        pinsGroup.addLayer(cluster);
+      }
+      allMarkersRef.current = pinsGroup.getLayers();
+    };
+    drawPins();
+    map.on("zoomend", drawPins);
     pinsGroup.addTo(map);
     (["causes", "mosques", "heritage"] as const).forEach((key) => {
       if (show[key]) groups[key]?.addTo(map);
     });
     layersRef.current = groups;
     markersRef.current = pinMarkers;
-    allMarkersRef.current = uniqueMarkers;
+
     // A connection link to a pin on a hidden layer turns the layer on; open it once markers rebuild.
     if (pendingPinRef.current) {
       const id = pendingPinRef.current;
@@ -864,6 +920,7 @@ export default function MapPage() {
         fittedRef.current = true;
       }
     }
+    return () => { map.off("zoomend", drawPins); };
   }, [status, upcoming, past, show, dataSettled, theme]);
 
   const counts: Record<LayerKey, number> = { upcoming: upcoming.length, past: past.length, history: MILESTONES.length, traditions: TRADITIONS.length, causes: causeCount, mosques: mosques.count, heritage: heritage.count };
@@ -978,10 +1035,11 @@ export default function MapPage() {
           <Link href={R("/field-guide")} className="link-u !inline-flex !min-h-11 items-center text-sm" data-testid="link-map-to-field-guide-top">{t.map.fieldGuideLink}</Link>
         </p>
         <a href="#after-map" className="sr-only focus:not-sr-only focus:inline-block focus:mt-3 btn btn-outline" data-testid="link-skip-map">{t.map.skipMap}</a>
+        {loadingTiles && <span role="status" className="text-sm">{t.common.loading}</span>}
         <div
           ref={mapEl}
           dir="ltr"
-          className="map-canvas relative z-0 isolate mt-2 h-[68vh] min-h-[360px] w-full rounded border border-[hsl(var(--rule))] bg-[hsl(var(--paper))]"
+          className="map-canvas relative z-0 isolate mt-2 h-[clamp(300px,105vw,56svh)] sm:h-[68vh] min-h-[300px] overflow-hidden w-full rounded border border-[hsl(var(--rule))] bg-[hsl(var(--paper))]"
           role="region"
           aria-label={t.map.mapLabel}
           data-testid="map-canvas"

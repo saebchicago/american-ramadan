@@ -278,12 +278,12 @@ export default function CreatePage() {
             <div className="paper-card p-4 mb-5" data-testid="section-templates">
               <p className="kicker">{t.maker.templateTitle}</p>
               <p className="text-xs text-[hsl(var(--muted-foreground))] mt-1">{t.maker.templateHint}</p>
-              <div className="-mx-4 mt-3 flex flex-nowrap gap-2 overflow-x-auto px-4 sm:mx-0 sm:flex-wrap sm:px-0 [&>*]:shrink-0 scroll-fade-end">
+              <div className="mt-3 flex flex-wrap gap-2">
                 {NEUTRAL_TEMPLATES.map((tpl) => (
                   <button
                     key={tpl.id}
                     type="button"
-                    className={`btn btn-sm !min-h-11 ${form.gatheringType === tpl.id ? "btn-primary" : "btn-outline"}`}
+                    className={`btn btn-sm !min-h-11 !whitespace-normal ${form.gatheringType === tpl.id ? "btn-primary" : "btn-outline"}`}
                     onClick={() => updateForm({ ...form, ...tpl.patch })}
                     data-testid={`button-template-${tpl.id}`}
                   >
@@ -299,11 +299,11 @@ export default function CreatePage() {
                 <a className="link-u" href="https://uscmo.org/national-interfaith-ramadan-iftar/" target="_blank" rel="noopener noreferrer">{t.maker.interfaithLink}</a>.
               </p>
             )}
-            <div className="sticky bottom-0 mt-6 -mx-4 px-4 py-3 bg-[hsl(var(--paper))]/95 backdrop-blur border-t border-[hsl(var(--rule))] sm:static sm:mx-0 sm:px-0 sm:bg-transparent sm:border-0">
+            <div className="sticky bottom-0 mt-6 -mx-4 px-4 py-1.5 bg-[hsl(var(--paper))]/95 backdrop-blur border-t border-[hsl(var(--rule))] sm:static sm:mx-0 sm:px-0 sm:bg-transparent sm:border-0">
               {!canPublish && (
                 hasEdited || attempted ? (
                   <div role="alert" className="text-sm text-[hsl(var(--destructive))] mb-2" data-testid="form-error-summary">
-                    <p>{t.maker.required}</p>
+                    {attempted && <p>{t.maker.required}</p>}
                     {!form.startsAt && touched.has("startsAt") && <p>{t.maker.eventDateError}</p>}
                   </div>
                 ) : (

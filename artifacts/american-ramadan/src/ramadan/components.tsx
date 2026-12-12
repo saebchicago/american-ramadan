@@ -88,7 +88,7 @@ export function Shell({ children }: { children: ReactNode }) {
               {nav.map((n) => (
                 <li key={n.href}>
                   <Link href={n.href} aria-current={isActive(loc, n.match) ? "page" : undefined}
-                    className={`inline-flex min-h-11 items-center whitespace-nowrap px-4 rounded-full text-sm border ${isActive(loc, n.match) ? "bg-[hsl(var(--ink))] text-[hsl(var(--ivory))] border-transparent" : "border-[hsl(var(--rule))]"}`}>{n.label}</Link>
+                    className={`inline-flex min-h-11 items-center whitespace-nowrap px-2 min-[370px]:px-4 rounded-full text-sm border ${isActive(loc, n.match) ? "bg-[hsl(var(--ink))] text-[hsl(var(--ivory))] border-transparent" : "border-[hsl(var(--rule))]"}`}>{n.label}</Link>
                 </li>
               ))}
             </ul>
@@ -322,9 +322,10 @@ export function EmptyState({ title, body, children, asHeading = false }: { title
 export function Bone({ className = "" }: { className?: string }) {
   return <div className={`animate-pulse rounded bg-[hsl(var(--muted))] ${className}`} aria-hidden />;
 }
-export function CardSkeleton() {
+export function CardSkeleton({ silent = false }: { silent?: boolean }) {
   return (
-    <div className="paper-card p-6 space-y-3" aria-busy="true" aria-label={t.common.loading}>
+    <div className="paper-card p-6 space-y-3" role={silent ? undefined : "status"} aria-hidden={silent || undefined}>
+      {!silent && <span className="sr-only">{t.common.loading}</span>}
       <Bone className="h-3 w-24" /><Bone className="h-7 w-3/4" /><Bone className="h-4 w-1/2" /><Bone className="h-4 w-2/3" />
     </div>
   );
