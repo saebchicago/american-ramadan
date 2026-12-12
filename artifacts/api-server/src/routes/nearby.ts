@@ -2,7 +2,7 @@ import { Router, type IRouter } from "express";
 import { eq } from "drizzle-orm";
 import { db, itemReportsTable, pool, zctaCentroidsTable } from "@workspace/db";
 import { fetchNearbyWikipediaArticles, roundCellKey } from "../lib/wikipedia";
-import { interactionRateLimiter } from "../lib/rate-limit";
+import { interactionRateLimiter, publicReadRateLimiter } from "../lib/rate-limit";
 import { logger } from "../lib/logger";
 import { placeSourceName } from "../lib/place-source";
 
@@ -32,7 +32,7 @@ function isSensitive(name: string, kind: string): boolean {
   return SENSITIVE_RE.test(name) || SENSITIVE_RE.test(kind);
 }
 
-router.get("/nearby", async (req, res) => {
+router.get("/nearby", publicReadRateLimiter, async (req, res) => {
   try {
     const zipRaw = typeof req.query.zip === "string" ? req.query.zip.trim() : "";
     const latRaw = typeof req.query.lat === "string" ? Number(req.query.lat) : NaN;

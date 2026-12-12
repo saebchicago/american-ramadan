@@ -427,6 +427,9 @@ export function JudgesPage() {
           <section className="paper-card p-6" data-testid="section-built-by">
             <h2 className="font-display text-2xl font-semibold">{t.judges.builtTitle}</h2>
             <p className="text-sm mt-2">{t.judges.builtBody}</p>
+            <p className="text-sm mt-2">
+              <a href="https://michigans.me" target="_blank" rel="noopener noreferrer" className="link-u" data-testid="link-about-founder">{t.judges.aboutFounder}</a>
+            </p>
             <p className="text-sm text-[hsl(var(--muted-foreground))] mt-3">
               {t.judges.otherTools}{" "}
               {OTHER_TOOLS.map((tool, i) => (

@@ -623,6 +623,7 @@ export default function MapPage() {
   useEffect(() => {
     let cancelled = false;
     let resizeHandler: (() => void) | undefined;
+    let escHandler: ((e: KeyboardEvent) => void) | undefined;
     loadLeaflet()
       .then((L) => {
         if (cancelled || !mapEl.current || mapRef.current) return;
@@ -697,6 +698,9 @@ export default function MapPage() {
           near[0]!.mk.openPopup();
         });
         mapRef.current = map;
+        // Escape closes an open pin, for keyboard users.
+        escHandler = (e: KeyboardEvent) => { if (e.key === "Escape") map.closePopup(); };
+        document.addEventListener("keydown", escHandler);
         setZoom(map.getZoom());
         resizeHandler = () => map.invalidateSize({ pan: false });
         window.addEventListener("resize", resizeHandler);
@@ -706,6 +710,7 @@ export default function MapPage() {
     return () => {
       cancelled = true;
       if (resizeHandler) window.removeEventListener("resize", resizeHandler);
+      if (escHandler) document.removeEventListener("keydown", escHandler);
       mapRef.current?.remove();
       mapRef.current = null;
     };

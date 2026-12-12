@@ -360,7 +360,14 @@ export async function customFetch<T = unknown>(
 
   const requestInfo = { method, url: resolveUrl(input) };
 
-  const response = await fetch(input, { ...init, method, headers });
+  // A read that hangs (cold start, weak signal) becomes an error after 20 seconds, so the page can offer a retry.
+  let signal = init?.signal ?? undefined;
+  if (method === "GET" && typeof AbortSignal !== "undefined" && typeof AbortSignal.timeout === "function") {
+    const limit = AbortSignal.timeout(20_000);
+    signal = signal && typeof AbortSignal.any === "function" ? AbortSignal.any([signal, limit]) : (signal ?? limit);
+  }
+
+  const response = await fetch(input, { ...init, method, headers, signal });
 
   if (!response.ok) {
     const errorData = await parseErrorBody(response, method);
