@@ -452,3 +452,7 @@ Removed, with reason:
 Corrections: most edits remove detail the cited page does not carry (build years, capacities, neighborhood descriptors). Factual fixes include the Tempe crescent partner (American Muslim Alliance), the Lakemba figure (40,000 in 2024), the Rosemont figure (more than 10,000 in 2024), and the MAS Katy date (March 2025). Also: 26 pins reworded to state facts directly, and the TTDI bazaar pin marked approximate.
 
 Not covered: the 102 public-record event cards.
+
+## Dec 12 heritage pins
+- Shipped: durbar-in-kano-unesco-2024 (restored with the UNESCO element page as source), ibn-al-shatir-umayyad-mosque-sundial-1371.
+- Not pinned: UNESCO "Iftar/Eftari/Iftar/Iftor" (2023). Multi-country element; the page names no single place.
