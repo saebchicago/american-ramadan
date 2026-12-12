@@ -290,6 +290,14 @@ export function MethodsPage() {
   );
 }
 
+const DEMO_BASE = `${import.meta.env.BASE_URL.replace(/\/$/, "")}/demo`;
+// Screen recordings of the live site. The caption says what each shows, for anyone who does not play it.
+const JUDGE_CLIPS = [
+  { file: "find", seconds: 9, title: "Find a table", detail: "From the home page to a list of gatherings, then one card with its time, address and what happens on arrival." },
+  { file: "make", seconds: 7, title: "Make a Welcome Card", detail: "A host picks a gathering type and types a title. The form counts the required fields done." },
+  { file: "guide", seconds: 7, title: "Read a path", detail: "The Field Guide path on breaking the fast alone, with one record opened to its source." },
+];
+
 export function JudgesPage() {
   // The featured card is a current public announcement, never a past program.
   const params = useMemo(() => ({ trust_status: "public_source" as const }), []);
@@ -431,6 +439,29 @@ export function JudgesPage() {
           </section>
         </div>
       </div>
+      <section className="mt-8" aria-labelledby="judge-clips" data-testid="section-judge-clips">
+        <h2 id="judge-clips" className="font-display text-2xl font-semibold">Three short clips</h2>
+        <p className="text-sm text-[hsl(var(--muted-foreground))] mt-1">Recorded on this site on December 12, 2026. No sound. Each plays only when you press play.</p>
+        <div className="mt-4 grid gap-4 sm:grid-cols-3 max-w-3xl">
+          {JUDGE_CLIPS.map((clip) => (
+            <figure key={clip.file} className="paper-card p-3">
+              <video
+                className="w-full rounded border border-[hsl(var(--rule))] bg-[hsl(var(--paper))] aspect-[390/760]"
+                controls muted playsInline preload="none"
+                poster={`${DEMO_BASE}/${clip.file}.jpg`}
+                aria-label={clip.title}
+                data-testid={`video-judge-${clip.file}`}
+              >
+                <source src={`${DEMO_BASE}/${clip.file}.mp4`} type="video/mp4" />
+              </video>
+              <figcaption className="mt-2">
+                <p className="font-semibold text-sm">{clip.title} <span className="font-normal text-[hsl(var(--muted-foreground))]">({clip.seconds} seconds)</span></p>
+                <p className="text-xs text-[hsl(var(--muted-foreground))] mt-1">{clip.detail}</p>
+              </figcaption>
+            </figure>
+          ))}
+        </div>
+      </section>
     </Page></Shell>
   );
 }
