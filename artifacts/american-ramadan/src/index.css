@@ -601,6 +601,7 @@ html[data-contrast="more"] .btn-ink:hover:not(:disabled) { background: hsl(0 0% 
 html[data-contrast="more"] .btn-outline, html[data-contrast="more"] .btn-ink, html[data-contrast="more"] .btn-primary { border-color: hsl(var(--ink)); }
 html[data-contrast="more"] .btn-primary { box-shadow: none; }
 html[data-contrast="more"] .paper-card { box-shadow: none; }
+html[data-contrast="more"] .map-canvas .map-pin-icon svg { filter: drop-shadow(0 0 1px #000) drop-shadow(0 0 1px #000); }
 html[data-contrast="more"] .map-canvas .map-pin { stroke-width: 3; filter: drop-shadow(0 0 1px #000) drop-shadow(0 0 1px #000); }
 html[data-contrast="more"] .map-canvas .leaflet-tile-pane { filter: grayscale(1) contrast(1.1) brightness(1.1); }
 html[data-contrast="more"] .map-popup-kicker { color: hsl(var(--muted-foreground)); }
@@ -615,6 +616,8 @@ html[data-contrast="more"] .map-popup-kicker { color: hsl(var(--muted-foreground
   .display-choice:has(input:checked) { border: 3px solid Highlight; }
   .map-canvas .map-pin { forced-color-adjust: none; stroke: CanvasText; stroke-width: 3; fill-opacity: 1; }
   .map-canvas .map-pin:focus-visible { stroke: Highlight; stroke-width: 5; }
+  .map-canvas .map-pin-icon svg * { forced-color-adjust: none; stroke: CanvasText; }
+  .map-canvas .map-pin-icon:focus-visible { outline: 3px solid Highlight; }
   .map-canvas svg path.leaflet-interactive:focus { outline: 3px solid Highlight; }
   .sample-band { border: 1px solid CanvasText; }
 }
@@ -645,6 +648,7 @@ html[data-contrast="more"] .map-popup-kicker { color: hsl(var(--muted-foreground
 /* Map: a quiet, warm basemap so the pins carry the color. */
 .map-canvas .leaflet-tile-pane { filter: grayscale(.85) sepia(.18) contrast(.9) brightness(1.05); }
 .dark .map-canvas .leaflet-tile-pane { filter: grayscale(1) invert(.9) hue-rotate(180deg) brightness(.85) contrast(.85); }
+.map-canvas .map-pin-icon:focus-visible { outline: 3px solid hsl(var(--ink)); outline-offset: 2px; border-radius: 50%; }
 .map-canvas .map-pin { transition: fill-opacity .2s ease, stroke-opacity .2s ease; cursor: pointer; }
 .map-canvas .map-pin:hover { stroke-width: 3; }
 /* Spotlight ring: marks the pin "Show on map" moved to. It pulses three times, then stays.

@@ -1,22 +1,35 @@
-# 90-second judge script
+# Two-minute demo script
 
-Rehearsed on a local stack (API, Postgres, seeded records) on December 10, 2026: 9 steps, no page errors, about 2 seconds per page.
+For the BuildGood video (4 minutes or less). Each line names the screen and what to say. Counts come from the dataset on December 12, 2026.
 
 | Time | Screen | Say |
 |---|---|---|
-| 0:00 | Home | "Ramadan Map does two things: it helps a neighbor find a table, and it helps a host welcome them." |
-| 0:10 | Find, tap "Try Chicago, IL" | "Search by city. Results carry trust labels. Last Ramadan's real programs are labeled Previous Ramadan, never shown as current." |
-| 0:22 | Open a card | "A Welcome Card answers three first-timer questions: can I come, what happens when I get there, who can help me." |
-| 0:34 | Flyer | "One tap gives a print flyer and a QR door sign. Share goes to WhatsApp or a calendar file." |
-| 0:44 | Make a card | "Hosts make one in about a minute, as a guest or signed in." |
-| 0:54 | Map, Highlight: Lanterns | "The map holds 1,164 sourced pins: 760 customs and 404 moments in history. Every pin links its source." |
-| 1:08 | Field Guide | "The same pins as a searchable guide." |
-| 1:16 | Map, Suggest a pin | "Anyone can suggest a pin with a source and its exact words. It goes to a private review queue." |
-| 1:24 | Methods | "Methods shows the trust rules, data licenses and limits." |
+| 0:00 | Home | "Someone wants to go to an iftar but does not know if they are welcome. Ramadan Map is for them, and for the host who wants them there." |
+| 0:15 | Find, search London | "Search a city. This is a real upcoming program, from the organizer's own announcement." |
+| 0:25 | Westminster card | "The source, the ticket rule and the organizer's registration link. Anything the organizer did not say reads Not yet confirmed, never guessed." |
+| 0:45 | Make a card | "A host fills in what they know: which door, who greets guests, children, access, how volunteers can help. Judge cards are labeled Sample." |
+| 1:05 | Flyer and share | "One tap makes a flyer, a door sign with a QR code, a WhatsApp message and a calendar file." |
+| 1:20 | Map, theme Service and giving | "The map connects gatherings to how Ramadan is lived. Here: Dearborn schools sending iftar home with fasting students, and volunteers in Tokyo serving 500 meals." |
+| 1:40 | Roots, Feeding others | "Behind it, Al-Insan 76:8-9: feeding others without seeking thanks. Paraphrased and linked, kept apart from our own words." |
+| 1:55 | Home | "Find a table. Know what to expect. Make someone feel welcome." |
 
-## Before the demo
+## Submission description (draft)
 
-- API running: without it, Find and cards show an error state.
-- Sign-in secrets set (`RESEND_API_KEY`, `MAIL_FROM`, Google keys) or sign-in falls back to password.
-- `ADMIN_EMAIL` and `ADMIN_PASSWORD` set to reach the review screen.
-- Map tiles load from tile.openstreetmap.org.
+Ramadan Map helps people find Ramadan gatherings and know what to expect before they arrive.
+
+A first-time guest can search for an iftar, check registration and see which details the organizer has shared. Hosts make a Welcome Card with practical details: entrance, access, families and volunteering.
+
+A sourced Field Guide links these gatherings to Ramadan customs, history and community service worldwide.
+
+Public announcements, host-confirmed details and past programs carry distinct labels. Guests can browse without an account or sharing their location.
+
+## Claims to avoid
+
+- Any host-confirmed card: none exists yet.
+- Attendance, reach or beneficiary numbers.
+- "Every card answers": most announcement fields are Not yet confirmed.
+
+## Before recording
+
+- Production must run the current main (Field Guide, not the old Atlas). Pull, restart, republish on Replit.
+- API running, map tiles loading, sign-in secrets set.
