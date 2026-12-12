@@ -295,7 +295,7 @@ export function JudgesPage() {
   ];
   const moreSteps = [
     { label: "Ramadan Field Guide", cta: "Open the Field Guide", href: R("/field-guide"), detail: "766 place-specific customs and 405 moments, 107 of them across faiths. Each line links its source." },
-    { label: "Reading paths", cta: "Open a path", href: `${R("/field-guide")}?story=institutions`, detail: "Five questions, each answered with sourced records: how hospitals, campuses and jails adapt to the fast, who cooks the meal, what happens to the extra food." },
+    { label: "Reading paths", cta: "Open a path", href: `${R("/field-guide")}?story=institutions`, detail: "Five questions, each answered with sourced records: how hospitals, campuses, jails and prisons adapt to the fast, who cooks the meal, what happens to leftovers and waste." },
     { label: "Gatherings near a pin", cta: "Open the map", href: `${R("/map")}?region=north-america`, detail: "Each tradition or history pin lists up to three real gatherings within 100 miles." },
     { label: "Printable flyer and door sign", cta: "Open the flyer", href: R(`/c/${featuredSlug}/flyer`), detail: "One page for a noticeboard, with a QR code to the card." },
     { label: "Roots of the fast", cta: "Read Roots of the fast", href: R("/roots"), detail: "Fasting in Judaism, Christianity and Islam, each with its text and a source." },

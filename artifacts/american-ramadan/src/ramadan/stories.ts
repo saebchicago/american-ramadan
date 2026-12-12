@@ -4,7 +4,6 @@
 export const STORIES = {
   institutions: [
     "on-call-halal-kansas-city-hospital-meals-2020",
-    "agrabad-hospital-police-free-iftar-sehri-2021",
     "howard-university-ramadan-dining-hall-meals",
     "usc-suhoor-to-go-boxes-2022",
     "essex-county-jail-newark-ramadan-list-2021",
@@ -13,7 +12,6 @@ export const STORIES = {
   ],
   welcome: [
     "minnesota-deaf-iftar-wilder-foundation-2024",
-    "medan-braille-quran-ramadan-boarding-school",
     "johnson-county-islamic-center-first-night-iftar",
     "islamic-center-greater-miami-open-house-iftar",
     "gratosoglio-shared-iftar-milan",
@@ -25,7 +23,6 @@ export const STORIES = {
     "ferguson-muslim-run-covid-testing-ramadan-2020",
     "minnesota-mosques-vaccinate-before-ramadan-2021",
     "jefferson-barracks-memorial-day-barbecue-fasting-volunteers",
-    "st-louis-eid-gift-bags-south-grand-2015",
   ],
   cooks: [
     "otsuka-mosque-iftar-meals-tokyo-2022",

@@ -25,7 +25,7 @@ Goal: a map that works at two zoom levels of curiosity. At a high level, every r
 Aim: explain how the month shapes community life (who cooks, who can attend, which institutions adapt), using records that already pass the source rules.
 
 Shipped
-- Reading paths on the Field Guide: five hand-picked groups of existing records (institutions, welcome, service, cooks, surplus food). Ids are chosen by an editor, never by keyword. No new facts.
+- Reading paths on the Field Guide: five hand-picked groups of existing records (institutions, welcome, service apart from hosting a meal, cooks, leftovers and waste). Ids are chosen by an editor, never by keyword. No new facts.
 - Blood donation wording added to the Service and giving theme match.
 - Four records relabeled "Related Muslim heritage." because their sources document Muslim history without a Ramadan link: Mother Mosque completion, Cedar Rapids cemetery, Islamic Center of Washington dedication, Omar ibn Said in Fayetteville.
 - One record removed as unsupported (see overnight.md).

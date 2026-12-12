@@ -98,9 +98,9 @@ function matches(e: Entry, filter: Filter, q: string): boolean {
     .every((w) => hay.includes(w));
 }
 
-type Scope = { label: string; ids: Set<string> } | null;
+type Scope = { label: string; ids: Set<string>; story?: StoryKey } | null;
 
-const storyScope = (key: StoryKey): Scope => ({ label: t.atlas.paths.items[key].title, ids: new Set<string>(STORIES[key]) });
+const storyScope = (key: StoryKey): Scope => ({ label: t.atlas.paths.items[key].title, ids: new Set<string>(STORIES[key]), story: key });
 
 // ?theme=<key>, ?story=<key> or ?country=<ISO code> (JER for Jerusalem) narrows the Atlas; map popups link here.
 function scopeFromUrl(): Scope {
@@ -252,7 +252,7 @@ export default function AtlasPage() {
                 <button
                   type="button"
                   className="paper-card flex h-full w-full flex-col gap-1 p-4 text-start transition-shadow hover:shadow-md"
-                  aria-pressed={scope?.label === t.atlas.paths.items[key].title}
+                  aria-pressed={scope?.story === key}
                   onClick={() => openStory(key)}
                   data-testid={`reading-path-${key}`}
                 >

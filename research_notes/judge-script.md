@@ -36,6 +36,6 @@ Public announcements, host-confirmed details and past programs carry distinct la
 
 ## Value proposition (one sentence)
 
-Ramadan Map explores how a shared month of worship shapes the ways people care for one another, organize community life and welcome strangers.
+Ramadan Map gathers sourced records of how people care for one another, organize community life and welcome strangers during a shared month of worship.
 
 Show it in 20 seconds: Field Guide, Reading paths, "Ramadan inside institutions" (hospital meals in Kansas City, dining-hall suhoor at Howard, a jail kitchen's daily fasting list), then one Welcome Card. The paths group existing sourced records; they claim no impact of their own.
