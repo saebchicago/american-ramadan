@@ -488,6 +488,7 @@ Fixed before adding
 - Prophet's Mosque: "One hundred and fifty", not "about 150"; the 100-person room is a separate fact; article dated April 22, 2022.
 - Melbourne: a quote naming a 14-year-old was replaced.
 - Tampa: one student is quoted, so the text is narrowed to Tampa.
+- SLS Dubai: the source calls the site both Downtown Dubai and Business Bay, and the Wikidata point for the hotel (Q111150316) could not be cross-checked, so the record uses the Dubai city point (Wikidata Q612).
 
 Dropped
 - UAE blood banks open to midnight (Khaleej Times): the same page gives staff hours as 8am to 5pm; one pin stood for three emirates.

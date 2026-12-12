@@ -10,7 +10,6 @@ export const STORIES = {
     "everglades-ci-miami-ramadan-suhoor-2022",
     "lincoln-mosque-date-boxes-prisons-2020",
     "bradford-hospital-fast-packs-2022",
-    "sls-dubai-fasting-staff-shifts",
     "edmonton-queen-elizabeth-high-prayer-room-2024",
     "london-ontario-louise-arbour-ramadan-club-2022",
   ],
