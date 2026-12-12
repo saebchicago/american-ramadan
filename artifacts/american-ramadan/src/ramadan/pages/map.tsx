@@ -51,6 +51,8 @@ const COLORS = { upcoming: "#9b2f1f", past: "#3a4a55", history: "#2d5b52", tradi
 // Interfaith history pins get a gold ring instead of the white one.
 const RING = "#d4a62a";
 const THEME_KEYS = Object.keys(THEMES) as ThemeKey[];
+// Distinct from the gold ring that marks across-faiths pins.
+const SPOTLIGHT_RING = "#b3261e";
 // Pins shrink at world zoom so dense regions read as a field of points, then grow as you zoom in.
 // Touch target: every pin answers taps within 22px of its center (44px across) without changing its drawn size.
 const HIT_RADIUS = 22;
@@ -440,7 +442,12 @@ export default function MapPage() {
     [dataSettled, upcomingQ.data, pastQ.data],
   );
   const themeToday = useMemo(() => themeOfDay(new Date(), THEME_KEYS), []);
-  const ringRef = useRef<LeafletApi>(null);
+  const ringRef = useRef<{ ring: LeafletApi; layer: LayerKey } | null>(null);
+  const flightRef = useRef<(() => void) | null>(null);
+  const clearRing = () => {
+    if (ringRef.current && mapRef.current) mapRef.current.removeLayer(ringRef.current.ring);
+    ringRef.current = null;
+  };
   /** Move the map to a spotlight item and ring its pin. Fly and pulse are off under Reduce motion. */
   const showOnMap = (item: SpotlightItem): boolean => {
     const L = window.L;
@@ -449,25 +456,40 @@ export default function MapPage() {
     const layer: LayerKey = item.kind === "custom" ? "traditions" : item.kind === "moment" ? "history" : item.kind === "card" ? "upcoming" : "past";
     const mk = markersRef.current.get(item.id);
     const latlng = mk ? mk.getLatLng() : L.latLng(item.lat, item.lon);
-    if (ringRef.current) map.removeLayer(ringRef.current);
-    ringRef.current = L.circleMarker(latlng, { radius: 20, color: RING, weight: 4, fill: false, interactive: false, className: "spotlight-ring" }).addTo(map);
+    clearRing();
+    if (flightRef.current) map.off("moveend", flightRef.current);
+    flightRef.current = null;
+    ringRef.current = { ring: L.circleMarker(latlng, { radius: 20, color: SPOTLIGHT_RING, weight: 4, fill: false, interactive: false, className: "spotlight-ring" }).addTo(map), layer };
     if (!show[layer]) {
       // The layer is off: turn it on and open the pin once its markers rebuild.
       pendingPinRef.current = item.id;
       setShow((s) => ({ ...s, [layer]: true }));
     } else {
       const zoom = Math.max(map.getZoom(), 9);
-      if (reducedMotion()) {
-        map.setView(latlng, zoom);
+      // Honor the system preference too, in case the Display setting was never applied.
+      const still = reducedMotion() || (!document.documentElement.hasAttribute("data-motion") && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
+      if (still) {
+        map.setView(latlng, zoom, { animate: false });
         mk?.openPopup();
       } else {
-        map.once("moveend", () => mk?.openPopup());
+        // Look the marker up again when the flight ends: markers rebuild when data or layers change.
+        const landed = () => {
+          flightRef.current = null;
+          markersRef.current.get(item.id)?.openPopup();
+        };
+        flightRef.current = landed;
+        map.once("moveend", landed);
         map.flyTo(latlng, zoom, { duration: 1.2 });
       }
     }
     mapEl.current?.scrollIntoView({ block: "nearest", behavior: reducedMotion() ? "auto" : "smooth" });
     return true;
   };
+
+  // The ring goes away when its layer is turned off.
+  useEffect(() => {
+    if (ringRef.current && !show[ringRef.current.layer]) clearRing();
+  }, [show]);
 
   const pickTheme = (key: ThemeKey | null) => {
     setTheme(key);
@@ -845,7 +867,7 @@ export default function MapPage() {
             </button>
           ))}
         </nav>
-        {spotlightPool.length > 0 && <SpotlightCard pool={spotlightPool} onShowOnMap={showOnMap} />}
+        {spotlightPool.length > 0 && <SpotlightCard pool={spotlightPool} mapReady={status === "ready"} onShowOnMap={showOnMap} />}
         <a href="#after-map" className="sr-only focus:not-sr-only focus:inline-block focus:mt-3 btn btn-outline" data-testid="link-skip-map">{t.map.skipMap}</a>
         <div
           ref={mapEl}

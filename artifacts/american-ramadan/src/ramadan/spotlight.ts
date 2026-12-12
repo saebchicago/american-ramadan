@@ -99,7 +99,8 @@ export function buildSpotlightPool(input: { customs: CustomIn[]; moments: Moment
     // Every other trust status (OpenStreetMap listing, sample, draft, needs reconfirmation,
     // cancelled or expired, unconfirmed public announcement) is left out.
   }
-  return out.filter((i) => !SPOTLIGHT_SKIP.test(i.text)).sort((a, b) => (a.id < b.id ? -1 : a.id > b.id ? 1 : 0));
+  // One entry per id, in case a card arrives in two lists.
+  return Array.from(new Map(out.map((i) => [i.id, i])).values()).filter((i) => !SPOTLIGHT_SKIP.test(i.text)).sort((a, b) => (a.id < b.id ? -1 : a.id > b.id ? 1 : 0));
 }
 
 /** Calendar date (YYYY-MM-DD) in the spotlight time zone. */
@@ -182,10 +183,11 @@ function pick(pool: SpotlightItem[], key: string, seed: string): SpotlightItem |
   const next = rng(seedFrom(seed));
   const day = ramadanDay(key);
   const rule = activeRule(key);
-  const favored = rule ? records.filter((i) => rule.favor.test(i.text)) : [];
+  const eidHeld = day >= 1 && day <= 27;
+  const favored = rule ? records.filter((i) => rule.favor.test(i.text) && !(eidHeld && EID.test(i.text))) : [];
   if (next() < (rule?.share ?? 0) && favored.length > 0) return at(favored, next());
   let rest = rule ? records.filter((i) => !rule.favor.test(i.text)) : records;
-  if (day >= 1 && day <= 27) rest = rest.filter((i) => !EID.test(i.text));
+  if (eidHeld) rest = rest.filter((i) => !EID.test(i.text));
   return at(rest.length ? rest : records, next());
 }
 

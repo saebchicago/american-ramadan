@@ -35,14 +35,20 @@ function shareUrl(id: string): string {
  * "Today's spotlight": one sourced record, the same for every visitor on a given day.
  * "Show another" is for this visit only. It never changes the daily pick.
  */
-export function SpotlightCard({ pool, onShowOnMap }: { pool: SpotlightItem[]; onShowOnMap: (item: SpotlightItem) => boolean }) {
+export function SpotlightCard({ pool, mapReady, onShowOnMap }: { pool: SpotlightItem[]; mapReady: boolean; onShowOnMap: (item: SpotlightItem) => boolean }) {
   const s = t.map.spotlight;
-  const today = useMemo(() => new Date(), []);
-  const initial = useMemo(() => resolveSpotlight(spotlightFromUrl(), today, pool), [today, pool]);
-  const [item, setItem] = useState<SpotlightItem | null>(initial.item);
+  const initial = useMemo(() => resolveSpotlight(spotlightFromUrl(), new Date(), pool), [pool]);
+  const [picked, setItem] = useState<SpotlightItem | null>(initial.item);
+  // If a refetch drops the item on screen (a card was cancelled), fall back to the pick.
+  const item = picked && pool.some((i) => i.id === picked.id) ? picked : initial.item;
   const [shared, setShared] = useState(initial.shared);
   const [seen, setSeen] = useState<string[]>(initial.item ? [initial.item.id] : []);
-  const [message, setMessage] = useState<{ text: string; visible: boolean } | null>(null);
+  const [message, setMessageNow] = useState<{ text: string; visible: boolean; url?: string } | null>(null);
+  // Clear first so a repeated message is announced again by screen readers.
+  const setMessage = (m: { text: string; visible: boolean; url?: string }) => {
+    setMessageNow(null);
+    window.setTimeout(() => setMessageNow(m), 60);
+  };
   const headingRef = useRef<HTMLHeadingElement | null>(null);
   const sectionRef = useRef<HTMLElement | null>(null);
 
@@ -56,7 +62,7 @@ export function SpotlightCard({ pool, onShowOnMap }: { pool: SpotlightItem[]; on
   if (!item) return null;
 
   const showAnother = () => {
-    const next = anotherSpotlight(today, pool, seen);
+    const next = anotherSpotlight(new Date(), pool, seen);
     if (!next) return;
     setItem(next);
     setShared(false);
@@ -64,7 +70,7 @@ export function SpotlightCard({ pool, onShowOnMap }: { pool: SpotlightItem[]; on
     setMessage({ text: s.changed(next.title), visible: false });
   };
   const seeToday = () => {
-    const pick = selectSpotlight(today, pool);
+    const pick = selectSpotlight(new Date(), pool);
     if (!pick) return;
     setItem(pick);
     setShared(false);
@@ -79,7 +85,7 @@ export function SpotlightCard({ pool, onShowOnMap }: { pool: SpotlightItem[]; on
       await navigator.clipboard.writeText(url);
       setMessage({ text: s.copied, visible: true });
     } catch {
-      setMessage({ text: s.copyFailed(url), visible: true });
+      setMessage({ text: s.copyFailed, visible: true, url });
     }
   };
   const showOnMap = () => {
@@ -113,7 +119,7 @@ export function SpotlightCard({ pool, onShowOnMap }: { pool: SpotlightItem[]; on
       </p>
       <div className="mt-3 flex flex-wrap items-center gap-2">
         {onMap && (
-          <button type="button" className="btn btn-ink min-h-11 px-4 text-sm" onClick={showOnMap} data-testid="button-spotlight-show">
+          <button type="button" className="btn btn-ink min-h-11 px-4 text-sm" onClick={showOnMap} disabled={!mapReady} data-testid="button-spotlight-show">
             {s.showOnMap}
           </button>
         )}
@@ -131,6 +137,7 @@ export function SpotlightCard({ pool, onShowOnMap }: { pool: SpotlightItem[]; on
       </div>
       <p role="status" aria-live="polite" className={message?.visible ? "mt-2 break-words text-sm" : "sr-only"} data-testid="status-spotlight">
         {message?.text ?? ""}
+        {message?.url ? <> <bdi dir="ltr">{message.url}</bdi></> : null}
       </p>
       <p className="mt-2 text-xs text-[hsl(var(--muted-foreground))]">{s.note}</p>
     </section>

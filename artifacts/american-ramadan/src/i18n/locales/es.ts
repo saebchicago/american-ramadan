@@ -84,7 +84,7 @@ export const es: LocalePack = {
         showAnother: "Mostrar otro",
         share: "Copiar enlace",
         copied: "Enlace copiado.",
-        copyFailed: (url: string) => `Copia este enlace: ${url}`,
+        copyFailed: "Copia este enlace:",
         shown: (title: string) => `Mostrado en el mapa: ${title}`,
         changed: (title: string) => `Ahora se muestra: ${title}`,
         seeToday: "Ver el destacado de hoy",

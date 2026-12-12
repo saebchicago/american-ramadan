@@ -28,7 +28,7 @@ Ramadan Map is a mobile-first civic hospitality web app where mosques, Muslim st
 3. Run typecheck and unit tests:
    ```bash
    pnpm run typecheck
-   pnpm --filter @workspace/scripts exec tsx --test ../artifacts/api-server/src/__tests__/core.test.ts src/__tests__/countries.test.ts
+   pnpm --filter @workspace/scripts exec tsx --test ../artifacts/api-server/src/__tests__/core.test.ts ../artifacts/api-server/src/__tests__/demo-login.test.ts src/__tests__/countries.test.ts
    ```
 4. Import public place and history data:
    ```bash

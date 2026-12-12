@@ -102,7 +102,7 @@ export const en = {
       showAnother: "Show another",
       share: "Copy link",
       copied: "Link copied.",
-      copyFailed: (url: string) => `Copy this link: ${url}`,
+      copyFailed: "Copy this link:",
       shown: (title: string) => `Shown on the map: ${title}`,
       changed: (title: string) => `Now showing: ${title}`,
       seeToday: "See today's spotlight",

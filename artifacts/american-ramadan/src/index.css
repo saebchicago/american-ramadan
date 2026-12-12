@@ -648,7 +648,7 @@ html[data-contrast="more"] .map-popup-kicker { color: hsl(var(--muted-foreground
 .map-canvas .map-pin:hover { stroke-width: 3; }
 /* Spotlight ring: marks the pin "Show on map" moved to. It pulses three times, then stays.
    Reduce motion turns the pulse off through the global animation rule above. */
-.map-canvas .spotlight-ring { pointer-events: none; filter: drop-shadow(0 0 1px rgba(0, 0, 0, .85)); animation: spotlight-pulse 1.4s ease-in-out 3; }
+.map-canvas .spotlight-ring { pointer-events: none; filter: drop-shadow(0 0 1px #fff) drop-shadow(0 0 1px #fff); animation: spotlight-pulse 1.4s ease-in-out 3; }
 @keyframes spotlight-pulse { 0%, 100% { stroke-opacity: 1; stroke-width: 4; } 50% { stroke-opacity: .45; stroke-width: 8; } }
 html[data-contrast="more"] .map-canvas .spotlight-ring { stroke: #000; stroke-width: 5; filter: drop-shadow(0 0 1px #fff) drop-shadow(0 0 1px #fff); }
 @media (forced-colors: active) { .map-canvas .spotlight-ring { forced-color-adjust: none; stroke: Highlight; } }

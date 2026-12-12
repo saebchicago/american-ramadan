@@ -84,7 +84,7 @@ export const ur: LocalePack = {
         showAnother: "کوئی اور دکھائیں",
         share: "لنک کاپی کریں",
         copied: "لنک کاپی ہو گیا۔",
-        copyFailed: (url: string) => `یہ لنک کاپی کریں: ${url}`,
+        copyFailed: "یہ لنک کاپی کریں:",
         shown: (title: string) => `نقشے پر دکھایا گیا: ${title}`,
         changed: (title: string) => `اب دکھایا جا رہا ہے: ${title}`,
         seeToday: "آج کی جھلک دیکھیں",

@@ -84,7 +84,7 @@ export const ar: LocalePack = {
         showAnother: "اعرض اختيارًا آخر",
         share: "انسخ الرابط",
         copied: "تم نسخ الرابط.",
-        copyFailed: (url: string) => `انسخ هذا الرابط: ${url}`,
+        copyFailed: "انسخ هذا الرابط:",
         shown: (title: string) => `معروض على الخريطة: ${title}`,
         changed: (title: string) => `المعروض الآن: ${title}`,
         seeToday: "اعرض اختيار اليوم",
