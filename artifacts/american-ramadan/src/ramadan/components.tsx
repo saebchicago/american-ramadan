@@ -137,6 +137,7 @@ export function Footer() {
   const links = [
     { href: R("/field-guide"), l: t.atlas.navLabel },
     { href: R("/roots"), l: t.roots.navLabel },
+    { href: R("/numbers"), l: t.numbers.navLabel },
     ...(hasGuides ? [{ href: R("/guides"), l: t.footer.guides }] : []),
     { href: R("/methods"), l: t.footer.methods },
     { href: R("/privacy"), l: t.footer.privacy },

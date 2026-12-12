@@ -1,5 +1,5 @@
 import { Link } from "wouter";
-import { ArrowRight, BookOpen, Compass, Map, ScrollText, Sprout } from "lucide-react";
+import { ArrowRight, BarChart3, BookOpen, Compass, Map, ScrollText, Sprout } from "lucide-react";
 import { useListGuides, getListGuidesQueryKey } from "@workspace/api-client-react";
 import { t } from "@/i18n";
 import { R } from "../lib";
@@ -9,6 +9,7 @@ const ITEMS = [
   { key: "map", href: "/map", Icon: Map },
   { key: "fieldGuide", href: "/field-guide", Icon: Compass },
   { key: "roots", href: "/roots", Icon: Sprout },
+  { key: "numbers", href: "/numbers", Icon: BarChart3 },
   { key: "guides", href: "/guides", Icon: BookOpen },
   { key: "methods", href: "/methods", Icon: ScrollText },
 ] as const;

@@ -24,6 +24,7 @@ const EmbedPage = lazy(() => import('@/ramadan/pages/embed'));
 const HistoryPage = lazy(() => import('@/ramadan/pages/history'));
 const RootsPage = lazy(() => import('@/ramadan/pages/roots'));
 const AtlasPage = lazy(() => import('@/ramadan/pages/atlas'));
+const NumbersPage = lazy(() => import('@/ramadan/pages/numbers'));
 const LearnPage = lazy(() => import('@/ramadan/pages/learn'));
 const PrivacyPage = lazy(() => import('@/ramadan/pages/static').then((m) => ({ default: m.PrivacyPage })));
 const LimitationsPage = lazy(() => import('@/ramadan/pages/static').then((m) => ({ default: m.LimitationsPage })));
@@ -67,6 +68,7 @@ function Router() {
         <Route path="/ramadan/learn" component={LearnPage} />
         <Route path="/ramadan/history" component={HistoryPage} />
         <Route path="/ramadan/roots" component={RootsPage} />
+        <Route path="/ramadan/numbers" component={NumbersPage} />
         <Route path="/ramadan/field-guide" component={AtlasPage} />
         <Route path="/ramadan/atlas" component={AtlasPage} />
         <Route path="/ramadan/methods" component={MethodsPage} />

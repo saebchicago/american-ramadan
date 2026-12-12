@@ -8,6 +8,7 @@ import { ATLAS_REGIONS, COUNTRIES, JERUSALEM, type AtlasRegion } from "../atlasM
 import { THEMES, pinsWithTheme, type ThemeKey } from "../related";
 import { STORIES, STORY_KEYS, type StoryKey } from "../stories";
 import { t } from "@/i18n";
+import { DotWorld, Legend } from "../viz";
 
 type Filter = "all" | "customs" | "history" | "interfaith";
 
@@ -235,6 +236,13 @@ export default function AtlasPage() {
           title={t.atlas.title}
           lede={t.atlas.lede(TRADITIONS.length, MILESTONES.length, COUNTRY_COUNT)}
         />
+
+        <section className="paper-card mb-4 p-4 sm:p-5" aria-labelledby="atlas-glance" data-testid="atlas-at-a-glance">
+          <h2 id="atlas-glance" className="font-display text-lg font-semibold">{t.numbers.reachTitle}</h2>
+          <DotWorld className="mt-3" />
+          <div className="mt-3"><Legend /></div>
+          <p className="mt-3 text-sm"><Link href={R("/numbers")} className="link-u font-medium">{t.numbers.more}</Link></p>
+        </section>
 
         <section className="paper-card p-5 mt-2" aria-label={t.atlas.spotlight}>
           <p className="text-xs uppercase tracking-wide text-[hsl(var(--muted-foreground))]">
