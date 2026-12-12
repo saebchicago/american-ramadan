@@ -55,7 +55,8 @@ const ENTRIES: Entry[] = [
       approximate: tr.approximate,
       links: [
         ...(tr.scholarUrl ? [{ label: `${t.map.reference}: ${tr.scholarCitation ?? hostOf(tr.scholarUrl)}`, url: tr.scholarUrl }] : []),
-        { label: `${t.map.readMore}: ${hostOf(tr.readUrl)}`, url: tr.readUrl },
+        // When the reference is the same page as the read-more link, list it once.
+        ...(tr.scholarUrl === tr.readUrl ? [] : [{ label: `${t.map.readMore}: ${hostOf(tr.readUrl)}`, url: tr.readUrl }]),
       ],
       country: w.name,
       region: w.region,

@@ -385,7 +385,7 @@ function traditionPopup(tr: Tradition, nearby: Nearby[]): string {
     <p class="map-popup-title">${escapeHtml(tr.name)}</p>
     <p>${escapeHtml(tr.line)}</p>
     <details class="map-popup-more"><summary>${escapeHtml(t.map.goDeeper)}</summary><p>${escapeHtml(tr.depth)}</p>${scholar}
-    <p><a href="${escapeHtml(tr.readUrl)}" target="_blank" rel="noopener noreferrer">${escapeHtml(t.map.readMore)}: ${escapeHtml(hostOf(tr.readUrl))}</a></p></details>${connectionsHtml(tr.id)}${nearbyHtml(nearby)}</div>`;
+    ${tr.scholarUrl === tr.readUrl ? "" : `<p><a href="${escapeHtml(tr.readUrl)}" target="_blank" rel="noopener noreferrer">${escapeHtml(t.map.readMore)}: ${escapeHtml(hostOf(tr.readUrl))}</a></p>`}</details>${connectionsHtml(tr.id)}${nearbyHtml(nearby)}</div>`;
 }
 
 export default function MapPage() {

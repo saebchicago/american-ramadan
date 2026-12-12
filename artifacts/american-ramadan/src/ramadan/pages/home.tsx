@@ -62,9 +62,9 @@ export default function HomePage() {
                   href={item.url}
                   target="_blank"
                   rel="noopener noreferrer"
-                  aria-label={`Source for ${item.name}`}
+                  aria-label={`${t.home.raSource}: ${item.name}`}
                 >
-                  Source
+                  {t.home.raSource}
                   <ExternalLink size={14} aria-hidden />
                 </a>
               </li>

@@ -181,6 +181,9 @@ export const en = {
     dataSources: "Data Sources",
     developers: "Developers",
     judges: "Judges",
+    history: "History",
+    methods: "Methods",
+    guides: "Guides",
     note: "No accounts are needed to read a card. Saved items stay on your device.",
   },
   trust: {

@@ -57,3 +57,17 @@ test("pin text states facts directly, never 'Wikipedia says'", () => {
   const bad = ALL.filter((p) => /wikipedia/i.test(visible(p))).map((p) => p.id);
   assert.deepEqual(bad, []);
 });
+
+test("judges page claims about nearby gatherings match the map code", () => {
+  const stat = read("./pages/static.tsx");
+  const map = read("./pages/map.tsx");
+  assert.match(stat, /up to three real gatherings within 100 miles/);
+  assert.match(map, /\.filter\(\(n\) => n\.miles <= 100\)/);
+  assert.match(map, /\.slice\(0, 3\);\n    const historyPoints/);
+});
+
+test("no custom lists the same link twice", () => {
+  // The Field Guide and map popups skip the read-more link when it equals the reference link.
+  const atlas = read("./pages/atlas.tsx");
+  assert.match(atlas, /tr\.scholarUrl === tr\.readUrl \? \[\]/);
+});

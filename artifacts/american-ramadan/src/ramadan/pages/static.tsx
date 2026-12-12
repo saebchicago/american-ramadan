@@ -286,7 +286,7 @@ export function JudgesPage() {
     { label: "3. View a Welcome Card and its share image", href: R(`/c/${firstSampleSlug}`), detail: "See the three first-timer questions, the share images, and the Bring someone invite." },
     { label: "4. Make a Welcome Card (60 seconds)", href: R("/create"), detail: "Draft as a guest or pick a neutral workplace, campus, or civic template." },
     { label: "5. Open Printable Flyer and QR Door Sign", href: R(`/c/${firstSampleSlug}/flyer`), detail: "One-page print sheet and entrance sign, each with a QR code to the card." },
-    { label: "6. Find by city (Seattle, Chicago, or London)", href: R("/map"), detail: "Welcome Cards, last Ramadan's real programs, and unconfirmed OpenStreetMap places." },
+    { label: "6. Find by city (Seattle, Chicago, or London)", href: R("/find"), detail: "Welcome Cards, last Ramadan's real programs, and unconfirmed OpenStreetMap places." },
     { label: "7. Read Roots of the fast", href: R("/roots"), detail: "Fasting in Judaism, Christianity and Islam, plus taraweeh and Laylat al-Qadr, each with its text and a source." },
     { label: "8. Read Methods & Trust Rules", href: R("/methods"), detail: "Trust labels, data licenses, privacy boundaries, and known limits." },
   ];
