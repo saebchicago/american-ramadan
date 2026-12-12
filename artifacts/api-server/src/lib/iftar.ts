@@ -13,6 +13,7 @@ const METHOD_LABELS: Record<number, string> = {
 };
 
 let lastFetchAt = 0;
+let pausedUntil = 0;
 
 function roundCoord(val: number): string {
   return (Math.round(val * 100) / 100).toFixed(2);
@@ -27,6 +28,7 @@ export async function getCachedIftarTime(
   lon: number,
   dateLocal: string,
   method = 2,
+  cacheOnly = false,
 ): Promise<{
   maghribTime: string;
   dateLocal: string;
@@ -62,13 +64,15 @@ export async function getCachedIftarTime(
     };
   }
 
-  // Respect ~12 req/s rate limit (min 100ms spacing)
+  // Lists never fan out to the provider. Reserve a slot before awaiting so
+  // concurrent detail requests do not all wake at the same time.
   const now = Date.now();
-  const waitMs = Math.max(0, 100 - (now - lastFetchAt));
-  if (waitMs > 0) {
-    await new Promise((r) => setTimeout(r, waitMs));
-  }
-  lastFetchAt = Date.now();
+  if (cacheOnly || now < pausedUntil) return null;
+  const slot = Math.max(now, lastFetchAt + 100);
+  if (slot - now > 1000) return null;
+  lastFetchAt = slot;
+  if (slot > now) await new Promise((resolve) => setTimeout(resolve, slot - now));
+  if (Date.now() < pausedUntil) return null;
 
   try {
     const [year, month, day] = dateLocal.split("-");
@@ -79,7 +83,13 @@ export async function getCachedIftarTime(
       signal: AbortSignal.timeout(5000),
     });
     if (!res.ok) {
-      logger.warn({ status: res.status, latRounded, lonRounded }, "Aladhan API returned non-OK status");
+      if (res.status === 429) {
+        const retry = res.headers.get("retry-after")?.trim() ?? "";
+        const now = Date.now();
+        const until = /^\d+$/.test(retry) ? now + Number(retry) * 1000 : Date.parse(retry);
+        pausedUntil = Math.max(pausedUntil, Number.isFinite(until) && until > now ? until : now + 60_000);
+      }
+      logger.warn({ status: res.status }, "Aladhan API returned non-OK status");
       return null;
     }
     const json = (await res.json()) as {

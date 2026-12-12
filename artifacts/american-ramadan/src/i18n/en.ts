@@ -275,6 +275,7 @@ export const en = {
     noticeTitle: "Ramadan 2027",
     iftarLabel: "Calculated sunset time. Confirm with your host.",
     iftarTitle: "Iftar (sunset)",
+    iftarUnavailable: "Sunset time is unavailable. Check with the host about when to break the fast.",
   },
   learn: {
     kicker: "Learn",
@@ -306,7 +307,7 @@ export const en = {
       kicker: "One month, many tables",
       title: "Ramadan, near and far",
       note: "Customs vary by family and city.",
-      moreTraditions: "Browse the Ramadan Field Guide: 762 customs and 404 moments",
+      moreTraditions: "Browse the Ramadan Field Guide: 690 customs and 362 moments",
       roots: "Read how fasting runs through Judaism, Christianity and Islam",
       items: [
         {
@@ -565,6 +566,7 @@ export const en = {
     draftSaved: "Draft saved on this device",
     clearDraft: "Clear draft",
     preview: "Live preview",
+    backToForm: "Back to form",
     sections: { basics: "The basics", welcome: "Can I come?", arrive: "When they arrive", help: "Who can help", access: "Access", logistics: "Getting there" },
     fields: {
       gatheringType: "Type of gathering",

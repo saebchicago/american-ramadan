@@ -117,6 +117,18 @@ function DiscardDraft({ onConfirm, children }: { onConfirm: () => void; children
 }
 
 export default function CreatePage() {
+  const previewTrigger = useRef<HTMLButtonElement>(null);
+  const previewHeading = useRef<HTMLHeadingElement>(null);
+  const editPosition = useRef(0);
+  function showPreview() {
+    editPosition.current = window.scrollY;
+    previewHeading.current?.focus({ preventScroll: true });
+    previewHeading.current?.scrollIntoView({ block: "start", behavior: "instant" });
+  }
+  function resumeEditing() {
+    previewTrigger.current?.focus({ preventScroll: true });
+    window.scrollTo({ top: editPosition.current, behavior: "instant" });
+  }
   // A prefill (from flyer intake or "Confirm this card") wins over an older local draft.
   const [prefill] = useState<Partial<CardFormState> | null>(loadIntakePrefill);
   // A prefill never silently replaces a saved draft: ask first.
@@ -310,7 +322,10 @@ export default function CreatePage() {
                   <p className="text-sm text-[hsl(var(--muted-foreground))] mb-2" data-testid="form-error-summary">{t.maker.requiredHint}</p>
                 )
               )}
-              <p role="status" className="text-sm font-medium mb-2" data-testid="status-required-count">{t.maker.requiredCount(req.done, req.total)}</p>
+              <div className="flex items-center justify-between gap-2 mb-2">
+                <p role="status" className="text-sm font-medium" data-testid="status-required-count">{t.maker.requiredCount(req.done, req.total)}</p>
+                <button type="button" ref={previewTrigger} onClick={showPreview} className="link-u text-sm min-h-11 shrink-0 lg:hidden" data-testid="jump-preview">{t.maker.preview}</button>
+              </div>
               {create.isError && <p role="alert" className="text-sm text-[hsl(var(--destructive))] mb-3">{apiErrorMessage(create.error, t.maker.errorPublish)}</p>}
               <div className="flex flex-col sm:flex-row gap-3">
                 <button className="btn btn-primary flex-1" disabled={create.isPending} onClick={() => (canPublish ? submit(true) : showMissing())} data-testid="button-publish">
@@ -321,7 +336,10 @@ export default function CreatePage() {
             </div>
           </div>
           <aside className="min-w-0 lg:sticky lg:top-24" aria-label={t.maker.preview}>
-            <p className="kicker mb-3">{t.maker.preview}</p>
+            <div className="flex items-center justify-between gap-2 mb-3">
+              <h2 className="kicker scroll-mt-28" ref={previewHeading} tabIndex={-1}>{t.maker.preview}</h2>
+              <button type="button" className="link-u min-h-11 text-sm lg:hidden" onClick={resumeEditing} data-testid="return-edit">{t.maker.backToForm}</button>
+            </div>
             <div
               className="lg:max-h-[calc(100dvh-8rem)] lg:overflow-auto rounded"
               role="region"

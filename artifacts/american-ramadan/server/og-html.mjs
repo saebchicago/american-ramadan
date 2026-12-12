@@ -1,5 +1,5 @@
 const DEFAULT_DESCRIPTION =
-  "One-minute Welcome Cards for iftars and Ramadan gatherings. Live in the United States, built to open in more countries.";
+  "Find an iftar or share a Welcome Card with arrival, access and registration details.";
 const DEFAULT_IMAGE_PATH = "/og/default.jpg?v=1";
 const MAX_SHARE_IMAGE_BYTES = 600 * 1024;
 
