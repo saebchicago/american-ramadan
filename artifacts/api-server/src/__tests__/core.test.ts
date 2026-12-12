@@ -15,6 +15,7 @@ import { mapViewKey } from "../lib/launchgood";
 import { roundCellKey } from "../lib/wikipedia";
 import { placeSourceName } from "../lib/place-source";
 import { formatOsmPlaceAddress, isMosqueListing, isWelcomeDirectoryPlace, milesBoundingBox, parsePlacesLimit } from "../lib/osm";
+import { PUBLIC_RECORDS } from "../lib/public-records";
 import { dateInTimeZone } from "../lib/local-date";
 import { hashDeviceToken, isDeviceTokenHash } from "../lib/belonging";
 import { getShareImageAudienceText, getShareImageStatusText, getShareImageVenueText } from "../lib/share-image";
@@ -895,4 +896,19 @@ test("calendar files cannot be given extra lines through card text", () => {
   const ics = generateCardIcs({ ...({} as Card), id: "c1", slug: "s", title: "Iftar\rATTENDEE:mailto:x@example.com", timezone: "America/Detroit\r\nX-EVIL:1", startsAt: new Date("2027-02-20T23:00:00Z"), endsAt: null } as Card, "https://example.org");
   assert.ok(!/^ATTENDEE/m.test(ics.replace(/\r\n/g, "\n").replace(/\r/g, "\n")));
   assert.ok(!/^X-EVIL/m.test(ics.replace(/\r\n/g, "\n")));
+});
+
+test("Westminster and Winnipeg announcements retain their sourced map points and ticket links", () => {
+  for (const [slug, postal, lat, lon] of [
+    ["2027-gb-uow-world-in-westminster-iftar-marylebone", "NW1 5LS", 51.522025, -0.154574],
+    ["2027-ca-irc-grand-iftar-winnipeg-centro-caboto", "R3P 2L7", 49.84770978614603, -97.19246845908182],
+  ] as const) {
+    const card = PUBLIC_RECORDS.find((record) => record.slug === slug);
+    assert.ok(card);
+    assert.deepEqual([card.postalCode, card.lat, card.lon], [postal, lat, lon]);
+    assert.equal(card.trust, "public_source");
+    assert.equal(card.registrationType, "required_link");
+    assert.match(card.registrationUrl ?? "", /^https:\/\//);
+    if (postal === "NW1 5LS") assert.match(card.arrivalNote ?? "", /approximate/);
+  }
 });
