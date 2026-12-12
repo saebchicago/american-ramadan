@@ -643,6 +643,7 @@ html[data-contrast="more"] .map-popup-kicker { color: hsl(var(--muted-foreground
 .map-popup-more[open] summary { margin-bottom: 2px; }
 .map-popup-title { font-weight: 600; font-size: 15px; }
 .map-popup a { text-decoration: underline; text-underline-offset: 3px; }
+.map-canvas .leaflet-popup-content a[data-internal] { display: inline-block; min-height: 32px; max-width: 100%; padding-block: 6px; overflow-wrap: anywhere; }
 .map-popup ul { margin: 0; padding-inline-start: 16px; }
 
 /* Map: a quiet, warm basemap so the pins carry the color. */
