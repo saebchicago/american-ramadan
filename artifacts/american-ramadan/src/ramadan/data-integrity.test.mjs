@@ -39,3 +39,9 @@ test("counts quoted in copy match the data", () => {
   assert.match(en, new RegExp(`Field Guide: ${customs} customs and ${moments} moments`));
   assert.match(stat, new RegExp(`"${customs} place-specific customs and ${moments} moments, ${interfaith} of them across faiths`));
 });
+
+test("pin text states facts directly, never 'Wikipedia says'", () => {
+  const visible = (p) => [p.name, p.title, p.line, p.depth, p.caption, p.whyItMatters].filter(Boolean).join(" ");
+  const bad = ALL.filter((p) => /wikipedia/i.test(visible(p))).map((p) => p.id);
+  assert.deepEqual(bad, []);
+});

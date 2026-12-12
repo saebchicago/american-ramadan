@@ -424,3 +424,31 @@ Dec 11 grow round: kept SK and SI. Dropped RW, BI, GA, LR and MZ holiday pins (c
 - Held: "prisons and military" theme (19 pins), for neutrality.
 - Edited: Lincoln campus iftar record lists the hosts as "student groups" without the acronym list, for neutrality. Source link unchanged.
 - Still held: Yevpatoria pin (Crimea label).
+
+## Dec 12 accuracy pass (all 1174 pins)
+
+Method: re-fetched every pin's cited page, auto-matched numbers and names, then had reviewers read each flagged pin against its page.
+
+| Result | Pins |
+| --- | --- |
+| Cited page readable | 985 |
+| Matched automatically | 770 |
+| Flagged, then read by a reviewer | 215 |
+| Supported after review | 74 |
+| Claim attributed in the pin to a second named outlet (not re-checked) | 67 |
+| Corrected (93 edits) | 70 |
+| Removed | 3 |
+| Page returned a bot check (not checked) | 1 |
+| Cited page unreadable from this environment (not checked) | 189 |
+
+Removed, with reason:
+
+| Pin | Reason |
+| --- | --- |
+| unesco-durbar-in-kano-2024 | Cited Al Jazeera page never mentions UNESCO; ich.unesco.org returned a bot check, so the listing could not be confirmed. |
+| bohra-iftar-salt-thaal-mumbai | Cited Khaleej Times page describes a Bohra family in Dubai, not Mumbai. |
+| fatimid-caliph-arrives-cairo-ramadan-lanterns-973 | Year 973 is not on the cited page and was not found on two related Wikipedia pages. |
+
+Corrections: most edits remove detail the cited page does not carry (build years, capacities, neighborhood descriptors). Factual fixes include the Tempe crescent partner (American Muslim Alliance), the Lakemba figure (40,000 in 2024), the Rosemont figure (more than 10,000 in 2024), and the MAS Katy date (March 2025). Also: 26 pins reworded to state facts directly, and the TTDI bazaar pin marked approximate.
+
+Not covered: the 102 public-record event cards.
