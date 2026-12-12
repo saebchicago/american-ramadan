@@ -1,6 +1,7 @@
 import { createReadStream, promises as fs } from "node:fs";
 import http from "node:http";
 import path from "node:path";
+import { pipeline } from "node:stream";
 import { fileURLToPath } from "node:url";
 import { renderRequestHtml } from "./server/og-html.mjs";
 import { parseRange } from "./server/range.mjs";
@@ -90,12 +91,12 @@ async function sendStatic(req, res, filePath) {
       "Content-Length": range.end - range.start + 1,
     });
     if (req.method === "HEAD") res.end();
-    else createReadStream(filePath, range).pipe(res);
+    else pipeline(createReadStream(filePath, range), res, () => {});
     return true;
   }
   res.writeHead(200, { ...headers, "Content-Length": stat.size });
   if (req.method === "HEAD") res.end();
-  else createReadStream(filePath).pipe(res);
+  else pipeline(createReadStream(filePath), res, () => {});
   return true;
 }
 
