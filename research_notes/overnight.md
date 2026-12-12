@@ -463,3 +463,17 @@ Not covered: the 102 public-record event cards.
 - Reported by an external E2E audit (not re-fetched here; ridgefieldpark.org is blocked from this environment): the calendar heading reads Thursday, February 19, 2026, and the body text reads February 19, 2025.
 - Kept 2026: the heading and the weekday agree (February 19, 2026 was a Thursday; February 19, 2025 was a Wednesday). The conflict is unresolved until corroborated by a second source.
 - Entrance (Park Street, third floor, elevator or stairs) is consistent in both parts of the page and stays.
+
+## Dec 12 dropped: London Central Mosque sign-language Taraweeh
+
+- Record: `london-central-mosque-taraweeh-sign-language` (custom).
+- Reason: its only source was the Wikipedia article "Ramadan in the United Kingdom". A search for a dated primary or independent source tying sign-language interpretation of Taraweeh to this mosque found none.
+- Leads for a different, correctly attributed record (pages not opened, hosts blocked): the Muslim World League London Office says it offers live Taraweeh translation for the Deaf community; East London Mosque offers British Sign Language for the Friday sermon.
+- Counts after removal: 766 customs, 405 moments, 1,171 records.
+
+## Dec 12 not added: five proposed pins and four studies
+
+- None of the source pages could be opened from this environment, so nothing was added. Leads and open questions are in research-roadmap.md.
+- Singapore: the proposed "Ramadan Charity Fair, 1988" name matched no lead. The archive records found are titled as Hari Raya festive shopping.
+- Opened and confirmed: the MPR News page for the existing St. Paul Deaf iftar record (hosted by the Minnesota Deaf Muslim Community at the Wilder Foundation; guests "converse in ASL").
+

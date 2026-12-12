@@ -6,6 +6,7 @@ import { MILESTONES } from "../milestones";
 import { TRADITIONS } from "../traditions";
 import { ATLAS_REGIONS, COUNTRIES, JERUSALEM, type AtlasRegion } from "../atlasMeta";
 import { THEMES, pinsWithTheme, type ThemeKey } from "../related";
+import { STORIES, STORY_KEYS, type StoryKey } from "../stories";
 import { t } from "@/i18n";
 
 type Filter = "all" | "customs" | "history" | "interfaith";
@@ -99,9 +100,13 @@ function matches(e: Entry, filter: Filter, q: string): boolean {
 
 type Scope = { label: string; ids: Set<string> } | null;
 
-// ?theme=<key> or ?country=<ISO code> (JER for Jerusalem) narrows the Atlas; map popups link here.
+const storyScope = (key: StoryKey): Scope => ({ label: t.atlas.paths.items[key].title, ids: new Set<string>(STORIES[key]) });
+
+// ?theme=<key>, ?story=<key> or ?country=<ISO code> (JER for Jerusalem) narrows the Atlas; map popups link here.
 function scopeFromUrl(): Scope {
   const params = new URLSearchParams(window.location.search);
+  const story = params.get("story");
+  if (story && Object.prototype.hasOwnProperty.call(STORIES, story)) return storyScope(story as StoryKey);
   const theme = params.get("theme");
   if (theme && Object.prototype.hasOwnProperty.call(THEMES, theme)) {
     const key = theme as ThemeKey;
@@ -160,8 +165,21 @@ export default function AtlasPage() {
     setScope(null);
     const url = new URL(window.location.href);
     url.searchParams.delete("theme");
+    url.searchParams.delete("story");
     url.searchParams.delete("country");
     window.history.replaceState(null, "", url.toString());
+  };
+
+  const openStory = (key: StoryKey) => {
+    setScope(storyScope(key));
+    setFilter("all");
+    setQ("");
+    const url = new URL(window.location.href);
+    url.searchParams.delete("theme");
+    url.searchParams.delete("country");
+    url.searchParams.set("story", key);
+    window.history.replaceState(null, "", url.toString());
+    document.getElementById("atlas-results")?.scrollIntoView({ block: "start" });
   };
 
   const visible = useMemo(
@@ -225,7 +243,29 @@ export default function AtlasPage() {
           </div>
         </section>
 
-        <div className="mt-6 flex flex-col gap-3">
+        <section className="mt-8" aria-labelledby="atlas-paths-title" data-testid="reading-paths">
+          <h2 id="atlas-paths-title" className="font-display text-xl font-semibold">{t.atlas.paths.title}</h2>
+          <p className="mt-1 max-w-2xl text-sm leading-6 text-[hsl(var(--muted-foreground))]">{t.atlas.paths.lede}</p>
+          <ul className="mt-3 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+            {STORY_KEYS.map((key) => (
+              <li key={key}>
+                <button
+                  type="button"
+                  className="paper-card flex h-full w-full flex-col gap-1 p-4 text-start transition-shadow hover:shadow-md"
+                  aria-pressed={scope?.label === t.atlas.paths.items[key].title}
+                  onClick={() => openStory(key)}
+                  data-testid={`reading-path-${key}`}
+                >
+                  <span className="font-display text-lg font-semibold">{t.atlas.paths.items[key].title}</span>
+                  <span className="text-sm leading-6">{t.atlas.paths.items[key].question}</span>
+                  <span className="text-xs text-[hsl(var(--muted-foreground))]">{t.atlas.paths.count(STORIES[key].length)}</span>
+                </button>
+              </li>
+            ))}
+          </ul>
+        </section>
+
+        <div id="atlas-results" className="mt-6 flex flex-col gap-3 scroll-mt-24">
           <div className="flex flex-wrap gap-2" role="group" aria-label={t.atlas.filterLabel}>
             {filters.map((f) => (
               <button

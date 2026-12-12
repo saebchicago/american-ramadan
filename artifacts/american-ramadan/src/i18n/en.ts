@@ -149,6 +149,18 @@ export const en = {
     lede: (customs: number, moments: number, countries: number) =>
       `${customs} customs and ${moments} moments across ${countries} countries and places. One line each. Tap for more.`,
     spotlight: "Spotlight",
+    paths: {
+      title: "Reading paths",
+      lede: "Ramadan Map explores how a shared month of worship shapes the ways people care for one another, organize community life and welcome strangers. Each path gathers sourced records around one question.",
+      count: (n: number) => `${n} records`,
+      items: {
+        institutions: { title: "Ramadan inside institutions", question: "How do hospitals, campuses and jails adapt to the fast?" },
+        welcome: { title: "Making room at the table", question: "What lets a newcomer, a neighbor or a Deaf guest take part?" },
+        service: { title: "Service beyond the meal", question: "What does giving look like when it is not food?" },
+        cooks: { title: "Who cooks the meal", question: "Whose work makes a shared table possible?" },
+        surplus: { title: "What happens to the extra food", question: "How do communities handle abundance and waste?" },
+      },
+    },
     another: "Show another",
     showOnMap: "Show on map",
     custom: "Custom",
@@ -282,7 +294,7 @@ export const en = {
       kicker: "One month, many tables",
       title: "Ramadan, near and far",
       note: "Customs vary by family and city.",
-      moreTraditions: "Browse the Ramadan Field Guide: 767 customs and 405 moments",
+      moreTraditions: "Browse the Ramadan Field Guide: 766 customs and 405 moments",
       roots: "Read how fasting runs through Judaism, Christianity and Islam",
       items: [
         {

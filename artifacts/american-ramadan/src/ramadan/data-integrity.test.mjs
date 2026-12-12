@@ -6,6 +6,7 @@ import { readFileSync } from "node:fs";
 import { TRADITIONS } from "./traditions.ts";
 import { MILESTONES } from "./milestones.ts";
 import { isHeritageMapPlace } from "./place-filters.ts";
+import { STORIES } from "./stories.ts";
 
 const ALL = [...TRADITIONS, ...MILESTONES];
 const read = (p) => readFileSync(new URL(p, import.meta.url), "utf8");
@@ -90,4 +91,13 @@ test("judges page lines on the spotlight, the Causes layer and email codes match
   assert.match(judges, /6-digit code sent by email, good for 10 minutes, when email delivery is set up/);
   assert.match(login, /CODE_TTL_MS = 10 \* 60 \* 1000/);
   assert.match(login, /padStart\(6, "0"\)|\\d\{6\}/);
+});
+
+test("reading paths point only at existing records, without repeats", () => {
+  const ids = new Set(ALL.map((p) => p.id));
+  for (const [key, list] of Object.entries(STORIES)) {
+    assert.deepEqual(list.filter((id) => !ids.has(id)), [], `${key} has unknown ids`);
+    assert.equal(new Set(list).size, list.length, `${key} repeats an id`);
+    assert.ok(list.length >= 4, `${key} is too thin to be a path`);
+  }
 });
