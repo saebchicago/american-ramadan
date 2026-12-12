@@ -104,6 +104,16 @@ export const ROOTS: RootEntry[] = [
     sourceTitle: "Lent (Encyclopaedia Britannica)",
   },
   {
+    id: "quraysh-ashura",
+    tradition: "Islam",
+    era: "Before Islam",
+    line: "Aisha reports that the Quraysh of Mecca fasted on Ashura before Islam, and that the Prophet fasted it too.",
+    depth: "The report places a fast day in Mecca before the Qur'an commanded the Ramadan fast.",
+    primaryRef: "Sahih al-Bukhari 2002",
+    sourceUrl: "https://sunnah.com/bukhari:2002",
+    sourceTitle: "Sahih al-Bukhari 2002 (Sunnah.com)",
+  },
+  {
     id: "quran-2-183",
     tradition: "Islam",
     era: "Medina",
@@ -112,6 +122,10 @@ export const ROOTS: RootEntry[] = [
     primaryRef: "Qur'an 2:183",
     sourceUrl: "https://quran.com/2/183",
     sourceTitle: "Al-Baqarah 2:183 (Quran.com)",
+    links: [
+      { label: "Qur'an 2:183 (Quran.com)", url: "https://quran.com/2/183" },
+      { label: "Further reading: Irfan Ahmad Khan, Reflections on the Qur'an: Understanding Surahs al-Fatihah and al-Baqarah (Islamic Foundation, 2005), reviewed in Intellectual Discourse", url: "https://doi.org/10.31436/id.v14i2.101" },
+    ],
   },
   {
     id: "quran-2-185",
@@ -122,6 +136,10 @@ export const ROOTS: RootEntry[] = [
     primaryRef: "Qur'an 2:185",
     sourceUrl: "https://quran.com/2/185",
     sourceTitle: "Al-Baqarah 2:185 (Quran.com)",
+    links: [
+      { label: "Qur'an 2:185 (Quran.com)", url: "https://quran.com/2/185" },
+      { label: "Further reading: Irfan Ahmad Khan, Reflections on the Qur'an: Understanding Surahs al-Fatihah and al-Baqarah (Islamic Foundation, 2005), reviewed in Intellectual Discourse", url: "https://doi.org/10.31436/id.v14i2.101" },
+    ],
   },
   {
     id: "ashura-moses",
@@ -193,5 +211,20 @@ export const ROOTS: RootEntry[] = [
     primaryRef: "Hebrew tsom; Arabic sawm, siyam",
     sourceUrl: JE,
     sourceTitle: "Fasting and Fast-Days (Jewish Encyclopedia)",
+  },
+  {
+    id: "lent-ramadan-2027",
+    tradition: "Shared",
+    era: "2027",
+    title: "Two fasts, one week",
+    line: "In 2027, Lent and Ramadan begin within days of each other.",
+    depth: "Ash Wednesday falls on February 10, 2027. Ramadan is projected to begin around February 8, subject to the sighting of the new crescent, and to end in early March, while Lent runs to Easter on March 28.",
+    primaryRef: "2027 calendars",
+    sourceUrl: "https://gulfnews.com/uae/ramadan/when-does-ramadan-2027-begin-everything-you-need-to-know-1.500630523",
+    sourceTitle: "When does Ramadan 2027 begin? (Gulf News)",
+    links: [
+      { label: "Ash Wednesday, February 10, 2027 (CalendarDate)", url: "https://www.calendardate.com/ramadan_2027.htm" },
+      { label: "Lent (Encyclopaedia Britannica)", url: "https://www.britannica.com/topic/Lent" },
+    ],
   },
 ];
