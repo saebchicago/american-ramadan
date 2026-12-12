@@ -3,7 +3,7 @@
 Goal: a map that works at two zoom levels of curiosity. At a high level, every region and century tells a story. In depth, cities and neighborhoods carry layered, exact-site detail. Every pin stays sourced, re-verified, neutral and free of em dashes.
 
 ## Baseline (1,171 records, December 12, 2026; verified counts from the data files)
-- 766 customs, 405 moments. 850 records (73%) are approximate (city point). A later round the same day added 10 records (770 customs, 411 moments), and the December 12 audit removed one (769 customs, 411 moments), and the full source re-check and one owner-directed removal and its review left 764 customs, 407 moments, 1,171 records; the figures below are from the 1,171 baseline.
+- 766 customs, 405 moments. 850 records (73%) are approximate (city point). A later round the same day added 10 records (770 customs, 411 moments), and the December 12 audit removed one (769 customs, 411 moments), and the full source re-check and one owner-directed removal and its review left 764 customs, 406 moments, 1,170 records; the figures below are from the 1,171 baseline.
 - Moments by century: 303 in the 21st, 51 in the 20th, 16 in the 19th, 8 in the 14th, 6 in the 7th, and 1 to 4 in each of the 8th to 13th and 15th to 18th.
 - 211 records (18%) cite English Wikipedia as their main source. These are the first candidates for a stronger source.
 - Earlier baseline, kept for comparison: 626 pins on December 9, 2026 (372 customs, 254 moments).
