@@ -14,7 +14,7 @@ import { buildPlaceQuery, normalizePlaceKey, pickPoint, sparqlLiteral } from "..
 import { mapViewKey } from "../lib/launchgood";
 import { roundCellKey } from "../lib/wikipedia";
 import { placeSourceName } from "../lib/place-source";
-import { formatOsmPlaceAddress, milesBoundingBox, parsePlacesLimit } from "../lib/osm";
+import { formatOsmPlaceAddress, isWelcomeDirectoryPlace, milesBoundingBox, parsePlacesLimit } from "../lib/osm";
 import { dateInTimeZone } from "../lib/local-date";
 import { hashDeviceToken, isDeviceTokenHash } from "../lib/belonging";
 import { getShareImageVenueText } from "../lib/share-image";
@@ -234,6 +234,31 @@ test("OSM display addresses remove repeated city and state components", () => {
     "1311 W Warren Ave, Dearborn, MI 48126",
   );
   assert.equal(formatOsmPlaceAddress("MI, MI", null, "MI"), "");
+});
+
+test("Find OSM places include Muslim worship sites and community centres only", () => {
+  assert.equal(isWelcomeDirectoryPlace({
+    kind: "place_of_worship",
+    name: "Islamic Center of America",
+    tags: { religion: "muslim" },
+  }), true);
+  assert.equal(isWelcomeDirectoryPlace({
+    kind: "place_of_worship",
+    name: "Masjid Example",
+    tags: {},
+  }), true);
+  assert.equal(isWelcomeDirectoryPlace({
+    kind: "community_centre",
+    name: "Dearborn Community Centre",
+    tags: { amenity: "community_centre" },
+  }), true);
+  for (const kind of ["park", "school", "church", "place_of_worship"]) {
+    assert.equal(isWelcomeDirectoryPlace({
+      kind,
+      name: kind === "church" ? "Saint Barbara's Church" : "A nearby place",
+      tags: {},
+    }), false);
+  }
 });
 
 test("admin source and history labels remain distinct from host confirmation", () => {

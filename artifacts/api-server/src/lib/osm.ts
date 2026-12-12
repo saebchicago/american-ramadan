@@ -50,6 +50,23 @@ export function formatOsmPlaceAddress(
   return parts.join(", ");
 }
 
+export function isWelcomeDirectoryPlace(place: {
+  kind: string;
+  name: string;
+  tags?: Record<string, string> | null;
+}): boolean {
+  const kind = place.kind.trim().toLowerCase();
+  const tags = place.tags ?? {};
+  const amenity = (tags.amenity ?? "").trim().toLowerCase();
+  const religion = (tags.religion ?? "").trim().toLowerCase();
+  const nameSuggestsMosque = /\b(mosque|masjid|islamic\s+(center|centre))\b/i.test(place.name);
+  const isMuslimWorship =
+    (kind === "place_of_worship" || amenity === "place_of_worship") &&
+    (religion === "muslim" || religion === "islam" || nameSuggestsMosque);
+  const isCommunityCentre = kind === "community_centre" || amenity === "community_centre";
+  return isMuslimWorship || isCommunityCentre;
+}
+
 // Optional `limit` query param for /osm-places. Missing, non-numeric, or below 1 falls back to the default; values above the max are capped.
 export function parsePlacesLimit(raw: unknown): number {
   if (typeof raw !== "string" || raw.trim() === "") return OSM_PLACES_DEFAULT_LIMIT;

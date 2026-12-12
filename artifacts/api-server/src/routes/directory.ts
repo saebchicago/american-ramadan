@@ -20,7 +20,7 @@ import { getCachedIftarTime } from "../lib/iftar";
 import { dateInTimeZone } from "../lib/local-date";
 import { fetchLaunchGoodCampaignsForMap, fetchLaunchGoodCauses, isLaunchGoodConfigured } from "../lib/launchgood";
 import { mapLayerRateLimiter } from "../lib/rate-limit";
-import { formatOsmPlaceAddress, milesBoundingBox, OSM_ATTRIBUTION, OSM_TRUST_LABEL, parsePlacesLimit } from "../lib/osm";
+import { formatOsmPlaceAddress, isWelcomeDirectoryPlace, milesBoundingBox, OSM_ATTRIBUTION, OSM_TRUST_LABEL, parsePlacesLimit } from "../lib/osm";
 import { haversineMiles } from "../lib/trust";
 import { WELCOME_CARD_JSON_SCHEMA } from "../lib/welcome-card-schema";
 
@@ -126,6 +126,7 @@ router.get("/osm-places", async (req, res) => {
   const mapped = allPlaces
     .filter((p) => {
       if (mosquesOnly && (p.kind !== "place_of_worship" || (p.tags as Record<string, string> | null)?.religion !== "muslim")) return false;
+      if (!mosquesOnly && !isWelcomeDirectoryPlace(p)) return false;
       if (state && (p.region || "").toUpperCase() !== state) return false;
       if (city && !center) {
         const q = city.toLowerCase();

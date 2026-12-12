@@ -3,6 +3,7 @@ import { Link } from "wouter";
 import { useListCards, getListCardsQueryKey, listMapCauses, type ListCardsParams, type MapCause, type WelcomeCard } from "@workspace/api-client-react";
 import { t } from "@/i18n";
 import { R, fmtShortDate, fmtTime, typeLabel } from "../lib";
+import { isHeritageMapPlace } from "../place-filters";
 import { Shell, Page, PageHead } from "../components";
 import { SuggestPinDialog } from "../suggest-pin";
 import { MILESTONES, type Milestone } from "../milestones";
@@ -277,7 +278,13 @@ async function fetchHeritage(map: LeafletApi): Promise<HeritagePlace[]> {
   if (!res.ok) throw new Error("nearby failed");
   const body = (await res.json()) as { groups?: { historic_register?: NearbyApiItem[]; wikidata_places?: NearbyApiItem[] } };
   const items = [...(body.groups?.historic_register ?? []), ...(body.groups?.wikidata_places ?? [])];
-  return items.filter((i): i is HeritagePlace => typeof i.lat === "number" && typeof i.lon === "number" && Number.isFinite(i.lat) && Number.isFinite(i.lon));
+  return items.filter((i): i is HeritagePlace =>
+    typeof i.lat === "number" &&
+    typeof i.lon === "number" &&
+    Number.isFinite(i.lat) &&
+    Number.isFinite(i.lon) &&
+    isHeritageMapPlace(i),
+  );
 }
 type NearbyApiItem = Omit<HeritagePlace, "lat" | "lon"> & { lat?: number | null; lon?: number | null };
 

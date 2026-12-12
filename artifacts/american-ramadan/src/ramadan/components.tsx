@@ -184,7 +184,7 @@ const TRUST_STYLE: Record<TrustStatus, string> = {
 export function TrustBadge({ status, confirmedAt }: { status: TrustStatus; confirmedAt?: string | null }) {
   return (
     <span className={`chip ${TRUST_STYLE[status]}`} data-testid={`status-trust-${status}`} title={t.trust.descriptions[status]}>
-      {status === "needs_reconfirmation" && !confirmedAt ? "Not confirmed by host" : t.trust.labels[status]}
+      {status === "needs_reconfirmation" && !confirmedAt ? t.trust.notConfirmedByHost : t.trust.labels[status]}
       {status === "host_confirmed" && confirmedAt && <span className="font-normal">{new Date(confirmedAt).toLocaleDateString(intlLocale, { month: "short", day: "numeric" })}</span>}
     </span>
   );
@@ -195,11 +195,11 @@ export function cardStatusLabel(card: Pick<WelcomeCard, "trustStatus" | "confirm
   if (card.trustStatus === "previous_ramadan") return "Not a current invitation.";
   if (card.trustStatus === "cancelled_expired") return t.trust.labels.cancelled_expired;
   if (card.trustStatus === "needs_reconfirmation") {
-    return card.confirmedAt ? t.trust.labels.needs_reconfirmation : "Not confirmed by host";
+    return card.confirmedAt ? t.trust.labels.needs_reconfirmation : t.trust.notConfirmedByHost;
   }
-  if (card.trustStatus !== "host_confirmed" || !card.confirmedAt) return "Not confirmed by host";
+  if (card.trustStatus !== "host_confirmed" || !card.confirmedAt) return t.trust.notConfirmedByHost;
   const confirmedAt = new Date(card.confirmedAt);
-  if (Number.isNaN(confirmedAt.getTime())) return "Not confirmed by host";
+  if (Number.isNaN(confirmedAt.getTime())) return t.trust.notConfirmedByHost;
   try {
     const date = new Intl.DateTimeFormat(intlLocale, {
       month: "short",
@@ -208,7 +208,7 @@ export function cardStatusLabel(card: Pick<WelcomeCard, "trustStatus" | "confirm
     }).format(confirmedAt);
     return `Host-confirmed on ${date}`;
   } catch {
-    return "Not confirmed by host";
+    return t.trust.notConfirmedByHost;
   }
 }
 export function CardStatusText({

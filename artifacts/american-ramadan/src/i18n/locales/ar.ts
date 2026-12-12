@@ -107,6 +107,7 @@ export const ar: LocalePack = {
       note: "لا حاجة إلى حساب لقراءة بطاقة. العناصر المحفوظة تبقى على جهازك.",
     },
     trust: {
+      notConfirmedByHost: "لم يؤكده المضيف",
       labels: {
         listed_osm_unconfirmed: "مدرج، غير مؤكد",
         sample: "نموذج",

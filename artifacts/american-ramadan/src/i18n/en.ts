@@ -184,6 +184,7 @@ export const en = {
     note: "No accounts are needed to read a card. Saved items stay on your device.",
   },
   trust: {
+    notConfirmedByHost: "Not confirmed by host",
     legend:
       "Host-confirmed means the host stated these details on the date shown. Public source cards link to organizer announcements and are not yet confirmed by the host. Previous Ramadan cards are history, not current invitations.",
     labels: {
