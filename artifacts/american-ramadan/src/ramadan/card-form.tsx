@@ -49,6 +49,17 @@ export interface CardFormState {
   capacityStatus: "" | "space_available" | "filling_up" | "full";
 }
 
+/** "Eastern Time (New York)" where the browser can name the zone; the plain id otherwise. */
+export function zoneLabel(zone: string): string {
+  const city = (zone.split("/").pop() ?? zone).replace(/_/g, " ");
+  try {
+    const name = new Intl.DateTimeFormat(intlLocale, { timeZone: zone, timeZoneName: "longGeneric" }).formatToParts(new Date()).find((p) => p.type === "timeZoneName")?.value;
+    return name && !/^GMT/.test(name) ? `${name} (${city})` : zone.replace(/_/g, " ");
+  } catch {
+    return zone.replace(/_/g, " ");
+  }
+}
+
 const localTz = () => {
   try { return Intl.DateTimeFormat().resolvedOptions().timeZone || "America/New_York"; } catch { return "America/New_York"; }
 };
@@ -348,15 +359,15 @@ export function CardForm({ value, onChange, attempted = false, onTouch }: {
       <Group id="basics" n="01" title={t.maker.sections.basics}>
         {sel("gatheringType", f.gatheringType, GATHERING_TYPE_OPTIONS, { selectedValue: LEGACY_GATHERING_TYPE_ALIASES[value.gatheringType] ?? value.gatheringType })}
         {sel("recurrenceOption", f.recurrence, RECURRENCE_OPTIONS, { selectedValue: value.recurrenceOption === "none" ? "one_time" : value.recurrenceOption })}
-        {txt("title", f.title, { full: true, hint: f.titleHint, required: true })}
-        {txt("hostOrganization", f.hostOrganization, { full: true, required: true, autoComplete: "organization" })}
+        {txt("title", f.title, { full: true, hint: f.titleHint, required: true, error: value.title.trim().length >= 2 || !showError("title") ? undefined : t.maker.titleError })}
+        {txt("hostOrganization", f.hostOrganization, { full: true, required: true, autoComplete: "organization", error: value.hostOrganization.trim().length >= 2 || !showError("hostOrganization") ? undefined : t.maker.hostError })}
         {txt("startsAt", f.startsAt, { type: "datetime-local", required: true, error: value.startsAt || !showError("startsAt") ? undefined : t.maker.eventDateError })}
         {fridayStartWarning && <div className="sm:col-span-2 flex flex-wrap items-center gap-3 text-sm" role="alert">
           <span>This card repeats every Friday, but the start date is not a Friday. Move it to the next Friday?</span>
           <button type="button" className="btn btn-outline btn-sm" onClick={moveStartToFriday} data-testid="button-move-card-to-friday">Move to next Friday</button>
         </div>}
         {txt("endsAt", f.endsAt, { type: "datetime-local" })}
-        {sel("timezone", f.timezone, Object.fromEntries(Array.from(new Set([value.timezone, ...co.timezones])).map((z) => [z, z.replace(/_/g, " ")])))}
+        {sel("timezone", f.timezone, Object.fromEntries(Array.from(new Set([value.timezone, ...co.timezones])).map((z) => [z, zoneLabel(z)])))}
         {approvedLangs.length > 0 && (
           <div>
             <label className="field-label" htmlFor="f-secondaryLanguage">Second language for fixed labels <span className="text-sm font-normal text-[hsl(var(--muted-foreground))]">(Optional)</span></label>
@@ -433,8 +444,8 @@ export function CardForm({ value, onChange, attempted = false, onTouch }: {
           </select>
         </div>
         {sel("venueType", "Venue type", { public_venue: "Public venue", private_home: "Private home" })}
-        {txt("venueName", f.venueName, { full: true, required: true })}
-        {value.venueType === "public_venue" && txt("publicAddress", f.publicAddress, { full: true, required: true, autoComplete: "street-address" })}
+        {txt("venueName", f.venueName, { full: true, required: true, error: value.venueName.trim().length >= 2 || !showError("venueName") ? undefined : t.maker.venueError })}
+        {value.venueType === "public_venue" && txt("publicAddress", f.publicAddress, { full: true, required: true, autoComplete: "street-address", error: value.publicAddress.trim().length >= 4 || !showError("publicAddress") ? undefined : t.maker.addressError })}
         {value.venueType === "private_home" && <p className="sm:col-span-2 text-sm text-[hsl(var(--muted-foreground))]">Street address stays private and is not shown to guests.</p>}
         {txt("city", f.city)}
         {txt("region", co.region)}

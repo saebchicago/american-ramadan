@@ -1,3 +1,5 @@
+import type { ReactNode } from "react";
+import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle, AlertDialogTrigger } from "@/components/ui/alert-dialog";
 import { useEffect, useRef, useState } from "react";
 import { useLocation } from "wouter";
 import { useQueryClient } from "@tanstack/react-query";
@@ -110,6 +112,25 @@ const NEUTRAL_TEMPLATES: { id: string; label: string; patch: Partial<CardFormSta
   },
 ];
 
+/** Asks before a draft is removed from this device. */
+function DiscardDraft({ onConfirm, children }: { onConfirm: () => void; children: ReactNode }) {
+  return (
+    <AlertDialog>
+      <AlertDialogTrigger asChild>{children}</AlertDialogTrigger>
+      <AlertDialogContent className="bg-[hsl(var(--ivory))]">
+        <AlertDialogHeader>
+          <AlertDialogTitle>{t.maker.discardTitle}</AlertDialogTitle>
+          <AlertDialogDescription>{t.maker.discardBody}</AlertDialogDescription>
+        </AlertDialogHeader>
+        <AlertDialogFooter>
+          <AlertDialogCancel>{t.maker.discardKeep}</AlertDialogCancel>
+          <AlertDialogAction onClick={onConfirm} data-testid="button-confirm-discard">{t.maker.discardConfirm}</AlertDialogAction>
+        </AlertDialogFooter>
+      </AlertDialogContent>
+    </AlertDialog>
+  );
+}
+
 export default function CreatePage() {
   // A prefill (from flyer intake or "Confirm this card") wins over an older local draft.
   const [prefill] = useState<Partial<CardFormState> | null>(loadIntakePrefill);
@@ -168,8 +189,25 @@ export default function CreatePage() {
     setDraftReady(true);
     setHasEdited(false);
     setTouched(new Set());
+    setAttempted(false);
     setFormKey((k) => k + 1);
     setForm(emptyForm());
+  };
+
+  // Publish stays enabled. With fields missing, it shows each error and moves to the first one.
+  const [attempted, setAttempted] = useState(false);
+  const showMissing = () => {
+    setAttempted(true);
+    const missing = [
+      ["title", form.title.trim().length >= 2],
+      ["hostOrganization", form.hostOrganization.trim().length >= 2],
+      ["startsAt", !!form.startsAt],
+      ["venueName", form.venueName.trim().length >= 2],
+      ["publicAddress", form.venueType !== "public_venue" || form.publicAddress.trim().length >= 4],
+    ].find(([, ok]) => !ok)?.[0] as string | undefined;
+    const el = document.getElementById(`f-${missing ?? "startsAt"}`);
+    el?.scrollIntoView({ block: "center" });
+    el?.focus({ preventScroll: true });
   };
 
   const continueDraft = () => {
@@ -217,14 +255,14 @@ export default function CreatePage() {
               <p role="status" className="flex items-center gap-1.5 text-[hsl(var(--verdigris))]" data-testid="status-draft">
                 {(savedAt || resumeDraft) && t.maker.draftSaved}
               </p>
-              {(savedAt || resumeDraft || hasEdited) && <button className="btn btn-ghost btn-sm ms-auto min-h-11" onClick={startFresh} data-testid="button-clear-draft"><Trash2 size={14} aria-hidden />{t.maker.clearDraft}</button>}
+              {(savedAt || resumeDraft || hasEdited) && <DiscardDraft onConfirm={startFresh}><button className="btn btn-ghost btn-sm ms-auto min-h-11" data-testid="button-clear-draft"><Trash2 size={14} aria-hidden />{t.maker.clearDraft}</button></DiscardDraft>}
             </div>
             {resumeDraft && (
               <section className="paper-card p-4 mb-5" aria-label="Saved card draft" data-testid="banner-resume-draft">
                 <p className="font-medium">Continue your card from {resumeDate}?</p>
                 <div className="mt-3 flex flex-wrap gap-2">
                   <button type="button" className="btn btn-primary" onClick={continueDraft} data-testid="button-continue-draft">Continue this draft</button>
-                  <button type="button" className="btn btn-outline" onClick={startFresh} data-testid="button-start-fresh">Discard draft and start over</button>
+                  <DiscardDraft onConfirm={startFresh}><button type="button" className="btn btn-outline" data-testid="button-start-fresh">Discard draft and start over</button></DiscardDraft>
                 </div>
               </section>
             )}
@@ -245,7 +283,7 @@ export default function CreatePage() {
                 ))}
               </div>
             </div>
-            <CardForm key={formKey} value={form} onChange={updateForm} onTouch={(k) => setTouched((prev) => (prev.has(k) ? prev : new Set(prev).add(k)))} />
+            <CardForm key={formKey} value={form} onChange={updateForm} attempted={attempted} onTouch={(k) => setTouched((prev) => (prev.has(k) ? prev : new Set(prev).add(k)))} />
             {form.whoIsWelcome.some((value) => value === "everyone" || value === "all_faiths") && (
               <p className="text-sm mt-4 text-[hsl(var(--muted-foreground))]">
                 Hosting an interfaith iftar? Also register it with{" "}
@@ -254,7 +292,7 @@ export default function CreatePage() {
             )}
             <div className="sticky bottom-0 mt-6 -mx-4 px-4 py-3 bg-[hsl(var(--paper))]/95 backdrop-blur border-t border-[hsl(var(--rule))] sm:static sm:mx-0 sm:px-0 sm:bg-transparent sm:border-0">
               {!canPublish && (
-                hasEdited ? (
+                hasEdited || attempted ? (
                   <div role="alert" className="text-sm text-[hsl(var(--destructive))] mb-2" data-testid="form-error-summary">
                     <p>{t.maker.required}</p>
                     {!form.startsAt && touched.has("startsAt") && <p>{t.maker.eventDateError}</p>}
@@ -266,7 +304,7 @@ export default function CreatePage() {
               <p role="status" className="text-sm font-medium mb-2" data-testid="status-required-count">{t.maker.requiredCount(req.done, req.total)}</p>
               {create.isError && <p role="alert" className="text-sm text-[hsl(var(--destructive))] mb-3">{apiErrorMessage(create.error, t.maker.errorPublish)}</p>}
               <div className="flex flex-col sm:flex-row gap-3">
-                <button className="btn btn-primary flex-1" disabled={!canPublish || create.isPending} onClick={() => submit(true)} data-testid="button-publish">
+                <button className="btn btn-primary flex-1" disabled={create.isPending} onClick={() => (canPublish ? submit(true) : showMissing())} data-testid="button-publish">
                   {create.isPending ? t.common.loading : signedIn ? t.maker.publish : t.maker.signInToPublish}
                 </button>
                 {signedIn && <button className="btn btn-outline" disabled={!canPublish || create.isPending} onClick={() => submit(false)} data-testid="button-save-draft">{t.maker.saveDraftServer}</button>}

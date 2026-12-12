@@ -441,6 +441,8 @@ export default function MapPage() {
     () => (dataSettled ? buildSpotlightPool({ customs: TRADITIONS, moments: MILESTONES, roots: ROOTS, cards: [...(upcomingQ.data?.cards ?? []), ...(pastQ.data?.cards ?? [])] }) : []),
     [dataSettled, upcomingQ.data, pastQ.data],
   );
+  // On phones the theme and region rows stay folded so the map is closer to the top.
+  const [moreOpen, setMoreOpen] = useState(false);
   const themeToday = useMemo(() => themeOfDay(new Date(), THEME_KEYS), []);
   const ringRef = useRef<{ ring: LeafletApi; layer: LayerKey } | null>(null);
   const flightRef = useRef<(() => void) | null>(null);
@@ -833,6 +835,10 @@ export default function MapPage() {
           </button>
         </fieldset>
         <SuggestPinDialog open={suggestOpen} onOpenChange={setSuggestOpen} />
+        <button type="button" className="link-u !inline-flex !min-h-11 items-center text-sm sm:hidden" aria-expanded={moreOpen} aria-controls="map-more-filters" onClick={() => setMoreOpen((v) => !v)} data-testid="button-map-more-filters">
+          {t.map.moreFilters}{theme ? `: ${t.map.themes[theme]}` : ""}
+        </button>
+        <div id="map-more-filters" className={moreOpen ? "" : "hidden sm:block"}>
         <nav className="mt-1 -mx-4 flex flex-nowrap items-center gap-x-1 overflow-x-auto px-4 text-sm sm:mx-0 sm:flex-wrap sm:px-0 [&>*]:shrink-0 scroll-fade-end" aria-label={t.map.themeLabel} data-testid="map-themes">
           <span className="text-[hsl(var(--muted-foreground))]">{t.map.themeLabel}:</span>
           <button type="button" className={`link-u !inline-flex !min-h-11 items-center px-2 ${theme === null ? "font-semibold" : ""}`} aria-pressed={theme === null} onClick={() => pickTheme(null)} data-testid="button-map-theme-all">
@@ -867,6 +873,7 @@ export default function MapPage() {
             </button>
           ))}
         </nav>
+        </div>
         {spotlightPool.length > 0 && <SpotlightCard pool={spotlightPool} mapReady={status === "ready"} onShowOnMap={showOnMap} />}
         <a href="#after-map" className="sr-only focus:not-sr-only focus:inline-block focus:mt-3 btn btn-outline" data-testid="link-skip-map">{t.map.skipMap}</a>
         <div
