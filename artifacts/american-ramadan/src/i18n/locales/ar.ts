@@ -128,7 +128,7 @@ export const ar: LocalePack = {
       limitations: "القيود",
       dataSources: "مصادر البيانات",
       developers: "المطورون",
-      judges: "المحكمون",
+      judges: "جولة سريعة",
       note: "لا حاجة إلى حساب لقراءة بطاقة. العناصر المحفوظة تبقى على جهازك.",
     },
     trust: {

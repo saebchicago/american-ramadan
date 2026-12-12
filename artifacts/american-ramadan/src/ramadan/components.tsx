@@ -140,7 +140,7 @@ export function Footer() {
     ...(hasGuides ? [{ href: R("/guides"), l: t.footer.guides }] : []),
     { href: R("/methods"), l: t.footer.methods },
     { href: R("/privacy"), l: t.footer.privacy },
-    { href: "/judges", l: t.footer.judges },
+    { href: R("/tour"), l: t.footer.judges },
     { href: R("/developers"), l: t.footer.developers },
     { href: R("/plan"), l: t.nav.plan },
   ];

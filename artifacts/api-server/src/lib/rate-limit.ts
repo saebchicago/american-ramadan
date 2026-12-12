@@ -60,8 +60,9 @@ export const heavyReadRateLimiter = createIpRateLimiter({
   message: "Too many requests from this address. Please wait a few minutes and try again.",
 });
 
+// Three open reports hide a card from search, so one address may not file three in an hour.
 export const reportRateLimiter = createIpRateLimiter({
   windowMs: 60 * 60 * 1000,
-  limit: 5,
+  limit: 2,
   message: "Too many reports from this address. Please try again later.",
 });

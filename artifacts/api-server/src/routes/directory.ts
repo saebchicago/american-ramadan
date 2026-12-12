@@ -83,7 +83,7 @@ router.get("/hosts/:hostSlug/ics", async (req, res) => {
   res.send(ics);
 });
 
-router.get("/osm-places", async (req, res) => {
+router.get("/osm-places", publicReadRateLimiter, async (req, res) => {
   const near = typeof req.query.near === "string" ? req.query.near : undefined;
   const radius = req.query.radius ? Number(req.query.radius) : 35;
   const zip = typeof req.query.zip === "string" ? req.query.zip.trim() : undefined;
@@ -335,7 +335,7 @@ router.get("/ramadan-in-america", async (_req, res) => {
   );
 });
 
-router.get("/history", async (req, res) => {
+router.get("/history", publicReadRateLimiter, async (req, res) => {
   const near = typeof req.query.near === "string" ? req.query.near : undefined;
   const radius = req.query.radius ? Number(req.query.radius) : 50;
   const limit = req.query.limit ? Math.min(Math.max(Number(req.query.limit), 1), 500) : 500;

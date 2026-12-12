@@ -96,3 +96,9 @@ test("large share images use the default JPEG", async (t) => {
   });
   assert.match(html, /content="https:\/\/american-ramadan\.example\/og\/default\.jpg\?v=1"/);
 });
+
+test("a dollar sign in a card title is kept as written in the page head", async () => {
+  const { replaceHeadMetadata } = await import("./og-html.mjs");
+  const out = replaceHeadMetadata("<html><head><title>x</title></head></html>", "<title>Iftar, $10 suggested, $$5 and $' too</title>");
+  assert.match(out, /<title>Iftar, \$10 suggested, \$\$5 and \$' too<\/title>/);
+});

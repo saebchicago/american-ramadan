@@ -128,7 +128,8 @@ export function replaceHeadMetadata(html, tags) {
     .replace(/<title>[\s\S]*?<\/title>/i, "")
     .replace(/<meta\s+[^>]*(?:property|name)=["'](?:og:[^"']+|twitter:[^"']+|description)["'][^>]*>\s*/gi, "")
     .replace(/<link\s+[^>]*rel=["']canonical["'][^>]*>\s*/gi, "");
-  return withoutPreviousTags.replace(/<head([^>]*)>/i, `<head$1>\n    ${tags}\n`);
+  // A function replacer: a "$" in a card title (a price, say) must not be read as a replacement pattern.
+  return withoutPreviousTags.replace(/<head([^>]*)>/i, (_match, attrs) => `<head${attrs}>\n    ${tags}\n`);
 }
 
 export async function renderRequestHtml({

@@ -33,7 +33,11 @@ const MethodsPage = lazy(() => import('@/ramadan/pages/static').then((m) => ({ d
 const JudgesPage = lazy(() => import('@/ramadan/pages/static').then((m) => ({ default: m.JudgesPage })));
 const NotFoundPage = lazy(() => import('@/ramadan/pages/static').then((m) => ({ default: m.NotFoundPage })));
 
-const queryClient = new QueryClient({ defaultOptions: { queries: { retry: 1, refetchOnWindowFocus: false } } });
+const queryClient = new QueryClient({ defaultOptions: { queries: {
+  // A missing card is final; anything else gets one more try.
+  retry: (failures, error) => (error as { status?: number } | null)?.status !== 404 && failures < 1,
+  refetchOnWindowFocus: false,
+} } });
 
 function Router() {
   return (
@@ -42,6 +46,7 @@ function Router() {
       <Switch>
         <Route path="/"><Redirect to="/ramadan" /></Route>
         <Route path="/judges" component={JudgesPage} />
+        <Route path="/ramadan/tour" component={JudgesPage} />
         <Route path="/ramadan" component={HomePage} />
         <Route path="/ramadan/create" component={CreatePage} />
         <Route path="/ramadan/c/:slug/flyer" component={FlyerPage} />
