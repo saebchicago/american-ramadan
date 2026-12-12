@@ -42,6 +42,11 @@ test("counts quoted in copy match the data", () => {
   assert.match(stat, new RegExp(`"${customs} place-specific customs and ${moments} moments, ${interfaith} of them across faiths`));
 });
 
+test("further source links are https and from allowed sources", () => {
+  const urls = ALL.flatMap((p) => (p.alsoUrls ?? []).map((u) => [p.id, u]));
+  assert.deepEqual(urls.filter(([, u]) => !/^https:\/\//.test(u) || /eventbrite|alislam\.org|ahmadiyya/i.test(u)), []);
+});
+
 test("the evidence profile on Methods matches the data", () => {
   const all = [...TRADITIONS, ...MILESTONES];
   const pct = (n, d) => Math.round((100 * n) / d);

@@ -58,7 +58,7 @@ const ENTRIES: Entry[] = [
         ...(tr.scholarUrl ? [{ label: `${t.map.reference}: ${tr.scholarCitation ?? hostOf(tr.scholarUrl)}`, url: tr.scholarUrl }] : []),
         // When the reference is the same page as the read-more link, list it once.
         ...(tr.scholarUrl === tr.readUrl ? [] : [{ label: `${t.map.readMore}: ${hostOf(tr.readUrl)}`, url: tr.readUrl }]),
-        ...(tr.alsoUrl ? [{ label: `${t.map.alsoFrom}: ${hostOf(tr.alsoUrl)}`, url: tr.alsoUrl }] : []),
+        ...(tr.alsoUrls ?? []).map((url) => ({ label: `${t.map.alsoFrom}: ${hostOf(url)}`, url })),
       ],
       country: w.name,
       region: w.region,
@@ -79,7 +79,7 @@ const ENTRIES: Entry[] = [
       approximate: m.approximate,
       links: [
         { label: `${t.map.source}: ${m.sourceTitle}`, url: m.sourceUrl },
-        ...(m.alsoUrl ? [{ label: `${t.map.alsoFrom}: ${hostOf(m.alsoUrl)}`, url: m.alsoUrl }] : []),
+        ...(m.alsoUrls ?? []).map((url) => ({ label: `${t.map.alsoFrom}: ${hostOf(url)}`, url })),
       ],
       country: w.name,
       region: w.region,

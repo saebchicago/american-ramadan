@@ -503,3 +503,28 @@ Not found from reachable hosts: childcare or nurseries at Taraweeh; Ramadan amon
 
 Counts after this round: 770 customs, 411 moments, 1,181 records.
 
+## Dec 12 collection audit: sampled re-fetch of existing records
+
+Method: 66 records with a news or institutional source and 24 with a Wikipedia source were drawn at random (fixed seed). Independent agents re-fetched each linked page and checked every claim. A structural pass covered all records.
+
+Structural pass (all records): every record has an https source; no duplicate ids; no null coordinates; no em or en dashes; no Eventbrite links.
+
+News sample (66): 49 pages opened, 17 would not open here (blocked hosts) and stay unchecked.
+- 29 matched in full.
+- 19 corrected. The common fault was a sentence credited to a second outlet that the record did not link, or a detail added beyond the page (a district, a dish, a cause).
+- 1 removed: kota-kinabalu-city-mosque-tarawih. Its linked page never mentions tarawih or Ramadan; the Bernama report it cited is not linked and could not be opened.
+- 0 contradicted by the source.
+
+Wikipedia sample (24): 14 matched and cited, 3 matched but uncited in the article, 7 wording fixes, 0 unsupported, 0 wrong. Six records copied article wording too closely and were rewritten.
+
+Second-source pass: a scan found 38 more records naming an outlet they did not link. 11 were already supported by the linked page (5 reworded to name the right outlet), 20 gained a link to the second page after it was opened and checked (new field alsoUrls, shown as "Also from"), 1 was trimmed (triplicane-big-mosque-ramzan-overflow-nombu-kanji lost its nombu kanji sentence), 6 could not be opened and stay unchecked: ihop-suhoor-washington, iftar-juices-sonfonia-conakry, takiyya-ibrahimiyya-hebron, khatayim-seiyun, ramadan-markets-pattani, trinidad-iftar-boxes-national-eid.
+
+Wording: three orphaned sentences repaired; "safe" and "certified" removed from three records.
+
+Open, for a decision
+- About 900 news-sourced records were not sampled. The sample suggests roughly one in five carries a detail its linked page does not state.
+- al-sadiq-mosque-chicago is sourced to WTTW, about an Ahmadiyya mosque. The rule bars Ahmadiyya sources; the subject itself needs a ruling.
+- Place labels for contested areas vary between records (Hebron, Nablus, Kashmir). Held as political.
+
+Counts after this round: 769 customs, 411 moments, 1,180 records.
+
