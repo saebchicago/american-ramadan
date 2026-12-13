@@ -341,7 +341,12 @@ export function JudgesPage() {
     { label: "2. See what to expect", cta: featuredCta, href: R(`/c/${featuredSlug}`), detail: "Source, ticket requirement and registration link. What is unknown says Not yet confirmed." },
     { label: "3. Share a gathering", cta: "Open the card maker", href: R("/create"), detail: "Start with what you know. Blank answers stay unknown, never guessed." },
   ];
+  // Shown only while a current announcement lists a way to help, so the link never leads to an empty list.
+  const helpStep = records.some((c) => c.helpNeeded?.trim())
+    ? [{ label: "Ways to help", cta: "See ways to help", href: `${R("/find")}?help=1`, detail: "See how one community organizes meal packing, volunteer service and iftar sponsorship. Links go to the organizer; Ramadan Map takes no payments." }]
+    : [];
   const moreSteps = [
+    ...helpStep,
     { label: "Ramadan Field Guide", cta: "Open the Field Guide", href: R("/field-guide"), detail: "690 place-specific customs and 365 moments, 93 of them across faiths. Each line links its source." },
     { label: "Reading paths", cta: "Open a path", href: `${R("/field-guide")}?story=institutions`, detail: "Six questions answered with sourced records, such as how hospitals, campuses, jails and prisons adapt to the fast, and who cooks the meal." },
     { label: "Gatherings near a pin", cta: "Open the map", href: `${R("/map")}?region=north-america`, detail: "Each tradition or history pin lists up to three real gatherings within 100 miles." },
