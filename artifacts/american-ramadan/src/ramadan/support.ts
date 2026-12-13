@@ -17,13 +17,61 @@ export type GatheringSupport = {
   sourceUrl: string;
   /** Date of the read named in `evidence`. */
   evidenceDate: string;
-  /** "opened": the organizer page was read and confirmed by the repository owner. "supplied": from a third-party read, not yet confirmed. */
+  /** "opened": the organizer page was opened and read during source review. "supplied": from a third-party read, not yet confirmed. */
   evidence: "opened" | "supplied";
   applicableRamadanYear: number;
   opportunities: SupportOpportunity[];
 };
 
 export const GATHERING_SUPPORT: Record<string, GatheringSupport> = {
+  "2027-icf-interfaith-iftar-frisco": {
+    organization: "Islamic Center of Frisco",
+    sourceUrl: "https://forms.friscomasjid.org/volunteer",
+    evidenceDate: "2026-12-12",
+    evidence: "opened",
+    applicableRamadanYear: 2027,
+    opportunities: [
+      {
+        type: "volunteer",
+        label: "Join the Ramadan volunteer team",
+        description: "The masjid lists iftar service, prayer logistics and crowd management. The form gives no year or specific dinner. Ask which dates need help.",
+        cta: "See the volunteer form",
+        url: "https://forms.friscomasjid.org/volunteer",
+      },
+    ],
+  },
+  "2027-temple-emanu-el-annual-interfaith-iftar-nyc": {
+    organization: "Temple Emanu-El",
+    sourceUrl: "https://emanuelnyc.org/adult-engagement/volunteering-tikkun-olam/",
+    evidenceDate: "2026-12-12",
+    evidence: "opened",
+    applicableRamadanYear: 2027,
+    opportunities: [
+      {
+        type: "volunteer",
+        label: "Prepare Sunday lunches",
+        description: "The temple prepares meals for neighbors in need on Sundays from 10 AM to noon. This is separate from the iftar. Look for Sunday Lunch Program on the volunteer page.",
+        cta: "See Sunday lunch details",
+        url: "https://emanuelnyc.org/adult-engagement/volunteering-tikkun-olam/",
+      },
+    ],
+  },
+  "2027-ca-irc-grand-iftar-winnipeg-centro-caboto": {
+    organization: "Islamic Relief Canada",
+    sourceUrl: "https://www.islamicreliefcanada.org/get-involved/volunteer",
+    evidenceDate: "2026-12-12",
+    evidence: "opened",
+    applicableRamadanYear: 2027,
+    opportunities: [
+      {
+        type: "volunteer",
+        label: "Get volunteer updates",
+        description: "Sign up for news about volunteer opportunities across Canada. This list does not reserve a shift at the Winnipeg dinner.",
+        cta: "See volunteer updates",
+        url: "https://www.islamicreliefcanada.org/get-involved/volunteer",
+      },
+    ],
+  },
   "2027-salam-sacramento-weekend-community-iftar": {
     organization: "SALAM Islamic Center",
     sourceUrl: "https://salamcenter.org/ramadan-2027/",

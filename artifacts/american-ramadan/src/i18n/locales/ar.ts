@@ -46,6 +46,7 @@ export const ar: LocalePack = {
       causesKicker: "حملة على LaunchGood",
       cityLevel: "موقع على مستوى المدينة",
       viewOnLaunchGood: "عرض على LaunchGood",
+      causesEmpty: "لا توجد علامات حملات لعرضها في هذا النطاق.",
       causesLegend: "مربع: حملة على LaunchGood",
       layerMosques: "المساجد (OpenStreetMap)",
       layerHeritage: "أماكن التراث",
@@ -205,6 +206,9 @@ export const ar: LocalePack = {
       raSource: "المصدر",
     },
     card: {
+      checkBefore: "أسئلة قبل الذهاب",
+      unknownIntro: "اسأل الجهة المنظمة عن التفاصيل التي تهمك قبل زيارتك.",
+      causesEmpty: "لا توجد حملات قريبة من LaunchGood لعرضها. يمكنك أيضًا المساعدة من خلال منظمي اللقاءات.",
       canIcome: "هل يمكنني الحضور؟",
       whenThere: "ماذا يحدث عند وصولي؟",
       whoHelps: "من يمكنه مساعدتي؟",

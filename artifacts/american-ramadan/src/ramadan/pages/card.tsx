@@ -105,7 +105,12 @@ function Causes({ card, enabled }: { card: WelcomeCard; enabled: boolean }) {
   if (isError) return <p role="alert" className="text-sm text-[hsl(var(--muted-foreground))]">{t.card.causesError} <button type="button" className="link-u !inline-flex !min-h-11 items-center" onClick={() => refetch()}>{t.common.retry}</button></p>;
   if (isLoading || !data) return <p role="status" className="text-sm text-[hsl(var(--muted-foreground))]">{t.common.loading}</p>;
   if (!data.configured) return null;
-  if (data.causes.length === 0) return <p className="text-sm text-[hsl(var(--muted-foreground))]">{t.card.causesEmpty}</p>;
+  if (data.causes.length === 0) return (
+    <div className="text-sm">
+      <p>{t.card.causesEmpty}</p>
+      <Link href={R("/find?help=1")} className="link-u inline-flex min-h-11 items-center">{t.find.waysToHelp}</Link>
+    </div>
+  );
   return (
     <section aria-label={t.card.causesTitle}>
       <p className="text-sm text-[hsl(var(--muted-foreground))] mt-2">{t.card.causesBody}</p>

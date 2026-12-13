@@ -7,6 +7,7 @@ import { TRADITIONS } from "./traditions.ts";
 import { MILESTONES } from "./milestones.ts";
 import { isHeritageMapPlace } from "./place-filters.ts";
 import { STORIES } from "./stories.ts";
+import { tabularRamadanStart } from "./tabular-calendar.ts";
 
 const ALL = [...TRADITIONS, ...MILESTONES];
 const read = (p) => readFileSync(new URL(p, import.meta.url), "utf8");
@@ -130,4 +131,18 @@ test("held records stay out of the guide and all six reading paths", () => {
   assert.equal(new Set(ids).size, 185);
   assert.deepEqual(ids.filter(id => !publicIds.has(id)).sort(), held.sort());
   assert.ok(read("./pages/static.tsx").includes(`kept ${185 - held.length} after comparing them with the reporting and set aside ${held.length}`));
+});
+
+test("all Field Guide records appear within the dot map and have a readable placement category", () => {
+  for (const record of ALL) {
+    assert.ok(record.lat >= -50 && record.lat <= 72, record.id);
+    assert.equal(typeof record.approximate, "boolean", record.id);
+  }
+  for (const moment of MILESTONES) assert.ok(Number.isInteger(moment.year), moment.id);
+});
+
+test("the calendar chart's two modeled 2030 starts agree with its caption", () => {
+  const dates = Array.from({ length: 46 }, (_, i) => tabularRamadanStart(1415 + i));
+  assert.deepEqual(dates.filter((d) => d.getUTCFullYear() === 2030).map((d) => d.getUTCMonth()), [0, 11]);
+  assert.equal(tabularRamadanStart(1448).toISOString().slice(0, 10), "2027-02-08");
 });

@@ -46,6 +46,7 @@ export const es: LocalePack = {
       causesKicker: "Causa en LaunchGood",
       cityLevel: "Ubicación a nivel de ciudad",
       viewOnLaunchGood: "Ver en LaunchGood",
+      causesEmpty: "No hay marcadores de campañas para mostrar en esta vista.",
       causesLegend: "Cuadrado: causa de LaunchGood",
       layerMosques: "Mezquitas (OpenStreetMap)",
       layerHeritage: "Lugares patrimoniales",
@@ -205,6 +206,9 @@ export const es: LocalePack = {
       raSource: "Fuente",
     },
     card: {
+      checkBefore: "Preguntas antes de ir",
+      unknownIntro: "Consulta con la organización los detalles que te importen para la visita.",
+      causesEmpty: "No hay campañas cercanas de LaunchGood para mostrar. También puedes colaborar con quienes organizan los encuentros.",
       canIcome: "¿Puedo asistir?",
       whenThere: "¿Qué sucede al llegar?",
       whoHelps: "¿Quién puede ayudarme?",

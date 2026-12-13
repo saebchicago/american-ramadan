@@ -909,7 +909,35 @@ test("SALAM weekend iftar lists no registration and a way to help, and stays a p
   assert.match(card.arrivalNote ?? "", /^Arrive before Maghrib\./);
   assert.equal(card.publicSourceUrl, "https://salamcenter.org/ramadan-2027/");
   const withHelp = PUBLIC_RECORDS.filter((record) => hasHelpNote(record.helpNeeded)).map((record) => record.slug);
-  assert.deepEqual(withHelp, [card.slug]);
+  assert.deepEqual(withHelp.sort(), [
+    "2027-ca-irc-grand-iftar-winnipeg-centro-caboto",
+    "2027-icf-interfaith-iftar-frisco",
+    card.slug,
+    "2027-temple-emanu-el-annual-interfaith-iftar-nyc",
+  ]);
+});
+
+test("family guidance stays specific to the eight Washington registrations", () => {
+  const dinners = PUBLIC_RECORDS.filter((r) => r.slug.startsWith("2027-almaidah-"));
+  assert.equal(dinners.length, 8);
+  for (const dinner of dinners) {
+    assert.equal(dinner.trust, "public_source");
+    assert.deepEqual(dinner.whoIsWelcome, ["everyone"]);
+    assert.equal(dinner.childrenPolicy, "children_welcome");
+    assert.match(dinner.arrivalNote ?? "", /Count children in your RSVP.*no separate childcare/);
+    assert.match(dinner.foodDietaryNote ?? "", /halal/);
+  }
+  const ravenna = dinners.find((r) => r.slug.includes("ravenna"));
+  assert.equal(ravenna?.endTime, null);
+  assert.match(ravenna?.parkingTransitNote ?? "", /street parking only/);
+  assert.match(ravenna?.arrivalNote ?? "", /7:30 PM.*8:15 PM/);
+});
+
+test("meal notes preserve source limits", () => {
+  const meal = (prefix: string) => PUBLIC_RECORDS.find((r) => r.slug.startsWith(prefix))?.foodDietaryNote ?? "";
+  assert.match(meal("2027-ca-yrp-"), /halal or kosher/);
+  assert.match(meal("2027-three-iftars-"), /RSVP form/);
+  assert.match(meal("2027-salam-"), /Feb 12 menu/);
 });
 
 test("Westminster and Winnipeg announcements retain their sourced map points and ticket links", () => {

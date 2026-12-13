@@ -46,6 +46,7 @@ export const ur: LocalePack = {
       causesKicker: "LaunchGood پر مہم",
       cityLevel: "شہر کی سطح کا مقام",
       viewOnLaunchGood: "LaunchGood پر دیکھیں",
+      causesEmpty: "اس منظر میں دکھانے کے لیے مہم کا کوئی نشان نہیں ہے۔",
       causesLegend: "چوکور: LaunchGood کی مہم",
       layerMosques: "مساجد (OpenStreetMap)",
       layerHeritage: "ورثے کے مقامات",
@@ -205,6 +206,9 @@ export const ur: LocalePack = {
       raSource: "ماخذ",
     },
     card: {
+      checkBefore: "جانے سے پہلے کے سوالات",
+      unknownIntro: "اپنے دورے کے لیے ضروری تفصیلات منتظم سے پوچھیں۔",
+      causesEmpty: "اس وقت LaunchGood کی کوئی قریبی مہم دکھانے کے لیے موجود نہیں۔ آپ اجتماعات کے منتظمین کے ذریعے بھی مدد کر سکتے ہیں۔",
       canIcome: "کیا میں آ سکتا ہوں؟",
       whenThere: "پہنچنے پر کیا ہوگا؟",
       whoHelps: "میری مدد کون کرے گا؟",
