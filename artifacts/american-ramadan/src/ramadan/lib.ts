@@ -226,3 +226,11 @@ export function apiErrorMessage(err: unknown, fallback: string) {
   const e = err as { data?: { error?: string } | null; message?: string } | null;
   return e?.data?.error || fallback;
 }
+
+// Projected first day of Ramadan 2027 (calculated; local moon sighting may differ by a day).
+export const RAMADAN_2027_START = new Date(2027, 1, 8);
+export function daysUntilRamadan(): number {
+  const today = new Date();
+  today.setHours(0, 0, 0, 0);
+  return Math.max(0, Math.round((RAMADAN_2027_START.getTime() - today.getTime()) / 86_400_000));
+}

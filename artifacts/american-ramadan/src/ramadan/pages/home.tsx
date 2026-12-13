@@ -2,20 +2,13 @@ import { lazy, Suspense } from "react";
 import { Link } from "wouter";
 import { ArrowRight, ExternalLink, Plus } from "lucide-react";
 import { t } from "@/i18n";
-import { R } from "../lib";
+import { R, RAMADAN_2027_START, daysUntilRamadan } from "../lib";
 import { Shell, Page, Kicker } from "../components";
 
 // The dot map reads all records, so it loads after the first paint and never delays the two main actions.
 // If the chunk cannot load, the strip is skipped and the rest of the page stands.
 const ReachStrip = lazy(() => import("../viz").catch(() => ({ default: (() => null) as unknown as typeof import("../viz").default })));
 
-// Projected first day of Ramadan 2027 (calculated; local moon sighting may differ by a day).
-const RAMADAN_2027_START = new Date(2027, 1, 8);
-function daysUntilRamadan(): number {
-  const today = new Date();
-  today.setHours(0, 0, 0, 0);
-  return Math.max(0, Math.round((RAMADAN_2027_START.getTime() - today.getTime()) / 86_400_000));
-}
 
 /** Ramadan lasts 29 or 30 days; after that the countdown line is hidden rather than left at "has begun". */
 function ramadan2027Over(): boolean {
