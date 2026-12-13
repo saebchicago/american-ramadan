@@ -525,6 +525,13 @@ export default function MapPage() {
   const [theme, setTheme] = useState<ThemeKey | null>(() => themeFromUrl());
   const [status, setStatus] = useState<"loading" | "ready" | "error">("loading");
   const [tileState, setTileState] = useState<"loading" | "loaded" | "error">("loading");
+  // Say "loading" only when tiles are slow, so a normal load shows no message.
+  const [tilesSlow, setTilesSlow] = useState(false);
+  useEffect(() => {
+    if (tileState !== "loading") { setTilesSlow(false); return; }
+    const id = window.setTimeout(() => setTilesSlow(true), 4000);
+    return () => window.clearTimeout(id);
+  }, [tileState]);
   const [zoom, setZoom] = useState(4);
   const mapEl = useRef<HTMLDivElement | null>(null);
   const mapRef = useRef<LeafletApi>(null);
@@ -1086,7 +1093,7 @@ export default function MapPage() {
           </p>
         )}
         <SuggestPinDialog open={suggestOpen} onOpenChange={setSuggestOpen} />
-        {status === "ready" && tileState !== "loaded" && (
+        {status === "ready" && (tileState === "error" || (tileState === "loading" && tilesSlow)) && (
           <p role="status" aria-live="polite" className="mt-2 text-sm text-[hsl(var(--muted-foreground))]" data-testid="map-tiles-status">
             {tileState === "loading" ? t.map.tilesLoading : t.map.tilesError}
           </p>
