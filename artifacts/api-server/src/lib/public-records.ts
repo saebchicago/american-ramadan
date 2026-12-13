@@ -43,6 +43,10 @@ export type PublicRecord = {
   arrivalNote: string | null;
   /** Which door to use, when the source names one. */
   entranceNote?: string | null;
+  /** Ways to help that the organizer's own page states (volunteering, sponsoring). Shown as "How to help". */
+  helpNeeded?: string | null;
+  /** Food and dietary detail, only as the organizer states it. */
+  foodDietaryNote?: string | null;
   childrenPolicy: string | null;
   parkingTransitNote: string | null;
   publicContactChannel: string | null;

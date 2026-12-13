@@ -572,7 +572,7 @@ function ConfirmThisCard({ card }: { card: WelcomeCard }) {
     <section className="mt-5 rounded border border-dashed border-[hsl(var(--rule))] p-4 sm:p-5" aria-labelledby="confirm-card" data-testid="section-confirm-card">
       <h2 id="confirm-card" className="font-display text-lg font-semibold">{t.card.confirmTitle}</h2>
       <p className="mt-1 text-sm text-[hsl(var(--muted-foreground))]">{past ? t.card.confirmBodyPast : t.card.confirmBody}</p>
-      <button type="button" className="btn btn-outline mt-3" onClick={start} data-testid="button-confirm-card">{t.card.confirmCta}</button>
+      <button type="button" className="btn btn-outline mt-3" onClick={start} data-testid="button-confirm-card">{past ? t.card.confirmCtaPast : t.card.confirmCta}</button>
     </section>
   );
 }
