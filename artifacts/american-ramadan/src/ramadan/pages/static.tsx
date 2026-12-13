@@ -322,7 +322,7 @@ const DEMO_BASE = `${import.meta.env.BASE_URL.replace(/\/$/, "")}/demo`;
 // Screen recordings of the live site. The caption says what each shows, for anyone who does not play it.
 const JUDGE_CLIPS = [
   { file: "find", seconds: 9, title: "Find a table", detail: "From the home page to a list of gatherings, then one card with its time, address and what happens on arrival." },
-  { file: "make", seconds: 7, title: "Make a Welcome Card", detail: "A host starts from the Open iftar at work template and types a title. The form counts the required fields done." },
+  { file: "make", seconds: 7, title: "Share a gathering", detail: "A host starts from the Open iftar at work template and types a title. The form counts the required fields done." },
   { file: "guide", seconds: 7, title: "Read a path", detail: "The Field Guide path on breaking the fast alone, with one record opened to its source." },
 ];
 
@@ -338,8 +338,8 @@ export function JudgesPage() {
 
   const pathSteps = [
     { label: "1. Find a table in London", cta: "Search London", href: `${R("/find")}?city=London`, detail: "No account, no location prompt. Current cards first, last Ramadan's programs below, clearly labeled." },
-    { label: "2. Read a Welcome Card", cta: featuredCta, href: R(`/c/${featuredSlug}`), detail: "Source, ticket requirement and registration link. What is unknown says Not yet confirmed." },
-    { label: "3. Make a Welcome Card", cta: "Open the card maker", href: R("/create"), detail: "Start with what you know. Blank answers stay unknown, never guessed." },
+    { label: "2. See what to expect", cta: featuredCta, href: R(`/c/${featuredSlug}`), detail: "Source, ticket requirement and registration link. What is unknown says Not yet confirmed." },
+    { label: "3. Share a gathering", cta: "Open the card maker", href: R("/create"), detail: "Start with what you know. Blank answers stay unknown, never guessed." },
   ];
   const moreSteps = [
     { label: "Ramadan Field Guide", cta: "Open the Field Guide", href: R("/field-guide"), detail: "690 place-specific customs and 365 moments, 93 of them across faiths. Each line links its source." },
