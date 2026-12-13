@@ -80,7 +80,7 @@ test("pin text states facts directly, never 'Wikipedia says'", () => {
 test("judges page claims about nearby gatherings match the map code", () => {
   const stat = read("./pages/static.tsx");
   const map = read("./pages/map.tsx");
-  assert.match(stat, /up to three real gatherings within 100 miles/);
+  assert.match(stat, /up to three listed gatherings within 100 miles/);
   assert.match(map, /\.filter\(\(n\) => n\.miles <= 100\)/);
   assert.match(map, /\.slice\(0, 3\);\n    const recs/);
 });
