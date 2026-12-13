@@ -4,6 +4,7 @@ import { db, itemReportsTable, pool, zctaCentroidsTable } from "@workspace/db";
 import { fetchNearbyWikipediaArticles, roundCellKey } from "../lib/wikipedia";
 import { interactionRateLimiter, publicReadRateLimiter } from "../lib/rate-limit";
 import { logger } from "../lib/logger";
+import { geocodeAddressWithCensus, lookupZipCentroid } from "../lib/geocode";
 import { placeSourceName } from "../lib/place-source";
 
 const router: IRouter = Router();
@@ -45,18 +46,20 @@ router.get("/nearby", publicReadRateLimiter, async (req, res) => {
     let resolvedZip: string | null = null;
 
     if (zipRaw && /^\d{5}$/.test(zipRaw)) {
-      const [zcta] = await db
-        .select()
-        .from(zctaCentroidsTable)
-        .where(eq(zctaCentroidsTable.zcta, zipRaw))
-        .limit(1);
-      if (!zcta) {
+      // Bundled centroids first, then the database table, so ZIP search works before the table is loaded.
+      const bundled = lookupZipCentroid(zipRaw);
+      const [zcta] = bundled
+        ? []
+        : await db.select().from(zctaCentroidsTable).where(eq(zctaCentroidsTable.zcta, zipRaw)).limit(1);
+      // Last resort, the same Census lookup Find uses for ZIP codes.
+      const center = bundled ?? zcta ?? (await geocodeAddressWithCensus(zipRaw));
+      if (!center) {
         res.status(404).json({ error: `ZIP code ${zipRaw} was not found in the 2026 Census ZCTA Gazetteer.` });
         return;
       }
-      lat = zcta.lat;
-      lon = zcta.lon;
-      resolvedZip = zcta.zcta;
+      lat = center.lat;
+      lon = center.lon;
+      resolvedZip = zipRaw;
     } else if (!Number.isNaN(latRaw) && !Number.isNaN(lonRaw) && Math.abs(latRaw) <= 90 && Math.abs(lonRaw) <= 180) {
       lat = latRaw;
       lon = lonRaw;

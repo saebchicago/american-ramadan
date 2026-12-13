@@ -194,7 +194,7 @@ router.get("/iftar-time", publicReadRateLimiter, async (req, res) => {
       : dateInTimeZone(new Date(), typeof req.query.timezone === "string" ? req.query.timezone : "UTC");
   const method = req.query.method ? Number(req.query.method) : 2;
 
-  if (Number.isNaN(lat) || Number.isNaN(lon)) {
+  if (Number.isNaN(lat) || Number.isNaN(lon) || Math.abs(lat) > 90 || Math.abs(lon) > 180) {
     res.status(400).json({ error: "Valid lat and lon query parameters are required." });
     return;
   }

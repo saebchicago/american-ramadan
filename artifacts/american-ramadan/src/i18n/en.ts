@@ -291,7 +291,7 @@ export const en = {
     kicker: "By the numbers",
     navLabel: "By the numbers",
     title: "The Field Guide, counted",
-    lede: (records: string, places: number) => `${records} sourced records from ${places} countries and places, charted seven ways. Every chart is counted live from records you can open and check.`,
+    lede: (records: string, places: number) => `${records} sourced records from ${places} countries and places, charted seven ways. Six are counted live from records you can open and check; one models the lunar calendar.`,
     customs: "customs",
     moments: "moments",
     places: "countries and places",
@@ -371,7 +371,7 @@ export const en = {
     ctaSearch: "Search by city",
     ctaMap: "Explore the map of traditions, history and gatherings",
     spotlightTeaser: "See today's spotlight",
-    countdown: (n: number) => (n > 1 ? `Ramadan 2027 begins in about ${n} days.` : n === 1 ? "Ramadan 2027 begins in about a day." : "Ramadan 2027 has begun."),
+    countdown: (n: number) => (n > 1 ? `Ramadan 2027 is projected to begin in about ${n} days.` : n === 1 ? "Ramadan 2027 is projected to begin in about a day." : "Ramadan 2027 has begun."),
     ctaHost: "Hosting a gathering? Make a Welcome Card",
     ctaCreateSub: "Hosting? Start with what you know.",
     ctaFindSub: "Open iftars and gatherings, with what to expect.",
@@ -385,7 +385,7 @@ export const en = {
         {
           place: "Damascus, 1326",
           name: "Ibn Battuta's Ramadan",
-          caption: "Ibn Battuta wrote that in Damascus no one broke the fast alone. A Maliki professor hosted him for iftar every night of the month.",
+          caption: "Ibn Battuta wrote, echoing Ibn Jubayr, that in Damascus no one broke the fast alone. A Maliki professor hosted him for iftar every night of the month.",
           url: "https://worldhistorycommons.org/node/2387",
         },
         {
@@ -409,7 +409,7 @@ export const en = {
         {
           place: "Cape Town",
           name: "Boeka plates",
-          caption: "Just before sunset, children carry plates of treats to neighbors so every home has something to break the fast.",
+          caption: "Just before sunset, children carry plates of treats to neighbors so neighbors have something to break the fast.",
           url: "https://www.timeout.com/cape-town/restaurants/a-guide-to-ramadan-in-cape-town",
         },
         {
@@ -458,6 +458,7 @@ export const en = {
     whoHelps: "Who can help me?",
     access: "Access",
     gettingThere: "Getting there",
+    unknownIntro: "The organizer has not said:",
     whoIsWelcome: "Who is welcome",
     cost: "Cost",
     registration: "Registration",
@@ -497,7 +498,7 @@ export const en = {
     savedToPlan: "Saved to my plan",
     openRegistration: "Open registration link",
     requestPlace: "Request a place",
-    requestBody: "The host gets your name and contact only to reply about this gathering. Requests are deleted afterward.",
+    requestBody: "The host gets your name and contact only to reply about this gathering. Requests are deleted 72 hours after the gathering ends.",
     guestName: "Your name",
     contact: "Email or phone, so the host can reply",
     partySize: "How many people, including you",

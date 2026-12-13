@@ -35,7 +35,7 @@ export function PrivacyPage() {
         <h2>Pin suggestions</h2>
         <p>A pin suggestion stores what you send. Your email is optional, stored with the suggestion and used only to ask about the source.</p>
         <h2>Location</h2>
-        <p>"Use my location" runs only when tapped. Your coordinates are sent to our server to run the search and are not stored. Lookups of nearby history send Wikipedia coordinates rounded to about 1 km. A U.S. address you type is sent to the U.S. Census Bureau geocoder to find its coordinates.</p>
+        <p>"Use my location" runs only when tapped. Your coordinates are sent to our server to run the search and are not stored. Lookups of nearby history send Wikipedia your location rounded to about 1 km. A U.S. address you type is sent to the U.S. Census Bureau geocoder to find its coordinates.</p>
         <h2>Other services your browser contacts</h2>
         <p>The map loads its tiles from OpenStreetMap, so OpenStreetMap receives your IP address and the area you view. If you choose Google sign-in, Google handles that sign-in. Email sign-in codes are sent through Resend, an email delivery service, which receives your address. "Directions in Google Maps" is a link to Google. Replit hosts this site and adds a script from i.replit.com to the published pages.</p>
         <h2>The belonging check</h2>
@@ -114,7 +114,7 @@ export function DevelopersPage() {
   ];
   return (
     <Shell><Page>
-      <PageHead kicker={t.footer.developers} title="An open format for welcome." lede="Every Welcome Card is public, structured data. Build on it." />
+      <PageHead kicker={t.footer.developers} title="An open format for welcome." lede="Public Welcome Cards are structured data. Build on it." />
       <p className="flex items-center gap-2 text-sm mb-8" data-testid="status-api">
         <span className={`h-2.5 w-2.5 rounded-full ${health.data ? "bg-[hsl(var(--verdigris))]" : health.isError ? "bg-[hsl(var(--destructive))]" : "bg-[hsl(var(--muted-foreground))]"}`} aria-hidden />
         API status: {health.isLoading ? t.common.loading : health.data?.status ?? "unavailable"}
@@ -188,7 +188,7 @@ export function MethodsPage() {
     {
       name: "Aladhan",
       license: "Calculated times · Cached per local date",
-      detail: "Calculated sunset (Maghrib) times using ISNA method 2, cached server-side and always labeled as calculated.",
+      detail: "Calculated sunset (Maghrib) times using ISNA method 2, cached server-side and labeled as calculated.",
       url: "https://aladhan.com/prayer-times-api",
     },
     {
@@ -258,7 +258,7 @@ export function MethodsPage() {
             <li>Reading a card, saving to My Plan, and opening a registration link require no account and stay in browser local storage.</li>
             <li>Device location is used only when you tap "Use my location" and is never stored on the server.</li>
             <li>Host dashboards show totals only (card views, share actions, calendar links opened, invites created). They count clicks, not attendance, and never track a person.</li>
-            <li>Optional "Request a place" submissions store only what the host needs to reply and are scheduled for deletion after the gathering.</li>
+            <li>Optional "Request a place" submissions store only what the host needs to reply and are deleted 72 hours after the gathering ends.</li>
           </ul>
         </section>
 
@@ -296,7 +296,7 @@ export function MethodsPage() {
           <ul className="mt-3 space-y-3 text-base">
             <li><a href="https://www.gutenberg.org/ebooks/70796" target="_blank" rel="noopener" className="link-u">Edward William Lane, An Account of the Manners and Customs of the Modern Egyptians (1836)</a>. Cairo's Ramadan as he saw it, from the pre-dawn caller to the end of the fast.</li>
             <li><a href="https://openlibrary.org/works/OL2832387W" target="_blank" rel="noopener" className="link-u">Marjo Buitelaar, Fasting and Feasting in Morocco: Women's Participation in Ramadan (Berg, 1993)</a>. Fieldwork on the part women play in the month.</li>
-            <li><a href="https://www.brandeis.edu/near-eastern-judaic/faculty/singer.html" target="_blank" rel="noopener" className="link-u">Amy Singer, Constructing Ottoman Beneficence: An Imperial Soup Kitchen in Jerusalem (SUNY Press, 2002)</a>. The endowed kitchen that still serves iftar.</li>
+            <li><a href="https://www.brandeis.edu/near-eastern-judaic/faculty/singer.html" target="_blank" rel="noopener" className="link-u">Amy Singer, Constructing Ottoman Beneficence: An Imperial Soup Kitchen in Jerusalem (SUNY Press, 2002)</a>. The endowed kitchen, which still gives out meals.</li>
             <li><a href="https://doi.org/10.1111/j.1467-9655.2009.01540.x" target="_blank" rel="noopener" className="link-u">Samuli Schielke, Being Good in Ramadan (Journal of the Royal Anthropological Institute, 2009)</a>. Young Egyptians, and the distance between the month's ideals and everyday life.</li>
             <li><a href="https://doi.org/10.31436/id.v14i2.101" target="_blank" rel="noopener" className="link-u">Irfan Ahmad Khan, Reflections on the Qur'an: Understanding Surahs al-Fatihah and al-Baqarah (Islamic Foundation, 2005)</a>. A study of the surah that holds the fasting verses (2:183 to 187), by a Chicago scholar who read each surah as a structured whole. <span className="text-sm text-[hsl(var(--muted-foreground))]">Disclosure: the author is the builder's grandfather.</span></li>
           </ul>
@@ -309,7 +309,7 @@ export function MethodsPage() {
             <li>Ramadan 2027 dates are calculated; local moon sighting may differ by a day.</li>
             <li>OpenStreetMap place listings are community-mapped and unconfirmed unless a host publishes a Welcome Card.</li>
             <li>Historical records from Wikidata are public records; check the source before citing.</li>
-            <li>Blank fields always display as "{t.common.notYetConfirmed}" rather than being guessed or filled in automatically.</li>
+            <li>Blank fields display as "{t.common.notYetConfirmed}" rather than being guessed or filled in automatically.</li>
             <li>Anyone can report a card. A card with three open reports is hidden from Find results until an administrator reviews it.</li>
           </ul>
         </section>
@@ -346,7 +346,7 @@ export function JudgesPage() {
     { label: "Reading paths", cta: "Open a path", href: `${R("/field-guide")}?story=institutions`, detail: "Six questions answered with sourced records, such as how hospitals, campuses, jails and prisons adapt to the fast, and who cooks the meal." },
     { label: "Gatherings near a pin", cta: "Open the map", href: `${R("/map")}?region=north-america`, detail: "Each tradition or history pin lists up to three real gatherings within 100 miles." },
     { label: "Printable flyer and door sign", cta: "Open the flyer", href: R(`/c/${featuredSlug}/flyer`), detail: "One page for a noticeboard, with a QR code to the card." },
-    { label: "By the numbers", cta: "See the charts", href: R("/numbers"), detail: "The Field Guide drawn seven ways, counted live from its own records, limits included." },
+    { label: "By the numbers", cta: "See the charts", href: R("/numbers"), detail: "The Field Guide drawn seven ways, six counted live from its own records, limits included." },
     { label: "Roots of the fast", cta: "Read Roots of the fast", href: R("/roots"), detail: "Fasting in Judaism, Christianity and Islam, each with its text and a source." },
     { label: "Methods and trust rules", cta: "Read the methods", href: R("/methods"), detail: "Trust labels, data licenses, privacy limits and known gaps." },
   ];
@@ -393,7 +393,7 @@ export function JudgesPage() {
               </li>
             ))}
           </ul>
-          <h3 className="mt-6 font-display text-xl font-semibold">Also in this build</h3>
+          <h3 className="mt-6 font-display text-xl font-semibold">Also here</h3>
           <ul className="mt-2 divide-y divide-[hsl(var(--rule))]" data-testid="list-judges-also">
             {alsoHere.map((item) => (
               <li key={item.label} className="py-3 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
