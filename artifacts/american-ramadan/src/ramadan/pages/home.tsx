@@ -1,6 +1,6 @@
 import { lazy, Suspense } from "react";
 import { Link } from "wouter";
-import { ArrowRight, Calendar, ExternalLink, Plus } from "lucide-react";
+import { ArrowRight, ExternalLink, Plus } from "lucide-react";
 import { t } from "@/i18n";
 import { R } from "../lib";
 import { Shell, Page, Kicker } from "../components";
@@ -22,7 +22,26 @@ function ramadan2027Over(): boolean {
   return Date.now() > RAMADAN_2027_START.getTime() + 30 * 86_400_000;
 }
 
+// One lunar year is about 354 days, so the ring fills as the month comes back around.
+const LUNAR_YEAR_DAYS = 354;
+
+/** The days left, inside a ring that fills as Ramadan nears. Decorative: the sentence beside it carries the same number. */
+function CountdownRing({ days }: { days: number }) {
+  const r = 26;
+  const c = 2 * Math.PI * r;
+  const done = Math.min(1, Math.max(0, 1 - days / LUNAR_YEAR_DAYS));
+  return (
+    <svg viewBox="0 0 64 64" width={64} height={64} aria-hidden className="shrink-0" data-testid="countdown-ring">
+      <circle cx={32} cy={32} r={r} fill="none" stroke="hsl(var(--rule))" strokeOpacity={0.3} strokeWidth={5} />
+      <circle cx={32} cy={32} r={r} fill="none" stroke="hsl(var(--madder))" strokeWidth={5} strokeLinecap="round" strokeDasharray={`${c * done} ${c}`} transform="rotate(-90 32 32)" />
+      <text x={32} y={31} textAnchor="middle" dominantBaseline="central" className="font-display" fontSize={days > 99 ? 18 : 22} fontWeight={600} fill="currentColor">{days}</text>
+    </svg>
+  );
+}
+
 export default function HomePage() {
+  const days = daysUntilRamadan();
+  const over = ramadan2027Over();
   return (
     <Shell>
       <section className="relative overflow-hidden">
@@ -52,10 +71,13 @@ export default function HomePage() {
               <span aria-hidden className="hidden px-2 text-[hsl(var(--muted-foreground))] sm:inline">·</span>
               <Link href={R("/map") + "#spotlight"} className="link-u !inline-flex !min-h-11 items-center font-medium" data-testid="link-home-spotlight">{t.home.spotlightTeaser}</Link>
             </p>
-            <p className="mt-5 flex items-center gap-2 text-xs text-[hsl(var(--muted-foreground))]" data-testid="text-ramadan-2027">
-              <Calendar size={14} className="shrink-0" aria-hidden />
-              <span>{!ramadan2027Over() && <><bdi dir="auto" className="font-semibold">{t.home.countdown(daysUntilRamadan())}</bdi> </>}<bdi dir="auto">{t.ramadan.notice2027}</bdi></span>
-            </p>
+            <div className="mt-5 flex items-center gap-4 rounded-xl border border-[hsl(var(--rule)/.45)] bg-[hsl(var(--ivory))] px-4 py-3" data-testid="text-ramadan-2027">
+              {!over && <CountdownRing days={days} />}
+              <p className="min-w-0 text-sm leading-5">
+                {!over && <bdi dir="auto" className="block font-display text-lg font-semibold leading-6">{t.home.countdown(days)}</bdi>}
+                <bdi dir="auto" className="block text-xs leading-5 text-[hsl(var(--muted-foreground))]">{t.ramadan.notice2027}</bdi>
+              </p>
+            </div>
           </div>
         </Page>
       </section>
