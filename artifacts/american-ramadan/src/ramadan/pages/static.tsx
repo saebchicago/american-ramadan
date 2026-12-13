@@ -51,7 +51,7 @@ export function LimitationsPage() {
   const statuses = Object.keys(t.trust.labels) as (keyof typeof t.trust.labels)[];
   return (
     <Shell><Page>
-      <PageHead kicker={t.footer.limitations} title="What a Welcome Card can and cannot tell you." />
+      <PageHead kicker={t.footer.limitations} title="Limits of a Welcome Card" />
       <TrustLegend className="text-base max-w-3xl" />
       <h2 className="font-display text-3xl font-semibold mt-10">Trust status legend</h2>
       <dl className="mt-4 max-w-3xl divide-y divide-[hsl(var(--rule))] border-y border-[hsl(var(--rule))]">
@@ -306,7 +306,7 @@ export function MethodsPage() {
           <h2 className="font-display text-3xl font-semibold">Known limits</h2>
           <ul className="mt-3 space-y-2 list-disc ps-5 text-base">
             <li>Sunset (iftar) times are calculated estimates and can differ from local host schedules.</li>
-            <li>Ramadan 2027 dates are calculated; local moon sighting may differ by a day.</li>
+            <li>Ramadan 2027 dates are projected. Communities may begin a day earlier or later.</li>
             <li>OpenStreetMap place listings are community-mapped and unconfirmed unless a host publishes a Welcome Card.</li>
             <li>Historical records from Wikidata are public records; check the source before citing.</li>
             <li>Blank fields display as "{t.common.notYetConfirmed}" rather than being guessed or filled in automatically.</li>
@@ -334,10 +334,10 @@ export function JudgesPage() {
   const FEATURED = "2027-gb-uow-world-in-westminster-iftar-marylebone";
   const featuredCard = records.find((c) => c.slug === FEATURED) ?? records[0];
   const featuredSlug = featuredCard?.slug ?? FEATURED;
-  const featuredCta = featuredCard && featuredCard.slug !== FEATURED ? "Open a current announcement" : "Open the Westminster card";
+  const featuredCta = featuredCard && featuredCard.slug !== FEATURED ? "Open a public announcement" : "Open the Westminster card";
 
   const pathSteps = [
-    { label: "1. Find a gathering in London", cta: "Search London", href: `${R("/find")}?city=London`, detail: "No account or location needed. Current cards come first, then last Ramadan's programs, with labels." },
+    { label: "1. Find a gathering in London", cta: "Search London", href: `${R("/find")}?city=London`, detail: "No account or location needed. 2027 cards come first, then last Ramadan's programs, with labels." },
     { label: "2. Read a card", cta: featuredCta, href: R(`/c/${featuredSlug}`), detail: "Source, ticket requirement and registration link. What is unknown says Not yet confirmed." },
     { label: "3. Share a gathering", cta: "Open the card maker", href: R("/create"), detail: "Blank answers show Not yet confirmed." },
   ];
@@ -349,7 +349,7 @@ export function JudgesPage() {
     ...helpStep,
     { label: "Ramadan Field Guide", cta: "Open the Field Guide", href: R("/field-guide"), detail: "690 place-specific customs and 365 moments, 93 of them across faiths. Each line links its source." },
     { label: "Reading paths", cta: "Open a path", href: `${R("/field-guide")}?story=institutions`, detail: "Six questions answered with sourced records, such as how hospitals, campuses, jails and prisons adapt to the fast, and who cooks the meal." },
-    { label: "Gatherings near a pin", cta: "Open the map", href: `${R("/map")}?region=north-america`, detail: "Each tradition or history pin lists up to three real gatherings within 100 miles." },
+    { label: "Gatherings near a pin", cta: "Open the map", href: `${R("/map")}?region=north-america`, detail: "Each tradition or history pin lists up to three listed gatherings within 100 miles." },
     { label: "Printable flyer and door sign", cta: "Open the flyer", href: R(`/c/${featuredSlug}/flyer`), detail: "One page for a noticeboard, with a QR code to the card." },
     { label: "By the numbers", cta: "Open the charts", href: R("/numbers"), detail: "Seven charts of the Field Guide. Six are counted live from its records." },
     { label: "Roots of the fast", cta: "Read Roots of the fast", href: R("/roots"), detail: "Fasting in Judaism, Christianity and Islam, each with its text and a source." },
@@ -398,7 +398,7 @@ export function JudgesPage() {
               </li>
             ))}
           </ul>
-          <h3 className="mt-6 font-display text-xl font-semibold">Also here</h3>
+          <h3 className="mt-6 font-display text-xl font-semibold">Other features</h3>
           <ul className="mt-2 divide-y divide-[hsl(var(--rule))]" data-testid="list-judges-also">
             {alsoHere.map((item) => (
               <li key={item.label} className="py-3 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
@@ -430,10 +430,10 @@ export function JudgesPage() {
           </section>
 
           <section className="paper-card p-6">
-            <h2 className="font-display text-2xl font-semibold">Real records</h2>
+            <h2 className="font-display text-2xl font-semibold">Public records</h2>
             <dl className="mt-3 space-y-3 text-sm">
               <div>
-                <dt className="font-semibold">Current public announcements ({records.length})</dt>
+                <dt className="font-semibold">Public announcements ({records.length})</dt>
                 <dd className="text-[hsl(var(--muted-foreground))] mt-1">
                   {t.judges.samplesBody} Fields the organizer did not state show Not yet confirmed.
                 </dd>
@@ -478,7 +478,7 @@ export function JudgesPage() {
       </div>
       <section className="mt-8" aria-labelledby="judge-clips" data-testid="section-judge-clips">
         <h2 id="judge-clips" className="font-display text-2xl font-semibold">Three short clips</h2>
-        <p className="text-sm text-[hsl(var(--muted-foreground))] mt-1">Recorded on this site on December 12, 2026. No sound. Each plays only when you press play.</p>
+        <p className="text-sm text-[hsl(var(--muted-foreground))] mt-1">Recorded on this site December 12, 2026. No sound. Press play to start.</p>
         <div className="mt-4 grid gap-4 sm:grid-cols-3 max-w-3xl">
           {JUDGE_CLIPS.map((clip) => (
             <figure key={clip.file} className="paper-card p-3">
