@@ -120,7 +120,6 @@ export default function HomePage() {
       </section>
       <section aria-labelledby="home-paths-title">
         <Page className="mt-4 sm:mt-6 !pb-0">
-          <Kicker>{t.home.nearFar.kicker}</Kicker>
           <h2 id="home-paths-title" className="font-display mt-2 text-3xl sm:text-4xl font-semibold">{t.atlas.paths.title}</h2>
           <p className="mt-2 text-sm leading-6 text-[hsl(var(--muted-foreground))]">{t.atlas.paths.lede}</p>
           <ul className="mt-5 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
