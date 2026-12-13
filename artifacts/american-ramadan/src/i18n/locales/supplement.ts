@@ -29,7 +29,7 @@ export const SUPPLEMENT: Record<string, DeepPartial<Strings>> = {
         openIftars: "Iftars abiertos y comunitarios", eidPrayers: "Reuniones para la oración del Eid", sports: "Ramadán en el deporte",
         nightPrayers: "Oraciones nocturnas y Corán", moonSighting: "Avistamiento de la luna", sweets: "Dulces y postres",
         giving: "Servicio y donaciones", schools: "Escuelas y campus", civicHosts: "Líderes cívicos y salones públicos",
-        suhoor: "Suhur, la comida antes del alba", lateNight: "Noches de Ramadán", lastTenNights: "Las últimas diez noches",
+        suhoor: "Suhoor, la comida antes del alba", lateNight: "Noches de Ramadán", lastTenNights: "Las últimas diez noches",
         datesDrinks: "Dátiles y bebidas del iftar", eidPrep: "Preparativos del Eid y henna", publicLights: "Luces y adornos de Ramadán",
         mosqueMilestones: "Mezquitas fundadas e inauguradas", holidays: "El Eid como día festivo",
       },
