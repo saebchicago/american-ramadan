@@ -84,6 +84,7 @@ export const SUPPLEMENT: Record<string, DeepPartial<Strings>> = {
     find: {
       whereCanIHelp: "¿Dónde puedo ayudar?",
       helpNeeded: "Se necesita ayuda",
+      waysToHelp: "Formas de ayudar",
       previewToggle: "Ver una noche de Ramadán (demo)",
       previewBand: "Vista de demostración. Solo tarjetas de ejemplo. Las fechas de Ramadán 2027 son proyectadas.",
       lastRamadanTitle: "Del Ramadán 2026",
@@ -172,6 +173,7 @@ export const SUPPLEMENT: Record<string, DeepPartial<Strings>> = {
     find: {
       whereCanIHelp: "أين يمكنني المساعدة؟",
       helpNeeded: "مطلوب مساعدة",
+      waysToHelp: "طرق المساعدة",
       previewToggle: "معاينة أمسية رمضانية (تجريبي)",
       previewBand: "معاينة تجريبية. بطاقات نموذجية فقط. تواريخ رمضان 2027 متوقعة.",
       lastRamadanTitle: "من رمضان 2026",
@@ -259,6 +261,7 @@ export const SUPPLEMENT: Record<string, DeepPartial<Strings>> = {
     find: {
       whereCanIHelp: "میں کہاں مدد کر سکتا ہوں؟",
       helpNeeded: "مدد درکار ہے",
+      waysToHelp: "مدد کے طریقے",
       previewToggle: "رمضان کی ایک شام کی جھلک (ڈیمو)",
       previewBand: "ڈیمو جھلک۔ صرف نمونہ کارڈ۔ رمضان 2027 کی تاریخیں متوقع ہیں۔",
       lastRamadanTitle: "رمضان 2026 سے",

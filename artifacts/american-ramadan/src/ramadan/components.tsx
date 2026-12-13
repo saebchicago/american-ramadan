@@ -22,6 +22,7 @@ import { t, intlLocale, isDraftLocale, activeLocale, switcherLocales, switchLoca
 import { en } from "@/i18n/en";
 import { DisplayButton } from "@/components/display-settings";
 import { useApprovedBilingualPack } from "@/i18n/bilingual";
+import { supportFor } from "./support";
 import { R, orNYC, isBlank, fmtDate, fmtTime, formatClockTime, childrenLabel, apiErrorMessage } from "./lib";
 
 /* ---------- Single geometric seal on a Welcome Card ---------- */
@@ -476,7 +477,9 @@ export function WelcomeCardView({ card, compact = false, preview = false, titleA
     { label: t.card.restroom, label2: bi?.restroom, value: card.accessibilityRestroom, testId: "restroom" },
     { label: t.card.seating, label2: bi?.seating, value: card.accessibilitySeating, testId: "seating" },
   ];
-  if (card.helpNeeded?.trim() && card.trustStatus !== "previous_ramadan" && card.trustStatus !== "cancelled_expired") {
+  // The support section carries the same information with links, so the plain row steps aside.
+  const support = supportFor(card);
+  if (!support && card.helpNeeded?.trim() && card.trustStatus !== "previous_ramadan" && card.trustStatus !== "cancelled_expired") {
     helpRows.push({ label: t.card.howToHelp, value: card.helpNeeded.trim(), testId: "help-needed" });
   }
   const unknownGroups = [
@@ -550,6 +553,24 @@ export function WelcomeCardView({ card, compact = false, preview = false, titleA
         {arrivalContent.length > 0 && <Section level={sub} n="01" title={t.card.whenThere} title2={bi?.whenThere} dir={bi?.dir} lang={bi?.locale}>{arrivalContent}</Section>}
         {canComeContent.length > 0 && <Section level={sub} n="02" title={t.card.canIcome} title2={bi?.canICome} dir={bi?.dir} lang={bi?.locale}>{canComeContent}</Section>}
         {helpContent.length > 0 && <Section level={sub} n="03" title={t.card.whoHelps} title2={bi?.whoHelps} dir={bi?.dir} lang={bi?.locale}>{helpContent}</Section>}
+        {support && (
+          <section className="pt-6" data-testid="section-support">
+            <SubHeading className="font-display text-2xl font-semibold">{t.card.supportTitle}</SubHeading>
+            <ul className="mt-2 divide-y divide-[hsl(var(--rule))]">
+              {support.opportunities.map((o) => (
+                <li key={o.type} className="py-3">
+                  <p className="font-semibold">{o.label}</p>
+                  <p className="text-sm">{o.description}</p>
+                  {o.opensOn && <p className="text-sm text-[hsl(var(--muted-foreground))]">{t.card.supportOpens(o.opensOn)}</p>}
+                  <a href={o.url} target="_blank" rel="noopener noreferrer" className="btn btn-outline btn-sm mt-2 !min-h-11" data-testid={`link-support-${o.type}`}>
+                    {o.cta}<ExternalLink size={14} aria-hidden /><span className="sr-only"> {t.card.supportNewTab}</span>
+                  </a>
+                </li>
+              ))}
+            </ul>
+            <p className="mt-2 text-sm text-[hsl(var(--muted-foreground))]">{t.card.supportManagedBy(support.organization)}</p>
+          </section>
+        )}
         {knownAccess.length > 0 && (
           <section className="pt-6">
             <SubHeading className="font-display text-2xl font-semibold">{t.card.access}</SubHeading>

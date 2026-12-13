@@ -898,6 +898,20 @@ test("calendar files cannot be given extra lines through card text", () => {
   assert.ok(!/^X-EVIL/m.test(ics.replace(/\r\n/g, "\n")));
 });
 
+test("SALAM weekend iftar lists no registration and a way to help, and stays a public-source record", () => {
+  const card = PUBLIC_RECORDS.find((record) => record.slug === "2027-salam-sacramento-weekend-community-iftar");
+  assert.ok(card);
+  assert.equal(card.trust, "public_source");
+  assert.equal(card.registrationType, "none");
+  assert.equal(card.registrationUrl, null);
+  assert.equal(card.costType, "");
+  assert.equal(hasHelpNote(card.helpNeeded), true);
+  assert.match(card.arrivalNote ?? "", /^Arrive before Maghrib\./);
+  assert.equal(card.publicSourceUrl, "https://salamcenter.org/ramadan-2027/");
+  const withHelp = PUBLIC_RECORDS.filter((record) => hasHelpNote(record.helpNeeded)).map((record) => record.slug);
+  assert.deepEqual(withHelp, [card.slug]);
+});
+
 test("Westminster and Winnipeg announcements retain their sourced map points and ticket links", () => {
   for (const [slug, postal, lat, lon] of [
     ["2027-gb-uow-world-in-westminster-iftar-marylebone", "NW1 5LS", 51.522025, -0.154574],
