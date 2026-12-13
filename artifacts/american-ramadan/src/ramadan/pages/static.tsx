@@ -25,21 +25,21 @@ export function PrivacyPage() {
       <PageHead kicker={t.footer.privacy} title="We collect as little as we can, and say so plainly." />
       <Prose>
         <h2>What we never ask</h2>
-        <p>Ramadan Map never asks whether you are Muslim, a convert, fasting, your health, or your immigration status. No form on this site has a field for any of these.</p>
+        <p>Ramadan Map never asks whether you are Muslim, a convert, fasting, your health, or your immigration status. No form has a field for any of these.</p>
         <h2>My plan stays on your device</h2>
-        <p>Saved cards, the record that you opened a registration link, and request receipts are kept in your browser's local storage. They are separate records: saved, link opened, request submitted, confirmed, waitlisted, and cancelled are never merged or inferred from one another. Clearing your browser data removes them.</p>
+        <p>Saved cards, records of opened registration links, and request receipts are kept in your browser's local storage. Saved, link opened, request submitted, confirmed, waitlisted, and canceled are separate records, never merged or inferred from one another. Clearing your browser data removes them.</p>
         <h2>Request a place</h2>
         <p>If a host enables requests, your name, contact, party size, and optional note go only to that host so they can reply. Requests are deleted 72 hours after the gathering ends.</p>
         <h2>Bring Someone invites</h2>
         <p>An invite stores the sender's first name and optional note so the recipient can see who invited them. Invites expire 24 hours after the gathering ends.</p>
         <h2>Pin suggestions</h2>
-        <p>A pin suggestion stores what you send. Your email is optional. It is stored with the suggestion and used only to ask about the source.</p>
+        <p>A pin suggestion stores what you send. Your email is optional, stored with the suggestion and used only to ask about the source.</p>
         <h2>Location</h2>
         <p>"Use my location" runs only when tapped. Your coordinates are sent to our server to run the search and are not stored. Lookups of nearby history send Wikipedia coordinates rounded to about 1 km. A U.S. address you type is sent to the U.S. Census Bureau geocoder to find its coordinates.</p>
         <h2>Other services your browser contacts</h2>
         <p>The map loads its tiles from OpenStreetMap, so OpenStreetMap receives your IP address and the area you view. If you choose Google sign-in, Google handles that sign-in. Email sign-in codes are sent through Resend, an email delivery service, which receives your address. "Directions in Google Maps" is a link to Google. Replit hosts this site and adds a script from i.replit.com to the published pages.</p>
         <h2>The belonging check</h2>
-        <p>The one-question check after a gathering stores your answer with a random token kept in your browser, so one device counts once. It is not linked to a name or an account.</p>
+        <p>The two-question check after a gathering stores your answer with a random token kept in your browser, so one device counts once. It is not linked to a name or an account.</p>
         <h2>Counts</h2>
         <p>Hosts see totals only: card views, share actions, calendar links opened, and invites created. These count clicks, not people or attendance.</p>
       </Prose>
@@ -75,7 +75,7 @@ export function LimitationsPage() {
 
 export function DataSourcesPage() {
   const rows = [
-    { n: "OpenStreetMap", b: "Place listings for mosques and community centers. Data is available under the Open Database License (ODbL).", l: [["openstreetmap.org/copyright", "https://www.openstreetmap.org/copyright"], ["ODbL 1.0", "https://opendatacommons.org/licenses/odbl/1-0/"]] },
+    { n: "OpenStreetMap", b: "Place listings for mosques and community centers, under the Open Database License (ODbL).", l: [["openstreetmap.org/copyright", "https://www.openstreetmap.org/copyright"], ["ODbL 1.0", "https://opendatacommons.org/licenses/odbl/1-0/"]] },
     { n: "Aladhan", b: "Calculated sunset (Maghrib) times shown as iftar estimates.", l: [["aladhan.com", "https://aladhan.com/prayer-times-api"]] },
     { n: "US Census Geocoder", b: "Converting addresses into coordinates for distance search.", l: [["geocoding.geo.census.gov", "https://geocoding.geo.census.gov/"]] },
     { n: "US Census ZCTA Gazetteer", b: "ZIP code centroids for ZIP-based search.", l: [["Gazetteer files", "https://www.census.gov/geographies/reference-files/time-series/geo/gazetteer-files.html"]] },
@@ -258,7 +258,7 @@ export function MethodsPage() {
             <li>Reading a card, saving to My Plan, and opening a registration link require no account and stay in browser local storage.</li>
             <li>Device location is used only when you tap "Use my location" and is never stored on the server.</li>
             <li>Host dashboards show totals only (card views, share actions, calendar links opened, invites created). They count clicks, not attendance, and never track a person.</li>
-            <li>Optional "Request a place" submissions store only the fields needed for the host to reply and are scheduled for deletion after the gathering.</li>
+            <li>Optional "Request a place" submissions store only what the host needs to reply and are scheduled for deletion after the gathering.</li>
           </ul>
         </section>
 
@@ -343,7 +343,7 @@ export function JudgesPage() {
   ];
   const moreSteps = [
     { label: "Ramadan Field Guide", cta: "Open the Field Guide", href: R("/field-guide"), detail: "690 place-specific customs and 365 moments, 93 of them across faiths. Each line links its source." },
-    { label: "Reading paths", cta: "Open a path", href: `${R("/field-guide")}?story=institutions`, detail: "Six questions, each answered with sourced records, such as how hospitals, campuses, jails and prisons adapt to the fast and who cooks the meal." },
+    { label: "Reading paths", cta: "Open a path", href: `${R("/field-guide")}?story=institutions`, detail: "Six questions answered with sourced records, such as how hospitals, campuses, jails and prisons adapt to the fast, and who cooks the meal." },
     { label: "Gatherings near a pin", cta: "Open the map", href: `${R("/map")}?region=north-america`, detail: "Each tradition or history pin lists up to three real gatherings within 100 miles." },
     { label: "Printable flyer and door sign", cta: "Open the flyer", href: R(`/c/${featuredSlug}/flyer`), detail: "One page for a noticeboard, with a QR code to the card." },
     { label: "By the numbers", cta: "See the charts", href: R("/numbers"), detail: "The Field Guide drawn seven ways, counted live from its own records, limits included." },
