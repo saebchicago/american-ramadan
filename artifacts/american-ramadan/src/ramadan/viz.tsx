@@ -1,6 +1,7 @@
 // Charts drawn from the Field Guide's own records. Every number is counted at render time
 // from traditions.ts and milestones.ts, so a chart can never drift from the data.
 // Counts describe the records held here, not how widely a custom is practiced.
+import { tabularRamadanStart } from "./tabular-calendar";
 import { Link } from "wouter";
 import { t } from "@/i18n";
 import { R } from "./lib";
@@ -43,6 +44,13 @@ function placeRows(): PlaceRow[] {
 
 export const PLACES = placeRows();
 
+export function coverageNote() {
+  const first = PLACES[0];
+  if (!first) return null;
+  const count = first.customs + first.moments;
+  return t.numbers.geography(first.name, num(count), num(TOTALS.records), pct(count, TOTALS.records));
+}
+
 const ERAS: { label: string; from: number; to: number }[] = [
   { label: "Before 1000", from: -Infinity, to: 999 },
   { label: "1000 to 1499", from: 1000, to: 1499 },
@@ -79,17 +87,22 @@ export function Legend() {
 }
 
 /** One labeled bar row. Two segments when both counts are given. The count is always printed, so the bar is never the only carrier. */
-function BarRow({ label, a, b = 0, max, href, color = CUSTOM }: { label: string; a: number; b?: number; max: number; href?: string; color?: string }) {
-  const total = a + b;
+function BarRow({ label, a, b, max, href, color = CUSTOM }: { label: string; a: number; b?: number; max: number; href?: string; color?: string }) {
+  const total = a + (b ?? 0);
   const name = href ? <Link href={href} className="link-u">{label}</Link> : label;
   return (
-    <li className="grid grid-cols-[minmax(0,9.5rem)_minmax(0,1fr)_2.75rem] items-center gap-2 py-1 text-sm sm:grid-cols-[minmax(0,13rem)_minmax(0,1fr)_3rem]">
+    <li className="grid grid-cols-[minmax(0,1fr)_auto] items-baseline gap-x-3 gap-y-1 py-1.5 text-sm">
       <span className="min-w-0 break-words leading-5">{name}</span>
-      <span aria-hidden className="flex h-3 min-w-0 overflow-hidden rounded-sm bg-[hsl(var(--muted))]">
-        <span style={{ width: `${(a / max) * 100}%`, background: color }} />
-        {b > 0 && <span style={{ width: `${(b / max) * 100}%`, background: MOMENT }} />}
+      <span className="font-semibold tabular-nums">{num(total)}</span>
+      <span aria-hidden className="col-span-2 flex h-2 overflow-hidden rounded-sm bg-[hsl(var(--muted))]">
+        <span style={{ width: `${(a / Math.max(1, max)) * 100}%`, background: color }} />
+        {b != null && b > 0 && <span style={{ width: `${(b / Math.max(1, max)) * 100}%`, background: MOMENT }} />}
       </span>
-      <span className="text-end tabular-nums text-[hsl(var(--muted-foreground))]">{num(total)}</span>
+      {b != null && (
+        <span className="col-span-2 text-xs tabular-nums text-[hsl(var(--muted-foreground))]">
+          {t.numbers.breakdown(a, b)}
+        </span>
+      )}
     </li>
   );
 }
@@ -119,11 +132,15 @@ export function DotWorld({ className = "" }: { className?: string }) {
 
 export function EraBars() {
   const rows = ERAS.map((e) => ({ ...e, n: MILESTONES.filter((m) => m.year >= e.from && m.year <= e.to).length }));
-  const max = Math.max(...rows.map((r) => r.n));
+  const max = Math.max(1, ...rows.map((r) => r.n));
+  const recent = MILESTONES.filter((m) => m.year >= 2001).length;
   return (
-    <ul>
-      {rows.map((r) => <BarRow key={r.label} label={r.label} a={r.n} max={max} color={MOMENT} />)}
-    </ul>
+    <>
+      <p className="mb-3 border-s-2 border-current ps-3 text-sm font-medium">{t.numbers.chronology(num(recent), num(TOTALS.moments), pct(recent, TOTALS.moments))}</p>
+      <ul>
+        {rows.map((r) => <BarRow key={r.label} label={r.label} a={r.n} max={max} color={MOMENT} />)}
+      </ul>
+    </>
   );
 }
 
@@ -173,7 +190,12 @@ export function EvidenceBars() {
   const all = [...TRADITIONS.map((r) => ({ approximate: r.approximate, url: r.readUrl })), ...MILESTONES.map((m) => ({ approximate: m.approximate, url: m.sourceUrl }))];
   const approx = all.filter((r) => r.approximate).length;
   const hosts = new Map<string, number>();
-  all.forEach((r) => { const h = host(r.url); if (h) hosts.set(h.endsWith("wikipedia.org") ? "wikipedia.org" : h, (hosts.get(h.endsWith("wikipedia.org") ? "wikipedia.org" : h) ?? 0) + 1); });
+  for (const record of all) {
+    const h = host(record.url);
+    if (!h) continue;
+    const key = h.endsWith(".wikipedia.org") ? "wikipedia.org" : h;
+    hosts.set(key, (hosts.get(key) ?? 0) + 1);
+  }
   const top = [...hosts.entries()].sort((a, b) => b[1] - a[1]).slice(0, 8);
   const max = top[0]?.[1] ?? 1;
   return (
@@ -198,22 +220,6 @@ export function EvidenceBars() {
 
 /* ---------- Calendar drift ---------- */
 
-/** First day of Ramadan for a Hijri year in the tabular (arithmetic) Islamic calendar. Modeled: the observed start can differ by a day or two. */
-export function tabularRamadanStart(hijriYear: number): Date {
-  const jd = 1 + Math.ceil(29.5 * 8) + (hijriYear - 1) * 354 + Math.floor((3 + 11 * hijriYear) / 30) + 1948439.5 - 1;
-  const z = Math.floor(jd + 0.5);
-  const alpha = Math.floor((z - 1867216.25) / 36524.25);
-  const a = z + 1 + alpha - Math.floor(alpha / 4);
-  const b = a + 1524;
-  const c = Math.floor((b - 122.1) / 365.25);
-  const d = Math.floor(365.25 * c);
-  const e = Math.floor((b - d) / 30.6001);
-  const day = b - d - Math.floor(30.6001 * e);
-  const month = e < 14 ? e - 1 : e - 13;
-  const year = month > 2 ? c - 4716 : c - 4715;
-  return new Date(Date.UTC(year, month - 1, day));
-}
-
 const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 
 /** One bar per Hijri year, 1415 to 1460: where the fasting month falls in the solar year. */
@@ -221,7 +227,8 @@ export function CalendarDrift() {
   const W = 720, H = 300, left = 34, right = 8, topPad = 8, bottomPad = 22;
   const years = Array.from({ length: 46 }, (_, i) => 1415 + i).map((h) => {
     const start = tabularRamadanStart(h);
-    const doy = Math.floor((start.getTime() - Date.UTC(start.getUTCFullYear(), 0, 1)) / 86_400_000);
+    // Align month boundaries across leap and ordinary years on the same 365-day axis.
+    const doy = (Date.UTC(2001, start.getUTCMonth(), start.getUTCDate()) - Date.UTC(2001, 0, 1)) / 86_400_000;
     return { h, g: start.getUTCFullYear(), doy };
   });
   const colW = (W - left - right) / years.length;
@@ -260,15 +267,15 @@ export function StatRow({ className = "" }: { className?: string }) {
   const stats: [string, string][] = [
     [num(TOTALS.customs), t.numbers.customs],
     [num(TOTALS.moments), t.numbers.moments],
+    [num(TOTALS.interfaith), t.numbers.acrossFaiths(num(TOTALS.moments))],
     [num(PLACES.length), t.numbers.places],
-    [num(TOTALS.interfaith), t.numbers.acrossFaiths],
   ];
   return (
-    <dl className={`grid grid-cols-2 gap-x-6 gap-y-3 sm:grid-cols-4 ${className}`}>
+    <dl className={`grid grid-cols-2 gap-4 rounded-sm bg-[#123e43] p-5 text-[#fff3dc] sm:grid-cols-4 ${className}`}>
       {stats.map(([value, label]) => (
-        <div key={label} className="min-w-0">
-          <dt className="order-2 text-xs text-[hsl(var(--muted-foreground))]">{label}</dt>
-          <dd className="font-display text-3xl font-semibold tabular-nums leading-none">{value}</dd>
+        <div key={label} className="flex min-w-0 flex-col gap-1">
+          <dt className="order-2 text-sm">{label}</dt>
+          <dd className="font-display mt-1 text-4xl font-semibold tabular-nums leading-none text-[#ffda94]">{value}</dd>
         </div>
       ))}
     </dl>

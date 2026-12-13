@@ -336,10 +336,13 @@ export function JudgesPage() {
   const featuredSlug = featuredCard?.slug ?? FEATURED;
   const featuredCta = featuredCard && featuredCard.slug !== FEATURED ? "Open a current announcement" : "Open the Westminster card";
 
+  const serviceCard = records.find((c) => c.slug === "2027-salam-sacramento-weekend-community-iftar" && c.helpNeeded?.trim());
   const pathSteps = [
     { label: "1. Find a table in London", cta: "Search London", href: `${R("/find")}?city=London`, detail: "No account, no location prompt. Current cards first, last Ramadan's programs below, clearly labeled." },
-    { label: "2. See what to expect", cta: featuredCta, href: R(`/c/${featuredSlug}`), detail: "Source, ticket requirement and registration link. What is unknown says Not yet confirmed." },
-    { label: "3. Share a gathering", cta: "Open the card maker", href: R("/create"), detail: "Start with what you know. Blank answers stay unknown, never guessed." },
+    { label: "2. See what to expect", cta: featuredCta, href: R(`/c/${featuredSlug}`), detail: "Check the announcement and registration link. Open Questions before you go for details to ask the organizer." },
+    serviceCard
+      ? { label: "3. Help serve a meal", cta: "See SALAM’s options", href: R(`/c/${serviceCard.slug}`), detail: "In Sacramento, volunteers pack meals and bring them to guests. Open Ways to help on the card for the center’s volunteer and sponsorship dates." }
+      : { label: "3. Share a gathering", cta: "Open the card maker", href: R("/create"), detail: "Start with what you know. Preview the invitation before sharing it." },
   ];
   // Shown only while a current announcement lists a way to help, so the link never leads to an empty list.
   const helpStep = records.some((c) => c.helpNeeded?.trim())
@@ -347,6 +350,7 @@ export function JudgesPage() {
     : [];
   const moreSteps = [
     ...helpStep,
+    ...(serviceCard ? [{ label: "Share a gathering", cta: "Open the card maker", href: R("/create"), detail: "Preview an invitation with what you know today." }] : []),
     { label: "Ramadan Field Guide", cta: "Open the Field Guide", href: R("/field-guide"), detail: "690 place-specific customs and 365 moments, 93 of them across faiths. Each line links its source." },
     { label: "Reading paths", cta: "Open a path", href: `${R("/field-guide")}?story=institutions`, detail: "Six questions answered with sourced records, such as how hospitals, campuses, jails and prisons adapt to the fast, and who cooks the meal." },
     { label: "Gatherings near a pin", cta: "Open the map", href: `${R("/map")}?region=north-america`, detail: "Each tradition or history pin lists up to three real gatherings within 100 miles." },
@@ -367,18 +371,18 @@ export function JudgesPage() {
     <Shell><Page>
       <PageHead
         kicker="Quick tour"
-        title="See Ramadan Map in three steps."
-        lede="Find a table, read a card, make one. Everything else is below."
+        title="Where can I join an iftar? How can I help?"
+        lede="Start with an organizer’s public announcement. You can explore dinners and follow sources without signing in or sharing your location."
       />
       <div className="grid lg:grid-cols-[1.25fr_1fr] gap-6 items-start">
         <section className="paper-card p-6">
-          <h2 className="font-display text-2xl font-semibold">Three steps</h2>
+          <h2 className="font-display text-2xl font-semibold">Try it in three steps</h2>
           <ol className="mt-4 divide-y divide-[hsl(var(--rule))]">
             {pathSteps.map((step) => (
               <li key={step.label} className="py-3 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
                 <div>
                   <p className="font-semibold text-sm">{step.label}</p>
-                  <p className="text-xs text-[hsl(var(--muted-foreground))]">{step.detail}</p>
+                  <p className="mt-1 text-sm leading-6 text-[hsl(var(--muted-foreground))]">{step.detail}</p>
                 </div>
                 <Link href={step.href} className="btn btn-outline btn-sm shrink-0">
                   {step.cta}
@@ -392,7 +396,7 @@ export function JudgesPage() {
               <li key={step.label} className="py-3 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
                 <div>
                   <p className="font-semibold text-sm">{step.label}</p>
-                  <p className="text-xs text-[hsl(var(--muted-foreground))]">{step.detail}</p>
+                  <p className="mt-1 text-sm leading-6 text-[hsl(var(--muted-foreground))]">{step.detail}</p>
                 </div>
                 <Link href={step.href} className="btn btn-outline btn-sm shrink-0">{step.cta}</Link>
               </li>
@@ -415,27 +419,13 @@ export function JudgesPage() {
         </section>
 
         <div className="space-y-6">
-          <section className="paper-card p-6 relative overflow-hidden">
-            <h2 className="font-display text-2xl font-semibold">Demo host login</h2>
-            <p className="text-sm text-[hsl(var(--muted-foreground))] mt-1">
-              {t.judges.credsBody}
-            </p>
-            <div className="mt-4 space-y-3">
-              <CopyField label="Email" value={t.judges.email} testId="judge-email" />
-              <CopyField label="Password" value={t.judges.password} testId="judge-password" />
-            </div>
-            <Link href={R("/host")} className="btn btn-primary mt-4 w-full" data-testid="link-judge-signin">
-              Sign in to demo host dashboard
-            </Link>
-          </section>
-
           <section className="paper-card p-6">
-            <h2 className="font-display text-2xl font-semibold">Real records, not samples</h2>
+            <h2 className="font-display text-2xl font-semibold">What the listings show</h2>
             <dl className="mt-3 space-y-3 text-sm">
               <div>
-                <dt className="font-semibold">Current public announcements ({records.length})</dt>
+                <dt className="font-semibold">Current public announcements{q.isSuccess ? ` (${records.length})` : ""}</dt>
                 <dd className="text-[hsl(var(--muted-foreground))] mt-1">
-                  {t.judges.samplesBody} Fields the organizer did not state show Not yet confirmed.
+                  {t.judges.samplesBody} These counts describe published programs. Attendance, signups and donations are not measured here.
                 </dd>
               </div>
               <div>
@@ -450,12 +440,26 @@ export function JudgesPage() {
                 {records.map((c) => (
                   <li key={c.id}>
                     <Link href={R(`/c/${c.slug}`)} className="link-u" data-testid={`link-record-${c.slug}`}>
-                      {c.title} ({c.city}, {c.region})
+                      {c.title} ({[c.city, c.region].filter(Boolean).join(", ")})
                     </Link>
                   </li>
                 ))}
               </ul>
             )}
+          </section>
+
+          <section className="paper-card p-6 relative overflow-hidden">
+            <h2 className="font-display text-2xl font-semibold">Optional host demo</h2>
+            <p className="text-sm text-[hsl(var(--muted-foreground))] mt-1">
+              {t.judges.credsBody}
+            </p>
+            <div className="mt-4 space-y-3">
+              <CopyField label="Email" value={t.judges.email} testId="judge-email" />
+              <CopyField label="Password" value={t.judges.password} testId="judge-password" />
+            </div>
+            <Link href={R("/host")} className="btn btn-primary mt-4 w-full" data-testid="link-judge-signin">
+              Sign in to demo host dashboard
+            </Link>
           </section>
 
           <section className="paper-card p-6" data-testid="section-built-by">

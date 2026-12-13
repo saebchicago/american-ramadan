@@ -2,7 +2,7 @@ import { Link } from "wouter";
 import { t } from "@/i18n";
 import { R } from "../lib";
 import { Shell, Page, PageHead } from "../components";
-import { CalendarDrift, DotWorld, EraBars, EvidenceBars, Figure, Legend, PlaceBars, RegionBars, StatRow, ThemeBars, PLACES, TOTALS } from "../viz";
+import { coverageNote, CalendarDrift, DotWorld, EraBars, EvidenceBars, Figure, Legend, PlaceBars, RegionBars, StatRow, ThemeBars, PLACES, TOTALS } from "../viz";
 
 export default function NumbersPage() {
   const n = t.numbers;
@@ -15,6 +15,7 @@ export default function NumbersPage() {
           <div className="min-w-0 lg:col-span-2">
             <Figure id="world" title={n.worldTitle} note={n.worldNote}>
               <DotWorld />
+              <p className="mt-4 max-w-3xl border-s-2 border-[hsl(var(--madder))] ps-4 text-sm leading-6" data-testid="coverage-note">{coverageNote()}</p>
               <div className="mt-3"><Legend /></div>
             </Figure>
           </div>
