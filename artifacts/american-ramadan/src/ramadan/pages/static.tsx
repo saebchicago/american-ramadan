@@ -22,7 +22,7 @@ const Ext = ({ href, children }: { href: string; children: ReactNode }) => <a hr
 export function PrivacyPage() {
   return (
     <Shell><Page>
-      <PageHead kicker={t.footer.privacy} title="We collect as little as we can, and say so plainly." />
+      <PageHead kicker={t.footer.privacy} title="We collect as little as we can." />
       <Prose>
         <h2>What we never ask</h2>
         <p>Ramadan Map never asks whether you are Muslim, a convert, fasting, your health, or your immigration status. No form has a field for any of these.</p>
@@ -114,7 +114,7 @@ export function DevelopersPage() {
   ];
   return (
     <Shell><Page>
-      <PageHead kicker={t.footer.developers} title="An open format for welcome." lede="Public Welcome Cards are structured data. Build on it." />
+      <PageHead kicker={t.footer.developers} title="Welcome Card data for developers" lede="Public Welcome Cards are structured data you can use in your own tools." />
       <p className="flex items-center gap-2 text-sm mb-8" data-testid="status-api">
         <span className={`h-2.5 w-2.5 rounded-full ${health.data ? "bg-[hsl(var(--verdigris))]" : health.isError ? "bg-[hsl(var(--destructive))]" : "bg-[hsl(var(--muted-foreground))]"}`} aria-hidden />
         API status: {health.isLoading ? t.common.loading : health.data?.status ?? "unavailable"}
@@ -321,7 +321,7 @@ export function MethodsPage() {
 const DEMO_BASE = `${import.meta.env.BASE_URL.replace(/\/$/, "")}/demo`;
 // Screen recordings of the live site. The caption says what each shows, for anyone who does not play it.
 const JUDGE_CLIPS = [
-  { file: "find", seconds: 9, title: "Find a table", detail: "From the home page to a list of gatherings, then one card with its time, address and what happens on arrival." },
+  { file: "find", seconds: 9, title: "Find a gathering", detail: "From the home page to a list of gatherings, then one card with its time, address and what happens on arrival." },
   { file: "make", seconds: 7, title: "Share a gathering", detail: "A host starts from the Open iftar at work template and types a title. The form counts the required fields done." },
   { file: "guide", seconds: 7, title: "Read a path", detail: "The Field Guide path on breaking the fast alone, with one record opened to its source." },
 ];
@@ -337,13 +337,13 @@ export function JudgesPage() {
   const featuredCta = featuredCard && featuredCard.slug !== FEATURED ? "Open a current announcement" : "Open the Westminster card";
 
   const pathSteps = [
-    { label: "1. Find a table in London", cta: "Search London", href: `${R("/find")}?city=London`, detail: "No account, no location prompt. Current cards first, last Ramadan's programs below, clearly labeled." },
-    { label: "2. See what to expect", cta: featuredCta, href: R(`/c/${featuredSlug}`), detail: "Source, ticket requirement and registration link. What is unknown says Not yet confirmed." },
-    { label: "3. Share a gathering", cta: "Open the card maker", href: R("/create"), detail: "Start with what you know. Blank answers stay unknown, never guessed." },
+    { label: "1. Find a gathering in London", cta: "Search London", href: `${R("/find")}?city=London`, detail: "No account or location needed. Current cards come first, then last Ramadan's programs, with labels." },
+    { label: "2. Read a card", cta: featuredCta, href: R(`/c/${featuredSlug}`), detail: "Source, ticket requirement and registration link. What is unknown says Not yet confirmed." },
+    { label: "3. Share a gathering", cta: "Open the card maker", href: R("/create"), detail: "Blank answers show Not yet confirmed." },
   ];
   // Shown only while a current announcement lists a way to help, so the link never leads to an empty list.
   const helpStep = records.some((c) => c.helpNeeded?.trim())
-    ? [{ label: "Ways to help", cta: "See ways to help", href: `${R("/find")}?help=1`, detail: "See how one community organizes meal packing, volunteer service and iftar sponsorship. Links go to the organizer; Ramadan Map takes no payments." }]
+    ? [{ label: "Ways to help", cta: "Show these gatherings", href: `${R("/find")}?help=1`, detail: "One community's meal packing, volunteer service and iftar sponsorship. Links go to the organizer; Ramadan Map takes no payments." }]
     : [];
   const moreSteps = [
     ...helpStep,
@@ -351,14 +351,14 @@ export function JudgesPage() {
     { label: "Reading paths", cta: "Open a path", href: `${R("/field-guide")}?story=institutions`, detail: "Six questions answered with sourced records, such as how hospitals, campuses, jails and prisons adapt to the fast, and who cooks the meal." },
     { label: "Gatherings near a pin", cta: "Open the map", href: `${R("/map")}?region=north-america`, detail: "Each tradition or history pin lists up to three real gatherings within 100 miles." },
     { label: "Printable flyer and door sign", cta: "Open the flyer", href: R(`/c/${featuredSlug}/flyer`), detail: "One page for a noticeboard, with a QR code to the card." },
-    { label: "By the numbers", cta: "See the charts", href: R("/numbers"), detail: "The Field Guide drawn seven ways, six counted live from its own records, limits included." },
+    { label: "By the numbers", cta: "Open the charts", href: R("/numbers"), detail: "Seven charts of the Field Guide. Six are counted live from its records." },
     { label: "Roots of the fast", cta: "Read Roots of the fast", href: R("/roots"), detail: "Fasting in Judaism, Christianity and Islam, each with its text and a source." },
     { label: "Methods and trust rules", cta: "Read the methods", href: R("/methods"), detail: "Trust labels, data licenses, privacy limits and known gaps." },
   ];
 
   // One line each. Every statement is checked by a test in data-integrity.test.mjs.
   const alsoHere = [
-    { label: "Today's spotlight", cta: "See the spotlight", href: `${R("/map")}#spotlight`, detail: "One sourced record a day above the map, the same for every visitor. It changes at midnight Eastern Time." },
+    { label: "Today's spotlight", cta: "Open the spotlight", href: `${R("/map")}#spotlight`, detail: "One sourced record a day above the map, the same for every visitor. It changes at midnight Eastern Time." },
     { label: "Causes layer (LaunchGood)", cta: "Open the map", href: R("/map"), detail: "When LaunchGood access is configured, the map shows a Causes layer that links to LaunchGood campaigns. Ramadan Map takes no payments." },
     { label: "Email sign-in codes", cta: "Open sign-in", href: R("/host"), detail: "Hosts can sign in with a 6-digit code sent by email, good for 10 minutes, when email delivery is set up. The demo login here uses a password." },
   ];
@@ -367,8 +367,8 @@ export function JudgesPage() {
     <Shell><Page>
       <PageHead
         kicker="Quick tour"
-        title="See Ramadan Map in three steps."
-        lede="Find a table, read a card, make one. Everything else is below."
+        title="Ramadan Map in three steps."
+        lede="Find a gathering, read a card, make a card. More is below."
       />
       <div className="grid lg:grid-cols-[1.25fr_1fr] gap-6 items-start">
         <section className="paper-card p-6">
@@ -386,7 +386,7 @@ export function JudgesPage() {
               </li>
             ))}
           </ol>
-          <h3 className="mt-6 font-display text-xl font-semibold">More to see</h3>
+          <h3 className="mt-6 font-display text-xl font-semibold">More pages</h3>
           <ul className="mt-2 divide-y divide-[hsl(var(--rule))]">
             {moreSteps.map((step) => (
               <li key={step.label} className="py-3 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
@@ -430,7 +430,7 @@ export function JudgesPage() {
           </section>
 
           <section className="paper-card p-6">
-            <h2 className="font-display text-2xl font-semibold">Real records, not samples</h2>
+            <h2 className="font-display text-2xl font-semibold">Real records</h2>
             <dl className="mt-3 space-y-3 text-sm">
               <div>
                 <dt className="font-semibold">Current public announcements ({records.length})</dt>
