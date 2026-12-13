@@ -94,10 +94,10 @@ Below or near the chip threshold (8 records) or recommended against:
 Wikipedia pages open for suhur, iftar, Laylat al-Qadr and Chaand Raat. Other hosts were not tried (the research budget went to measurement). Wikipedia is acceptable as a general explainer, but the repo's own rule is that each pin cites a page it describes, so theme blurbs can cite these and leave facts to pins.
 
 ### Cited Findings
-- Suhur is "a pre-dawn meal that Muslims eat before fasting," eaten before the dawn prayer (fajr) — [Wikipedia: Suhur](https://en.wikipedia.org/wiki/Suhur)
-- "Breaking the fast traditionally begins with dates and water, but the dishes served are influenced by local cultures"; "In many Muslim communities, mosques or organizations host large communal iftar meals." — [Wikipedia: Iftar](https://en.wikipedia.org/wiki/Iftar)
-- Laylat al-Qadr is the night the Quran is believed to have first been sent down; the exact date is not specified but "is believed to fall on one of the odd-numbered nights during the last ten days of Ramadan"; i'tikaf is a spiritual retreat observed in those last days — [Wikipedia: Laylat al-Qadr](https://en.wikipedia.org/wiki/Laylat_al-Qadr)
-- Chaand Raat is the South Asian night before Eid al-Fitr, when families look for the moon, women apply henna, and people do last shopping — [Wikipedia: Chaand Raat](https://en.wikipedia.org/wiki/Chaand_Raat)
+- Suhur is "a pre-dawn meal that Muslims eat before fasting," eaten before the dawn prayer (fajr) | [Wikipedia: Suhur](https://en.wikipedia.org/wiki/Suhur)
+- "Breaking the fast traditionally begins with dates and water, but the dishes served are influenced by local cultures"; "In many Muslim communities, mosques or organizations host large communal iftar meals." | [Wikipedia: Iftar](https://en.wikipedia.org/wiki/Iftar)
+- Laylat al-Qadr is the night the Quran is believed to have first been sent down; the exact date is not specified but "is believed to fall on one of the odd-numbered nights during the last ten days of Ramadan"; i'tikaf is a spiritual retreat observed in those last days | [Wikipedia: Laylat al-Qadr](https://en.wikipedia.org/wiki/Laylat_al-Qadr)
+- Chaand Raat is the South Asian night before Eid al-Fitr, when families look for the moon, women apply henna, and people do last shopping | [Wikipedia: Chaand Raat](https://en.wikipedia.org/wiki/Chaand_Raat)
 
 ### Inferences
 - These four cover suhoor, dates, lastTenNights and eidPrep. interfaith, lateNight, newcomers, mosqueMilestones, publicLights and holidays have no general explainer opened; descriptions for those can be written from the records themselves.
