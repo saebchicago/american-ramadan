@@ -338,8 +338,8 @@ export function JudgesPage() {
 
   const pathSteps = [
     { label: "1. Find a table in London", cta: "Search London", href: `${R("/find")}?city=London`, detail: "No account, no location prompt. Current cards first, last Ramadan's programs below, clearly labeled." },
-    { label: "2. Read a Welcome Card", cta: featuredCta, href: R(`/c/${featuredSlug}`), detail: "Source, ticket requirement and registration link. What is unknown says Not yet confirmed." },
-    { label: "3. Make a Welcome Card", cta: "Open the card maker", href: R("/create"), detail: "Start with what you know. Blank answers stay unknown, never guessed." },
+    { label: "2. See what to expect", cta: featuredCta, href: R(`/c/${featuredSlug}`), detail: "Source, ticket requirement and registration link. What is unknown says Not yet confirmed." },
+    { label: "3. Share a gathering", cta: "Open the card maker", href: R("/create"), detail: "Start with what you know. Blank answers stay unknown, never guessed." },
   ];
   const moreSteps = [
     { label: "Ramadan Field Guide", cta: "Open the Field Guide", href: R("/field-guide"), detail: "690 place-specific customs and 365 moments, 93 of them across faiths. Each line links its source." },
