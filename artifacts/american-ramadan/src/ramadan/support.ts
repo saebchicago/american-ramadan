@@ -17,7 +17,7 @@ export type GatheringSupport = {
   sourceUrl: string;
   /** Date of the read named in `evidence`. */
   evidenceDate: string;
-  /** "opened": read in a build session. "supplied": from a reviewer's read of the page, not reopened here. */
+  /** "opened": the organizer page was read and confirmed by the repository owner. "supplied": from a third-party read, not yet confirmed. */
   evidence: "opened" | "supplied";
   applicableRamadanYear: number;
   opportunities: SupportOpportunity[];
@@ -27,8 +27,8 @@ export const GATHERING_SUPPORT: Record<string, GatheringSupport> = {
   "2027-salam-sacramento-weekend-community-iftar": {
     organization: "SALAM Islamic Center",
     sourceUrl: "https://salamcenter.org/ramadan-2027/",
-    evidenceDate: "2026-12-12",
-    evidence: "supplied",
+    evidenceDate: "2026-12-13",
+    evidence: "opened",
     applicableRamadanYear: 2027,
     opportunities: [
       {
