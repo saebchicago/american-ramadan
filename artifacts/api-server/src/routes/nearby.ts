@@ -89,10 +89,10 @@ router.get("/nearby", publicReadRateLimiter, async (req, res) => {
     }>(
       `SELECT * FROM (SELECT
         id, source, source_id, name, kind, lat, lon, inception, designation, source_url, license, attribution, retrieved_at,
-        ROUND((6371.0 * 2 * ASIN(SQRT(
+        ROUND((6371.0 * 2 * ASIN(LEAST(1.0, SQRT(
           POWER(SIN(RADIANS(lat - $2) / 2), 2) +
           COS(RADIANS($2)) * COS(RADIANS(lat)) * POWER(SIN(RADIANS(lon - $1) / 2), 2)
-        )))::numeric, 2)::double precision AS distance_km
+        ))))::numeric, 2)::double precision AS distance_km
       FROM place_items
       WHERE suppressed = false
         AND lat BETWEEN $3 AND $4
@@ -115,10 +115,10 @@ router.get("/nearby", publicReadRateLimiter, async (req, res) => {
     }>(
       `SELECT * FROM (SELECT
         osm_id, osm_type, name, kind, license, retrieved_at,
-        ROUND((6371.0 * 2 * ASIN(SQRT(
+        ROUND((6371.0 * 2 * ASIN(LEAST(1.0, SQRT(
           POWER(SIN(RADIANS(lat - $2) / 2), 2) +
           COS(RADIANS($2)) * COS(RADIANS(lat)) * POWER(SIN(RADIANS(lon - $1) / 2), 2)
-        )))::numeric, 2)::double precision AS distance_km
+        ))))::numeric, 2)::double precision AS distance_km
       FROM osm_places
       WHERE lat BETWEEN $3 AND $4
         AND lon BETWEEN $5 AND $6) AS near
@@ -140,7 +140,7 @@ router.get("/nearby", publicReadRateLimiter, async (req, res) => {
     for (const r of failed) {
       logger.error({ err: r.reason instanceof Error ? r.reason.message : String(r.reason) }, "Nearby source failed");
     }
-    if (failed.length === 3) throw new Error("All nearby sources failed");
+    if (placeSettled.status === "rejected" && osmSettled.status === "rejected") throw new Error("All nearby database sources failed");
     const placeRows = placeSettled.status === "fulfilled" ? placeSettled.value.rows : [];
     const osmRows = osmSettled.status === "fulfilled" ? osmSettled.value.rows : [];
     const wikiArticles = wikiSettled.status === "fulfilled" ? wikiSettled.value : [];
