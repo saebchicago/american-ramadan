@@ -51,6 +51,9 @@ export const SUPPLEMENT: Record<string, DeepPartial<Strings>> = {
       iftarLabel: "Hora de la puesta del sol calculada. Confírmala con tu anfitrión.",
     },
     learn: {
+      question: "¿Qué significa compartir una comida?",
+      reading: "Lee o escucha en Quran.com",
+      reflection: "Al leer, piensa en quién recibe la comida y qué espera a cambio quien la ofrece.",
       kicker: "Aprender",
       title: "Cómo el mundo vive el ayuno",
       lede: "Tradiciones, historia y guías para el mes. Las costumbres varían según la familia y la ciudad.",
@@ -140,6 +143,9 @@ export const SUPPLEMENT: Record<string, DeepPartial<Strings>> = {
       iftarLabel: "وقت الغروب محسوب. تأكد منه مع المضيف.",
     },
     learn: {
+      question: "ماذا تعني مشاركة الطعام؟",
+      reading: "اقرأ أو استمع على Quran.com",
+      reflection: "تأمل أثناء القراءة من يتلقى الطعام وما الذي يتوقعه من يقدمه في المقابل.",
       kicker: "تعلّم",
       title: "كيف يحيي العالم الصيام",
       lede: "تقاليد وتاريخ وأدلة لهذا الشهر. تختلف العادات من عائلة إلى أخرى ومن مدينة إلى أخرى.",
@@ -228,6 +234,9 @@ export const SUPPLEMENT: Record<string, DeepPartial<Strings>> = {
       iftarLabel: "غروبِ آفتاب کا حساب شدہ وقت۔ اپنے میزبان سے تصدیق کریں۔",
     },
     learn: {
+      question: "مل کر کھانا بانٹنے کا کیا مطلب ہے؟",
+      reading: "Quran.com پر پڑھیں یا سنیں",
+      reflection: "پڑھتے ہوئے غور کریں کہ کھانا کسے ملتا ہے اور دینے والا بدلے میں کیا چاہتا ہے۔",
       kicker: "جانیں",
       title: "دنیا روزہ کیسے گزارتی ہے",
       lede: "اس مہینے کی روایات، تاریخ اور رہنما۔ رسم و رواج ہر خاندان اور شہر میں مختلف ہوتے ہیں۔",

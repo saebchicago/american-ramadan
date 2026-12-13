@@ -583,14 +583,17 @@ export function WelcomeCardView({ card, compact = false, preview = false, titleA
         {foodContent.length > 0 && <Section level={sub} n="04" title={t.card.foodTitle}>{foodContent}</Section>}
         {travelContent.length > 0 && <Section level={sub} n="" title={t.card.gettingThere}>{travelContent}</Section>}
         {unknownGroups.length > 0 && (
-          <Section level={sub} n="" title={t.common.notYetConfirmed} intro={t.card.unknownIntro}>
-            {unknownGroups.map((group) => (
-              <div key={group.label} className="grid grid-cols-1 gap-x-4 gap-y-0.5 border-b border-dotted border-[hsl(var(--rule))] py-2.5 last:border-0 sm:grid-cols-[11rem_1fr]">
-                <dt className="text-sm font-semibold">{group.label}</dt>
-                <dd>{group.fields.join(", ")}</dd>
-              </div>
-            ))}
-          </Section>
+          <details className="mt-6 border-t border-[hsl(var(--rule))]" data-testid="card-questions">
+            <summary className="cursor-pointer py-3 font-semibold">{t.card.checkBefore}</summary>
+            <Section level={sub} n="" title={t.common.notYetConfirmed} intro={t.card.unknownIntro}>
+              {unknownGroups.map((group) => (
+                <div key={group.label} className="grid grid-cols-1 gap-x-4 gap-y-0.5 border-b border-dotted border-[hsl(var(--rule))] py-2.5 last:border-0 sm:grid-cols-[11rem_1fr]">
+                  <dt className="text-sm font-semibold">{group.label}</dt>
+                  <dd>{group.fields.join(", ")}</dd>
+                </div>
+              ))}
+            </Section>
+          </details>
         )}
       </div>
     </article>

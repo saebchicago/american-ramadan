@@ -206,6 +206,9 @@ export const es: LocalePack = {
       raSource: "Fuente",
     },
     card: {
+      checkBefore: "Preguntas antes de ir",
+      unknownIntro: "Consulta con la organización los detalles que te importen para la visita.",
+      causesEmpty: "No hay campañas cercanas de LaunchGood para mostrar. También puedes colaborar con quienes organizan los encuentros.",
       canIcome: "¿Puedo asistir?",
       whenThere: "¿Qué sucede al llegar?",
       whoHelps: "¿Quién puede ayudarme?",

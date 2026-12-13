@@ -352,7 +352,10 @@ export const en = {
   learn: {
     kicker: "Learn",
     title: "How the world keeps the fast",
-    lede: "Traditions, history and guides for the month. Customs vary by family and city.",
+    question: "What does it mean to share a meal?",
+    reading: "Read or listen on Quran.com",
+    reflection: "As you read, consider who receives food and what the giver expects in return.",
+    lede: "Start with a verse, follow a custom across the map, or see how neighbors share a meal.",
     items: {
       map: { title: "Map", body: "Gatherings, traditions and history on one map. Highlight a theme to see where it recurs." },
       fieldGuide: { title: "Ramadan Field Guide", body: "Customs and moments from around the world, by region and country, each with its source." },
@@ -365,7 +368,7 @@ export const en = {
   },
   home: {
     headline: "See how the world keeps the fast. Find a table near you.",
-    lede: "Find an open iftar, the meal that ends the day's fast. Welcome Cards show what hosts and public announcements share, and what is unknown.",
+    lede: "Iftar is the meal that ends the day’s fast. Explore how communities gather, or find a dinner as hosts announce their plans.",
     globalLine: "Ramadan is a month of open tables. Hosts can add theirs here.",
     ctaCreate: "Share your gathering",
     ctaFind: "Find a table near you",
@@ -463,7 +466,8 @@ export const en = {
     whoHelps: "Who can help me?",
     access: "Access",
     gettingThere: "Getting there",
-    unknownIntro: "The organizer has not said:",
+    checkBefore: "Questions before you go",
+    unknownIntro: "Check with the organizer about any of these details that matter for your visit.",
     whoIsWelcome: "Who is welcome",
     cost: "Cost",
     registration: "Registration",
@@ -521,7 +525,7 @@ export const en = {
     inviteReady: "Your invite link",
     causesTitle: "Nearby causes",
     causesBody: "From LaunchGood, for reference. Not endorsed by the host.",
-    causesEmpty: "No nearby causes listed.",
+    causesEmpty: "No nearby campaigns to show from LaunchGood. You can also explore ways to help through gathering organizers.",
     causesError: "Causes couldn't be loaded.",
     notFound: "This Welcome Card is not available.",
     regTypes: {
