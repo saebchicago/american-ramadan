@@ -6,7 +6,7 @@ import {
   type ListCardsParams, type WelcomeCard,
 } from "@workspace/api-client-react";
 import { t } from "@/i18n";
-import { GATHERING_TYPE_OPTIONS, R, fmtShortDate, fmtTime, formatClockTime, typeLabel } from "../lib";
+import { GATHERING_TYPE_OPTIONS, R, daysUntilRamadan, fmtShortDate, fmtTime, formatClockTime, typeLabel } from "../lib";
 import { Shell, Page, PageHead, TrustBadge, SampleBadge, ErrorState, EmptyState, CardSkeleton, Bone, CapacityBand } from "../components";
 import { NearYouInHistory } from "./history";
 import { FIND_COUNTRIES, classifyFindQuery, readFindSearch, saveFindCountry, type FindCountry } from "../find-country";
@@ -278,9 +278,10 @@ export default function FindPage() {
         <div className="mt-6" aria-live="polite">
           {resolving || q.isLoading ? <div className="grid md:grid-cols-2 gap-4"><CardSkeleton /><CardSkeleton /><CardSkeleton /></div> : q.isError ? <ErrorState onRetry={() => q.refetch()} /> : (
             <>
-              <p className="kicker mb-4" data-testid="text-result-count">{t.find.results(q.data?.total ?? 0)}{center ? ` ${t.find.near} ${center}` : ""}</p>
+              <p className="kicker mb-2" data-testid="text-result-count">{t.find.results(q.data?.total ?? 0)}{center ? ` ${t.find.near} ${center}` : ""}</p>
+              {daysUntilRamadan() > 1 && <p className="mb-4 text-sm text-[hsl(var(--muted-foreground))]" data-testid="text-find-season">{t.find.early(daysUntilRamadan())}</p>}
               {!q.data?.cards.length ? (
-                <EmptyState title={(q.data as { unresolvedLocation?: boolean } | undefined)?.unresolvedLocation ? t.find.zipUnresolved : t.find.emptyTitle} body={t.find.emptyBody}>{activeCount > 0 && <button type="button" className="btn btn-ink" onClick={() => setF({ from: "", to: "", type: "", newcomers: false, all_faiths: false, free: false, no_registration: false, step_free: false, language: "", trust_status: "", help_needed: false })} data-testid="button-empty-clear-filters">{t.find.clear}</button>}<Link href={R("/create")} className="btn btn-primary" data-testid="link-empty-create">{t.home.ctaCreate}</Link><Link href={R("/map")} className="btn btn-outline" data-testid="link-empty-map">{t.find.emptyMap}</Link></EmptyState>
+                <EmptyState title={(q.data as { unresolvedLocation?: boolean } | undefined)?.unresolvedLocation ? t.find.zipUnresolved : center && activeCount === 0 ? t.find.emptyNearTitle(center) : t.find.emptyTitle} body={center && activeCount === 0 && past.data?.cards.length && !(q.data as { unresolvedLocation?: boolean } | undefined)?.unresolvedLocation ? t.find.emptyNearBody : t.find.emptyBody}>{activeCount > 0 && <button type="button" className="btn btn-ink" onClick={() => setF({ from: "", to: "", type: "", newcomers: false, all_faiths: false, free: false, no_registration: false, step_free: false, language: "", trust_status: "", help_needed: false })} data-testid="button-empty-clear-filters">{t.find.clear}</button>}<Link href={R("/create")} className="btn btn-primary" data-testid="link-empty-create">{t.home.ctaCreate}</Link><Link href={R("/map")} className="btn btn-outline" data-testid="link-empty-map">{t.find.emptyMap}</Link></EmptyState>
               ) : <ul className="grid md:grid-cols-2 gap-4">{q.data.cards.map((c) => <ResultCard key={c.id} c={c} />)}</ul>}
             </>
           )}
