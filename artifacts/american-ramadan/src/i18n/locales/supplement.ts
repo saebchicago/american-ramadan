@@ -29,6 +29,9 @@ export const SUPPLEMENT: Record<string, DeepPartial<Strings>> = {
         openIftars: "Iftars abiertos y comunitarios", eidPrayers: "Reuniones para la oración del Eid", sports: "Ramadán en el deporte",
         nightPrayers: "Oraciones nocturnas y Corán", moonSighting: "Avistamiento de la luna", sweets: "Dulces y postres",
         giving: "Servicio y donaciones", schools: "Escuelas y campus", civicHosts: "Líderes cívicos y salones públicos",
+        suhoor: "Suhur, la comida antes del alba", lateNight: "Noches de Ramadán", lastTenNights: "Las últimas diez noches",
+        datesDrinks: "Dátiles y bebidas del iftar", eidPrep: "Preparativos del Eid y henna", publicLights: "Luces y adornos de Ramadán",
+        mosqueMilestones: "Mezquitas fundadas e inauguradas", holidays: "El Eid como día festivo",
       },
       suggest: {
         button: "Sugerir un punto", title: "Sugerir un punto",
@@ -114,6 +117,9 @@ export const SUPPLEMENT: Record<string, DeepPartial<Strings>> = {
         openIftars: "إفطارات مفتوحة ومجتمعية", eidPrayers: "تجمعات صلاة العيد", sports: "رمضان في الرياضة",
         nightPrayers: "صلاة الليل والقرآن", moonSighting: "رؤية الهلال", sweets: "الحلويات",
         giving: "الخدمة والعطاء", schools: "المدارس والجامعات", civicHosts: "قادة مدنيون وقاعات عامة",
+        suhoor: "السحور", lateNight: "ليالي رمضان", lastTenNights: "العشر الأواخر",
+        datesDrinks: "التمر ومشروبات الإفطار", eidPrep: "تحضيرات العيد والحناء", publicLights: "أضواء رمضان وزينته",
+        mosqueMilestones: "تأسيس المساجد وافتتاحها", holidays: "العيد عطلة رسمية أو مدرسية",
       },
       suggest: {
         button: "اقترح نقطة", title: "اقترح نقطة",
@@ -198,6 +204,9 @@ export const SUPPLEMENT: Record<string, DeepPartial<Strings>> = {
         openIftars: "کھلے اور اجتماعی افطار", eidPrayers: "نمازِ عید کے اجتماعات", sports: "کھیلوں میں رمضان",
         nightPrayers: "رات کی نمازیں اور قرآن", moonSighting: "رویتِ ہلال", sweets: "مٹھائیاں",
         giving: "خدمت اور عطیہ", schools: "اسکول اور کیمپس", civicHosts: "شہری رہنما اور عوامی ہال",
+        suhoor: "سحری", lateNight: "رمضان کی راتیں", lastTenNights: "آخری عشرہ",
+        datesDrinks: "کھجوریں اور افطار کے مشروبات", eidPrep: "عید کی تیاریاں اور مہندی", publicLights: "رمضان کی روشنیاں اور سجاوٹ",
+        mosqueMilestones: "مساجد کی بنیاد اور افتتاح", holidays: "عید کی سرکاری یا اسکول تعطیل",
       },
       suggest: {
         button: "پن تجویز کریں", title: "پن تجویز کریں",
