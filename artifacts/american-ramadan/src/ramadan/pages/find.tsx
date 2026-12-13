@@ -113,7 +113,7 @@ export default function FindPage() {
   }, [loc, f]);
   const q = useListCards(params, { query: { queryKey: getListCardsQueryKey(params) } });
   const pastParams = useMemo<ListCardsParams>(() => ({ ...(({ label: _l, ...rest }) => rest)(loc ?? {}), trust_status: "previous_ramadan" }), [loc]);
-  const past = useListCards(pastParams, { query: { queryKey: getListCardsQueryKey(pastParams), enabled: f.trust_status !== "previous_ramadan" } });
+  const past = useListCards(pastParams, { query: { queryKey: getListCardsQueryKey(pastParams), enabled: f.trust_status !== "previous_ramadan" && !f.help_needed } });
   const geoParams = { zip: loc?.zip };
   const geo = useGeocodeLocation(geoParams, { query: { enabled: !!loc?.zip, queryKey: getGeocodeLocationQueryKey(geoParams) } });
   const center = loc?.label ?? q.data?.searchCenter?.label ?? geo.data?.label;

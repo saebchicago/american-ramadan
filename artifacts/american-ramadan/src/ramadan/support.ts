@@ -15,7 +15,8 @@ export type SupportOpportunity = {
 export type GatheringSupport = {
   organization: string;
   sourceUrl: string;
-  sourceCheckedAt: string;
+  /** Date of the read named in `evidence`. */
+  evidenceDate: string;
   /** "opened": read in a build session. "supplied": from a reviewer's read of the page, not reopened here. */
   evidence: "opened" | "supplied";
   applicableRamadanYear: number;
@@ -26,7 +27,7 @@ export const GATHERING_SUPPORT: Record<string, GatheringSupport> = {
   "2027-salam-sacramento-weekend-community-iftar": {
     organization: "SALAM Islamic Center",
     sourceUrl: "https://salamcenter.org/ramadan-2027/",
-    sourceCheckedAt: "2026-12-12",
+    evidenceDate: "2026-12-12",
     evidence: "supplied",
     applicableRamadanYear: 2027,
     opportunities: [
@@ -53,17 +54,18 @@ export const GATHERING_SUPPORT: Record<string, GatheringSupport> = {
 function officialUrl(url: string, sourceUrl: string): boolean {
   try {
     const u = new URL(url);
-    return u.protocol === "https:" && !u.username && !u.password && u.hostname === new URL(sourceUrl).hostname;
+    return u.protocol === "https:" && !u.username && !u.password && u.origin === new URL(sourceUrl).origin;
   } catch {
     return false;
   }
 }
 
-type SupportCard = { slug: string; trustStatus?: string | null; isDemo?: boolean | null; startsAt?: string | null };
+type SupportCard = { slug: string; trustStatus?: string | null; isDemo?: boolean | null };
 
 /**
- * Support actions for a card, or null. Sample cards, past programs and cancelled
- * gatherings never get them, and neither does a gathering whose date has passed.
+ * Support actions for a card, or null. Only current cards get them: the API labels a
+ * gathering that has ended, a past program, a cancelled card or a sample with another
+ * trust status, and none of those qualify.
  * A link that is not HTTPS on the organizer's own site is dropped.
  */
 export function supportFor(

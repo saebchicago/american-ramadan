@@ -2915,7 +2915,7 @@ export const PUBLIC_RECORDS: PublicRecord[] = [
     arrivalNote:
       "Arrive before Maghrib. Dates and water are shared at the call to prayer. After prayer, volunteers bring a boxed meal to your seat. Runs every Friday, Saturday and Sunday of Ramadan, Feb 12 through Mar 7, 2027. The time shown is the first night's listed sunset; later nights follow the center's iftar timetable at https://salamcenter.org/ramadan-2027/.",
     helpNeeded:
-      "Volunteers pack and serve the boxed meals. The organizer lists December 28 for volunteer sign-up and December 14 for iftar sponsorship, ahead of Ramadan 2027.",
+      "Volunteers pack and serve the boxed meals. The organizer lists volunteer sign-up and iftar sponsorship on its Ramadan page.",
     childrenPolicy: null,
     parkingTransitNote:
       "During Taraweeh, which follows iftar, SALAM has no parking; the center points guests to American River College across the street.",

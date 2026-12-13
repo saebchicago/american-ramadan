@@ -477,7 +477,9 @@ export function WelcomeCardView({ card, compact = false, preview = false, titleA
     { label: t.card.restroom, label2: bi?.restroom, value: card.accessibilityRestroom, testId: "restroom" },
     { label: t.card.seating, label2: bi?.seating, value: card.accessibilitySeating, testId: "seating" },
   ];
-  if (card.helpNeeded?.trim() && card.trustStatus !== "previous_ramadan" && card.trustStatus !== "cancelled_expired") {
+  // The support section carries the same information with links, so the plain row steps aside.
+  const support = supportFor(card);
+  if (!support && card.helpNeeded?.trim() && card.trustStatus !== "previous_ramadan" && card.trustStatus !== "cancelled_expired") {
     helpRows.push({ label: t.card.howToHelp, value: card.helpNeeded.trim(), testId: "help-needed" });
   }
   const unknownGroups = [
@@ -491,7 +493,6 @@ export function WelcomeCardView({ card, compact = false, preview = false, titleA
   const arrivalContent = knownRows(arrivalRows);
   const canComeContent = knownRows(canComeRows);
   const helpContent = knownRows(helpRows);
-  const support = supportFor(card);
   const foodContent = knownRows(foodRows);
   const travelContent = knownRows(travelRows);
   const knownAccess = accessRows.filter((row) => row.value === "confirmed");
@@ -562,7 +563,7 @@ export function WelcomeCardView({ card, compact = false, preview = false, titleA
                   <p className="text-sm">{o.description}</p>
                   {o.opensOn && <p className="text-sm text-[hsl(var(--muted-foreground))]">{t.card.supportOpens(o.opensOn)}</p>}
                   <a href={o.url} target="_blank" rel="noopener noreferrer" className="btn btn-outline btn-sm mt-2 !min-h-11" data-testid={`link-support-${o.type}`}>
-                    {o.cta}<ExternalLink size={14} aria-hidden />
+                    {o.cta}<ExternalLink size={14} aria-hidden /><span className="sr-only"> {t.card.supportNewTab}</span>
                   </a>
                 </li>
               ))}

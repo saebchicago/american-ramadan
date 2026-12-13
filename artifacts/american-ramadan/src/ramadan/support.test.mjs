@@ -48,7 +48,7 @@ test("links expire after the Ramadan year they were published for", () => {
 test("an invalid or off-site destination is dropped, and an entry with none left is omitted", () => {
   const base = GATHERING_SUPPORT[SLUG];
   const good = base.opportunities[0];
-  const bad = ["http://salamcenter.org/x", "https://example.com/give", "javascript:alert(1)", "not a url", "https://user:pw@salamcenter.org/"];
+  const bad = ["http://salamcenter.org/x", "https://example.com/give", "javascript:alert(1)", "not a url", "https://user:pw@salamcenter.org/", "https://salamcenter.org:8443/x"];
   const mixed = { [SLUG]: { ...base, opportunities: [good, ...bad.map((url) => ({ ...good, url }))] } };
   assert.equal(supportFor(card(), NOW, mixed).opportunities.length, 1);
   const none = { [SLUG]: { ...base, opportunities: bad.map((url) => ({ ...good, url })) } };
