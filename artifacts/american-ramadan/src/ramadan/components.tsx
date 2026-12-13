@@ -562,6 +562,7 @@ export function WelcomeCardView({ card, compact = false, preview = false, titleA
         {travelContent.length > 0 && <Section level={sub} n="" title={t.card.gettingThere}>{travelContent}</Section>}
         {unknownGroups.length > 0 && (
           <Section level={sub} n="" title={t.common.notYetConfirmed}>
+            <p className="text-sm text-[hsl(var(--muted-foreground))]">{t.card.unknownIntro}</p>
             {unknownGroups.map((group) => (
               <div key={group.label} className="grid grid-cols-1 gap-x-4 gap-y-0.5 border-b border-dotted border-[hsl(var(--rule))] py-2.5 last:border-0 sm:grid-cols-[11rem_1fr]">
                 <dt className="text-sm font-semibold">{group.label}</dt>

@@ -458,6 +458,7 @@ export const en = {
     whoHelps: "Who can help me?",
     access: "Access",
     gettingThere: "Getting there",
+    unknownIntro: "The organizer has not said:",
     whoIsWelcome: "Who is welcome",
     cost: "Cost",
     registration: "Registration",
