@@ -9,7 +9,7 @@ import { t } from "@/i18n";
 import { GATHERING_TYPE_OPTIONS, R, daysUntilRamadan, fmtShortDate, fmtTime, formatClockTime, typeLabel } from "../lib";
 import { Shell, Page, PageHead, TrustBadge, SampleBadge, ErrorState, EmptyState, CardSkeleton, Bone, CapacityBand } from "../components";
 import { NearYouInHistory } from "./history";
-import { FIND_COUNTRIES, classifyFindQuery, readFindSearch, saveFindCountry, type FindCountry } from "../find-country";
+import { FIND_COUNTRIES, classifyFindQuery, readFindHelp, readFindSearch, saveFindCountry, type FindCountry } from "../find-country";
 
 type Loc = { zip?: string; city?: string; near?: string; label?: string } | null;
 const LANGS = ["English", "Arabic", "Spanish", "Urdu", "Somali", "Bengali", "French"];
@@ -93,10 +93,11 @@ export default function FindPage() {
   const [resolving, setResolving] = useState(false);
   const searchSeq = useRef(0);
   const [geoState, setGeoState] = useState<"idle" | "locating" | "denied">("idle");
+  const [initialHelp] = useState(() => typeof window !== "undefined" && readFindHelp(window.location.search));
   const [historyOpen, setHistoryOpen] = useState(false);
   const [placesOpen, setPlacesOpen] = useState(false);
-  const [f, setF] = useState<{ from: string; to: string; type: string; newcomers: boolean; all_faiths: boolean; free: boolean; no_registration: boolean; step_free: boolean; language: string; trust_status: "" | "public_source" | "previous_ramadan"; help_needed: boolean }>({ from: "", to: "", type: "", newcomers: false, all_faiths: false, free: false, no_registration: false, step_free: false, language: "", trust_status: "", help_needed: false });
-  const [showFilters, setShowFilters] = useState(false);
+  const [f, setF] = useState<{ from: string; to: string; type: string; newcomers: boolean; all_faiths: boolean; free: boolean; no_registration: boolean; step_free: boolean; language: string; trust_status: "" | "public_source" | "previous_ramadan"; help_needed: boolean }>({ from: "", to: "", type: "", newcomers: false, all_faiths: false, free: false, no_registration: false, step_free: false, language: "", trust_status: "", help_needed: initialHelp });
+  const [showFilters, setShowFilters] = useState(initialHelp);
 
   const params = useMemo<ListCardsParams>(() => {
     const { label: _label, ...place } = loc ?? {};
@@ -269,7 +270,7 @@ export default function FindPage() {
                   onChange={(event) => setF({ ...f, help_needed: event.target.checked })}
                   data-testid="checkbox-filter-help-needed"
                 />
-                {t.find.helpNeeded}
+                {t.find.waysToHelp}
               </label>
             </fieldset>
           </div>
@@ -286,7 +287,7 @@ export default function FindPage() {
             </>
           )}
         </div>
-        {f.trust_status !== "previous_ramadan" && !!past.data?.cards.length && (
+        {f.trust_status !== "previous_ramadan" && !f.help_needed && !!past.data?.cards.length && (
           <section className="mt-10" aria-labelledby="last-ramadan" data-testid="section-last-ramadan">
             <h2 id="last-ramadan" className="font-display text-2xl font-semibold">{t.find.lastRamadanTitle}</h2>
             <p className="mt-1 mb-4 text-sm text-[hsl(var(--muted-foreground))]">{t.find.lastRamadanBody} <Link href={R("/map")} className="link-u" data-testid="link-find-to-map">{t.find.mapLink}</Link></p>

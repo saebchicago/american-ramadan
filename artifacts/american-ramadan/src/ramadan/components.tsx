@@ -22,6 +22,7 @@ import { t, intlLocale, isDraftLocale, activeLocale, switcherLocales, switchLoca
 import { en } from "@/i18n/en";
 import { DisplayButton } from "@/components/display-settings";
 import { useApprovedBilingualPack } from "@/i18n/bilingual";
+import { supportFor } from "./support";
 import { R, orNYC, isBlank, fmtDate, fmtTime, formatClockTime, childrenLabel, apiErrorMessage } from "./lib";
 
 /* ---------- Single geometric seal on a Welcome Card ---------- */
@@ -490,6 +491,7 @@ export function WelcomeCardView({ card, compact = false, preview = false, titleA
   const arrivalContent = knownRows(arrivalRows);
   const canComeContent = knownRows(canComeRows);
   const helpContent = knownRows(helpRows);
+  const support = supportFor(card);
   const foodContent = knownRows(foodRows);
   const travelContent = knownRows(travelRows);
   const knownAccess = accessRows.filter((row) => row.value === "confirmed");
@@ -550,6 +552,24 @@ export function WelcomeCardView({ card, compact = false, preview = false, titleA
         {arrivalContent.length > 0 && <Section level={sub} n="01" title={t.card.whenThere} title2={bi?.whenThere} dir={bi?.dir} lang={bi?.locale}>{arrivalContent}</Section>}
         {canComeContent.length > 0 && <Section level={sub} n="02" title={t.card.canIcome} title2={bi?.canICome} dir={bi?.dir} lang={bi?.locale}>{canComeContent}</Section>}
         {helpContent.length > 0 && <Section level={sub} n="03" title={t.card.whoHelps} title2={bi?.whoHelps} dir={bi?.dir} lang={bi?.locale}>{helpContent}</Section>}
+        {support && (
+          <section className="pt-6" data-testid="section-support">
+            <SubHeading className="font-display text-2xl font-semibold">{t.card.supportTitle}</SubHeading>
+            <ul className="mt-2 divide-y divide-[hsl(var(--rule))]">
+              {support.opportunities.map((o) => (
+                <li key={o.type} className="py-3">
+                  <p className="font-semibold">{o.label}</p>
+                  <p className="text-sm">{o.description}</p>
+                  {o.opensOn && <p className="text-sm text-[hsl(var(--muted-foreground))]">{t.card.supportOpens(o.opensOn)}</p>}
+                  <a href={o.url} target="_blank" rel="noopener noreferrer" className="btn btn-outline btn-sm mt-2 !min-h-11" data-testid={`link-support-${o.type}`}>
+                    {o.cta}<ExternalLink size={14} aria-hidden />
+                  </a>
+                </li>
+              ))}
+            </ul>
+            <p className="mt-2 text-sm text-[hsl(var(--muted-foreground))]">{t.card.supportManagedBy(support.organization)}</p>
+          </section>
+        )}
         {knownAccess.length > 0 && (
           <section className="pt-6">
             <SubHeading className="font-display text-2xl font-semibold">{t.card.access}</SubHeading>

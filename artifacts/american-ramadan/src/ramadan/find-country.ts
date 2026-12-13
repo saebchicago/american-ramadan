@@ -49,6 +49,11 @@ export function readFindSearch(search: string, storage?: StorageLike | null): { 
   return { city, country: readFindCountry(storage) };
 }
 
+/** ?help=1 opens Find with the Ways to help filter on, so the filtered list can be shared. */
+export function readFindHelp(search: string): boolean {
+  return new URLSearchParams(search).get("help") === "1";
+}
+
 export function saveFindCountry(country: FindCountry, storage?: StorageLike | null): void {
   try {
     (storage ?? globalThis.localStorage)?.setItem(FIND_COUNTRY_KEY, country);
