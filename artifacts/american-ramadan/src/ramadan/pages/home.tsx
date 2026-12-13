@@ -4,6 +4,7 @@ import { ArrowRight, ExternalLink, Plus } from "lucide-react";
 import { t } from "@/i18n";
 import { R, RAMADAN_2027_START, daysUntilRamadan } from "../lib";
 import { moonPhase } from "../moon";
+import { STORIES, STORY_KEYS } from "../stories";
 import { Shell, Page, Kicker } from "../components";
 
 // The dot map reads all records, so it loads after the first paint and never delays the two main actions.
@@ -115,6 +116,22 @@ export default function HomePage() {
           <div className="min-h-[24rem] sm:min-h-[30rem]">
             <Suspense fallback={null}><ReachStrip /></Suspense>
           </div>
+        </Page>
+      </section>
+      <section aria-labelledby="home-paths-title">
+        <Page className="mt-4 sm:mt-6 !pb-0">
+          <h2 id="home-paths-title" className="font-display mt-2 text-3xl sm:text-4xl font-semibold">{t.atlas.paths.title}</h2>
+          <p className="mt-2 text-sm leading-6 text-[hsl(var(--muted-foreground))]">{t.atlas.paths.lede}</p>
+          <ul className="mt-5 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
+            {STORY_KEYS.map((key) => (
+              <li key={key}>
+                <Link href={`${R("/field-guide")}?story=${key}`} className="paper-card flex h-full min-h-11 flex-col gap-1 p-4 transition-shadow hover:shadow-md" data-testid={`home-path-${key}`}>
+                  <span className="font-semibold leading-6">{t.atlas.paths.items[key].question}</span>
+                  <span className="text-xs text-[hsl(var(--muted-foreground))]">{t.atlas.paths.count(STORIES[key].length)}</span>
+                </Link>
+              </li>
+            ))}
+          </ul>
         </Page>
       </section>
       <section aria-labelledby="near-far-title">
