@@ -38,7 +38,7 @@ test("counts quoted in copy match the data", () => {
   const interfaith = MILESTONES.filter((m) => m.interfaith).length;
   const en = read("../i18n/en.ts");
   const stat = read("./pages/static.tsx");
-  assert.match(en, new RegExp(`Field Guide: ${customs} customs and ${moments} moments`));
+  assert.match(en, new RegExp(`All ${customs} customs and ${moments} moments`));
   assert.match(stat, new RegExp(`"${customs} place-specific customs and ${moments} moments, ${interfaith} of them across faiths`));
 });
 

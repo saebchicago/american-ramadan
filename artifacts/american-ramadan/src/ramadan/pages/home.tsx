@@ -136,8 +136,7 @@ export default function HomePage() {
       </section>
       <section aria-labelledby="near-far-title">
         <Page className="mt-4 sm:mt-6">
-          <Kicker>{t.home.nearFar.kicker}</Kicker>
-          <h2 id="near-far-title" className="font-display mt-2 text-3xl sm:text-4xl font-semibold">{t.home.nearFar.title}</h2>
+          <h2 id="near-far-title" className="font-display text-3xl sm:text-4xl font-semibold">{t.home.nearFar.title}</h2>
           <ul className="mt-5 grid grid-cols-1 md:grid-cols-2 gap-4">
             {t.home.nearFar.items.map((item) => (
               <li key={item.name} className="paper-card min-w-0 p-4 sm:p-5">
