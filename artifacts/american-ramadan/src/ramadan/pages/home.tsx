@@ -3,6 +3,7 @@ import { Link } from "wouter";
 import { ArrowRight, ExternalLink, Plus } from "lucide-react";
 import { t } from "@/i18n";
 import { R, RAMADAN_2027_START, daysUntilRamadan } from "../lib";
+import { moonPhase } from "../moon";
 import { Shell, Page, Kicker } from "../components";
 
 // The dot map reads all records, so it loads after the first paint and never delays the two main actions.
@@ -32,14 +33,35 @@ function CountdownRing({ days }: { days: number }) {
   );
 }
 
+/** Tonight's moon, drawn from the mean lunar cycle. Decorative: the caption beside it says the phase in words. */
+function Moon({ fraction, size = 72 }: { fraction: number; size?: number }) {
+  const r = 30;
+  const waxing = fraction < 0.5;
+  // Terminator is half an ellipse whose width shrinks to zero at the quarters.
+  const k = Math.cos(2 * Math.PI * fraction);
+  const rx = Math.abs(k) * r;
+  const outerSweep = waxing ? 1 : 0;
+  const gibbous = k < 0;
+  const innerSweep = gibbous ? outerSweep : 1 - outerSweep;
+  const d = `M 32 ${32 - r} A ${r} ${r} 0 0 ${outerSweep} 32 ${32 + r} A ${rx} ${r} 0 0 ${innerSweep} 32 ${32 - r} Z`;
+  return (
+    <svg viewBox="0 0 64 64" width={size} height={size} aria-hidden className="shrink-0" data-testid="moon-tonight">
+      <circle cx={32} cy={32} r={r} fill="hsl(var(--ivory))" fillOpacity={0.12} />
+      <path d={d} fill="hsl(var(--ivory))" />
+    </svg>
+  );
+}
+
 export default function HomePage() {
   const days = daysUntilRamadan();
+  const moon = moonPhase();
   const over = ramadan2027Over();
   return (
     <Shell>
       <section className="relative overflow-hidden">
         <Page className="!py-5 sm:!py-4 lg:!py-3">
-          <div className="max-w-3xl mx-auto">
+          <div className="grid gap-5 lg:grid-cols-[minmax(0,1.55fr)_minmax(0,1fr)] lg:items-center lg:gap-10">
+          <div className="min-w-0">
             <h1
               className="home-headline font-display text-[2.25rem] leading-[1.05] sm:text-6xl font-semibold text-balance reveal reveal-1"
               data-testid="text-headline"
@@ -64,13 +86,27 @@ export default function HomePage() {
               <span aria-hidden className="hidden px-2 text-[hsl(var(--muted-foreground))] sm:inline">·</span>
               <Link href={R("/map") + "#spotlight"} className="link-u !inline-flex !min-h-11 items-center font-medium" data-testid="link-home-spotlight">{t.home.spotlightTeaser}</Link>
             </p>
-            <div className="mt-5 flex items-center gap-4 rounded-xl border border-[hsl(var(--rule)/.45)] bg-[hsl(var(--ivory))] px-4 py-3" data-testid="text-ramadan-2027">
+          </div>
+          <div className="min-w-0 overflow-hidden rounded-xl border border-[hsl(var(--rule)/.45)] bg-[hsl(var(--ivory))] reveal reveal-3">
+            {!over && (
+              <div className="flex items-center gap-4 bg-[hsl(var(--ink))] px-4 py-4 text-[hsl(var(--ivory))] lg:flex-col lg:items-start lg:gap-5 lg:px-6 lg:py-7" data-testid="text-moon-tonight">
+                <span className="lg:hidden"><Moon fraction={moon.fraction} size={56} /></span>
+                <span className="hidden lg:block"><Moon fraction={moon.fraction} size={112} /></span>
+                <p className="min-w-0 text-sm leading-5">
+                  <span className="kicker block !text-[hsl(var(--ivory))] opacity-80">{t.home.moonKicker}</span>
+                  <bdi dir="auto" className="block font-display text-lg font-semibold leading-6 lg:text-2xl lg:leading-8">{t.home.moonTonight(t.home.moonPhases[moon.phase], Math.round(moon.lit * 100))}</bdi>
+                  <bdi dir="auto" className="block text-xs leading-5 opacity-80">{t.home.moonNote}</bdi>
+                </p>
+              </div>
+            )}
+            <div className="flex items-center gap-4 px-4 py-3 lg:px-6 lg:py-5" data-testid="text-ramadan-2027">
               {!over && <CountdownRing days={days} />}
               <p className="min-w-0 text-sm leading-5">
                 {!over && <bdi dir="auto" className="block font-display text-lg font-semibold leading-6">{t.home.countdown(days)}</bdi>}
                 <bdi dir="auto" className="block text-xs leading-5 text-[hsl(var(--muted-foreground))]">{t.ramadan.notice2027}</bdi>
               </p>
             </div>
+          </div>
           </div>
         </Page>
       </section>
