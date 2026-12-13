@@ -38,6 +38,7 @@ export const en = {
     causesKicker: "Cause on LaunchGood",
     cityLevel: "City-level location",
     viewOnLaunchGood: "View on LaunchGood",
+    causesEmpty: "No campaign pins to show in this view.",
     causesLegend: "Square: LaunchGood cause",
     layerMosques: "Mosques (OpenStreetMap)",
     layerHeritage: "Heritage places",

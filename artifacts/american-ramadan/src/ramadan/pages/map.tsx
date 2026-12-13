@@ -519,7 +519,7 @@ export default function MapPage() {
   const [suggestOpen, setSuggestOpen] = useState(false);
   const [show, setShow] = useState<Record<LayerKey, boolean>>({ upcoming: true, past: false, history: true, traditions: true, causes: false, mosques: false, heritage: false });
   const [causesConfigured, setCausesConfigured] = useState(false);
-  const [causeCount, setCauseCount] = useState(0);
+  const [causeResult, setCauseResult] = useState<number | "error" | null>(null);
   const causesGroupRef = useRef<LeafletApi>(null);
   const causeMarkersRef = useRef<Map<string, LeafletApi>>(new Map());
   const [theme, setTheme] = useState<ThemeKey | null>(() => themeFromUrl());
@@ -744,6 +744,7 @@ export default function MapPage() {
     let seq = 0;
     const load = () => {
       const mine = ++seq;
+      setCauseResult(null);
       const c = map.getCenter();
       listMapCauses({ lat: c.lat, lon: c.lng, distanceKm: radiusKmFor(map) })
         .then((r) => {
@@ -767,11 +768,19 @@ export default function MapPage() {
             group.addLayer(mk);
             causeMarkersRef.current.set(id, mk);
           });
-          setCauseCount(causeMarkersRef.current.size);
+          // A zero result can also mean the provider was unavailable.
+          setCauseResult(causeMarkersRef.current.size);
         })
-        .catch(() => {});
+        .catch(() => {
+          if (cancelled || mine !== seq) return;
+          group.clearLayers();
+          causeMarkersRef.current.clear();
+          setCauseResult("error");
+        });
     };
     const onMove = () => {
+      ++seq; // Ignore the previous view while the new request is debounced.
+      setCauseResult(null);
       clearTimeout(timer);
       timer = setTimeout(load, 700);
     };
@@ -1019,7 +1028,7 @@ export default function MapPage() {
     }
   }, [status, upcoming, past, show, dataSettled, theme, zoom, isMobile]);
 
-  const counts: Record<LayerKey, number> = { upcoming: upcoming.length, past: past.length, history: MILESTONES.length, traditions: TRADITIONS.length, causes: causeCount, mosques: mosques.count, heritage: heritage.count };
+  const counts: Record<LayerKey, number> = { upcoming: upcoming.length, past: past.length, history: MILESTONES.length, traditions: TRADITIONS.length, causes: typeof causeResult === "number" ? causeResult : 0, mosques: mosques.count, heritage: heritage.count };
   const layerLabels: Record<LayerKey, string> = { upcoming: t.map.layerUpcoming, past: t.map.layerPast, history: t.map.layerHistory, traditions: t.map.layerTraditions, causes: t.map.layerCauses, mosques: t.map.layerMosques, heritage: t.map.layerHeritage };
 
   // Phones get the map first and the spotlight right after it.
@@ -1056,9 +1065,10 @@ export default function MapPage() {
             {t.map.ringLegend}
           </span>
           {causesConfigured && show.causes && (
-            <span className="flex items-center gap-2 px-1 text-sm text-[hsl(var(--muted-foreground))]" data-testid="legend-map-causes">
+            <span className="flex items-center gap-2 px-1 text-sm text-[hsl(var(--muted-foreground))]" role="status" data-testid="legend-map-causes">
               <span aria-hidden className="inline-block h-3 w-3 border-2 border-white" style={{ background: COLORS.causes, boxShadow: "0 0 0 1px rgba(0,0,0,.35)" }} />
               {t.map.causesLegend}
+              {causeResult === 0 ? ` ${t.map.causesEmpty}` : causeResult === "error" ? ` ${t.map.layerError}` : ""}
             </span>
           )}
           {show.mosques && (

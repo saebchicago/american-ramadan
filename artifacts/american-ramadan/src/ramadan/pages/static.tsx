@@ -343,7 +343,7 @@ export function JudgesPage() {
   ];
   // Shown only while a current announcement lists a way to help, so the link never leads to an empty list.
   const helpStep = records.some((c) => c.helpNeeded?.trim())
-    ? [{ label: "Ways to help", cta: "See ways to help", href: `${R("/find")}?help=1`, detail: "See how one community organizes meal packing, volunteer service and iftar sponsorship. Links go to the organizer; Ramadan Map takes no payments." }]
+    ? [{ label: "Ways to help", cta: "See ways to help", href: `${R("/find")}?help=1`, detail: "Find iftar service, meal sponsorship and year-round volunteer programs. Check each organizer’s page for dates. Ramadan Map takes no payments." }]
     : [];
   const moreSteps = [
     ...helpStep,

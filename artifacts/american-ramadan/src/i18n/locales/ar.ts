@@ -46,6 +46,7 @@ export const ar: LocalePack = {
       causesKicker: "حملة على LaunchGood",
       cityLevel: "موقع على مستوى المدينة",
       viewOnLaunchGood: "عرض على LaunchGood",
+      causesEmpty: "لا توجد علامات حملات لعرضها في هذا النطاق.",
       causesLegend: "مربع: حملة على LaunchGood",
       layerMosques: "المساجد (OpenStreetMap)",
       layerHeritage: "أماكن التراث",

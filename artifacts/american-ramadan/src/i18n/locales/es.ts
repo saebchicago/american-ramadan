@@ -46,6 +46,7 @@ export const es: LocalePack = {
       causesKicker: "Causa en LaunchGood",
       cityLevel: "Ubicación a nivel de ciudad",
       viewOnLaunchGood: "Ver en LaunchGood",
+      causesEmpty: "No hay marcadores de campañas para mostrar en esta vista.",
       causesLegend: "Cuadrado: causa de LaunchGood",
       layerMosques: "Mezquitas (OpenStreetMap)",
       layerHeritage: "Lugares patrimoniales",

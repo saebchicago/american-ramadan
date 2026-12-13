@@ -61,3 +61,17 @@ test("?help=1 turns the Ways to help filter on, alongside a city or country", ()
   assert.equal(readFindHelp("?help=true"), false);
   assert.equal(readFindHelp(""), false);
 });
+
+test("organizer programs stay distinct from an invitation to work this dinner", () => {
+  for (const [slug, limit] of [
+    ["2027-icf-interfaith-iftar-frisco", /no year or specific dinner/],
+    ["2027-temple-emanu-el-annual-interfaith-iftar-nyc", /separate from the iftar/],
+    ["2027-ca-irc-grand-iftar-winnipeg-centro-caboto", /does not reserve a shift/],
+  ]) {
+    const s = supportFor(card({ slug }), NOW);
+    assert.equal(s.opportunities.length, 1);
+    assert.equal(s.opportunities[0].type, "volunteer");
+    assert.match(s.opportunities[0].description, limit);
+    assert.equal(supportFor(card({ slug, trustStatus: "previous_ramadan" }), NOW), null);
+  }
+});
