@@ -315,7 +315,7 @@ export function NearYouInHistory({
 
       {isError && (
         <p className="mt-4 text-sm text-[hsl(var(--muted-foreground))]">
-          Could not load nearby public records right now. Try refreshing in a moment.
+          Nearby public records did not load. Try again.
         </p>
       )}
 
@@ -399,7 +399,7 @@ export default function HistoryPage() {
         <PageHead
           kicker="Public records"
           title="Near you in history and place"
-          lede="Community places and historic properties from Wikidata and, in the US, the National Register of Historic Places (NPS) and USGS GNIS. From public records. Check the source before citing."
+          lede="Community places and historic properties from Wikidata and, in the US, the National Register of Historic Places (NPS) and USGS GNIS. Public records. Check the source before citing."
         />
 
         <div className="mb-6 flex flex-wrap gap-4 text-xs">
