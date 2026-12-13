@@ -322,7 +322,7 @@ const DEMO_BASE = `${import.meta.env.BASE_URL.replace(/\/$/, "")}/demo`;
 // Screen recordings of the live site. The caption says what each shows, for anyone who does not play it.
 const JUDGE_CLIPS = [
   { file: "find", seconds: 9, title: "Find a table", detail: "From the home page to a list of gatherings, then one card with its time, address and what happens on arrival." },
-  { file: "make", seconds: 7, title: "Make a Welcome Card", detail: "A host starts from the Open iftar at work template and types a title. The form counts the required fields done." },
+  { file: "make", seconds: 7, title: "Share a gathering", detail: "A host starts from the Open iftar at work template and types a title. The form counts the required fields done." },
   { file: "guide", seconds: 7, title: "Read a path", detail: "The Field Guide path on breaking the fast alone, with one record opened to its source." },
 ];
 
