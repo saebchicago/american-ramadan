@@ -67,11 +67,10 @@ router.get("/nearby", publicReadRateLimiter, async (req, res) => {
 
     // Hard Rule 7: round to 2 decimals for cache keys and never log raw user coordinates
     const { cellKey } = roundCellKey(lat, lon);
-    const radiusMeters = radiusKm * 1000;
     const latDelta = radiusKm / 110.574 + 0.05;
     const lonDelta = radiusKm / (111.32 * Math.max(0.2, Math.cos((lat * Math.PI) / 180))) + 0.05;
 
-    // Query place_items (nrhp, nps, wikidata, gnis) with PostGIS ST_DWithin + bounding-box prefilter
+    // Query place_items (nrhp, nps, wikidata, gnis): bounding-box prefilter, then great-circle distance in plain SQL (no PostGIS needed)
     const placeQueryPromise = pool.query<{
       id: string;
       source: string;
@@ -88,24 +87,20 @@ router.get("/nearby", publicReadRateLimiter, async (req, res) => {
       lat: number;
       lon: number;
     }>(
-      `SELECT
+      `SELECT * FROM (SELECT
         id, source, source_id, name, kind, lat, lon, inception, designation, source_url, license, attribution, retrieved_at,
-        ROUND((ST_Distance(
-          ST_SetSRID(ST_MakePoint(lon, lat), 4326)::geography,
-          ST_SetSRID(ST_MakePoint($1, $2), 4326)::geography
-        ) / 1000.0)::numeric, 2)::double precision AS distance_km
+        ROUND((6371.0 * 2 * ASIN(LEAST(1.0, SQRT(
+          POWER(SIN(RADIANS(lat - $2) / 2), 2) +
+          COS(RADIANS($2)) * COS(RADIANS(lat)) * POWER(SIN(RADIANS(lon - $1) / 2), 2)
+        ))))::numeric, 2)::double precision AS distance_km
       FROM place_items
       WHERE suppressed = false
         AND lat BETWEEN $3 AND $4
-        AND lon BETWEEN $5 AND $6
-        AND ST_DWithin(
-          ST_SetSRID(ST_MakePoint(lon, lat), 4326)::geography,
-          ST_SetSRID(ST_MakePoint($1, $2), 4326)::geography,
-          $7
-        )
+        AND lon BETWEEN $5 AND $6) AS near
+      WHERE distance_km <= $7
       ORDER BY distance_km ASC
       LIMIT 120`,
-      [lon, lat, lat - latDelta, lat + latDelta, lon - lonDelta, lon + lonDelta, radiusMeters],
+      [lon, lat, lat - latDelta, lat + latDelta, lon - lonDelta, lon + lonDelta, radiusKm],
     );
 
     // Query osm_places separately (Hard Rule 8: never merged or deduped with other sources, no religion ranking)
@@ -118,38 +113,43 @@ router.get("/nearby", publicReadRateLimiter, async (req, res) => {
       retrieved_at: Date;
       distance_km: number;
     }>(
-      `SELECT
+      `SELECT * FROM (SELECT
         osm_id, osm_type, name, kind, license, retrieved_at,
-        ROUND((ST_Distance(
-          ST_SetSRID(ST_MakePoint(lon, lat), 4326)::geography,
-          ST_SetSRID(ST_MakePoint($1, $2), 4326)::geography
-        ) / 1000.0)::numeric, 2)::double precision AS distance_km
+        ROUND((6371.0 * 2 * ASIN(LEAST(1.0, SQRT(
+          POWER(SIN(RADIANS(lat - $2) / 2), 2) +
+          COS(RADIANS($2)) * COS(RADIANS(lat)) * POWER(SIN(RADIANS(lon - $1) / 2), 2)
+        ))))::numeric, 2)::double precision AS distance_km
       FROM osm_places
       WHERE lat BETWEEN $3 AND $4
-        AND lon BETWEEN $5 AND $6
-        AND ST_DWithin(
-          ST_SetSRID(ST_MakePoint(lon, lat), 4326)::geography,
-          ST_SetSRID(ST_MakePoint($1, $2), 4326)::geography,
-          $7
-        )
+        AND lon BETWEEN $5 AND $6) AS near
+      WHERE distance_km <= $7
       ORDER BY distance_km ASC
       LIMIT 25`,
-      [lon, lat, lat - latDelta, lat + latDelta, lon - lonDelta, lon + lonDelta, radiusMeters],
+      [lon, lat, lat - latDelta, lat + latDelta, lon - lonDelta, lon + lonDelta, radiusKm],
     );
 
     const wikiPromise = fetchNearbyWikipediaArticles(lat, lon, radiusKm);
 
-    const [placeRes, osmRes, wikiArticles] = await Promise.all([
+    // Each source fails on its own: one unavailable source must not empty the others.
+    const [placeSettled, osmSettled, wikiSettled] = await Promise.allSettled([
       placeQueryPromise,
       osmQueryPromise,
       wikiPromise,
     ]);
+    const failed = [placeSettled, osmSettled, wikiSettled].filter((r) => r.status === "rejected");
+    for (const r of failed) {
+      logger.error({ err: r.reason instanceof Error ? r.reason.message : String(r.reason) }, "Nearby source failed");
+    }
+    if (placeSettled.status === "rejected" && osmSettled.status === "rejected") throw new Error("All nearby database sources failed");
+    const placeRows = placeSettled.status === "fulfilled" ? placeSettled.value.rows : [];
+    const osmRows = osmSettled.status === "fulfilled" ? osmSettled.value.rows : [];
+    const wikiArticles = wikiSettled.status === "fulfilled" ? wikiSettled.value : [];
 
     const historic_register: NearbyItem[] = [];
     const wikidata_places: NearbyItem[] = [];
     const place_names_gnis: NearbyItem[] = [];
 
-    for (const r of placeRes.rows) {
+    for (const r of placeRows) {
       if (isSensitive(r.name, r.kind)) continue;
       const item: NearbyItem = {
         id: `${r.source}:${r.source_id}`,
@@ -189,7 +189,7 @@ router.get("/nearby", publicReadRateLimiter, async (req, res) => {
       excerpt: a.extract,
     }));
 
-    const community_institutions_osm: NearbyItem[] = osmRes.rows
+    const community_institutions_osm: NearbyItem[] = osmRows
       .filter((r) => !isSensitive(r.name, r.kind))
       .slice(0, 15)
       .map((r) => ({
