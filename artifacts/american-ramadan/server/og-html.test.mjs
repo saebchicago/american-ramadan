@@ -15,7 +15,7 @@ test("site metadata uses an absolute HTTPS image and removes query strings", asy
   assert.match(html, /<meta property="og:site_name" content="Ramadan Map">/);
   assert.match(html, /<meta property="og:title" content="Ramadan Map">/);
   assert.match(html, /<meta property="og:image:alt" content="Ramadan Map Welcome Card">/);
-  assert.match(html, /<meta property="og:description" content="Find an iftar or share a Welcome Card with arrival, access and registration details\.">/);
+  assert.match(html, /<meta property="og:description" content="How Ramadan is kept, past and present, across 1,000\+ sourced records from nearly 100 countries, and where to join in near you\.">/);
   assert.match(html, /content="https:\/\/american-ramadan\.example\/og\/default\.jpg\?v=1"/);
   assert.match(html, /<link rel="canonical" href="https:\/\/american-ramadan\.example\/ramadan">/);
   assert.doesNotMatch(html, /utm_source/);

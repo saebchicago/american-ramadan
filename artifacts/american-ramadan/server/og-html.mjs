@@ -1,5 +1,5 @@
 const DEFAULT_DESCRIPTION =
-  "Find an iftar or share a Welcome Card with arrival, access and registration details.";
+  "How Ramadan is kept, past and present, across 1,000+ sourced records from nearly 100 countries, and where to join in near you.";
 const DEFAULT_IMAGE_PATH = "/og/default.jpg?v=1";
 const MAX_SHARE_IMAGE_BYTES = 600 * 1024;
 
