@@ -157,7 +157,7 @@ export const ROOTS: RootEntry[] = [
     tradition: "Islam",
     era: "Medina",
     line: "Hadith urges a pre-dawn meal, suhoor, and records the Prophet breaking his fast with dates, or else water.",
-    depth: "On suhoor, the hadith reads \"Take suhur, as there is a blessing in it\" (Bukhari 1923). On breaking the fast, Anas ibn Malik reports fresh dates, then dry dates, then a few sips of water (Abu Dawud 2356). Many tables where the fast is broken still open with dates.",
+    depth: "On suhoor, the hadith reads \"Take suhur, as there is a blessing in it\" (Bukhari 1923). On breaking the fast, Anas ibn Malik reports that the Prophet broke it with fresh dates; if there were none, with dry dates; and if there were none, with a few sips of water (Abu Dawud 2356). Many tables where the fast is broken still open with dates.",
     primaryRef: "Sahih al-Bukhari 1923; Sunan Abi Dawud 2356",
     sourceUrl: "https://sunnah.com/abudawud:2356",
     sourceTitle: "Sunan Abi Dawud 2356 (Sunnah.com)",
