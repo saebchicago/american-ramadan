@@ -265,7 +265,7 @@ export function MethodsPage() {
         <section data-testid="methods-evidence">
           <h2 className="font-display text-3xl font-semibold">What the Field Guide can and cannot show</h2>
           <ul className="mt-3 space-y-2 list-disc ps-5 text-base">
-            <li>The Field Guide holds 1,055 records: 690 customs and 365 moments. Each links to the page it draws on.</li>
+            <li>The Field Guide holds 1,063 records: 690 customs and 373 moments. Each links to the page it draws on.</li>
             <li>It can show that a practice or event was reported, where, and by whom.</li>
             <li>It cannot show how common a practice is or what effect it had. Coverage follows what English-language news, public radio and Wikipedia have reported, so some places and periods are thin.</li>
             <li>73% of records are placed at a city or area point, not the exact site. 19% rest on a Wikipedia article. 76% of moments date from 2001 or later.</li>
@@ -347,7 +347,7 @@ export function JudgesPage() {
     : [];
   const moreSteps = [
     ...helpStep,
-    { label: "Ramadan Field Guide", cta: "Open the Field Guide", href: R("/field-guide"), detail: "690 place-specific customs and 365 moments, 93 of them across faiths. Each line links its source." },
+    { label: "Ramadan Field Guide", cta: "Open the Field Guide", href: R("/field-guide"), detail: "690 place-specific customs and 373 moments, 94 of them across faiths. Each line links its source." },
     { label: "Reading paths", cta: "Open a path", href: `${R("/field-guide")}?story=institutions`, detail: "Six questions answered with sourced records, such as how hospitals, campuses, jails and prisons adapt to the fast, and who cooks the meal." },
     { label: "Gatherings near a pin", cta: "Open the map", href: `${R("/map")}?region=north-america`, detail: "Each tradition or history pin lists up to three listed gatherings within 100 miles." },
     { label: "Printable flyer and door sign", cta: "Open the flyer", href: R(`/c/${featuredSlug}/flyer`), detail: "One page for a noticeboard, with a QR code to the card." },

@@ -383,7 +383,7 @@ export const en = {
       kicker: "From the Field Guide",
       title: "From the Field Guide",
       note: "Customs vary by family and city.",
-      moreTraditions: "All 690 customs and 365 moments",
+      moreTraditions: "All 690 customs and 373 moments",
       roots: "Fasting in Judaism, Christianity and Islam",
       items: [
         {
