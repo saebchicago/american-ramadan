@@ -109,7 +109,7 @@ export function DevelopersPage() {
     ["GET", "/api/cards/:slug/image?format=social", "1080 x 1350 share image"],
     ["GET", "/api/cards/:slug/image?format=og", "1200 x 630 link preview image"],
     ["GET", "/api/cards/:slug/qr", "QR code for the door sign"],
-    ["GET", "/api/osm/places", "OpenStreetMap-listed places, unconfirmed"],
+    ["GET", "/api/osm-places", "OpenStreetMap-listed places, unconfirmed"],
     ["GET", "/api/guides", "First-time guides"],
   ];
   return (

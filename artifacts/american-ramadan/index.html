@@ -1,8 +1,11 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" class="no-js">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <style>
+      html.no-js #root .static-fallback { display: none; }
+    </style>
     <title>Ramadan Map</title>
     <meta name="description" content="Find an iftar or share a Welcome Card with arrival, access and registration details." />
     <meta name="robots" content="index, follow" />
@@ -23,6 +26,7 @@
       // Display settings: apply saved or system preferences before first paint. Keep in step with src/lib/display.ts.
       (function () {
         var d = document.documentElement;
+        d.classList.remove("no-js");
         function mq(q) { try { return window.matchMedia(q).matches; } catch (e) { return false; } }
         var s = { text: "default", contrast: mq("(prefers-contrast: more)"), motion: mq("(prefers-reduced-motion: reduce)"), links: false, spacing: false };
         try {
@@ -42,9 +46,33 @@
     </script>
   </head>
   <body>
-    <div id="root"></div>
+    <div id="root">
+      <main class="static-fallback" style="max-width:48rem;margin:2rem auto;padding:1.5rem;font-family:system-ui,sans-serif;line-height:1.6">
+        <h1>Ramadan Map</h1>
+        <p>Find an open iftar, know what to expect at the door, and learn how your community and the world keep the fast.</p>
+        <ul style="padding-left:1.25rem">
+          <li><a href="/ramadan/find">Find a gathering</a>: search by city or postal code. No account needed.</li>
+          <li><a href="/ramadan/create">Share your gathering</a>: make a Welcome Card. Anything the host has not said shows as Not yet confirmed.</li>
+          <li><a href="/ramadan/map">Map</a> and <a href="/ramadan/field-guide">Ramadan Field Guide</a>: place-specific customs and moments in history, each linked to its source.</li>
+          <li><a href="/ramadan/roots">Roots of the fast</a>: fasting in Judaism, Christianity and Islam, each with its text.</li>
+          <li><a href="/ramadan/methods">Methods</a>: trust labels, sources, privacy and known gaps.</li>
+          <li><a href="/ramadan/tour">Quick tour</a></li>
+        </ul>
+      </main>
+    </div>
     <noscript>
-      <p style="max-width:36rem;margin:3rem auto;padding:0 1rem;font-family:system-ui,sans-serif">Ramadan Map helps hosts make a Welcome Card for a Ramadan gathering and helps guests find one. This site needs JavaScript to run.</p>
+      <main style="max-width:48rem;margin:2rem auto;padding:1.5rem;font-family:system-ui,sans-serif;line-height:1.6">
+        <h1>Ramadan Map</h1>
+        <p>Find an open iftar, know what to expect at the door, and learn how your community and the world keep the fast.</p>
+        <ul style="padding-left:1.25rem">
+          <li><a href="/ramadan/find">Find a gathering</a>: search by city or postal code. No account needed.</li>
+          <li><a href="/ramadan/create">Share your gathering</a>: make a Welcome Card. Anything the host has not said shows as Not yet confirmed.</li>
+          <li><a href="/ramadan/map">Map</a> and <a href="/ramadan/field-guide">Ramadan Field Guide</a>: place-specific customs and moments in history, each linked to its source.</li>
+          <li><a href="/ramadan/roots">Roots of the fast</a>: fasting in Judaism, Christianity and Islam, each with its text.</li>
+          <li><a href="/ramadan/methods">Methods</a>: trust labels, sources, privacy and known gaps.</li>
+          <li><a href="/ramadan/tour">Quick tour</a></li>
+        </ul>
+      </main>
     </noscript>
     <script type="module" src="/src/main.tsx"></script>
   </body>
