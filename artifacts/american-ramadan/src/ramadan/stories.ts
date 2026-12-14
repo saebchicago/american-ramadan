@@ -55,6 +55,20 @@ export const STORIES = {
     "northern-virginia-makespace-convert-first-ramadan",
     "gippsland-weekly-community-iftar",
   ],
+  dating: [
+    "ibn-rushd-moon-sighting-disagreement-1180",
+    "berkeley-moonsighting-lawrence-hall",
+    "nuit-du-doute-grande-mosquee-paris",
+    "fcna-calculation-decision-2006",
+    "umm-al-qura-calendar-rule-2002",
+    "icop-crescent-observations-1998",
+    "hmnao-crescent-visibility-taunton",
+  ],
+  purpose: [
+    "biruni-chronology-fasting-1000",
+    "ghazali-mysteries-of-fasting-1100",
+    "ibn-rushd-moon-sighting-disagreement-1180",
+  ],
 } as const satisfies Record<string, readonly string[]>;
 
 export type StoryKey = keyof typeof STORIES;

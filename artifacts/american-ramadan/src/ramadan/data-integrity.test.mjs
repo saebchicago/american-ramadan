@@ -116,11 +116,11 @@ test("reading paths point only at existing records, without repeats", () => {
   for (const [key, list] of Object.entries(STORIES)) {
     assert.deepEqual(list.filter((id) => !ids.has(id)), [], `${key} has unknown ids`);
     assert.equal(new Set(list).size, list.length, `${key} repeats an id`);
-    assert.ok(list.length >= 4, `${key} is too thin to be a path`);
+    assert.ok(list.length >= (key === "purpose" ? 3 : 4), `${key} is too thin to be a path`);
   }
 });
 
-test("held records stay out of the guide and all six reading paths", () => {
+test("held records stay out of the guide and all reading paths", () => {
   const held = read("../../../../research_notes/held-records.jsonl").trim().split("\n").map(line => JSON.parse(line).id);
   const publicIds = new Set([...ALL.map(entry => entry.id), ...Object.values(STORIES).flat()]);
   assert.equal(new Set(held).size, held.length);
@@ -130,4 +130,21 @@ test("held records stay out of the guide and all six reading paths", () => {
   assert.equal(new Set(ids).size, 185);
   assert.deepEqual(ids.filter(id => !publicIds.has(id)).sort(), held.sort());
   assert.ok(read("./pages/static.tsx").includes(`kept ${185 - held.length} after comparing them with the reporting and set aside ${held.length}`));
+});
+
+test("month dating and fasting purpose paths use the requested record order", () => {
+  assert.deepEqual(STORIES.dating, [
+    "ibn-rushd-moon-sighting-disagreement-1180",
+    "berkeley-moonsighting-lawrence-hall",
+    "nuit-du-doute-grande-mosquee-paris",
+    "fcna-calculation-decision-2006",
+    "umm-al-qura-calendar-rule-2002",
+    "icop-crescent-observations-1998",
+    "hmnao-crescent-visibility-taunton",
+  ]);
+  assert.deepEqual(STORIES.purpose, [
+    "biruni-chronology-fasting-1000",
+    "ghazali-mysteries-of-fasting-1100",
+    "ibn-rushd-moon-sighting-disagreement-1180",
+  ]);
 });

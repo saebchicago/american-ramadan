@@ -348,7 +348,7 @@ export function JudgesPage() {
   const moreSteps = [
     ...helpStep,
     { label: "Ramadan Field Guide", cta: "Open the Field Guide", href: R("/field-guide"), detail: "690 place-specific customs and 373 moments, 94 of them across faiths. Each line links its source." },
-    { label: "Reading paths", cta: "Open a path", href: `${R("/field-guide")}?story=institutions`, detail: "Six questions answered with sourced records, such as how hospitals, campuses, jails and prisons adapt to the fast, and who cooks the meal." },
+    { label: "Reading paths", cta: "Open a path", href: `${R("/field-guide")}?story=institutions`, detail: "Eight questions answered with sourced records, such as how hospitals, campuses, jails and prisons adapt to the fast, and who cooks the meal." },
     { label: "Gatherings near a pin", cta: "Open the map", href: `${R("/map")}?region=north-america`, detail: "Each tradition or history pin lists up to three listed gatherings within 100 miles." },
     { label: "Printable flyer and door sign", cta: "Open the flyer", href: R(`/c/${featuredSlug}/flyer`), detail: "One page for a noticeboard, with a QR code to the card." },
     { label: "By the numbers", cta: "Open the charts", href: R("/numbers"), detail: "Seven charts of the Field Guide. Six are counted live from its records." },

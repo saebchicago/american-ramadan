@@ -162,7 +162,7 @@ export const en = {
     spotlight: "Spotlight",
     paths: {
       title: "Reading paths",
-      lede: "Sourced records of how people care for one another during Ramadan, grouped by question.",
+      lede: "Sourced records, grouped by question.",
       count: (n: number) => `${n} records`,
       items: {
         institutions: { title: "Ramadan inside institutions", question: "How do hospitals, campuses, jails and prisons adapt to the fast?" },
@@ -171,6 +171,8 @@ export const en = {
         cooks: { title: "Who cooks the meal", question: "Whose work makes a shared table possible?" },
         surplus: { title: "Leftovers and waste", question: "What happens to the extra food, bottles and plates after iftar?" },
         alone: { title: "When the fast is broken alone", question: "Who ends up breaking the fast alone, and how have others responded?" },
+        dating: { title: "How the month is dated", question: "Who decides when Ramadan begins: the eye or the calculation?" },
+        purpose: { title: "Ideas about the fast", question: "What have scholars said the fast is for?" },
       },
       cardLead: "On a Welcome Card:",
       cardCta: "Share your gathering",
