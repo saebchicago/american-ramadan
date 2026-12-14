@@ -365,8 +365,8 @@ export const en = {
     },
   },
   home: {
-    headline: "A map of open iftars and Ramadan customs.",
-    lede: "Iftar is the meal that ends the day's fast. Each gathering lists what the organizer has said and what is still unknown.",
+    headline: "How Ramadan is kept, near you and around the world.",
+    lede: "1,000+ sourced records from nearly 100 countries, and open gatherings near you with what the host has confirmed.",
     globalLine: "Hosts can add their gathering here.",
     ctaCreate: "Share your gathering",
     ctaFind: "Find a gathering near you",
