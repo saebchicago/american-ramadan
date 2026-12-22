@@ -94,3 +94,7 @@ Rules: transliterate Ramadan, iftar, suhoor, and Eid as readers know them, and d
 - OpenStreetMap places are community-mapped and unconfirmed unless a host publishes a Welcome Card.
 - Historical records come from public Wikidata entries and should be verified before citing.
 - Reported cards are hidden from Find results until reviewed and cleared by an administrator.
+
+## License
+
+MIT. See [LICENSE](./LICENSE). Third-party data keeps its own terms, listed under [Data sources and licenses](#data-sources-and-licenses): OpenStreetMap data is ODbL 1.0 and Wikidata is CC0.
